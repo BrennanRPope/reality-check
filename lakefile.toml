@@ -1,0 +1,15 @@
+name = "RealityCheck"
+defaultTargets = ["RealityCheck", "Theories", "reality-check"]
+
+# Core Lean only, no dependencies, so any theory can build it in a minute,
+# with lake or with plain `lean` (see README, "Plug in your theory").
+
+[[lean_lib]]
+name = "RealityCheck"
+
+[[lean_lib]]
+name = "Theories"
+
+[[lean_exe]]
+name = "reality-check"
+root = "Main"
