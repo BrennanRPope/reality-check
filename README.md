@@ -121,7 +121,8 @@ doesn't meet a target, since the theory still has to derive that its pairs behav
 ## Theories run against it
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. Its answers
-  live in its own repo.
+  live in its own repo, it runs this repo's reusable workflow, and its live score is
+  [here](https://github.com/BrennanRPope/root-composition/blob/reality-check-results/REALITY-CHECK.md).
 
 ## Licence
 
