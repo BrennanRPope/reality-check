@@ -30,3 +30,17 @@ jobs:
 
       - name: TARGETS.md matches RealityCheck/Targets.lean
         run: python3 scripts/targets_md.py --check
+
+      - name: lake-manifest.json is current (Reservoir needs it at the top level)
+        run: git diff --exit-code lake-manifest.json
+
+      - name: A blank answer sheet runs and reports (the path a new theory takes)
+        run: |
+          python3 scripts/blank_answers.py --name "Blank sheet" > "$RUNNER_TEMP/Blank.lean"
+          set +e
+          REALITY_CHECK_JSON="$RUNNER_TEMP/results.json" lake env lean --run "$RUNNER_TEMP/Blank.lean"
+          code=$?
+          set -e
+          [ "$code" = 1 ] || { echo "expected exit 1 (targets open), got $code"; exit 1; }
+          python3 scripts/report.py "$RUNNER_TEMP/results.json" --out "$RUNNER_TEMP/out" --summary "$GITHUB_STEP_SUMMARY"
+          grep -q '"message": "0 of' "$RUNNER_TEMP/out/badge.json"

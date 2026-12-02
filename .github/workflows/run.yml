@@ -1,0 +1,187 @@
+# The reusable Reality Check run. A theory calls it from one short workflow file in its own repo (see README):
+#
+#   jobs:
+#     reality-check:
+#       uses: BrennanRPope/reality-check/.github/workflows/run.yml@main
+#
+# It fetches the latest targets, builds the theory (the `setup` command), creates a blank answer sheet if the theory
+# has none, runs the sheet, and publishes a score page, a picture and a badge to the theory's
+# `reality-check-results` branch. The job passes while targets are open, so it reports without blocking; it fails
+# only if the sheet doesn't build, or, with `strict: true`, while any target is open. On a scheduled run it skips
+# the work when neither the theory nor the target list has changed since the last run.
+name: Reality Check (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      answers:
+        description: Path to the theory's answer sheet (a Lean file with a `main`). Created blank if missing.
+        type: string
+        default: RealityCheckAnswers.lean
+      setup:
+        description: Shell command that builds the theory's Lean library, e.g. `lake build`. Empty for none.
+        type: string
+        default: ""
+      lean-path:
+        description: Colon-separated folders of the theory's built .olean files. Empty means `lake env`'s, if a lakefile exists.
+        type: string
+        default: ""
+      toolchain:
+        description: The theory's lean-toolchain file. If missing, Reality Check's own is used.
+        type: string
+        default: lean-toolchain
+      strict:
+        description: Fail while any target is open.
+        type: boolean
+        default: false
+      targets-ref:
+        description: Which branch or tag of Reality Check's targets to run against.
+        type: string
+        default: main
+      results-branch:
+        description: Branch in the theory's repo that receives the score page and badge.
+        type: string
+        default: reality-check-results
+
+jobs:
+  reality-check:
+    name: Reality Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      ANSWERS: ${{ inputs.answers }}
+      SETUP: ${{ inputs.setup }}
+      LEAN_PATH_IN: ${{ inputs.lean-path }}
+      TOOLCHAIN: ${{ inputs.toolchain }}
+      STRICT: ${{ inputs.strict }}
+      RESULTS_BRANCH: ${{ inputs.results-branch }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out the theory
+        uses: actions/checkout@v5
+
+      - name: Fetch the targets
+        uses: actions/checkout@v5
+        with:
+          repository: BrennanRPope/reality-check
+          ref: ${{ inputs.targets-ref }}
+          path: .reality-check-src
+
+      - name: Skip if nothing changed since the last run (scheduled runs only)
+        id: skip
+        run: |
+          targets_sha=$(git -C .reality-check-src rev-parse HEAD)
+          echo "targets_sha=$targets_sha" >> "$GITHUB_OUTPUT"
+          default=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch 2>/dev/null || echo main)
+          [ "$GITHUB_REF" = "refs/heads/$default" ] && on_default=true || on_default=false
+          echo "on_default=$on_default" >> "$GITHUB_OUTPUT"
+          skip=false
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && git fetch -q --depth 1 origin "$RESULTS_BRANCH" 2>/dev/null; then
+            last=$(git show FETCH_HEAD:state.json 2>/dev/null || echo '{}')
+            if python3 -c 'import json,sys; s=json.loads(sys.argv[1]); sys.exit(0 if (s.get("theory_sha"), s.get("targets_sha")) == (sys.argv[2], sys.argv[3]) else 1)' "$last" "$GITHUB_SHA" "$targets_sha"; then
+              skip=true
+              echo "Nothing changed since the last run; skipping." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+      - name: Install Lean
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          tc="$TOOLCHAIN"; [ -f "$tc" ] || tc=.reality-check-src/lean-toolchain
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat "$tc")"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Create a blank answer sheet if there is none
+        id: blank
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          if [ -f "$ANSWERS" ]; then echo "created=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          mkdir -p "$(dirname "$ANSWERS")"
+          python3 .reality-check-src/scripts/blank_answers.py --name "${GITHUB_REPOSITORY#*/}" > "$ANSWERS"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+          echo "Created a blank answer sheet at \`$ANSWERS\`: every target starts at not yet." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build the theory
+        if: steps.skip.outputs.skip != 'true' && inputs.setup != ''
+        run: bash -eo pipefail -c "$SETUP"
+
+      - name: Compile Reality Check next to it
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          rc="$RUNNER_TEMP/reality-check-build"
+          mkdir -p "$rc/RealityCheck"
+          for m in $(sed -n 's/^import RealityCheck\.\([A-Za-z0-9_]*\)$/\1/p' .reality-check-src/RealityCheck.lean); do
+            LEAN_PATH="$rc" lean -o "$rc/RealityCheck/$m.olean" ".reality-check-src/RealityCheck/$m.lean"
+          done
+          LEAN_PATH="$rc" lean -o "$rc/RealityCheck.olean" .reality-check-src/RealityCheck.lean
+          lp="$rc"
+          if [ -n "$LEAN_PATH_IN" ]; then
+            IFS=: read -ra dirs <<< "$LEAN_PATH_IN"
+            for d in "${dirs[@]}"; do lp="$lp:$(realpath -m "$d")"; done
+          elif [ -f lakefile.toml ] || [ -f lakefile.lean ]; then
+            lp="$lp:$(lake env printenv LEAN_PATH)"
+          fi
+          echo "RC_LEAN_PATH=$lp" >> "$GITHUB_ENV"
+
+      - name: Run the answer sheet
+        id: run
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          set +e
+          REALITY_CHECK_JSON="$RUNNER_TEMP/results.json" LEAN_PATH="$RC_LEAN_PATH" lean --run "$ANSWERS"
+          code=$?
+          set -e
+          if [ ! -s "$RUNNER_TEMP/results.json" ]; then
+            echo "::error::The answer sheet $ANSWERS did not run (exit $code). Check that it builds and defines main."
+            exit 1
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Write the score page, picture and badge
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          python3 .reality-check-src/scripts/report.py "$RUNNER_TEMP/results.json" --out "$RUNNER_TEMP/out" \
+            --repo "$GITHUB_REPOSITORY" --branch "$RESULTS_BRANCH" --summary "$GITHUB_STEP_SUMMARY" \
+            --state "theory_sha=$GITHUB_SHA" "targets_sha=${{ steps.skip.outputs.targets_sha }}"
+
+      - name: Save the blank answer sheet to the theory's branch
+        if: steps.skip.outputs.skip != 'true' && steps.blank.outputs.created == 'true' && steps.skip.outputs.on_default == 'true'
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add "$ANSWERS"
+          git commit -qm "Reality Check: blank answer sheet (every target not yet)"
+          git push -q origin "HEAD:$GITHUB_REF_NAME" || {
+            echo "Couldn't push the blank sheet (is the branch protected?). Copy it from the results branch." >> "$GITHUB_STEP_SUMMARY"
+            cp "$ANSWERS" "$RUNNER_TEMP/out/"
+            exit 1
+          }
+
+      - name: Publish to the results branch
+        if: steps.skip.outputs.skip != 'true' && steps.skip.outputs.on_default == 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          rm -rf pub && git init -q pub && cd pub
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin "$RESULTS_BRANCH" 2>/dev/null; then
+            git checkout -q -b "$RESULTS_BRANCH" FETCH_HEAD
+          else
+            git checkout -q --orphan "$RESULTS_BRANCH"
+          fi
+          cp "$RUNNER_TEMP"/out/* .
+          git add -A
+          if git diff --cached --quiet; then echo "No change to publish."; exit 0; fi
+          score=$(python3 -c 'import json; s=json.load(open("state.json")); print(s["met"], "of", s["total"])')
+          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Reality Check: $score targets met"
+          git push -q origin "$RESULTS_BRANCH"
+
+      - name: Strict mode fails while any target is open
+        if: steps.skip.outputs.skip != 'true' && inputs.strict && steps.run.outputs.code != '0'
+        run: |
+          echo "::error::Not every target is met yet (strict mode)."
+          exit 1

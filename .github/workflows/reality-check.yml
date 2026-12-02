@@ -1,28 +1,17 @@
-# Reality Check: runs a theory against every target and fails until all of them are met.
-# Started by hand: Actions tab, "Reality Check", "Run workflow". Here it runs the blank template,
-# so it lists every target and fails, as it should. A theory runs it from its own repo (README).
+# Reality Check's own end-to-end test of the reusable workflow (run.yml), started by hand: Actions tab,
+# "Reality Check", "Run workflow". It plays a new theory: the first run creates a blank answer sheet at
+# examples/RealityCheckAnswers.lean, and every run publishes a score page and badge to the
+# reality-check-results branch. A real theory uses the copy-paste file in the README instead.
 name: Reality Check
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   reality-check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Install Lean (version from lean-toolchain)
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Build
-        run: lake build
-
-      - name: Run the check (fails while any target is open)
-        run: lake exe reality-check
+    uses: ./.github/workflows/run.yml
+    with:
+      answers: examples/RealityCheckAnswers.lean

@@ -33,29 +33,70 @@ cosmological model, the fine-structure constant through QED. Each target says ho
 **Raw** means read off the experiment; **fitted** means it went through another theory's model, so a theory
 that isn't that one should refit the raw data before claiming a match.
 
-## Run it
-
-On GitHub: open the **Actions** tab, pick **Reality Check**, press **Run workflow**. It runs the blank
-template theory, so it lists every target and fails, as it should.
-
-On your own computer, with [elan](https://github.com/leanprover/elan) installed:
-
-```
-lake build
-lake exe reality-check
-```
-
 ## Plug in your theory
 
-Copy [Theories/Blank.lean](Theories/Blank.lean) and give one answer per target id you can speak to:
+Two steps, both in your theory's repo.
+
+**1. Add one file**, `.github/workflows/reality-check.yml`:
+
+```yaml
+name: Reality Check
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *"   # once a day, so a new target shows up in your score
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reality-check:
+    uses: BrennanRPope/reality-check/.github/workflows/run.yml@main
+    with:
+      setup: lake build    # whatever builds your theory's Lean library
+```
+
+**2. Fill in your answer sheet.** The first run creates `RealityCheckAnswers.lean` in your repo with every target
+set to not yet, so you start at 0. Import your library at the top and change answers as your theory gets further:
 
 ```lean
 { id := "L1", evidence := .proved, proofs := [``MyTheory.top_speed], note := "velocity addition caps at c" }
 { id := "G4", evidence := .checked, value := some 4298, note := "perihelion script, my repo" }
 ```
 
-then call `RealityCheck.run myTheory` from a `main`. The library is core Lean with no dependencies, so a theory
-can add it as a lake dependency, or compile its files (Basic, Bell, Targets, Run, then RealityCheck) with plain `lean` next to its own library.
+Theorem names go in double backticks, so the sheet stops building if one is renamed. Each run's summary
+(the Actions tab) shows your score and a badge line to paste into your README, like
+`[![Reality Check](https://img.shields.io/endpoint?url=...)](...)`.
+
+What it does: on every push to main, and once a day, it fetches the latest targets, builds your theory, runs your
+sheet and publishes a score page, a picture and the badge to a `reality-check-results` branch in your repo. The
+daily run skips the work if neither your theory nor the target list changed. It **reports without blocking**: the
+check passes while targets are open, and fails only if your sheet doesn't build. Add `strict: true` under `with:`
+to make it fail until every target is met.
+
+Optional settings under `with:`:
+
+| Setting | Default | Use it when |
+|---|---|---|
+| `answers` | `RealityCheckAnswers.lean` | your sheet lives somewhere else |
+| `setup` | none | your library needs building first (`lake build`, or your own script) |
+| `lean-path` | `lake env`'s path | you build without Lake: the folders holding your `.olean` files |
+| `toolchain` | `lean-toolchain` | your Lean version file lives somewhere else |
+| `strict` | `false` | you want the check red until every target is met |
+
+Reality Check is core Lean with no dependencies, so it compiles next to any library on any recent Lean 4. It is
+also a Lake package (`require RealityCheck from git "https://github.com/BrennanRPope/reality-check" @ "main"`), if you
+would rather run it locally with `lake env lean --run RealityCheckAnswers.lean`; the workflow above doesn't need that.
+
+## Run it here
+
+**Actions** tab, **Reality Check**, **Run workflow** runs the workflow above on this repo as if it were a new theory
+(blank sheet, 0 of every target). Locally, with [elan](https://github.com/leanprover/elan):
+
+```
+lake build
+lake exe reality-check
+```
 
 ## Shared kits
 
