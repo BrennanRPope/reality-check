@@ -55,7 +55,15 @@ Copy [Theories/Blank.lean](Theories/Blank.lean) and give one answer per target i
 ```
 
 then call `RealityCheck.run myTheory` from a `main`. The library is core Lean with no dependencies, so a theory
-can add it as a lake dependency, or compile its four files with plain `lean` next to its own library.
+can add it as a lake dependency, or compile its files (Basic, Bell, Targets, Run, then RealityCheck) with plain `lean` next to its own library.
+
+## Shared kits
+
+Some targets come with theory-neutral Lean facts any theory can cite or copy, so it only has to supply its own
+step. [RealityCheck/Bell.lean](RealityCheck/Bell.lean), for Q5: fixed answers give a CHSH sum of exactly ±2
+(Bell's limit), and correlations that are dot products of unit directions satisfy 8 − S² = a sum of squares
+(Tsirelson's bound, never past 2√2), reached exactly at the usual settings. A kit is known mathematics; citing it
+doesn't meet a target, since the theory still has to derive that its pairs behave that way.
 
 ## What it can't do yet
 
