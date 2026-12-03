@@ -105,6 +105,9 @@ step. [RealityCheck/Bell.lean](RealityCheck/Bell.lean), for Q5: fixed answers gi
 (Bell's limit), and correlations that are dot products of unit directions satisfy 8 − S² = a sum of squares
 (Tsirelson's bound, never past 2√2), reached exactly at the usual settings. A kit is known mathematics; citing it
 doesn't meet a target, since the theory still has to derive that its pairs behave that way.
+[RealityCheck/Reversible.lean](RealityCheck/Reversible.lean), for T4 and L4: a two-step update next = cur +
+μ·(cur − prev) + F(cur) undoes exactly for any F when μ is invertible, so the last two states fix the whole history;
+undoing is the same kind of step with 1/μ, so the update picks no arrow; one step's determinant is μ.
 
 ## What it can't do yet
 
