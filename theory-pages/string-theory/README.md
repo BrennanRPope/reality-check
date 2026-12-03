@@ -6,14 +6,14 @@ Superstring theory and its low-energy limits. It gives general relativity and ga
 
 ![A progress bar split by label, then one square per target in its label's colour](reality-check.svg)
 
-**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Borrowed while it is put in by hand or rests on outside results.
+**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Unproven while it is put in by hand or rests on outside results.
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 43 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 34 checked, not in Lean, 9 partly shown |
 | ![](fit-adapted.svg) | **Adapted** | 4 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 4 forced fit |
-| ![](fit-borrowed.svg) | **Borrowed** | 2 | taken from another theory as it stands | 2 borrowed |
+| ![](fit-unproven.svg) | **Unproven** | 2 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 2 borrowed from another theory |
 | ![](fit-ruledOut.svg) | **Ruled out** | 0 | the theory as it stands predicts something else |  |
 | ![](fit-notYet.svg) | **Not yet** | 11 | nothing yet | 11 not yet |
 
@@ -107,8 +107,8 @@ Superstring theory and its low-energy limits. It gives general relativity and ga
 |---|---|---|---|
 | K1 | The universe expands: farther galaxies recede faster. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Through general relativity's expanding solutions. |
 | K2 | The expansion is speeding up. | ![](fit-notYet.svg) Not yet | Whether string theory has stable accelerating (de Sitter) solutions is disputed. |
-| K3 | Space is filled with light from a hot, even early universe, the same in every direction to 1 part in 10⁵. | ![](fit-borrowed.svg) Borrowed | Needs the hot Big Bang with Standard Model matter. |
-| K4 | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-borrowed.svg) Borrowed | Needs Standard Model nuclear physics. |
+| K3 | Space is filled with light from a hot, even early universe, the same in every direction to 1 part in 10⁵. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Needs the hot Big Bang with Standard Model matter. |
+| K4 | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Needs Standard Model nuclear physics. |
 | K5 | Galaxies and clusters grew from small early ripples. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Inflation models exist in string theory; none settled. |
 | K6 | Space is close to flat on the largest scales. | ![](fit-notYet.svg) Not yet | Nothing specific. |
 

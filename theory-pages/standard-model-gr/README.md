@@ -6,14 +6,14 @@ The Standard Model of particle physics with general relativity and Friedmann cos
 
 ![A progress bar split by label, then one square per target in its label's colour](reality-check.svg)
 
-**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Borrowed while it is put in by hand or rests on outside results.
+**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Unproven while it is put in by hand or rests on outside results.
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 46 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 42 checked, not in Lean, 4 partly shown |
 | ![](fit-adapted.svg) | **Adapted** | 11 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 11 forced fit |
-| ![](fit-borrowed.svg) | **Borrowed** | 1 | taken from another theory as it stands | 1 borrowed |
+| ![](fit-unproven.svg) | **Unproven** | 1 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 1 borrowed from another theory |
 | ![](fit-ruledOut.svg) | **Ruled out** | 2 | the theory as it stands predicts something else | 2 ruled out as it stands |
 | ![](fit-notYet.svg) | **Not yet** | 0 | nothing yet |  |
 
@@ -109,7 +109,7 @@ The Standard Model of particle physics with general relativity and Friedmann cos
 | K2 | The expansion is speeding up. | ![](fit-adapted.svg) Adapted (forced fit) | Needs a cosmological constant chosen to match. |
 | K3 | Space is filled with light from a hot, even early universe, the same in every direction to 1 part in 10⁵. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | The hot Big Bang gives a blackbody afterglow; its temperature is measured. |
 | K4 | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Big Bang nucleosynthesis gives about 25% helium. |
-| K5 | Galaxies and clusters grew from small early ripples. | ![](fit-borrowed.svg) Borrowed | Needs dark matter and an early ripple spectrum (from inflation), both beyond the theory. |
+| K5 | Galaxies and clusters grew from small early ripples. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Needs dark matter and an early ripple spectrum (from inflation), both beyond the theory. |
 | K6 | Space is close to flat on the largest scales. | ![](fit-adapted.svg) Adapted (forced fit) | Flatness is set by the starting conditions (the flatness problem); inflation, beyond the theory, would explain it. |
 
 ## The numbers nature picked

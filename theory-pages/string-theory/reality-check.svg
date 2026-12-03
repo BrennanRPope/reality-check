@@ -7,7 +7,7 @@
 <text x="473.6" y="62.0" font-size="13" text-anchor="middle" fill="#111">43</text>
 <rect x="697.2" y="44" width="41.6" height="26" fill="#F0E442"><title>Adapted: 4 of 60</title></rect>
 <text x="718.0" y="62.0" font-size="13" text-anchor="middle" fill="#111">4</text>
-<rect x="738.8" y="44" width="20.8" height="26" fill="#E69F00"><title>Borrowed: 2 of 60</title></rect>
+<rect x="738.8" y="44" width="20.8" height="26" fill="#E69F00"><title>Unproven: 2 of 60</title></rect>
 <rect x="759.6" y="44" width="114.4" height="26" fill="#D4D4D4"><title>Not yet: 11 of 60</title></rect>
 <text x="816.8" y="62.0" font-size="13" text-anchor="middle" fill="#111">11</text>
 <rect x="250" y="44" width="624" height="26" rx="4" fill="none" stroke="#666"/>
@@ -70,8 +70,8 @@
 <text x="20" y="496.0" font-size="14" fill="#222">The universe as a whole</text>
 <g><title>K1 (Partly derived): The universe expands: farther galaxies recede faster.</title><rect x="250" y="468" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="273.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K1</text></g>
 <g><title>K2 (Not yet): The expansion is speeding up.</title><rect x="302" y="468" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="325.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K2</text></g>
-<g><title>K3 (Borrowed): Space is filled with light from a hot, even early universe, the same in every direction to 1 part in 10⁵.</title><rect x="354" y="468" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="377.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K3</text></g>
-<g><title>K4 (Borrowed): The light elements formed in the first minutes: about a quarter of ordinary matter is helium.</title><rect x="406" y="468" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="429.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K4</text></g>
+<g><title>K3 (Unproven): Space is filled with light from a hot, even early universe, the same in every direction to 1 part in 10⁵.</title><rect x="354" y="468" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="377.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K3</text></g>
+<g><title>K4 (Unproven): The light elements formed in the first minutes: about a quarter of ordinary matter is helium.</title><rect x="406" y="468" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="429.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K4</text></g>
 <g><title>K5 (Partly derived): Galaxies and clusters grew from small early ripples.</title><rect x="458" y="468" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="481.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K5</text></g>
 <g><title>K6 (Not yet): Space is close to flat on the largest scales.</title><rect x="510" y="468" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="533.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K6</text></g>
 <text x="20" y="548.0" font-size="14" fill="#222">The numbers nature picked</text>
@@ -83,7 +83,7 @@
 <rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (0)</text>
 <rect x="133.2" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Partly derived (43)</text>
 <rect x="304.0" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="324.0" y="596" font-size="13" fill="#222">Adapted (4)</text>
-<rect x="417.2" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="437.2" y="596" font-size="13" fill="#222">Borrowed (2)</text>
+<rect x="417.2" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="437.2" y="596" font-size="13" fill="#222">Unproven (2)</text>
 <rect x="537.6" y="584" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="557.6" y="596" font-size="13" fill="#222">Ruled out (0)</text>
 <rect x="665.2" y="584" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="685.2" y="596" font-size="13" fill="#222">Not yet (11)</text>
 <text x="20" y="624" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points. Blues are the theory's own; warm colours come from outside.</text>

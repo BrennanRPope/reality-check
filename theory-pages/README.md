@@ -1,6 +1,6 @@
 # Theories run against Reality Check
 
-How far each theory gets on the targets in [TARGETS.md](../TARGETS.md), under one rule for all: a target counts as met only when the theory proves it in Lean from its own starting points (Derived). Every answer also carries a coloured label for how much of it is the theory's own: Partly derived (some steps its own, in Lean or worked out by hand or script), Adapted (an outside idea reworked to fit, or a piece chosen to match), Borrowed (taken from another theory as it stands), Not yet, or Ruled out (it predicts something else).
+How far each theory gets on the targets in [TARGETS.md](../TARGETS.md), under one rule for all: a target counts as met only when the theory proves it in Lean from its own starting points (Derived). Every answer also carries a coloured label for how much of it is the theory's own: Partly derived (some steps its own, in Lean or worked out by hand or script), Adapted (an outside idea reworked to fit, or a piece chosen to match), Unproven (leaned on without proof: another theory's result or data processed through it, or an unproved guess), Not yet, or Ruled out (it predicts something else).
 
 These answer sheets are a first pass with sources named in each, written Dec 3, 2026. Corrections from people who know these theories are welcome. Nothing about the physical world is proved in Lean yet, so every theory meets 0 for now; the bars show how much each gets right without that.
 
@@ -8,7 +8,7 @@ These answer sheets are a first pass with sources named in each, written Dec 3, 
 
 ## Theories from the past
 
-| Theory | Met (derived) | Partly derived | Adapted | Borrowed | Ruled out | Not yet |
+| Theory | Met (derived) | Partly derived | Adapted | Unproven | Ruled out | Not yet |
 |---|---|---|---|---|---|---|
 | [Newton's mechanics and gravity (1687)](newton/) | **0 of 60** | 10 | 1 | 0 | 15 | 34 |
 | [Maxwell's electromagnetism (1865)](maxwell/) | **0 of 60** | 10 | 2 | 0 | 1 | 47 |
@@ -17,7 +17,7 @@ These answer sheets are a first pass with sources named in each, written Dec 3, 
 
 ## Leading theories today
 
-| Theory | Met (derived) | Partly derived | Adapted | Borrowed | Ruled out | Not yet |
+| Theory | Met (derived) | Partly derived | Adapted | Unproven | Ruled out | Not yet |
 |---|---|---|---|---|---|---|
 | [Standard Model + general relativity](standard-model-gr/) | **0 of 60** | 46 | 11 | 1 | 2 | 0 |
 | [String theory](string-theory/) | **0 of 60** | 43 | 4 | 2 | 0 | 11 |

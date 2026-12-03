@@ -6,14 +6,14 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 
 ![A progress bar split by label, then one square per target in its label's colour](reality-check.svg)
 
-**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Borrowed while it is put in by hand or rests on outside results.
+**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Unproven while it is put in by hand or rests on outside results.
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 28 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 8 checked, not in Lean, 20 partly shown |
 | ![](fit-adapted.svg) | **Adapted** | 4 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 4 forced fit |
-| ![](fit-borrowed.svg) | **Borrowed** | 24 | taken from another theory as it stands | 24 borrowed |
+| ![](fit-unproven.svg) | **Unproven** | 24 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 24 borrowed from another theory |
 | ![](fit-ruledOut.svg) | **Ruled out** | 0 | the theory as it stands predicts something else |  |
 | ![](fit-notYet.svg) | **Not yet** | 4 | nothing yet | 4 not yet |
 
@@ -21,28 +21,28 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| M1 | Some particles last indefinitely: the electron and the proton have never been seen to decay. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M2 | Unstable particles decay at random, each kind with its own fixed half-life, so a sample falls off exponentially. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M3 | Particles come in a few discrete kinds, and every particle of a kind has the same mass. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M4 | Charge comes in whole steps of the electron's charge; quarks carry thirds and are never seen alone. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M5 | Matter particles have spin one half: a full turn flips their sign and only two full turns bring them back. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M6 | Two identical spin-½ particles never share a state (exclusion), while whole-spin particles bunch. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M7 | Particles of one kind are exactly identical: swapping two changes nothing measurable. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M8 | Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M9 | Matter comes in three copies (generations) that differ only in mass. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M10 | Quarks are confined: they come in colourless threes and pairs, and pulling them apart makes new particles, not free quarks. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
-| M11 | Particles have definite sizes: the electron shows none down to about 10⁻¹⁸ m, while the proton's charge radius is about 0.84 fm. | ![](fit-borrowed.svg) Borrowed | Matter is taken from the Standard Model. |
+| M1 | Some particles last indefinitely: the electron and the proton have never been seen to decay. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M2 | Unstable particles decay at random, each kind with its own fixed half-life, so a sample falls off exponentially. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M3 | Particles come in a few discrete kinds, and every particle of a kind has the same mass. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M4 | Charge comes in whole steps of the electron's charge; quarks carry thirds and are never seen alone. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M5 | Matter particles have spin one half: a full turn flips their sign and only two full turns bring them back. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M6 | Two identical spin-½ particles never share a state (exclusion), while whole-spin particles bunch. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M7 | Particles of one kind are exactly identical: swapping two changes nothing measurable. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M8 | Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M9 | Matter comes in three copies (generations) that differ only in mass. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M10 | Quarks are confined: they come in colourless threes and pairs, and pulling them apart makes new particles, not free quarks. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
+| M11 | Particles have definite sizes: the electron shows none down to about 10⁻¹⁸ m, while the proton's charge radius is about 0.84 fm. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Matter is taken from the Standard Model. |
 | M12 | The universe holds far more matter than antimatter. | ![](fit-notYet.svg) Not yet | Nothing specific. |
 
 ## Forces
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| F1 | Charges pull or push as 1/r², and light is a wave of the same field. | ![](fit-borrowed.svg) Borrowed | Forces other than gravity are taken from the Standard Model. |
-| F2 | The weak force acts only on left-handed matter (parity is broken). | ![](fit-borrowed.svg) Borrowed | Forces other than gravity are taken from the Standard Model. |
-| F3 | The strong force binds quarks into protons and neutrons, weakens at short range and strengthens at long range. | ![](fit-borrowed.svg) Borrowed | Forces other than gravity are taken from the Standard Model. |
-| F4 | Forces are carried by whole-spin particles: the photon, the W and Z, and gluons. | ![](fit-borrowed.svg) Borrowed | Forces other than gravity are taken from the Standard Model. |
-| F5 | Particles get their masses from a field whose quantum is a spin-0 boson. | ![](fit-borrowed.svg) Borrowed | Forces other than gravity are taken from the Standard Model. |
+| F1 | Charges pull or push as 1/r², and light is a wave of the same field. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Forces other than gravity are taken from the Standard Model. |
+| F2 | The weak force acts only on left-handed matter (parity is broken). | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Forces other than gravity are taken from the Standard Model. |
+| F3 | The strong force binds quarks into protons and neutrons, weakens at short range and strengthens at long range. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Forces other than gravity are taken from the Standard Model. |
+| F4 | Forces are carried by whole-spin particles: the photon, the W and Z, and gluons. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Forces other than gravity are taken from the Standard Model. |
+| F5 | Particles get their masses from a field whose quantum is a spin-0 boson. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Forces other than gravity are taken from the Standard Model. |
 
 ## Gravity
 
@@ -80,7 +80,7 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 | Q5 | Entangled pairs beat Bell's limit of 2, up to 2√2, and still send no signal. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | A quantum theory. |
 | Q6 | A measurement gives one definite result. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Inherits the measurement problem. |
 | Q7 | Energy comes in quanta set by Planck's constant, and bound systems have discrete levels. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | A quantum theory; areas and volumes come in discrete steps too. |
-| Q8 | The electron's magnetic moment is g/2 = 1.00115965218059(13). | ![](fit-borrowed.svg) Borrowed | From QED, taken from the Standard Model. |
+| Q8 | The electron's magnetic moment is g/2 = 1.00115965218059(13). | ![](fit-unproven.svg) Unproven (borrowed from another theory) | From QED, taken from the Standard Model. |
 | Q9 | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | A quantum theory. |
 
 ## Time, heat and information
@@ -89,7 +89,7 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 |---|---|---|---|
 | T1 | Time has a direction: we remember the past, not the future. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | No arrow from the dynamics; the problem of time is open. |
 | T2 | The entropy of a closed system never falls (the second law). | ![](fit-partlyDerived.svg) Partly derived (partly shown) | From statistical mechanics with a low-entropy start. |
-| T3 | Erasing a bit of information costs at least kT ln 2 of heat. | ![](fit-borrowed.svg) Borrowed | From statistical mechanics, not from the theory. |
+| T3 | Erasing a bit of information costs at least kT ln 2 of heat. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | From statistical mechanics, not from the theory. |
 | T4 | Closed quantum systems lose no information: their evolution can be undone. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Unitarity is expected; black-hole evaporation in the theory is not settled. |
 
 ## What is conserved
@@ -99,7 +99,7 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 | C1 | Energy is conserved. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | With no background time, energy is tied to a constraint; global energy is subtle (the problem of time). |
 | C2 | Momentum is conserved. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Recovered only in the large-scale limit. |
 | C3 | Angular momentum is conserved. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Recovered only in the large-scale limit. |
-| C4 | Electric charge is conserved. | ![](fit-borrowed.svg) Borrowed | From the Standard Model's gauge symmetry. |
+| C4 | Electric charge is conserved. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | From the Standard Model's gauge symmetry. |
 
 ## The universe as a whole
 
@@ -107,8 +107,8 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 |---|---|---|---|
 | K1 | The universe expands: farther galaxies recede faster. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Loop quantum cosmology expands, after a bounce in place of the Big Bang. |
 | K2 | The expansion is speeding up. | ![](fit-adapted.svg) Adapted (forced fit) | Needs a cosmological constant chosen to match. |
-| K3 | Space is filled with light from a hot, even early universe, the same in every direction to 1 part in 10⁵. | ![](fit-borrowed.svg) Borrowed | Needs the hot Big Bang with Standard Model matter. |
-| K4 | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-borrowed.svg) Borrowed | Needs Standard Model nuclear physics. |
+| K3 | Space is filled with light from a hot, even early universe, the same in every direction to 1 part in 10⁵. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Needs the hot Big Bang with Standard Model matter. |
+| K4 | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Needs Standard Model nuclear physics. |
 | K5 | Galaxies and clusters grew from small early ripples. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Loop quantum cosmology computes early ripples; not settled against data. |
 | K6 | Space is close to flat on the largest scales. | ![](fit-notYet.svg) Not yet | Nothing specific. |
 
@@ -116,8 +116,8 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| N1 | Electromagnetism's strength, the fine-structure constant α. | ![](fit-borrowed.svg) Borrowed | Taken from the Standard Model, which fits it. |
-| N2 | The proton is 1836.15267343 times as heavy as the electron. | ![](fit-borrowed.svg) Borrowed | Taken from the Standard Model, which fits it. |
-| N3 | The muon is 206.7682830 times as heavy as the electron. | ![](fit-borrowed.svg) Borrowed | Taken from the Standard Model, which fits it. |
+| N1 | Electromagnetism's strength, the fine-structure constant α. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Taken from the Standard Model, which fits it. |
+| N2 | The proton is 1836.15267343 times as heavy as the electron. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Taken from the Standard Model, which fits it. |
+| N3 | The muon is 206.7682830 times as heavy as the electron. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Taken from the Standard Model, which fits it. |
 | N4 | Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push. | ![](fit-notYet.svg) Not yet | Not explained. |
 | N5 | The vacuum's energy (the cosmological constant) is tiny, about 10⁻¹²² in Planck units. | ![](fit-adapted.svg) Adapted (forced fit) | A parameter chosen to match. |

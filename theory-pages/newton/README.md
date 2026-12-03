@@ -6,14 +6,14 @@ Newton's three laws of motion and universal gravitation, in absolute space and t
 
 ![A progress bar split by label, then one square per target in its label's colour](reality-check.svg)
 
-**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Borrowed while it is put in by hand or rests on outside results.
+**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Unproven while it is put in by hand or rests on outside results.
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 10 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 7 checked, not in Lean, 3 partly shown |
 | ![](fit-adapted.svg) | **Adapted** | 1 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 1 forced fit |
-| ![](fit-borrowed.svg) | **Borrowed** | 0 | taken from another theory as it stands |  |
+| ![](fit-unproven.svg) | **Unproven** | 0 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 15 | the theory as it stands predicts something else | 15 ruled out as it stands |
 | ![](fit-notYet.svg) | **Not yet** | 34 | nothing yet | 34 not yet |
 

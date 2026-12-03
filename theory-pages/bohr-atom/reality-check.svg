@@ -5,7 +5,7 @@
 <rect x="250" y="44" width="624" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
 <rect x="250.0" y="44" width="10.4" height="26" fill="#56B4E9"><title>Partly derived: 1 of 60</title></rect>
 <rect x="260.4" y="44" width="10.4" height="26" fill="#F0E442"><title>Adapted: 1 of 60</title></rect>
-<rect x="270.8" y="44" width="62.4" height="26" fill="#E69F00"><title>Borrowed: 6 of 60</title></rect>
+<rect x="270.8" y="44" width="62.4" height="26" fill="#E69F00"><title>Unproven: 6 of 60</title></rect>
 <text x="302.0" y="62.0" font-size="13" text-anchor="middle" fill="#111">6</text>
 <rect x="333.2" y="44" width="10.4" height="26" fill="#D55E00"><title>Ruled out: 1 of 60</title></rect>
 <rect x="343.6" y="44" width="530.4" height="26" fill="#D4D4D4"><title>Not yet: 51 of 60</title></rect>
@@ -25,7 +25,7 @@
 <g><title>M11 (Not yet): Particles have definite sizes: the electron shows none down to about 10⁻¹⁸ m, while the proton&#x27;s charge radius is about 0.84 fm.</title><rect x="770" y="104" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="793.0" y="132.0" font-size="13" text-anchor="middle" fill="#111">M11</text></g>
 <g><title>M12 (Not yet): The universe holds far more matter than antimatter.</title><rect x="822" y="104" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="845.0" y="132.0" font-size="13" text-anchor="middle" fill="#111">M12</text></g>
 <text x="20" y="184.0" font-size="14" fill="#222">Forces</text>
-<g><title>F1 (Borrowed): Charges pull or push as 1/r², and light is a wave of the same field.</title><rect x="250" y="156" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="273.0" y="184.0" font-size="13" text-anchor="middle" fill="#111">F1</text></g>
+<g><title>F1 (Unproven): Charges pull or push as 1/r², and light is a wave of the same field.</title><rect x="250" y="156" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="273.0" y="184.0" font-size="13" text-anchor="middle" fill="#111">F1</text></g>
 <g><title>F2 (Not yet): The weak force acts only on left-handed matter (parity is broken).</title><rect x="302" y="156" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="325.0" y="184.0" font-size="13" text-anchor="middle" fill="#111">F2</text></g>
 <g><title>F3 (Not yet): The strong force binds quarks into protons and neutrons, weakens at short range and strengthens at long range.</title><rect x="354" y="156" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="377.0" y="184.0" font-size="13" text-anchor="middle" fill="#111">F3</text></g>
 <g><title>F4 (Not yet): Forces are carried by whole-spin particles: the photon, the W and Z, and gluons.</title><rect x="406" y="156" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="429.0" y="184.0" font-size="13" text-anchor="middle" fill="#111">F4</text></g>
@@ -43,7 +43,7 @@
 <text x="20" y="288.0" font-size="14" fill="#222">Light, the speed limit and moving frames</text>
 <g><title>L1 (Not yet): There is one top speed, the same for every observer.</title><rect x="250" y="260" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="273.0" y="288.0" font-size="13" text-anchor="middle" fill="#111">L1</text></g>
 <g><title>L2 (Not yet): The laws are the same in every moving frame: there is no preferred frame.</title><rect x="302" y="260" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="325.0" y="288.0" font-size="13" text-anchor="middle" fill="#111">L2</text></g>
-<g><title>L3 (Borrowed): Space has three directions and time has one.</title><rect x="354" y="260" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="377.0" y="288.0" font-size="13" text-anchor="middle" fill="#111">L3</text></g>
+<g><title>L3 (Unproven): Space has three directions and time has one.</title><rect x="354" y="260" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="377.0" y="288.0" font-size="13" text-anchor="middle" fill="#111">L3</text></g>
 <g><title>L4 (Not yet): Nothing outruns light, and causes come before their effects.</title><rect x="406" y="260" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="429.0" y="288.0" font-size="13" text-anchor="middle" fill="#111">L4</text></g>
 <g><title>L5 (Not yet): Moving clocks run slow and moving rulers shorten.</title><rect x="458" y="260" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="481.0" y="288.0" font-size="13" text-anchor="middle" fill="#111">L5</text></g>
 <g><title>L6 (Not yet): Two boosts in different directions leave a rotation (Thomas precession).</title><rect x="510" y="260" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="533.0" y="288.0" font-size="13" text-anchor="middle" fill="#111">L6</text></g>
@@ -63,10 +63,10 @@
 <g><title>T3 (Not yet): Erasing a bit of information costs at least kT ln 2 of heat.</title><rect x="354" y="364" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="377.0" y="392.0" font-size="13" text-anchor="middle" fill="#111">T3</text></g>
 <g><title>T4 (Not yet): Closed quantum systems lose no information: their evolution can be undone.</title><rect x="406" y="364" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="429.0" y="392.0" font-size="13" text-anchor="middle" fill="#111">T4</text></g>
 <text x="20" y="444.0" font-size="14" fill="#222">What is conserved</text>
-<g><title>C1 (Borrowed): Energy is conserved.</title><rect x="250" y="416" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="273.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C1</text></g>
-<g><title>C2 (Borrowed): Momentum is conserved.</title><rect x="302" y="416" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="325.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C2</text></g>
-<g><title>C3 (Borrowed): Angular momentum is conserved.</title><rect x="354" y="416" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="377.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C3</text></g>
-<g><title>C4 (Borrowed): Electric charge is conserved.</title><rect x="406" y="416" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="429.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C4</text></g>
+<g><title>C1 (Unproven): Energy is conserved.</title><rect x="250" y="416" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="273.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C1</text></g>
+<g><title>C2 (Unproven): Momentum is conserved.</title><rect x="302" y="416" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="325.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C2</text></g>
+<g><title>C3 (Unproven): Angular momentum is conserved.</title><rect x="354" y="416" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="377.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C3</text></g>
+<g><title>C4 (Unproven): Electric charge is conserved.</title><rect x="406" y="416" width="46" height="46" rx="6" fill="#E69F00" stroke="#888" stroke-width="1"/><text x="429.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C4</text></g>
 <text x="20" y="496.0" font-size="14" fill="#222">The universe as a whole</text>
 <g><title>K1 (Not yet): The universe expands: farther galaxies recede faster.</title><rect x="250" y="468" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="273.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K1</text></g>
 <g><title>K2 (Not yet): The expansion is speeding up.</title><rect x="302" y="468" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="325.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K2</text></g>
@@ -83,7 +83,7 @@
 <rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (0)</text>
 <rect x="133.2" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Partly derived (1)</text>
 <rect x="296.79999999999995" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="316.79999999999995" y="596" font-size="13" fill="#222">Adapted (1)</text>
-<rect x="409.99999999999994" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="429.99999999999994" y="596" font-size="13" fill="#222">Borrowed (6)</text>
+<rect x="409.99999999999994" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="429.99999999999994" y="596" font-size="13" fill="#222">Unproven (6)</text>
 <rect x="530.4" y="584" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="550.4" y="596" font-size="13" fill="#222">Ruled out (1)</text>
 <rect x="658.0" y="584" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="678.0" y="596" font-size="13" fill="#222">Not yet (51)</text>
 <text x="20" y="624" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points. Blues are the theory's own; warm colours come from outside.</text>

@@ -6,14 +6,14 @@ Bohr's model of the atom: electrons on circular orbits with angular momentum in 
 
 ![A progress bar split by label, then one square per target in its label's colour](reality-check.svg)
 
-**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Borrowed while it is put in by hand or rests on outside results.
+**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Unproven while it is put in by hand or rests on outside results.
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 1 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 1 checked, not in Lean |
 | ![](fit-adapted.svg) | **Adapted** | 1 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 1 forced fit |
-| ![](fit-borrowed.svg) | **Borrowed** | 6 | taken from another theory as it stands | 6 borrowed |
+| ![](fit-unproven.svg) | **Unproven** | 6 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 6 borrowed from another theory |
 | ![](fit-ruledOut.svg) | **Ruled out** | 1 | the theory as it stands predicts something else | 1 ruled out as it stands |
 | ![](fit-notYet.svg) | **Not yet** | 51 | nothing yet | 51 not yet |
 
@@ -38,7 +38,7 @@ Bohr's model of the atom: electrons on circular orbits with angular momentum in 
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| F1 | Charges pull or push as 1/r², and light is a wave of the same field. | ![](fit-borrowed.svg) Borrowed | Uses Coulomb's law from classical electromagnetism. |
+| F1 | Charges pull or push as 1/r², and light is a wave of the same field. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Uses Coulomb's law from classical electromagnetism. |
 | F2 | The weak force acts only on left-handed matter (parity is broken). | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | F3 | The strong force binds quarks into protons and neutrons, weakens at short range and strengthens at long range. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | F4 | Forces are carried by whole-spin particles: the photon, the W and Z, and gluons. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
@@ -64,7 +64,7 @@ Bohr's model of the atom: electrons on circular orbits with angular momentum in 
 |---|---|---|---|
 | L1 | There is one top speed, the same for every observer. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | L2 | The laws are the same in every moving frame: there is no preferred frame. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
-| L3 | Space has three directions and time has one. | ![](fit-borrowed.svg) Borrowed | Takes three-dimensional space from classical physics. |
+| L3 | Space has three directions and time has one. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Takes three-dimensional space from classical physics. |
 | L4 | Nothing outruns light, and causes come before their effects. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | L5 | Moving clocks run slow and moving rulers shorten. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | L6 | Two boosts in different directions leave a rotation (Thomas precession). | ![](fit-notYet.svg) Not yet | Says nothing about this. |
@@ -96,10 +96,10 @@ Bohr's model of the atom: electrons on circular orbits with angular momentum in 
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| C1 | Energy is conserved. | ![](fit-borrowed.svg) Borrowed | Taken from classical mechanics. |
-| C2 | Momentum is conserved. | ![](fit-borrowed.svg) Borrowed | Taken from classical mechanics. |
-| C3 | Angular momentum is conserved. | ![](fit-borrowed.svg) Borrowed | Taken from classical mechanics, with the angular momentum quantized. |
-| C4 | Electric charge is conserved. | ![](fit-borrowed.svg) Borrowed | Taken from classical electromagnetism. |
+| C1 | Energy is conserved. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Taken from classical mechanics. |
+| C2 | Momentum is conserved. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Taken from classical mechanics. |
+| C3 | Angular momentum is conserved. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Taken from classical mechanics, with the angular momentum quantized. |
+| C4 | Electric charge is conserved. | ![](fit-unproven.svg) Unproven (borrowed from another theory) | Taken from classical electromagnetism. |
 
 ## The universe as a whole
 

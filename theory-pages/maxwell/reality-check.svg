@@ -82,7 +82,7 @@
 <rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (0)</text>
 <rect x="133.2" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Partly derived (10)</text>
 <rect x="304.0" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="324.0" y="596" font-size="13" fill="#222">Adapted (2)</text>
-<rect x="417.2" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="437.2" y="596" font-size="13" fill="#222">Borrowed (0)</text>
+<rect x="417.2" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="437.2" y="596" font-size="13" fill="#222">Unproven (0)</text>
 <rect x="537.6" y="584" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="557.6" y="596" font-size="13" fill="#222">Ruled out (1)</text>
 <rect x="665.2" y="584" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="685.2" y="596" font-size="13" fill="#222">Not yet (47)</text>
 <text x="20" y="624" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points. Blues are the theory's own; warm colours come from outside.</text>
