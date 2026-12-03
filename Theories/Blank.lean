@@ -10,7 +10,8 @@ target id you can speak to. For example:
       note := "velocity addition caps at c" }
     { id := "G4", evidence := .checked, value := some 4298, note := "script in my repo" }
 
-Theorem names go in double backticks, so the file stops compiling if one doesn't exist.
+Theorem names go in double backticks, so the file stops compiling if one doesn't exist. To meet a target, also
+hand over your pieces in `model` and put a proof of the target's goal in `met` (see examples/ToyTheory.lean).
 -/
 
 namespace Theories

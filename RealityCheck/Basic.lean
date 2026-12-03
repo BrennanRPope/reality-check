@@ -1,10 +1,15 @@
+import RealityCheck.Goals
+
 /-!
 # Reality Check: the pieces
 
-A **target** is one thing we know about reality, stated about observations, not about any theory.
-A **theory** plugs in by giving an **answer** for each target: how far it gets, with the Lean theorems
-behind it and, for a number, the value it predicts. A target is **met** only when the answer is
-`proved`, names at least one Lean theorem, and any predicted number lands inside the measured range.
+A **target** is one thing we know about reality, stated about observations, not about any theory, together with
+a Lean goal a theory can prove (`RealityCheck/Goals.lean`): a statement about the pieces the theory hands over
+(`RealityCheck/Model.lean`), or a number it must predict inside the measured range.
+A **theory** plugs in by giving an **answer** for each target (how far it gets, in its own judgement) and, for the
+targets it meets, a **proof** of that target's goal for its own model. A target is **met** only when the answer is
+`proved` and the theory's `met` list holds a proof of exactly that target's goal; Lean checks the proof's type when
+the answer sheet compiles, so a theorem about anything else can't count.
 
 Core Lean only, so any theory can build this with lake or with plain `lean`.
 -/
@@ -57,12 +62,14 @@ structure Target where
   observed : String
   measured : String
   via : String
+  /-- What a theory must prove to meet it, in words. The Lean statement is `Statement` in Goals.lean. -/
+  test : String
   goal : Goal := .words
   deriving Repr, Inhabited
 
-/-- Shorthand for writing the target list one line per target. -/
-def t (id : String) (area : Area) (observed measured via : String) (goal : Goal := .words) : Target :=
-  { id := id, area := area, observed := observed, measured := measured, via := via, goal := goal }
+/-- Shorthand for writing the target list one target per entry. -/
+def t (id : String) (area : Area) (observed measured via test : String) (goal : Goal := .words) : Target :=
+  { id := id, area := area, observed := observed, measured := measured, via := via, test := test, goal := goal }
 
 /-- How far a theory gets on one target, in its own judgement. Only `proved` can meet a target. -/
 inductive Evidence where
@@ -94,8 +101,10 @@ def Evidence.label : Evidence → String
   | .notYet => "not yet"
   | .ruledOut => "ruled out as it stands"
 
-/-- A theory's answer for one target. Theorem names are written with double backticks
-(``Foo.bar``), so the file stops compiling if a named theorem doesn't exist. -/
+/-- A theory's answer for one target. `proofs` cites the theory's own theorems behind the answer, written with
+double backticks (``Foo.bar``) so the file stops compiling if one doesn't exist; they are for readers and don't
+count towards meeting a target (the typed proof in `Theory.met` does). `value` is a number shown on the score
+page; the number that counts is the model's `predict`. -/
 structure Answer where
   id : String
   evidence : Evidence
@@ -104,12 +113,15 @@ structure Answer where
   note : String := ""
   deriving Inhabited
 
-/-- A theory plugged into the check. -/
+/-- A theory plugged into the check: its answers, the pieces it hands over, and a typed proof for each target it
+meets, written `⟨.L1, my_theorem⟩` where `my_theorem : Statement .L1 model`. -/
 structure Theory where
   name : String
   answers : List Answer
   /-- A paragraph shown at the top of the theory's score page: what it is and its sources. -/
   about : String := ""
+  model : Model := {}
+  met : List (Meets model) := []
   deriving Inhabited
 
 end RealityCheck

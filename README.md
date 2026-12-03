@@ -14,12 +14,17 @@ whole, and the numbers nature picked).
 
 ## The rule
 
-A target is **met** only when a theory's answer:
+Every target has a goal a theory can prove in Lean ([RealityCheck/Goals.lean](RealityCheck/Goals.lean)). The
+goal is either a statement about the pieces the theory hands over (its numbers, its rule for adding speeds, its
+particle kinds, its states and probabilities, its entropy, its expansion: [RealityCheck/Model.lean](RealityCheck/Model.lean)),
+or a number it must predict inside the measured range. Every goal is about the same model, so pieces chosen to pass
+one goal have to pass the rest too.
 
-1. is marked **proved**, meaning derived from the theory's own starting points and proved in Lean;
-2. names at least one Lean theorem (names are written ``` ``Like.this ```, so the file stops compiling if one
-   doesn't exist); and
-3. for a target with a range, gives a predicted number that lands inside it.
+A target is **met** only when a theory:
+
+1. marks its answer **proved**, meaning derived from the theory's own starting points and proved in Lean; and
+2. gives a proof of that target's goal for its own model, in its `met` list. Lean checks the proof's type when the
+   sheet compiles, so a theorem about anything else is rejected ([examples/WrongProof.lean](examples/WrongProof.lean)).
 
 Anything less is reported honestly but doesn't count: **checked** (a script, not Lean), **partly**,
 **borrowed** (a piece taken from another theory), **forced fit** (a parameter chosen to match), **not yet**,
@@ -60,11 +65,17 @@ jobs:
 set to not yet, so you start at 0. Import your library at the top and change answers as your theory gets further:
 
 ```lean
-{ id := "L1", evidence := .proved, proofs := [``MyTheory.top_speed], note := "velocity addition caps at c" }
-{ id := "G4", evidence := .checked, value := some 4298, note := "perihelion script, my repo" }
+def theory : Theory := {
+  name := "My theory",
+  model := { consts := some MyTheory.constants, kin := some MyTheory.kinematics },
+  met := [⟨.L1, MyTheory.l1⟩],   -- MyTheory.l1 : Statement .L1 model
+  answers := [
+    { id := "L1", evidence := .proved, proofs := [``MyTheory.l1], note := "velocity addition caps at c" },
+    { id := "G4", evidence := .checked, value := some 4298, note := "perihelion script, my repo" } ] }
 ```
 
-Theorem names go in double backticks, so the sheet stops building if one is renamed. Each run's summary
+`proofs` cites your theorems for readers (double backticks, so the sheet stops building if one is renamed); what
+counts is the proof in `met`. [examples/ToyTheory.lean](examples/ToyTheory.lean) is a complete small sheet. Each run's summary
 (the Actions tab) shows your score and a badge line to paste into your README, like
 `[![Reality Check](https://img.shields.io/endpoint?url=...)](...)`.
 
@@ -111,13 +122,19 @@ undoing is the same kind of step with 1/μ, so the update picks no arrow; one st
 
 ## What it can't do yet
 
-- **Most targets are in words.** Only numbers with a measured range are Lean propositions so far. "A particle
-  lasts" can't be stated neutrally until there is a shared language for space, states and time evolution.
-  [PhysLean](https://github.com/HEPLean/PhysLean) (now Physlib) formalizes much of that language for
-  standard physics (the Lorentz group, the Standard Model's fields and charges) and is the natural place to
-  take precise statements from as they are added; it is not a dependency yet, so this stays a one-minute build.
-- **It checks that a named theorem exists, not that it says what the answer claims.** Reading the theorem is
-  still a person's job; the answer's note says where to look.
+- **It can't check that a theory's pieces are its real ones.** A goal is proved about what the theory hands over,
+  and a toy piece can pass one goal ([examples/ToyTheory.lean](examples/ToyTheory.lean) passes T4 with a one-bit
+  system). What limits that is that every goal is about one model, and that the pieces are there for readers to
+  judge, as with any formal statement of a physical theory.
+- **It can't tell a derived number from one written in.** A number goal checks the prediction lands in the range;
+  whether the theory derived it or chose it is what the evidence label says (a chosen number is a forced fit).
+- **Some goals are only as strong as the piece they're about.** A few rest on a piece the theory simply declares,
+  such as the number of gravitational-wave polarizations (G6), which solutions merge (G7), the number of
+  generations (M9), or which steps hold a record of which (T1). A richer shared language for fields, states and
+  time evolution would let these be stated from more basic pieces.
+  [PhysLean](https://github.com/HEPLean/PhysLean) (now Physlib) formalizes much of that language for standard physics
+  and is the natural place to take sharper statements from; it is not a dependency yet, so this stays a one-minute
+  build.
 - **The list is not finished.** Propose a target with its measurement and source; ids are permanent and a
   retired target keeps its id.
 

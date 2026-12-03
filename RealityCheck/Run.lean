@@ -5,8 +5,8 @@ import RealityCheck.Targets
 # Reality Check: the run
 
 `run th` prints every target with the theory's answer, then exits with 0 only if every target is met.
-A target is met when the answer is `proved`, names at least one Lean theorem, and any number it
-predicts lands inside the measured range. Until then the run fails, on purpose.
+A target is met when the answer is `proved` and the theory's `met` list holds a proof of that target's goal for the
+theory's model (Lean has already checked the proof's type). Until then the run fails, on purpose.
 
 If the environment variable `REALITY_CHECK_JSON` names a file, the run also writes every target, answer and
 verdict there as JSON, which `scripts/report.py` turns into a score page, a picture and a badge.
@@ -14,26 +14,39 @@ verdict there as JSON, which `scripts/report.py` turns into a score page, a pict
 
 namespace RealityCheck
 
-/-- The check on a number: empty text when the goal has no number. -/
-def numberCheck (g : Goal) (v : Option Int) : Bool × String :=
+/-- What a number says against its range, for the score page (empty when there is nothing to say). -/
+def numberText (g : Goal) (v : Option Int) : String :=
   match g, v with
-  | .words, _ => (true, "")
-  | .interval u _ _, none => (false, s!"no number given ({u})")
   | .interval u lo hi, some x =>
-    if decide (Within lo hi x) then (true, s!"predicts {x} {u}, inside [{lo}, {hi}]")
-    else (false, s!"predicts {x} {u}, outside [{lo}, {hi}]")
+    if decide (Within lo hi x) then s!"predicts {x} {u}, inside [{lo}, {hi}]"
+    else s!"predicts {x} {u}, outside [{lo}, {hi}]"
+  | _, _ => ""
+
+/-- The number a theory shows for a target: its model's prediction, else the answer's `value`. -/
+def shownValue (th : Theory) (tg : Target) (a? : Option Answer) : Option Int :=
+  match th.model.predict tg.id with
+  | some x => some x
+  | none => a?.bind (·.value)
+
+/-- The theory's `met` list holds a typed proof of this target's goal. -/
+def hasProof (th : Theory) (tg : Target) : Bool := th.met.any (fun p => p.id.name == tg.id)
 
 /-- Whether a theory meets one target, and a line saying where it stands. -/
-def verdict (tg : Target) (a? : Option Answer) : Bool × String :=
+def verdict (th : Theory) (tg : Target) (a? : Option Answer) : Bool × String :=
   match a? with
-  | none => (false, "no answer")
+  | none => (false, if hasProof th tg then "a proof of the goal is given, but no answer" else "no answer")
   | some a =>
-    let num := numberCheck tg.goal a.value
-    let proofOk := a.evidence == Evidence.proved && !a.proofs.isEmpty
+    let proved := a.evidence == Evidence.proved
+    let pf := hasProof th tg
     let names := if a.proofs.isEmpty then "" else
       " [" ++ ", ".intercalate (a.proofs.map (fun n => n.toString)) ++ "]"
-    let parts := [a.evidence.label ++ names, num.2, a.note].filter (fun s => !s.isEmpty)
-    (proofOk && num.1, "; ".intercalate parts)
+    let flag :=
+      if proved && !pf then "marked proved, but no proof of the goal is given"
+      else if pf && !proved then "a proof of the goal is given, but the answer isn't marked proved"
+      else ""
+    let parts := [a.evidence.label ++ names, flag, numberText tg.goal (shownValue th tg a?), a.note].filter
+      (fun s => !s.isEmpty)
+    (proved && pf, "; ".intercalate parts)
 
 /-! ## The JSON report (read by scripts/report.py) -/
 
@@ -80,10 +93,10 @@ def goalJson : Goal → String
   | .words => jobj [("kind", jstr "words")]
   | .interval u lo hi => jobj [("kind", jstr "interval"), ("unit", jstr u), ("lo", toString lo), ("hi", toString hi)]
 
-def answerJson : Option Answer → String
+def answerJson (v? : Option Int) : Option Answer → String
   | none => "null"
   | some a =>
-    let v := match a.value with
+    let v := match v? with
       | none => "null"
       | some x => toString x
     jobj [("evidence", jstr a.evidence.key), ("value", v),
@@ -91,10 +104,11 @@ def answerJson : Option Answer → String
 
 def targetJson (th : Theory) (tg : Target) : String :=
   let a? := th.answers.find? (fun a => a.id == tg.id)
-  let r := verdict tg a?
+  let r := verdict th tg a?
   jobj [("id", jstr tg.id), ("area", jstr tg.area.key), ("observed", jstr tg.observed),
-        ("measured", jstr tg.measured), ("via", jstr tg.via), ("goal", goalJson tg.goal),
-        ("met", if r.1 then "true" else "false"), ("verdict", jstr r.2), ("answer", answerJson a?)]
+        ("measured", jstr tg.measured), ("via", jstr tg.via), ("test", jstr tg.test), ("goal", goalJson tg.goal),
+        ("met", if r.1 then "true" else "false"), ("verdict", jstr r.2),
+        ("answer", answerJson (shownValue th tg a?) a?)]
 
 def toJson (th : Theory) : String :=
   jobj [("theory", jstr th.name),
@@ -112,7 +126,7 @@ def run (th : Theory) : IO UInt32 := do
     IO.println ""
     IO.println s!"== {ar.title}"
     for tg in targets.filter (fun x => x.area == ar) do
-      let r := verdict tg (th.answers.find? (fun a => a.id == tg.id))
+      let r := verdict th tg (th.answers.find? (fun a => a.id == tg.id))
       if r.1 then met := met + 1
       let mark := if r.1 then "MET " else "OPEN"
       IO.println s!"  {mark} {tg.id}: {tg.observed}"

@@ -3,45 +3,63 @@ import RealityCheck
 /-!
 # A toy theory: the scorer's sanity check
 
-Not a theory of anything. It exists to show that the scorer counts a target as met when, and only when,
-the rule says it should (Brennan, Dec 3, 2026: "Run the sanity check"). CI runs it on every push and expects
-exactly **1 of the targets met**: G3, whose answer is proved, names a real Lean theorem, and predicts a number
-inside the measured range. Every other answer below is a trap that must stay open:
+Not a theory of anything. It exists to show that the scorer counts a target as met when, and only when, the rule
+says it should (Brennan, Dec 3, 2026: "Run the sanity check"). CI runs it on every push and expects exactly
+**2 of the targets met**:
 
-- G4: proved, with a theorem, but the number is outside the measured range.
-- L1: marked proved, but names no theorem.
-- Q5: checked by a script, with a theorem named. Only proved counts.
-- M1: borrowed, with a theorem. M2: forced fit, with a theorem. M3: partly, with a theorem.
-- T1: ruled out, with a theorem.
-- K3: proved with a theorem, but no number given for a target that asks for one.
+- G3, a number target: the toy's model predicts 1751000 microarcseconds, and `g3_met` proves that lies in the
+  measured range.
+- T4, a statement target: the toy's one-bit system flips each step, and `t4_met` proves the step can be undone.
 
-What the scorer cannot check: that a named theorem says what the target says. For a target stated in words,
-any real theorem passes the name check, so a "proved" label is the theory's own claim, for readers to judge.
-G3 here is an interval target, so its theorem really is the target's proposition.
+Every other answer below is a trap that must stay open:
+
+- L1: marked proved and names a real theorem, but gives no proof of L1's goal. Naming a theorem used to be enough;
+  now only a typed proof of the target's own goal counts.
+- G4: marked proved, and the model predicts 4000 (outside the range), so no proof of G4's goal can exist.
+- Q5: a theorem named, but checked by a script, not proved.
+- M1 borrowed, M2 forced fit, M3 partly, T1 ruled out, each naming a theorem: none counts.
+
+T4 also shows the limit: one toy piece can pass one goal. What stops a toy from passing many is that every goal is
+about the same model, and that a model's pieces are there for readers to judge.
+`examples/WrongProof.lean` shows the other half: a proof of one target's goal offered for another doesn't compile.
 -/
 
 namespace RealityCheckToy
 
 open RealityCheck
 
-/-- The toy's prediction for G3 (microarcseconds) lies in the measured range: the target's own proposition. -/
-theorem g3_within : Within 1750800 1751500 1751000 := ⟨by omega, by omega⟩
+/-- A one-bit system that flips each step. -/
+def bit : Thermo ratScalars :=
+  { Hist := Unit, fromStart := fun _ => False, entropy := fun _ _ => 0, record := fun _ _ _ => False,
+    eraseHeat := fun _ => 0, Micro := Bool, step := not }
+
+def model : Model :=
+  { thermo := some bit,
+    predict := fun k => if k = "G3" then some 1751000 else if k = "G4" then some 4000 else none }
+
+theorem g3_met : Statement .G3 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model]
+
+theorem t4_met : Statement .T4 model := by
+  simp only [Statement, model, Goals.T4]
+  exact ⟨not, fun x => by cases x <;> exact ⟨rfl, rfl⟩⟩
 
 /-- A real theorem with nothing to do with any target, used by the traps. -/
 theorem unrelated : 1 + 1 = 2 := rfl
 
-def theory : Theory := { name := "Toy theory (scorer sanity check)", answers := [
-  { id := "G3", evidence := .proved, value := some 1751000, proofs := [``g3_within],
-    note := "Should be met: proved, theorem named, number in range." },
-  { id := "G4", evidence := .proved, value := some 4000, proofs := [``unrelated],
-    note := "Should stay open: number outside the range." },
-  { id := "L1", evidence := .proved, note := "Should stay open: no theorem named." },
+def theory : Theory := {
+  name := "Toy theory (scorer sanity check)", model := model,
+  met := [⟨.G3, g3_met⟩, ⟨.T4, t4_met⟩],
+  answers := [
+  { id := "G3", evidence := .proved, proofs := [``g3_met], note := "Should be met: proved, with a typed proof." },
+  { id := "T4", evidence := .proved, proofs := [``t4_met], note := "Should be met: proved, with a typed proof." },
+  { id := "L1", evidence := .proved, proofs := [``unrelated], note := "Should stay open: a theorem named, but no proof of L1's goal." },
+  { id := "G4", evidence := .proved, proofs := [``unrelated], note := "Should stay open: the number is outside the range." },
   { id := "Q5", evidence := .checked, proofs := [``unrelated], note := "Should stay open: checked, not proved." },
   { id := "M1", evidence := .borrowed, proofs := [``unrelated], note := "Should stay open: borrowed." },
   { id := "M2", evidence := .forcedFit, proofs := [``unrelated], note := "Should stay open: forced fit." },
   { id := "M3", evidence := .partly, proofs := [``unrelated], note := "Should stay open: partly." },
-  { id := "T1", evidence := .ruledOut, proofs := [``unrelated], note := "Should stay open: ruled out." },
-  { id := "K3", evidence := .proved, proofs := [``unrelated], note := "Should stay open: no number given." }
+  { id := "T1", evidence := .ruledOut, proofs := [``unrelated], note := "Should stay open: ruled out." }
 ] }
 
 end RealityCheckToy

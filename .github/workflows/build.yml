@@ -45,7 +45,7 @@ jobs:
           python3 scripts/report.py "$RUNNER_TEMP/results.json" --out "$RUNNER_TEMP/out" --summary "$GITHUB_STEP_SUMMARY"
           grep -q '"message": "0 of' "$RUNNER_TEMP/out/badge.json"
 
-      - name: Scorer sanity check (a toy theory meets exactly one target; every trap stays open)
+      - name: Scorer sanity check (a toy theory meets exactly G3 and T4; every trap stays open)
         run: |
           set +e
           REALITY_CHECK_JSON="$RUNNER_TEMP/toy.json" lake env lean --run examples/ToyTheory.lean | tee "$RUNNER_TEMP/toy.txt"
@@ -57,14 +57,24 @@ jobs:
           d = json.load(open(sys.argv[1]))
           met = [t["id"] for t in d["targets"] if t["met"]]
           print("met:", met)
-          assert met == ["G3"], f"expected only G3 met, got {met}"
-          traps = ["G4", "L1", "Q5", "M1", "M2", "M3", "T1", "K3"]
+          assert met == ["G3", "T4"], f"expected only G3 and T4 met, got {met}"
+          traps = ["G4", "L1", "Q5", "M1", "M2", "M3", "T1"]
           answered = {t["id"]: t for t in d["targets"] if t["answer"]}
-          assert sorted(answered) == sorted(traps + ["G3"]), sorted(answered)
-          print("ok: G3 met; traps open:", ", ".join(traps))
+          assert sorted(answered) == sorted(traps + ["G3", "T4"]), sorted(answered)
+          print("ok: G3 and T4 met; traps open:", ", ".join(traps))
           PY
           python3 scripts/report.py "$RUNNER_TEMP/toy.json" --out "$RUNNER_TEMP/toy-out"
-          grep -q '"message": "1 of' "$RUNNER_TEMP/toy-out/badge.json"
+          grep -q '"message": "2 of' "$RUNNER_TEMP/toy-out/badge.json"
+
+      - name: A proof offered for the wrong target doesn't compile
+        run: |
+          set +e
+          lake env lean examples/WrongProof.lean > "$RUNNER_TEMP/wrong.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/wrong.txt"
+          [ "$code" != 0 ] || { echo "expected examples/WrongProof.lean to fail to compile"; exit 1; }
+          grep -q "type mismatch" -i "$RUNNER_TEMP/wrong.txt"
 
       - name: The sample theories run, side by side (Theories/; listed in theory-pages/theories.tsv)
         run: |
