@@ -6,8 +6,9 @@
 
 Writes into DIR:
   REALITY-CHECK.md   every target with the theory's answer, grouped by area, with the picture and a tally
-  reality-check.svg  one square per target, coloured by how far the theory gets
-  badge.json         a shields.io endpoint badge, "Reality Check: N of M"
+  reality-check.svg  a progress bar split by fit label, then one square per target in its label's colour
+  fit-*.svg          small colour swatches the page's table uses
+  badge.json         a shields.io endpoint badge, "Reality Check: N of M derived"
   state.json         the score and any --state values (the workflow keeps commit ids here)
 """
 import argparse
@@ -17,9 +18,29 @@ import pathlib
 import sys
 import urllib.parse
 
+# Fit labels, from the theory's own (derived) to taken from elsewhere. Colours are the Okabe-Ito palette, chosen to
+# stay distinct with colour blindness: blues for what the theory derives itself, warm colours for what it takes
+# from outside, grey for nothing yet. The words are always shown too, so no colour carries meaning alone.
+FITS = [
+    {"key": "derived", "label": "Derived",
+     "means": "fully proved in Lean from the theory's own starting points; the only label that counts"},
+    {"key": "partlyDerived", "label": "Partly derived",
+     "means": "some steps are the theory's own (in Lean, or checked by a script); the rest is open"},
+    {"key": "adapted", "label": "Adapted",
+     "means": "made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match"},
+    {"key": "borrowed", "label": "Borrowed", "means": "taken from another theory as it stands"},
+    {"key": "ruledOut", "label": "Ruled out", "means": "the theory as it stands predicts something else"},
+    {"key": "notYet", "label": "Not yet", "means": "nothing yet"},
+]
 COLOURS = {
-    "proved": "#2e7d32", "checked": "#26a69a", "partly": "#f9a825", "borrowed": "#8e6cc0",
-    "forcedFit": "#e57357", "notYet": "#b0b0b0", "ruledOut": "#c62828", None: "#e0e0e0",
+    "derived": "#0072B2", "partlyDerived": "#56B4E9", "adapted": "#F0E442", "borrowed": "#E69F00",
+    "ruledOut": "#D55E00", "notYet": "#D4D4D4", None: "#F2F2F2",
+}
+TEXT_ON = {"derived": "#ffffff"}
+# For run JSON written before fit labels existed: each kind of evidence's label.
+EVIDENCE_FIT = {
+    "proved": "derived", "checked": "partlyDerived", "partly": "partlyDerived", "adapted": "adapted",
+    "forcedFit": "adapted", "borrowed": "borrowed", "notYet": "notYet", "ruledOut": "ruledOut",
 }
 TARGETS_URL = "https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md"
 
@@ -28,40 +49,102 @@ def evidence_of(t):
     return t["answer"]["evidence"] if t["answer"] else None
 
 
-def svg(data, labels):
+def fit_of(t):
+    """A target's fit label: derived only when met, so the derived count is the score."""
+    if "fit" in t:
+        return t["fit"]
+    ev = evidence_of(t)
+    if ev is None:
+        return None
+    if ev == "proved" and not t["met"]:
+        return "partlyDerived"
+    return EVIDENCE_FIT[ev]
+
+
+def fits_of(data):
+    return data.get("fits") or FITS
+
+
+def fit_counts(data):
+    count = {}
+    for t in data["targets"]:
+        count[fit_of(t)] = count.get(fit_of(t), 0) + 1
+    return count
+
+
+def bar(x, y, width, height, data):
+    """A progress bar split by fit label, in order from derived to not yet."""
+    total = len(data["targets"]) or 1
+    count = fit_counts(data)
+    p = [f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="4" fill="{COLOURS[None]}" stroke="#999"/>']
+    cx = x
+    for f in fits_of(data):
+        n = count.get(f["key"], 0)
+        if not n:
+            continue
+        w = width * n / total
+        p.append(f'<rect x="{cx:.1f}" y="{y}" width="{w:.1f}" height="{height}" fill="{COLOURS[f["key"]]}">'
+                 f'<title>{html.escape(f["label"])}: {n} of {total}</title></rect>')
+        if w >= 26:
+            p.append(f'<text x="{cx + w / 2:.1f}" y="{y + height / 2 + 5}" font-size="13" text-anchor="middle" '
+                     f'fill="{TEXT_ON.get(f["key"], "#111")}">{n}</text>')
+        cx += w
+    p.append(f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="4" fill="none" stroke="#666"/>')
+    return p
+
+
+def swatch(key):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">'
+            f'<rect x="0.5" y="0.5" width="13" height="13" rx="3" fill="{COLOURS[key]}" stroke="#666"/></svg>\n')
+
+
+def swatch_md(key):
+    return f"![]({'fit-' + (key or 'none')}.svg)"
+
+
+def svg(data, labels=None):
     targets, areas = data["targets"], data["areas"]
-    cell, gap, left, top = 46, 6, 250, 46
+    cell, gap, left = 46, 6, 250
+    bar_top, bar_h = 44, 26
+    top = bar_top + bar_h + 34
     rows = [(a, [t for t in targets if t["area"] == a["key"]]) for a in areas]
     rows = [r for r in rows if r[1]]
     widest = max(len(ts) for _, ts in rows)
     width = int(left + widest * (cell + gap) + 20)
-    height = top + len(rows) * (cell + gap) + 70
+    height = top + len(rows) * (cell + gap) + 96
     met = sum(t["met"] for t in targets)
+    fits = fits_of(data)
+    flabel = {f["key"]: f["label"] for f in fits}
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
          f'viewBox="0 0 {width} {height}" font-family="Helvetica, Arial, sans-serif">',
          f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
          f'<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">'
-         f'{html.escape(data["theory"])}: {met} of {len(targets)} targets met</text>']
+         f'{html.escape(data["theory"])}: {met} of {len(targets)} targets met (derived)</text>',
+         f'<text x="20" y="{bar_top + bar_h / 2 + 5}" font-size="14" fill="#222">Progress, by label</text>']
+    p += bar(left, bar_top, width - left - 20, bar_h, data)
     for r, (area, ts) in enumerate(rows):
         y = top + r * (cell + gap)
         p.append(f'<text x="20" y="{y + cell / 2 + 5}" font-size="14" fill="#222">{html.escape(area["title"])}</text>')
         for c, t in enumerate(ts):
             x = left + c * (cell + gap)
-            ev = evidence_of(t)
-            word = labels.get(ev, "no answer")
-            ring = ' stroke="#111" stroke-width="3"' if t["met"] else ""
+            fk = fit_of(t)
+            word = flabel.get(fk, "no answer")
+            ring = ' stroke="#111" stroke-width="3"' if t["met"] else ' stroke="#888" stroke-width="1"'
             p.append(f'<g><title>{t["id"]} ({html.escape(word)}): {html.escape(t["observed"])}</title>'
-                     f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="6" fill="{COLOURS[ev]}"{ring}/>'
+                     f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="6" fill="{COLOURS[fk]}"{ring}/>'
                      f'<text x="{x + cell / 2}" y="{y + cell / 2 + 5}" font-size="13" text-anchor="middle" '
-                     f'fill="#111">{t["id"]}</text></g>')
+                     f'fill="{TEXT_ON.get(fk, "#111")}">{t["id"]}</text></g>')
     y = top + len(rows) * (cell + gap) + 24
     x = 20
-    for e in data["evidence"]:
-        p.append(f'<rect x="{x}" y="{y - 12}" width="14" height="14" rx="3" fill="{COLOURS[e["key"]]}"/>'
-                 f'<text x="{x + 20}" y="{y}" font-size="13" fill="#222">{html.escape(e["label"])}</text>')
-        x += 30 + 7.2 * len(e["label"])
-    p.append(f'<text x="20" y="{y + 28}" font-size="12" fill="#555">Only a target proved in Lean counts as met. '
-             f'Targets: github.com/BrennanRPope/reality-check</text>')
+    count = fit_counts(data)
+    for f in fits:
+        text = f'{f["label"]} ({count.get(f["key"], 0)})'
+        p.append(f'<rect x="{x}" y="{y - 12}" width="14" height="14" rx="3" fill="{COLOURS[f["key"]]}" stroke="#888"/>'
+                 f'<text x="{x + 20}" y="{y}" font-size="13" fill="#222">{html.escape(text)}</text>')
+        x += 34 + 7.2 * len(text)
+    p.append(f'<text x="20" y="{y + 28}" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean '
+             f'from the theory\'s own starting points. Blues are the theory\'s own; warm colours come from outside.</text>')
+    p.append(f'<text x="20" y="{y + 48}" font-size="12" fill="#555">Targets: github.com/BrennanRPope/reality-check</text>')
     p.append("</svg>")
     return "\n".join(p) + "\n"
 
@@ -73,54 +156,79 @@ def cell_text(s):
 def page(data, labels):
     targets = data["targets"]
     met = sum(t["met"] for t in targets)
-    tally = {}
-    for t in targets:
-        tally[evidence_of(t)] = tally.get(evidence_of(t), 0) + 1
+    fits = fits_of(data)
+    flabel = {f["key"]: f["label"] for f in fits}
+    count = fit_counts(data)
     lines = [
         f"# Reality Check: {data['theory']}",
         "",
-        f"**{met} of {len(targets)} targets met.** A target counts only when the theory proves it in Lean "
-        f"(and any number it predicts lands in the measured range). The targets and their sources are in "
-        f"[TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow on every run.",
+        f"**{met} of {len(targets)} targets met (derived).** A target counts only when the theory proves it in Lean "
+        f"from its own starting points (and any number it predicts lands in the measured range). The targets and "
+        f"their sources are in [TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow on "
+        f"every run.",
         "",
     ]
     if data.get("about"):
         lines += [data["about"], ""]
     lines += [
-        "![One square per target, coloured by how far the theory gets](reality-check.svg)",
+        "![A progress bar split by label, then one square per target in its label's colour](reality-check.svg)",
         "",
-        "| How far | Targets |",
-        "|---|---|",
+        "**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. "
+        "The score counts only Derived; the rest show how far along each journey is. An idea that came from "
+        "another theory counts as Derived once it is proved in Lean from this theory's own starting points, "
+        "and keeps a credit note saying where it came from; it stays Borrowed while it is put in by hand or "
+        "rests on outside results.",
+        "",
+        "| | Label | Targets | Means | Answers |",
+        "|---|---|---|---|---|",
     ]
-    for e in data["evidence"]:
-        if tally.get(e["key"]):
-            lines.append(f"| {e['label']} | {tally[e['key']]} |")
-    if tally.get(None):
-        lines.append(f"| no answer | {tally[None]} |")
+    for f in fits:
+        n = count.get(f["key"], 0)
+        per = [(sum(1 for t in targets if fit_of(t) == f["key"] and evidence_of(t) == e["key"]), e["label"])
+               for e in data["evidence"]]
+        detail = ", ".join(f"{k} {lab}" for k, lab in per if k)
+        lines.append(f"| {swatch_md(f['key'])} | **{f['label']}** | {n} | {f['means']} | {detail} |")
+    if count.get(None):
+        lines.append(f"| {swatch_md(None)} | no answer | {count[None]} | | |")
     for area in data["areas"]:
         ts = [t for t in targets if t["area"] == area["key"]]
         if not ts:
             continue
-        lines += ["", f"## {area['title']}", "", "| Id | What reality shows | How far | Where it stands |", "|---|---|---|---|"]
+        lines += ["", f"## {area['title']}", "", "| Id | What reality shows | Label | Where it stands |", "|---|---|---|---|"]
         for t in ts:
             a = t["answer"]
             note = a["note"] if a else ""
+            if a and a.get("origin"):
+                note = (note + " " if note else "") + f"Originally from {a['origin'].rstrip('.')}."
             if a and a["proofs"]:
                 note = (note + " " if note else "") + "Lean: " + ", ".join(f"`{n}`" for n in a["proofs"]) + "."
             if a and a["value"] is not None and t["goal"]["kind"] == "interval":
                 g = t["goal"]
                 note += f" Predicts {a['value']} {g['unit']} (measured range {g['lo']} to {g['hi']})."
-            mark = "**met**" if t["met"] else labels.get(evidence_of(t), "no answer")
-            lines.append(f"| {t['id']} | {cell_text(t['observed'])} | {mark} | {cell_text(note.strip())} |")
+            fk = fit_of(t)
+            word = flabel.get(fk, "no answer")
+            if t["met"]:
+                word = f"**{word}** (met)"
+            elif a:
+                ev_word = labels.get(evidence_of(t), evidence_of(t))
+                if ev_word.lower() != word.lower():
+                    word = f"{word} ({ev_word})"
+            lines.append(f"| {t['id']} | {cell_text(t['observed'])} | {swatch_md(fk)} {word} | {cell_text(note.strip())} |")
     return "\n".join(lines) + "\n"
+
+
+def write_swatches(out):
+    for key in COLOURS:
+        (out / f"fit-{key or 'none'}.svg").write_text(swatch(key), encoding="utf-8")
 
 
 def badge(data):
     targets = data["targets"]
     met = sum(t["met"] for t in targets)
     frac = met / len(targets) if targets else 0
-    colour = "brightgreen" if frac == 1 else "yellowgreen" if frac >= 0.5 else "yellow" if frac > 0 else "lightgrey"
-    return {"schemaVersion": 1, "label": "Reality Check", "message": f"{met} of {len(targets)}", "color": colour}
+    colour = "brightgreen" if frac == 1 else COLOURS["derived"].lstrip("#") if frac > 0 else "lightgrey"
+    return {"schemaVersion": 1, "label": "Reality Check", "message": f"{met} of {len(targets)} derived",
+            "color": colour}
 
 
 def main():
@@ -140,6 +248,7 @@ def main():
     total = len(data["targets"])
     (out / "REALITY-CHECK.md").write_text(page(data, labels), encoding="utf-8")
     (out / "reality-check.svg").write_text(svg(data, labels), encoding="utf-8")
+    write_swatches(out)
     (out / "badge.json").write_text(json.dumps(badge(data)) + "\n", encoding="utf-8")
     state = {"theory": data["theory"], "met": met, "total": total}
     for kv in args.state:
@@ -147,7 +256,9 @@ def main():
         state[k] = v
     (out / "state.json").write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
     if args.summary:
-        lines = [f"## Reality Check: {data['theory']}", "", f"**{met} of {total} targets met.**", ""]
+        count = fit_counts(data)
+        split = ", ".join(f"{f['label']} {count.get(f['key'], 0)}" for f in fits_of(data))
+        lines = [f"## Reality Check: {data['theory']}", "", f"**{met} of {total} targets met (derived).** {split}.", ""]
         if args.repo:
             raw = f"https://raw.githubusercontent.com/{args.repo}/{args.branch}/badge.json"
             img = "https://img.shields.io/endpoint?url=" + urllib.parse.quote(raw, safe="")
@@ -156,7 +267,7 @@ def main():
                       f"[![Reality Check]({img})]({pagelink})", "```", ""]
         with open(args.summary, "a", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
-    print(f"{met} of {total} targets met")
+    print(f"{met} of {total} targets met (derived)")
 
 
 if __name__ == "__main__":

@@ -26,9 +26,24 @@ A target is **met** only when a theory:
 2. gives a proof of that target's goal for its own model, in its `met` list. Lean checks the proof's type when the
    sheet compiles, so a theorem about anything else is rejected ([examples/WrongProof.lean](examples/WrongProof.lean)).
 
-Anything less is reported honestly but doesn't count: **checked** (a script, not Lean), **partly**,
-**borrowed** (a piece taken from another theory), **forced fit** (a parameter chosen to match), **not yet**,
-or **ruled out** (the theory as it stands predicts something else).
+Anything less is reported honestly but doesn't count. Every answer carries one coloured **label** for how much of it
+is the theory's own, and the score page shows a progress bar split by these labels next to the score:
+
+| Label | Colour | Means | Evidence it covers |
+|---|---|---|---|
+| **Derived** | blue | fully proved in Lean from the theory's own starting points; the only label that counts | `.proved`, with a typed proof in `met` |
+| **Partly derived** | sky blue | some steps are the theory's own (in Lean, or checked by a script); the rest is open | `.checked`, `.partly` (and `.proved` without its typed proof) |
+| **Adapted** | yellow | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | `.adapted`, `.forcedFit` |
+| **Borrowed** | orange | taken from another theory as it stands | `.borrowed` |
+| **Ruled out** | vermillion | the theory as it stands predicts something else | `.ruledOut` |
+| **Not yet** | grey | nothing yet | `.notYet` |
+
+The colours are the Okabe–Ito palette, chosen to stay distinct with colour blindness, and the words are always shown
+beside them. Blues are the theory's own work; warm colours come from outside. An idea that came from another theory
+counts as Derived once it is proved in Lean from the theory's own starting points; credit where it came from with
+`origin := "Einstein, 1915"`, shown as "Originally from …" on the score page. It stays Borrowed while it is put in by
+hand or rests on outside results. Sheets written before the labels existed work unchanged: each evidence word maps
+to its label as in the table.
 
 ## Raw and fitted numbers
 
@@ -71,16 +86,17 @@ def theory : Theory := {
   met := [⟨.L1, MyTheory.l1⟩],   -- MyTheory.l1 : Statement .L1 model
   answers := [
     { id := "L1", evidence := .proved, proofs := [``MyTheory.l1], note := "velocity addition caps at c" },
-    { id := "G4", evidence := .checked, value := some 4298, note := "perihelion script, my repo" } ] }
+    { id := "G4", evidence := .checked, value := some 4298, note := "perihelion script, my repo" },
+    { id := "G3", evidence := .borrowed, origin := "Einstein, 1915", note := "uses GR's deflection formula" } ] }
 ```
 
 `proofs` cites your theorems for readers (double backticks, so the sheet stops building if one is renamed); what
 counts is the proof in `met`. [examples/ToyTheory.lean](examples/ToyTheory.lean) is a complete small sheet. Each run's summary
-(the Actions tab) shows your score and a badge line to paste into your README, like
+(the Actions tab) shows your score, the count under each label and a badge line to paste into your README, like
 `[![Reality Check](https://img.shields.io/endpoint?url=...)](...)`.
 
 What it does: on every push to main, and once a day, it fetches the latest targets, builds your theory, runs your
-sheet and publishes a score page, a picture and the badge to a `reality-check-results` branch in your repo. The
+sheet and publishes a score page (with the progress bar by label), a picture and the badge to a `reality-check-results` branch in your repo. The
 daily run skips the work if neither your theory nor the target list changed. It **reports without blocking**: the
 check passes while targets are open, and fails only if your sheet doesn't build. Add `strict: true` under `with:`
 to make it fail until every target is met.

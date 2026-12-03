@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from compare import chart, table, tally  # noqa: E402
-from report import page, svg  # noqa: E402
+from report import page, svg, write_swatches  # noqa: E402
 
 RC_LIVE = "https://github.com/BrennanRPope/root-composition/blob/reality-check-results/REALITY-CHECK.md"
 
@@ -40,6 +40,7 @@ def main():
                                           f"[the answer sheet](../../Theories/{it['file']}.lean).")
         (d / "README.md").write_text(text, encoding="utf-8")
         (d / "reality-check.svg").write_text(svg(data, labels), encoding="utf-8")
+        write_swatches(d)
         groups[it["era"]].append((it, data))
     allruns = [data for g in ("past", "leading") for _, data in groups[g]]
     rows, shown, labels = tally(allruns)
@@ -48,15 +49,17 @@ def main():
         "# Theories run against Reality Check",
         "",
         "How far each theory gets on the targets in [TARGETS.md](../TARGETS.md), under one rule for all: a target "
-        "counts as met only when the theory proves it in Lean. Every answer is also marked by how far the theory "
-        "gets without Lean: checked against experiment, partly shown, borrowed from another theory, a forced fit "
-        "(an input chosen to match), not yet, or ruled out (it predicts something else).",
+        "counts as met only when the theory proves it in Lean from its own starting points (Derived). Every answer "
+        "also carries a coloured label for how much of it is the theory's own: Partly derived (some steps its own, "
+        "in Lean or worked out by hand or script), Adapted (an outside idea reworked to fit, or a piece chosen to "
+        "match), Borrowed (taken from another theory as it stands), Not yet, or Ruled out (it predicts something "
+        "else).",
         "",
         "These answer sheets are a first pass with sources named in each, written Dec 3, 2026. Corrections from "
         "people who know these theories are welcome. Nothing about the physical world is proved in Lean yet, so "
         "every theory meets 0 for now; the bars show how much each gets right without that.",
         "",
-        "![How far each theory gets](compare.svg)",
+        "![Progress by label for each theory](compare.svg)",
         "",
     ]
     for g, title in (("past", "Theories from the past"), ("leading", "Leading theories today")):

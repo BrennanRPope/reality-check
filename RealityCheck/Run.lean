@@ -31,6 +31,11 @@ def shownValue (th : Theory) (tg : Target) (a? : Option Answer) : Option Int :=
 /-- The theory's `met` list holds a typed proof of this target's goal. -/
 def hasProof (th : Theory) (tg : Target) : Bool := th.met.any (fun p => p.id.name == tg.id)
 
+/-- The coloured fit label an answer is shown with: `derived` only when the target is met, so the derived count is
+always the score. -/
+def fitOf (met : Bool) (a : Answer) : Fit :=
+  if a.evidence == Evidence.proved && !met then .partlyDerived else a.evidence.fit
+
 /-- Whether a theory meets one target, and a line saying where it stands. -/
 def verdict (th : Theory) (tg : Target) (a? : Option Answer) : Bool × String :=
   match a? with
@@ -44,7 +49,8 @@ def verdict (th : Theory) (tg : Target) (a? : Option Answer) : Bool × String :=
       if proved && !pf then "marked proved, but no proof of the goal is given"
       else if pf && !proved then "a proof of the goal is given, but the answer isn't marked proved"
       else ""
-    let parts := [a.evidence.label ++ names, flag, numberText tg.goal (shownValue th tg a?), a.note].filter
+    let credit := if a.origin.isEmpty then "" else "originally from " ++ a.origin
+    let parts := [(fitOf (proved && pf) a).label ++ " (" ++ a.evidence.label ++ ")" ++ names, flag, numberText tg.goal (shownValue th tg a?), a.note, credit].filter
       (fun s => !s.isEmpty)
     (proved && pf, "; ".intercalate parts)
 
@@ -56,6 +62,15 @@ def Evidence.key : Evidence → String
   | .partly => "partly"
   | .borrowed => "borrowed"
   | .forcedFit => "forcedFit"
+  | .notYet => "notYet"
+  | .ruledOut => "ruledOut"
+  | .adapted => "adapted"
+
+def Fit.key : Fit → String
+  | .derived => "derived"
+  | .partlyDerived => "partlyDerived"
+  | .adapted => "adapted"
+  | .borrowed => "borrowed"
   | .notYet => "notYet"
   | .ruledOut => "ruledOut"
 
@@ -100,7 +115,8 @@ def answerJson (v? : Option Int) : Option Answer → String
       | none => "null"
       | some x => toString x
     jobj [("evidence", jstr a.evidence.key), ("value", v),
-          ("proofs", jlist (a.proofs.map (fun n => jstr n.toString))), ("note", jstr a.note)]
+          ("proofs", jlist (a.proofs.map (fun n => jstr n.toString))), ("note", jstr a.note),
+          ("origin", jstr a.origin)]
 
 def targetJson (th : Theory) (tg : Target) : String :=
   let a? := th.answers.find? (fun a => a.id == tg.id)
@@ -108,13 +124,17 @@ def targetJson (th : Theory) (tg : Target) : String :=
   jobj [("id", jstr tg.id), ("area", jstr tg.area.key), ("observed", jstr tg.observed),
         ("measured", jstr tg.measured), ("via", jstr tg.via), ("test", jstr tg.test), ("goal", goalJson tg.goal),
         ("met", if r.1 then "true" else "false"), ("verdict", jstr r.2),
+        ("fit", match a? with | none => "null" | some a => jstr (fitOf r.1 a).key),
         ("answer", answerJson (shownValue th tg a?) a?)]
 
 def toJson (th : Theory) : String :=
   jobj [("theory", jstr th.name),
         ("about", jstr th.about),
         ("areas", jlist (Area.all.map (fun a => jobj [("key", jstr a.key), ("title", jstr a.title)]))),
-        ("evidence", jlist (Evidence.all.map (fun e => jobj [("key", jstr e.key), ("label", jstr e.label)]))),
+        ("evidence", jlist (Evidence.all.map (fun e => jobj [("key", jstr e.key), ("label", jstr e.label),
+          ("fit", jstr e.fit.key)]))),
+        ("fits", jlist (Fit.all.map (fun f => jobj [("key", jstr f.key), ("label", jstr f.label),
+          ("means", jstr f.means)]))),
         ("targets", jlist (targets.map (targetJson th)))] ++ "\n"
 
 def run (th : Theory) : IO UInt32 := do
@@ -135,13 +155,19 @@ def run (th : Theory) : IO UInt32 := do
     if !(targets.any (fun x => x.id == a.id)) then
       IO.println s!"  note: an answer names {a.id}, which is not a target"
   IO.println ""
-  IO.println "Answers by evidence:"
-  for e in Evidence.all do
-    let n := (th.answers.filter (fun a => a.evidence == e)).length
-    IO.println s!"  {e.label}: {n}"
-  IO.println s!"  no answer: {targets.length - th.answers.length}"
+  IO.println "Answers by fit (only Derived counts):"
+  for f in Fit.all do
+    let here := targets.filterMap (fun tg => (th.answers.find? (fun a => a.id == tg.id)).bind (fun a =>
+      if fitOf (verdict th tg (some a)).1 a == f then some a else none))
+    let detail := Evidence.all.filterMap (fun e =>
+      let n := (here.filter (fun a => a.evidence == e)).length
+      if n == 0 then none else some s!"{n} {e.label}")
+    let extra := if detail.isEmpty then "" else " (" ++ ", ".intercalate detail ++ ")"
+    IO.println s!"  {f.label}: {here.length}{extra}"
+  let answered := targets.filter (fun tg => th.answers.any (fun a => a.id == tg.id))
+  IO.println s!"  no answer: {targets.length - answered.length}"
   IO.println ""
-  IO.println s!"{met} of {targets.length} targets met."
+  IO.println s!"{met} of {targets.length} targets met (derived)."
   if met == targets.length then
     IO.println "Every target is met."
     return 0

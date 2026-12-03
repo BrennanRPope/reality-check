@@ -71,7 +71,8 @@ structure Target where
 def t (id : String) (area : Area) (observed measured via test : String) (goal : Goal := .words) : Target :=
   { id := id, area := area, observed := observed, measured := measured, via := via, test := test, goal := goal }
 
-/-- How far a theory gets on one target, in its own judgement. Only `proved` can meet a target. -/
+/-- How far a theory gets on one target, in its own judgement. Only `proved` can meet a target. Each kind of
+evidence also has a coloured **fit** label (`Fit`, below) that says how much of the answer is the theory's own. -/
 inductive Evidence where
   /-- Derived from the theory's own starting points and proved in Lean. -/
   | proved
@@ -87,10 +88,13 @@ inductive Evidence where
   | notYet
   /-- The theory, as it stands, predicts something else. -/
   | ruledOut
+  /-- An idea from another theory, reworked into this theory's own terms, but not yet derived from its starting
+  points. -/
+  | adapted
   deriving BEq, Repr, Inhabited
 
 def Evidence.all : List Evidence :=
-  [.proved, .checked, .partly, .borrowed, .forcedFit, .notYet, .ruledOut]
+  [.proved, .checked, .partly, .adapted, .forcedFit, .borrowed, .notYet, .ruledOut]
 
 def Evidence.label : Evidence → String
   | .proved => "proved in Lean"
@@ -100,17 +104,70 @@ def Evidence.label : Evidence → String
   | .forcedFit => "forced fit"
   | .notYet => "not yet"
   | .ruledOut => "ruled out as it stands"
+  | .adapted => "adapted"
+
+/-- The coloured label each answer gets on the score page: how much of it is the theory's own, from borrowed to
+derived. Only `derived` counts towards the score, and an answer is shown as derived only when the target is met
+(proved, with a typed proof of its goal); a `proved` answer without that proof is shown as partly derived. -/
+inductive Fit where
+  /-- Fully proved in Lean from the theory's own starting points: the target is met. The only one that counts. -/
+  | derived
+  /-- Some steps are the theory's own (proved in Lean, or derived but only checked by a script); the rest is open. -/
+  | partlyDerived
+  /-- Made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match. Not derived. -/
+  | adapted
+  /-- Taken from another theory as it stands. -/
+  | borrowed
+  /-- Nothing yet. -/
+  | notYet
+  /-- The theory, as it stands, predicts something else. -/
+  | ruledOut
+  deriving BEq, Repr, Inhabited
+
+def Fit.all : List Fit := [.derived, .partlyDerived, .adapted, .borrowed, .ruledOut, .notYet]
+
+def Fit.label : Fit → String
+  | .derived => "Derived"
+  | .partlyDerived => "Partly derived"
+  | .adapted => "Adapted"
+  | .borrowed => "Borrowed"
+  | .notYet => "Not yet"
+  | .ruledOut => "Ruled out"
+
+def Fit.means : Fit → String
+  | .derived => "fully proved in Lean from the theory's own starting points; the only label that counts"
+  | .partlyDerived => "some steps are the theory's own (in Lean, or checked by a script); the rest is open"
+  | .adapted => "made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match"
+  | .borrowed => "taken from another theory as it stands"
+  | .notYet => "nothing yet"
+  | .ruledOut => "the theory as it stands predicts something else"
+
+/-- The fit label of each kind of evidence (before checking that a `proved` answer really meets its target). -/
+def Evidence.fit : Evidence → Fit
+  | .proved => .derived
+  | .checked => .partlyDerived
+  | .partly => .partlyDerived
+  | .adapted => .adapted
+  | .forcedFit => .adapted
+  | .borrowed => .borrowed
+  | .notYet => .notYet
+  | .ruledOut => .ruledOut
 
 /-- A theory's answer for one target. `proofs` cites the theory's own theorems behind the answer, written with
 double backticks (``Foo.bar``) so the file stops compiling if one doesn't exist; they are for readers and don't
 count towards meeting a target (the typed proof in `Theory.met` does). `value` is a number shown on the score
-page; the number that counts is the model's `predict`. -/
+page; the number that counts is the model's `predict`. `origin` credits where the idea came from, shown as
+"Originally from …" on the score page. -/
 structure Answer where
   id : String
   evidence : Evidence
   value : Option Int := none
   proofs : List Lean.Name := []
   note : String := ""
+  /-- Credit, like a citation: where the idea behind this answer first came from (`"Einstein, 1915"`). An idea from
+  elsewhere can still be `proved` (Derived) once it is proved in Lean from this theory's own starting points; it
+  stays `borrowed` while it is put in by hand or rests on outside results. -/
+  origin : String := ""
   deriving Inhabited
 
 /-- A theory plugged into the check: its answers, the pieces it hands over, and a typed proof for each target it
