@@ -19,7 +19,8 @@ namespace Theories
 
 open RealityCheck
 
-def newton : Theory := { name := "Newton's mechanics and gravity (1687)",
+def newton : Theory := {
+  name := "Newton's mechanics and gravity (1687)",
   about := "Newton's three laws of motion and universal gravitation, in absolute space and time, as in the Principia (1687). It gets falling, orbits and the conservation laws right, and predicts something else for light bending, Mercury, clocks, top speed and anything quantum. Sources: Newton, Principia (1687); Soldner (1801) on light bending; Le Verrier (1859) on Mercury; Will, Living Reviews in Relativity (2014).",
   answers := [
   { id := "M1", evidence := .notYet,

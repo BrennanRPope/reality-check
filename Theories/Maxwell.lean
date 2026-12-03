@@ -16,7 +16,8 @@ namespace Theories
 
 open RealityCheck
 
-def maxwell : Theory := { name := "Maxwell's electromagnetism (1865)",
+def maxwell : Theory := {
+  name := "Maxwell's electromagnetism (1865)",
   about := "Maxwell's equations with the Lorentz force: classical electricity, magnetism and light, without quanta. It explains the 1/r² force, light as an electromagnetic wave and the conservation of charge, and fails on the light from hot bodies. Sources: Maxwell, A Dynamical Theory of the Electromagnetic Field (1865); Jackson, Classical Electrodynamics; Rayleigh and Jeans on blackbody light.",
   answers := [
   { id := "M1", evidence := .notYet,

@@ -26,7 +26,8 @@ namespace Theories
 
 open RealityCheck
 
-def standardModelGR : Theory := { name := "Standard Model + general relativity",
+def standardModelGR : Theory := {
+  name := "Standard Model + general relativity",
   about := "The Standard Model of particle physics with general relativity and Friedmann cosmology with a cosmological constant: today's mainstream physics. Derived and computed, often to many digits, on most targets, but nothing is proved in Lean. Inputs it does not explain (masses, α, three generations, the cosmological constant) are forced fits. Sources: the Particle Data Group's Review of Particle Physics; Weinberg, The Quantum Theory of Fields; Will, Living Reviews in Relativity (2014); Planck 2018.",
   answers := [
   { id := "M1", evidence := .checked,

@@ -15,7 +15,8 @@ namespace Theories
 
 open RealityCheck
 
-def specialRelativity : Theory := { name := "Special relativity with Maxwell's electromagnetism (1905)",
+def specialRelativity : Theory := {
+  name := "Special relativity with Maxwell's electromagnetism (1905)",
   about := "Einstein's special relativity with Maxwell's electromagnetism, as in On the Electrodynamics of Moving Bodies (1905): one top speed, no preferred frame, slowed clocks and shortened rulers. It has no gravity and no quanta. Sources: Einstein (1905); Thomas (1926); Bailey et al. (1977) on muon time dilation; Jackson, Classical Electrodynamics.",
   answers := [
   { id := "M1", evidence := .notYet,

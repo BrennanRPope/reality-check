@@ -16,7 +16,8 @@ namespace Theories
 
 open RealityCheck
 
-def bohrModel : Theory := { name := "Bohr's atom (1913)",
+def bohrModel : Theory := {
+  name := "Bohr's atom (1913)",
   about := "Bohr's model of the atom: electrons on circular orbits with angular momentum in whole steps of ħ, jumping between them by emitting light. It explains hydrogen's discrete levels and spectrum, borrows the rest from classical physics, and fails beyond hydrogen-like atoms. Sources: Bohr, On the Constitution of Atoms and Molecules (1913); Pais, Niels Bohr's Times (1991).",
   answers := [
   { id := "M1", evidence := .notYet,

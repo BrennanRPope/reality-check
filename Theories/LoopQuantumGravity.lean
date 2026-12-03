@@ -21,7 +21,8 @@ namespace Theories
 
 open RealityCheck
 
-def loopQuantumGravity : Theory := { name := "Loop quantum gravity",
+def loopQuantumGravity : Theory := {
+  name := "Loop quantum gravity",
   about := "Loop quantum gravity: general relativity quantized without a background, giving discrete areas and volumes, with matter taken from the Standard Model. Recovering smooth general relativity at large scales is not fully shown. Sources: Rovelli and Vidotto, Covariant Loop Quantum Gravity (2014); Ashtekar and Lewandowski (2004).",
   answers := [
   { id := "M1", evidence := .borrowed,

@@ -22,7 +22,8 @@ namespace Theories
 
 open RealityCheck
 
-def stringTheory : Theory := { name := "String theory",
+def stringTheory : Theory := {
+  name := "String theory",
   about := "Superstring theory and its low-energy limits. It gives general relativity and gauge forces at low energy and is a quantum theory throughout; which particles and numbers come out depends on how six extra dimensions are folded, and no folding is known that gives exactly the Standard Model. Sources: Polchinski, String Theory (1998); Ibáñez and Uranga, String Theory and Particle Physics (2012).",
   answers := [
   { id := "M1", evidence := .partly,
