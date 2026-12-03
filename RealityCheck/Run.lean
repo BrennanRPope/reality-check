@@ -98,6 +98,7 @@ def targetJson (th : Theory) (tg : Target) : String :=
 
 def toJson (th : Theory) : String :=
   jobj [("theory", jstr th.name),
+        ("about", jstr th.about),
         ("areas", jlist (Area.all.map (fun a => jobj [("key", jstr a.key), ("title", jstr a.title)]))),
         ("evidence", jlist (Evidence.all.map (fun e => jobj [("key", jstr e.key), ("label", jstr e.label)]))),
         ("targets", jlist (targets.map (targetJson th)))] ++ "\n"

@@ -4,7 +4,7 @@
     python3 scripts/compare.py a.json b.json ... --out DIR [--summary FILE]
 
 Writes DIR/compare.md (a table: targets met, then how many answers at each level) and DIR/compare.svg (one bar
-per theory, split by how far it gets on each target).
+per theory, split by how far it gets on each target). scripts/theory_pages.py uses the same pieces.
 """
 import argparse
 import html
@@ -16,16 +16,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from report import COLOURS, evidence_of  # noqa: E402
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("results", nargs="+")
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--summary", default="")
-    args = ap.parse_args()
-    runs = [json.loads(pathlib.Path(p).read_text(encoding="utf-8")) for p in args.results]
-    evs = runs[0]["evidence"]
-    keys = [e["key"] for e in evs] + [None]
-    labels = {e["key"]: e["label"] for e in evs}
+def tally(runs):
+    """Rows of (name, met, total, counts by evidence key), the keys any row uses, and their labels."""
+    keys = [e["key"] for e in runs[0]["evidence"]] + [None]
+    labels = {e["key"]: e["label"] for e in runs[0]["evidence"]}
     labels[None] = "no answer"
     rows = []
     for d in runs:
@@ -34,13 +28,20 @@ def main():
             count[evidence_of(t)] += 1
         rows.append((d["theory"], sum(t["met"] for t in d["targets"]), len(d["targets"]), count))
     shown = [k for k in keys if any(r[3][k] for r in rows)]
+    return rows, shown, labels
+
+
+def table(rows, shown, labels, links=None):
     md = ["| Theory | Met | " + " | ".join(labels[k] for k in shown) + " |", "|---|---|" + "---|" * len(shown)]
-    for name, met, total, count in rows:
-        md.append(f"| {name} | **{met} of {total}** | " + " | ".join(str(count[k]) for k in shown) + " |")
-    out = pathlib.Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "compare.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    left, barw, rowh, top = 300, 600, 40, 50
+    for i, (name, met, total, count) in enumerate(rows):
+        cell = f"[{name}]({links[i]})" if links else name
+        md.append(f"| {cell} | **{met} of {total}** | " + " | ".join(str(count[k]) for k in shown) + " |")
+    return "\n".join(md) + "\n"
+
+
+def chart(rows, shown, labels):
+    left = int(40 + 7.6 * max(len(f'{r[0]} ({r[1]} met)') for r in rows))
+    barw, rowh, top = 560, 40, 50
     h = top + rowh * len(rows) + 60
     w = left + barw + 30
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
@@ -64,11 +65,26 @@ def main():
                  f'<text x="{x + 20}" y="{y}" font-size="13" fill="#222">{html.escape(labels[k])}</text>')
         x += 30 + 7.2 * len(labels[k])
     s.append(f'<text x="20" y="{y + 28}" font-size="12" fill="#555">Only a target proved in Lean counts as met.</text></svg>')
-    (out / "compare.svg").write_text("\n".join(s) + "\n", encoding="utf-8")
+    return "\n".join(s) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("results", nargs="+")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--summary", default="")
+    args = ap.parse_args()
+    runs = [json.loads(pathlib.Path(p).read_text(encoding="utf-8")) for p in args.results]
+    rows, shown, labels = tally(runs)
+    md = table(rows, shown, labels)
+    out = pathlib.Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "compare.md").write_text(md, encoding="utf-8")
+    (out / "compare.svg").write_text(chart(rows, shown, labels), encoding="utf-8")
     if args.summary:
         with open(args.summary, "a", encoding="utf-8") as f:
-            f.write("## Theories side by side\n\n" + "\n".join(md) + "\n")
-    print("\n".join(md))
+            f.write("## Theories side by side\n\n" + md)
+    print(md, end="")
 
 
 if __name__ == "__main__":

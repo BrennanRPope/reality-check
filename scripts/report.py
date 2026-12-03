@@ -83,6 +83,10 @@ def page(data, labels):
         f"(and any number it predicts lands in the measured range). The targets and their sources are in "
         f"[TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow on every run.",
         "",
+    ]
+    if data.get("about"):
+        lines += [data["about"], ""]
+    lines += [
         "![One square per target, coloured by how far the theory gets](reality-check.svg)",
         "",
         "| How far | Targets |",

@@ -1,0 +1,58 @@
+# Writes a score page for each sample theory in Theories/ (theory-pages/<slug>/) and an index comparing them
+# (theory-pages/README.md), and commits them when they change. Runs on every change to the theories, the targets
+# or the scripts, and by hand.
+name: Theory pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Theories/**"
+      - "Theories.lean"
+      - "RealityCheck/**"
+      - "scripts/**"
+      - "theory-pages/theories.tsv"
+      - ".github/workflows/theory-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: theory-pages
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Lean (version from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build
+        run: lake build
+
+      - name: Run every sample theory
+        run: |
+          mkdir -p "$RUNNER_TEMP/runs"
+          tail -n +2 theory-pages/theories.tsv | cut -f1 | while read -r th; do
+            printf 'import RealityCheck\nimport Theories\ndef main : IO UInt32 := RealityCheck.run Theories.%s\n' "$th" > "$RUNNER_TEMP/$th.lean"
+            REALITY_CHECK_JSON="$RUNNER_TEMP/runs/$th.json" lake env lean --run "$RUNNER_TEMP/$th.lean" > /dev/null || true
+            [ -s "$RUNNER_TEMP/runs/$th.json" ] || { echo "::error::$th did not run"; exit 1; }
+          done
+
+      - name: Write the pages
+        run: python3 scripts/theory_pages.py --json-dir "$RUNNER_TEMP/runs" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit them if they changed
+        run: |
+          git add theory-pages
+          if git diff --cached --quiet; then echo "Pages unchanged."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Theory pages: regenerate from the answer sheets"
+          git push -q origin "HEAD:$GITHUB_REF_NAME"

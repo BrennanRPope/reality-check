@@ -108,6 +108,8 @@ structure Answer where
 structure Theory where
   name : String
   answers : List Answer
+  /-- A paragraph shown at the top of the theory's score page: what it is and its sources. -/
+  about : String := ""
   deriving Inhabited
 
 end RealityCheck
