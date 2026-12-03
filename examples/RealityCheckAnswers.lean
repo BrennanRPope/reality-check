@@ -10,9 +10,9 @@ Every target starts at `.notYet`. Change an answer as the theory gets further:
 
     { id := "L1", evidence := .proved, proofs := [``MyTheory.top_speed], note := "velocity addition caps at c" }
 
-Evidence: .proved (in Lean), .checked (by a script), .partly, .adapted, .forcedFit, .borrowed, .notYet, .ruledOut.
+Evidence: .proved (in Lean), .checked (by a script), .partly, .adapted, .forcedFit, .unproven, .notYet, .ruledOut.
 Each shows as a coloured label: Derived (.proved and met), Partly derived (.checked, .partly), Adapted
-(.adapted, .forcedFit), Borrowed, Not yet, Ruled out. Add `origin := "..."` to credit where an idea came from.
+(.adapted, .forcedFit), Unproven (.unproven, or the older .borrowed), Not yet, Ruled out. Add `origin := "..."` to credit where an idea came from.
 A target counts as met only when it is .proved with at least one theorem named in `proofs`, and any
 number given with `value := some n` lands inside the measured range.
 -/

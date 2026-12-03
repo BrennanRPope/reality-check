@@ -91,22 +91,27 @@ inductive Evidence where
   /-- An idea from another theory, reworked into this theory's own terms, but not yet derived from its starting
   points. -/
   | adapted
+  /-- Leaned on without proof here: another theory's result, data already processed through another theory, or
+  the theory's own unproved guess. Credit where it came from with `origin`. (`.borrowed` is the older word, and
+  counts the same.) -/
+  | unproven
   deriving BEq, Repr, Inhabited
 
 def Evidence.all : List Evidence :=
-  [.proved, .checked, .partly, .adapted, .forcedFit, .borrowed, .notYet, .ruledOut]
+  [.proved, .checked, .partly, .adapted, .forcedFit, .unproven, .borrowed, .notYet, .ruledOut]
 
 def Evidence.label : Evidence → String
   | .proved => "proved in Lean"
   | .checked => "checked, not in Lean"
   | .partly => "partly shown"
-  | .borrowed => "borrowed"
+  | .borrowed => "borrowed from another theory"
   | .forcedFit => "forced fit"
   | .notYet => "not yet"
   | .ruledOut => "ruled out as it stands"
   | .adapted => "adapted"
+  | .unproven => "unproven"
 
-/-- The coloured label each answer gets on the score page: how much of it is the theory's own, from borrowed to
+/-- The coloured label each answer gets on the score page: how much of it is the theory's own, from unproven to
 derived. Only `derived` counts towards the score, and an answer is shown as derived only when the target is met
 (proved, with a typed proof of its goal); a `proved` answer without that proof is shown as partly derived. -/
 inductive Fit where
@@ -116,21 +121,22 @@ inductive Fit where
   | partlyDerived
   /-- Made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match. Not derived. -/
   | adapted
-  /-- Taken from another theory as it stands. -/
-  | borrowed
+  /-- Leaned on without proof here: another theory's result, data processed through another theory, or an unproved
+  guess. The credit note (`origin`) says where it came from. -/
+  | unproven
   /-- Nothing yet. -/
   | notYet
   /-- The theory, as it stands, predicts something else. -/
   | ruledOut
   deriving BEq, Repr, Inhabited
 
-def Fit.all : List Fit := [.derived, .partlyDerived, .adapted, .borrowed, .ruledOut, .notYet]
+def Fit.all : List Fit := [.derived, .partlyDerived, .adapted, .unproven, .ruledOut, .notYet]
 
 def Fit.label : Fit → String
   | .derived => "Derived"
   | .partlyDerived => "Partly derived"
   | .adapted => "Adapted"
-  | .borrowed => "Borrowed"
+  | .unproven => "Unproven"
   | .notYet => "Not yet"
   | .ruledOut => "Ruled out"
 
@@ -138,7 +144,7 @@ def Fit.means : Fit → String
   | .derived => "fully proved in Lean from the theory's own starting points; the only label that counts"
   | .partlyDerived => "some steps are the theory's own (in Lean, or checked by a script); the rest is open"
   | .adapted => "made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match"
-  | .borrowed => "taken from another theory as it stands"
+  | .unproven => "leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess"
   | .notYet => "nothing yet"
   | .ruledOut => "the theory as it stands predicts something else"
 
@@ -149,7 +155,8 @@ def Evidence.fit : Evidence → Fit
   | .partly => .partlyDerived
   | .adapted => .adapted
   | .forcedFit => .adapted
-  | .borrowed => .borrowed
+  | .borrowed => .unproven
+  | .unproven => .unproven
   | .notYet => .notYet
   | .ruledOut => .ruledOut
 
@@ -166,7 +173,7 @@ structure Answer where
   note : String := ""
   /-- Credit, like a citation: where the idea behind this answer first came from (`"Einstein, 1915"`). An idea from
   elsewhere can still be `proved` (Derived) once it is proved in Lean from this theory's own starting points; it
-  stays `borrowed` while it is put in by hand or rests on outside results. -/
+  stays `unproven` while it is put in by hand or rests on outside results. -/
   origin : String := ""
   deriving Inhabited
 

@@ -34,14 +34,14 @@ is the theory's own, and the score page shows a progress bar split by these labe
 | **Derived** | blue | fully proved in Lean from the theory's own starting points; the only label that counts | `.proved`, with a typed proof in `met` |
 | **Partly derived** | sky blue | some steps are the theory's own (in Lean, or checked by a script); the rest is open | `.checked`, `.partly` (and `.proved` without its typed proof) |
 | **Adapted** | yellow | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | `.adapted`, `.forcedFit` |
-| **Borrowed** | orange | taken from another theory as it stands | `.borrowed` |
+| **Unproven** | orange | leaned on without proof here: another theory's result, data already processed through another theory (LIGO's GR-template fits, say), or the theory's own unproved guess | `.unproven` (or the older `.borrowed`) |
 | **Ruled out** | vermillion | the theory as it stands predicts something else | `.ruledOut` |
 | **Not yet** | grey | nothing yet | `.notYet` |
 
 The colours are the Okabe–Ito palette, chosen to stay distinct with colour blindness, and the words are always shown
 beside them. Blues are the theory's own work; warm colours come from outside. An idea that came from another theory
 counts as Derived once it is proved in Lean from the theory's own starting points; credit where it came from with
-`origin := "Einstein, 1915"`, shown as "Originally from …" on the score page. It stays Borrowed while it is put in by
+`origin := "Einstein, 1915"`, shown as "Originally from …" on the score page. It stays Unproven while it is put in by
 hand or rests on outside results. Sheets written before the labels existed work unchanged: each evidence word maps
 to its label as in the table.
 
@@ -87,7 +87,7 @@ def theory : Theory := {
   answers := [
     { id := "L1", evidence := .proved, proofs := [``MyTheory.l1], note := "velocity addition caps at c" },
     { id := "G4", evidence := .checked, value := some 4298, note := "perihelion script, my repo" },
-    { id := "G3", evidence := .borrowed, origin := "Einstein, 1915", note := "uses GR's deflection formula" } ] }
+    { id := "G3", evidence := .unproven, origin := "Einstein, 1915", note := "uses GR's deflection formula" } ] }
 ```
 
 `proofs` cites your theorems for readers (double backticks, so the sheet stops building if one is renamed); what

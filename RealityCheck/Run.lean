@@ -65,12 +65,13 @@ def Evidence.key : Evidence → String
   | .notYet => "notYet"
   | .ruledOut => "ruledOut"
   | .adapted => "adapted"
+  | .unproven => "unproven"
 
 def Fit.key : Fit → String
   | .derived => "derived"
   | .partlyDerived => "partlyDerived"
   | .adapted => "adapted"
-  | .borrowed => "borrowed"
+  | .unproven => "unproven"
   | .notYet => "notYet"
   | .ruledOut => "ruledOut"
 

@@ -52,7 +52,8 @@ def main():
         "counts as met only when the theory proves it in Lean from its own starting points (Derived). Every answer "
         "also carries a coloured label for how much of it is the theory's own: Partly derived (some steps its own, "
         "in Lean or worked out by hand or script), Adapted (an outside idea reworked to fit, or a piece chosen to "
-        "match), Borrowed (taken from another theory as it stands), Not yet, or Ruled out (it predicts something "
+        "match), Unproven (leaned on without proof: another theory's result or data processed through it, or an "
+        "unproved guess), Not yet, or Ruled out (it predicts something "
         "else).",
         "",
         "These answer sheets are a first pass with sources named in each, written Dec 3, 2026. Corrections from "

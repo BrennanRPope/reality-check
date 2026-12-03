@@ -28,19 +28,21 @@ FITS = [
      "means": "some steps are the theory's own (in Lean, or checked by a script); the rest is open"},
     {"key": "adapted", "label": "Adapted",
      "means": "made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match"},
-    {"key": "borrowed", "label": "Borrowed", "means": "taken from another theory as it stands"},
+    {"key": "unproven", "label": "Unproven",
+     "means": "leaned on without proof here: another theory's result, data processed through another theory, "
+              "or an unproved guess"},
     {"key": "ruledOut", "label": "Ruled out", "means": "the theory as it stands predicts something else"},
     {"key": "notYet", "label": "Not yet", "means": "nothing yet"},
 ]
 COLOURS = {
-    "derived": "#0072B2", "partlyDerived": "#56B4E9", "adapted": "#F0E442", "borrowed": "#E69F00",
+    "derived": "#0072B2", "partlyDerived": "#56B4E9", "adapted": "#F0E442", "unproven": "#E69F00",
     "ruledOut": "#D55E00", "notYet": "#D4D4D4", None: "#F2F2F2",
 }
 TEXT_ON = {"derived": "#ffffff"}
 # For run JSON written before fit labels existed: each kind of evidence's label.
 EVIDENCE_FIT = {
     "proved": "derived", "checked": "partlyDerived", "partly": "partlyDerived", "adapted": "adapted",
-    "forcedFit": "adapted", "borrowed": "borrowed", "notYet": "notYet", "ruledOut": "ruledOut",
+    "forcedFit": "adapted", "borrowed": "unproven", "unproven": "unproven", "notYet": "notYet", "ruledOut": "ruledOut",
 }
 TARGETS_URL = "https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md"
 
@@ -52,7 +54,7 @@ def evidence_of(t):
 def fit_of(t):
     """A target's fit label: derived only when met, so the derived count is the score."""
     if "fit" in t:
-        return t["fit"]
+        return "unproven" if t["fit"] == "borrowed" else t["fit"]
     ev = evidence_of(t)
     if ev is None:
         return None
@@ -176,7 +178,7 @@ def page(data, labels):
         "**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. "
         "The score counts only Derived; the rest show how far along each journey is. An idea that came from "
         "another theory counts as Derived once it is proved in Lean from this theory's own starting points, "
-        "and keeps a credit note saying where it came from; it stays Borrowed while it is put in by hand or "
+        "and keeps a credit note saying where it came from; it stays Unproven while it is put in by hand or "
         "rests on outside results.",
         "",
         "| | Label | Targets | Means | Answers |",
