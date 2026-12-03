@@ -65,3 +65,18 @@ jobs:
           PY
           python3 scripts/report.py "$RUNNER_TEMP/toy.json" --out "$RUNNER_TEMP/toy-out"
           grep -q '"message": "1 of' "$RUNNER_TEMP/toy-out/badge.json"
+
+      - name: The sample theories run, side by side (Theories/; each is a first pass, scored by the same rule)
+        run: |
+          files=""
+          for th in standardModelGR stringTheory loopQuantumGravity; do
+            printf 'import RealityCheck\nimport Theories\ndef main : IO UInt32 := RealityCheck.run Theories.%s\n' "$th" > "$RUNNER_TEMP/$th.lean"
+            set +e
+            REALITY_CHECK_JSON="$RUNNER_TEMP/$th.json" lake env lean --run "$RUNNER_TEMP/$th.lean" > "$RUNNER_TEMP/$th.txt"
+            code=$?
+            set -e
+            [ -s "$RUNNER_TEMP/$th.json" ] || { cat "$RUNNER_TEMP/$th.txt"; echo "$th did not run (exit $code)"; exit 1; }
+            grep "targets met\." "$RUNNER_TEMP/$th.txt"
+            files="$files $RUNNER_TEMP/$th.json"
+          done
+          python3 scripts/compare.py $files --out "$RUNNER_TEMP/compare" --summary "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,148 @@
+import RealityCheck.Basic
+
+/-!
+# String theory: a first-pass answer sheet
+
+Superstring theory and its low-energy limits. Sources: Polchinski, String Theory (1998); Green, Schwarz and
+Witten, Superstring Theory (1987); Ibáñez and Uranga, String Theory and Particle Physics (2012); Strominger and
+Vafa (1996); Obied, Ooguri, Spodyneiko and Vafa (2018) on de Sitter vacua.
+
+The theory gives general relativity and gauge forces at low energy and is a quantum theory throughout, so those
+targets are checked. Which particles and numbers come out depends on how the six extra dimensions are folded,
+and no folding is known that gives exactly the Standard Model, so most matter targets are partly shown, choices
+made to match are forced fits, and the numbers are not yet. No string theory result is in published Lean that
+we know of.
+
+A first pass, written Dec 3, 2026, to show how a mainstream theory fares under the same rule as any other
+(Brennan: "I also think we should include the reality checks for leading theories"). Corrections welcome.
+Only a target proved in Lean counts as met, so this sheet meets none.
+-/
+
+namespace Theories
+
+open RealityCheck
+
+def stringTheory : Theory := { name := "String theory", answers := [
+  { id := "M1", evidence := .partly,
+    note := "Proton stability depends on the folding chosen." },
+  { id := "M2", evidence := .partly,
+    note := "Decay follows once a particle content is fixed; none matches the Standard Model exactly." },
+  { id := "M3", evidence := .checked,
+    note := "Each string vibration is one kind of particle, identical every time; the masses depend on the folding." },
+  { id := "M4", evidence := .forcedFit,
+    note := "Whole and fractional charges arise in some foldings, chosen to match." },
+  { id := "M5", evidence := .checked,
+    note := "Spinors are in the superstring's spectrum." },
+  { id := "M6", evidence := .checked,
+    note := "Inherits spin-statistics from its quantum field theory limit." },
+  { id := "M7", evidence := .checked,
+    note := "String states of one kind are identical." },
+  { id := "M8", evidence := .checked,
+    note := "Inherits antiparticles and annihilation from its quantum field theory limit." },
+  { id := "M9", evidence := .forcedFit,
+    note := "Generations count half the folding's Euler number; a folding giving three is chosen." },
+  { id := "M10", evidence := .partly,
+    note := "Gauge theories confine in some setups (gauge–gravity duality); not shown for the Standard Model's QCD." },
+  { id := "M11", evidence := .notYet,
+    note := "Nothing specific." },
+  { id := "M12", evidence := .notYet,
+    note := "Nothing specific." },
+  { id := "F1", evidence := .checked,
+    note := "Gauge fields such as electromagnetism are in the spectrum." },
+  { id := "F2", evidence := .forcedFit,
+    note := "Chiral matter arises in some foldings, chosen to match." },
+  { id := "F3", evidence := .partly,
+    note := "Strong-force-like gauge theories arise; not the Standard Model's exactly." },
+  { id := "F4", evidence := .checked,
+    note := "Gauge bosons are spin-1 string states." },
+  { id := "F5", evidence := .partly,
+    note := "Higgs-like fields arise in some foldings." },
+  { id := "G1", evidence := .checked,
+    note := "The graviton is a string state; general relativity is the low-energy limit (beta functions)." },
+  { id := "G2", evidence := .checked,
+    note := "General relativity's limit gives Newton's pull." },
+  { id := "G3", evidence := .checked, value := some 1751200,
+    note := "Through general relativity's limit." },
+  { id := "G4", evidence := .checked, value := some 4298,
+    note := "Through general relativity's limit." },
+  { id := "G5", evidence := .checked,
+    note := "Through general relativity's limit." },
+  { id := "G6", evidence := .checked,
+    note := "Through general relativity's limit." },
+  { id := "G7", evidence := .checked,
+    note := "Through general relativity's limit; black-hole entropy counted for some black holes (Strominger and Vafa)." },
+  { id := "G8", evidence := .checked,
+    note := "Through general relativity's limit." },
+  { id := "G9", evidence := .notYet,
+    note := "Offers dark matter candidates; nothing derived." },
+  { id := "L1", evidence := .checked,
+    note := "Lorentz invariant by construction." },
+  { id := "L2", evidence := .checked,
+    note := "Lorentz invariant by construction." },
+  { id := "L3", evidence := .forcedFit,
+    note := "Needs ten dimensions; six are folded away, by choice, to leave three and one." },
+  { id := "L4", evidence := .checked,
+    note := "Causal in the limits studied." },
+  { id := "L5", evidence := .checked,
+    note := "Lorentz invariant by construction." },
+  { id := "L6", evidence := .checked,
+    note := "Lorentz invariant by construction." },
+  { id := "Q1", evidence := .checked,
+    note := "A quantum theory: inherits quantum mechanics' rules." },
+  { id := "Q2", evidence := .checked,
+    note := "A quantum theory." },
+  { id := "Q3", evidence := .checked,
+    note := "A quantum theory: the Born rule is a starting postulate." },
+  { id := "Q4", evidence := .checked,
+    note := "A quantum theory." },
+  { id := "Q5", evidence := .checked,
+    note := "A quantum theory." },
+  { id := "Q6", evidence := .partly,
+    note := "Inherits the measurement problem." },
+  { id := "Q7", evidence := .checked,
+    note := "A quantum theory." },
+  { id := "Q8", evidence := .notYet,
+    note := "No Standard Model is recovered to compute it from." },
+  { id := "Q9", evidence := .checked,
+    note := "A quantum theory." },
+  { id := "T1", evidence := .partly,
+    note := "No arrow from the dynamics; from starting conditions." },
+  { id := "T2", evidence := .partly,
+    note := "From statistical mechanics with a low-entropy start." },
+  { id := "T3", evidence := .checked,
+    note := "Landauer's bound from statistical mechanics." },
+  { id := "T4", evidence := .checked,
+    note := "Gauge–gravity duality keeps evolution unitary, including black holes." },
+  { id := "C1", evidence := .checked,
+    note := "From symmetry (Noether), as in its limits." },
+  { id := "C2", evidence := .checked,
+    note := "From symmetry (Noether)." },
+  { id := "C3", evidence := .checked,
+    note := "From symmetry (Noether)." },
+  { id := "C4", evidence := .checked,
+    note := "From gauge symmetry." },
+  { id := "K1", evidence := .checked,
+    note := "Through general relativity's expanding solutions." },
+  { id := "K2", evidence := .notYet,
+    note := "Whether string theory has stable accelerating (de Sitter) solutions is disputed." },
+  { id := "K3", evidence := .borrowed,
+    note := "Needs the hot Big Bang with Standard Model matter." },
+  { id := "K4", evidence := .borrowed,
+    note := "Needs Standard Model nuclear physics." },
+  { id := "K5", evidence := .partly,
+    note := "Inflation models exist in string theory; none settled." },
+  { id := "K6", evidence := .notYet,
+    note := "Nothing specific." },
+  { id := "N1", evidence := .notYet,
+    note := "Depends on the folding; no unique value." },
+  { id := "N2", evidence := .notYet,
+    note := "Depends on the folding; no unique value." },
+  { id := "N3", evidence := .notYet,
+    note := "Depends on the folding; no unique value." },
+  { id := "N4", evidence := .notYet,
+    note := "Not explained." },
+  { id := "N5", evidence := .notYet,
+    note := "The landscape of foldings allows many values; no prediction." }
+] }
+
+end Theories

@@ -126,6 +126,12 @@ undoing is the same kind of step with 1/μ, so the update picks no arrow; one st
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. Its answers
   live in its own repo, it runs this repo's reusable workflow, and its live score is
   [here](https://github.com/BrennanRPope/root-composition/blob/reality-check-results/REALITY-CHECK.md).
+- Sample answer sheets for three leading theories, written as a first pass and scored by the same rule, are in
+  [Theories/](Theories): [the Standard Model with general relativity](Theories/StandardModelGR.lean),
+  [string theory](Theories/StringTheory.lean) and [loop quantum gravity](Theories/LoopQuantumGravity.lean).
+  Each names its sources. None meets a target yet, because almost nothing about the physical world is proved in
+  Lean; the Standard Model is checked, to many digits, on most of them. Build prints them side by side.
+  Corrections from people who work on these theories are welcome.
 
 ## Licence
 
