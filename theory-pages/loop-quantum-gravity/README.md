@@ -54,7 +54,7 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 | G4 | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
 | G5 | Clocks run slower lower down in a gravitational field. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
 | G6 | Orbiting pairs lose energy to gravitational waves, which travel at light speed with two polarizations. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Gravitons on a flat background in spin-foam calculations; not fully shown. |
-| G7 | Black holes exist: they merge, ring down and cast shadows. | ![](fit-adapted.svg) Adapted (forced fit) | Black-hole entropy matches Bekenstein–Hawking once the Barbero–Immirzi parameter is chosen to match. |
+| G7 | Black holes exist: they merge, ring down and cast shadows, and a merger never shrinks the horizon. | ![](fit-adapted.svg) Adapted (forced fit) | Black-hole entropy matches Bekenstein–Hawking once the Barbero–Immirzi parameter is chosen to match. |
 | G8 | A spinning mass drags the space round it. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
 | G9 | Galaxies spin faster at their edges than their visible matter explains. | ![](fit-notYet.svg) Not yet | Nothing specific. |
 

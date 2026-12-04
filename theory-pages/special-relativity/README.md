@@ -54,7 +54,7 @@ Einstein's special relativity with Maxwell's electromagnetism, as in On the Elec
 | G4 | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | G5 | Clocks run slower lower down in a gravitational field. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | G6 | Orbiting pairs lose energy to gravitational waves, which travel at light speed with two polarizations. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
-| G7 | Black holes exist: they merge, ring down and cast shadows. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
+| G7 | Black holes exist: they merge, ring down and cast shadows, and a merger never shrinks the horizon. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | G8 | A spinning mass drags the space round it. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | G9 | Galaxies spin faster at their edges than their visible matter explains. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 

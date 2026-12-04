@@ -54,7 +54,7 @@ Newton's three laws of motion and universal gravitation, in absolute space and t
 | G4 | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Newton's pull from the other planets leaves about 43 arcseconds a century unexplained (Le Verrier 1859). Predicts 0 hundredths of an arcsecond per century (measured range 4290 to 4306). |
 | G5 | Clocks run slower lower down in a gravitational field. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Time is absolute, so clocks run alike at every height. |
 | G6 | Orbiting pairs lose energy to gravitational waves, which travel at light speed with two polarizations. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Gravity acts instantly; there are no waves and orbits don't decay. |
-| G7 | Black holes exist: they merge, ring down and cast shadows. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Michell (1783) and Laplace saw that a dense enough star could trap light; nothing on mergers, ringing or horizons. |
+| G7 | Black holes exist: they merge, ring down and cast shadows, and a merger never shrinks the horizon. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Michell (1783) and Laplace saw that a dense enough star could trap light; nothing on mergers, ringing or horizons. |
 | G8 | A spinning mass drags the space round it. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | A spinning mass pulls exactly like a still one; no dragging. |
 | G9 | Galaxies spin faster at their edges than their visible matter explains. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Visible matter gives orbital speeds that fall with distance. |
 

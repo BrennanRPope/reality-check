@@ -54,7 +54,7 @@ The Standard Model of particle physics with general relativity and Friedmann cos
 | G4 | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | 42.98 arcseconds a century. Predicts 4298 hundredths of an arcsecond per century (measured range 4290 to 4306). |
 | G5 | Clocks run slower lower down in a gravitational field. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Gravitational redshift. |
 | G6 | Orbiting pairs lose energy to gravitational waves, which travel at light speed with two polarizations. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | The quadrupole formula; waves at c with two polarizations. |
-| G7 | Black holes exist: they merge, ring down and cast shadows. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Schwarzschild and Kerr solutions; numerical-relativity templates match LIGO and Virgo signals. |
+| G7 | Black holes exist: they merge, ring down and cast shadows, and a merger never shrinks the horizon. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Schwarzschild and Kerr solutions; numerical-relativity templates match LIGO and Virgo signals. |
 | G8 | A spinning mass drags the space round it. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Frame dragging (Lense–Thirring), matched by Gravity Probe B. |
 | G9 | Galaxies spin faster at their edges than their visible matter explains. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | With only Standard Model matter, general relativity predicts falling rotation curves; dark matter beyond the Standard Model is needed. |
 

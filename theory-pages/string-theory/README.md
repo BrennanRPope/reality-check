@@ -54,7 +54,7 @@ Superstring theory and its low-energy limits. It gives general relativity and ga
 | G4 | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Through general relativity's limit. Predicts 4298 hundredths of an arcsecond per century (measured range 4290 to 4306). |
 | G5 | Clocks run slower lower down in a gravitational field. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Through general relativity's limit. |
 | G6 | Orbiting pairs lose energy to gravitational waves, which travel at light speed with two polarizations. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Through general relativity's limit. |
-| G7 | Black holes exist: they merge, ring down and cast shadows. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Through general relativity's limit; black-hole entropy counted for some black holes (Strominger and Vafa). |
+| G7 | Black holes exist: they merge, ring down and cast shadows, and a merger never shrinks the horizon. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Through general relativity's limit; black-hole entropy counted for some black holes (Strominger and Vafa). |
 | G8 | A spinning mass drags the space round it. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Through general relativity's limit. |
 | G9 | Galaxies spin faster at their edges than their visible matter explains. | ![](fit-notYet.svg) Not yet | Offers dark matter candidates; nothing derived. |
 
