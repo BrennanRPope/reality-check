@@ -12,6 +12,27 @@ The full list is [TARGETS.md](TARGETS.md): 60 targets in nine areas (matter and 
 light and moving frames, quantum behaviour, time and information, what is conserved, the universe as a
 whole, and the numbers nature picked).
 
+## Start here: bringing your own theory
+
+You don't need to answer all 60 targets, or any of them, to start. A first run scores 0 and that is fine.
+
+1. **Read [TARGETS.md](TARGETS.md)** and pick the targets your theory actually speaks to. Each says what is observed,
+   how the number was got (raw, or fitted through another theory) and the Lean goal.
+2. **Hand over only what your theory builds.** The goals are about a `model`: your constants, your rule for composing
+   velocities, your particle kinds, your states, your entropy ([RealityCheck/Model.lean](RealityCheck/Model.lean)).
+   Leave a kit as `none` until you have it; its goals are then false, not trivially true. If you hand over part of a
+   kit, make the rest empty (`Empty`, `False`) so nothing passes by accident.
+3. **Prove a goal for that model.** `Statement .L1 model` is the exact claim; put the proof in `met`. Lean checks it.
+4. **Label every other answer honestly**: partly derived, adapted, unproven, not yet. These cost nothing and tell
+   readers where the theory stands; only Derived counts toward the score.
+5. **Add the workflow** below, so the score, picture and badge update on every push.
+
+A worked example: [Root Composition](https://github.com/BrennanRPope/root-composition/blob/main/lean-library/RootCompositionRealityCheck.lean)
+hands over c and a velocity kit (a velocity named by its Doppler factor, composed by multiplying) and proves light's
+speed limit (L1) and moving clocks (L5) for it, about sixty lines. [examples/ToyTheory.lean](examples/ToyTheory.lean)
+is a smaller complete sheet. If a goal says something your theory denies, mark it ruled out; a theory that is wrong
+about the world should say where.
+
 ## The rule
 
 Every target has a goal a theory can prove in Lean ([RealityCheck/Goals.lean](RealityCheck/Goals.lean)). The
@@ -144,10 +165,13 @@ undoing is the same kind of step with 1/μ, so the update picks no arrow; one st
   judge, as with any formal statement of a physical theory.
 - **It can't tell a derived number from one written in.** A number goal checks the prediction lands in the range;
   whether the theory derived it or chose it is what the evidence label says (a chosen number is a forced fit).
-- **Some goals are only as strong as the piece they're about.** A few rest on a piece the theory simply declares,
-  such as the number of gravitational-wave polarizations (G6), which solutions merge (G7), the number of
-  generations (M9), or which steps hold a record of which (T1). A richer shared language for fields, states and
-  time evolution would let these be stated from more basic pieces.
+- **Some goals are only as strong as the piece they're about.** Gravitational waves (G6) are now stated through how a
+  turn acts on the wave's modes, mergers (G7) through the horizon area that a merger can't shrink, and generations
+  (M9) through the particle kinds themselves. One weak goal is left: which steps hold a record of which (T1) is still
+  a piece the theory declares. A record is a coarse-grained thing, and under exactly reversible laws the present fixes
+  the future as fully as the past, so a theory-neutral definition of "a record" is an open problem, not a missing
+  piece of Lean. Mergers still rest on which solutions the theory says merge. A richer shared language for fields,
+  states and time evolution would let these be stated from more basic pieces.
   [PhysLean](https://github.com/HEPLean/PhysLean) (now Physlib) formalizes much of that language for standard physics
   and is the natural place to take sharper statements from; it is not a dependency yet, so this stays a one-minute
   build.

@@ -33,8 +33,8 @@ def targets : List Target := [
     "Every observable gives the same value after swapping two particles, and observables are not all constant.",
   t "M8" .matter "Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light." "Proton and antiproton charge-to-mass ratios agree to 16 parts per trillion." "raw: BASE, Borchert et al. 2022"
     "Every kind has an antikind of equal mass and opposite charge (and the antikind's antikind is itself), the photon is massless and neutral, and some charged particle and its antiparticle can turn into two photons.",
-  t "M9" .matter "Matter comes in three copies (generations) that differ only in mass." "The Z boson's width allows 2.984 ± 0.008 light neutrino kinds." "fitted: LEP 2006, through the Standard Model's Z line shape"
-    "Predict the number of generations: exactly 3." (.interval "generations" 3 3),
+  t "M9" .matter "Matter comes in three copies (generations) that differ only in mass." "The electron, muon and tau share charge, spin and every other quantum number and weigh 0.511, 105.66 and 1776.9 MeV; the Z boson's width allows 2.984 ± 0.008 light neutrino kinds." "raw: Particle Data Group masses; the neutrino count is fitted through the Standard Model's Z line shape (LEP 2006)"
+    "Three charged kinds share charge, spin ½, baryon number 0, no colour and weak charge, with three different masses, and every kind with that charge, spin, baryon number and no colour is one of them.",
   t "M10" .matter "Quarks are confined: they come in colourless threes and pairs, and pulling them apart makes new particles, not free quarks." "No free quark seen; collisions make jets." "raw"
     "Every kind that can exist alone is colourless, some quark kind is not, and the energy to pull a quark pair apart passes any bound.",
   t "M11" .matter "Particles have definite sizes: the electron shows none down to about 10⁻¹⁸ m, while the proton's charge radius is about 0.84 fm." "Electron: colliders and g − 2; proton: muonic hydrogen." "fitted: radius extracted with QED bound-state theory (Pohl et al. 2010)"
@@ -63,13 +63,13 @@ def targets : List Target := [
     "Predict Mercury's extra turn in the measured range." (.interval "hundredths of an arcsecond per century" 4290 4306),
   t "G5" .gravity "Clocks run slower lower down in a gravitational field." "Seen over 22.5 m (Pound–Rebka 1960) and 33 cm (optical clocks, Chou et al. 2010); GPS corrects for it." "raw"
     "Clock rates at two places differ by the potential difference over c², up to second order in the potentials, and the potential is not the same everywhere.",
-  t "G6" .gravity "Orbiting pairs lose energy to gravitational waves, which travel at light speed with two polarizations." "PSR B1913+16's orbit shrinks: its period changes by −2.398 ± 0.004 × 10⁻¹² s/s once the galaxy's pull is taken out; GW170817's waves matched light speed to about 10⁻¹⁵." "fitted: the pulsar's masses come from general relativity's timing parameters"
-    "Gravitational waves move at c with two polarizations, and the predicted orbit decay of the binary pulsar PSR B1913+16 lies in the measured range (units of 10⁻¹⁵ s/s)." (.interval "units of 10⁻¹⁵ s/s" (-2406) (-2390)),
-  t "G7" .gravity "Black holes exist: they merge, ring down and cast shadows." "LIGO–Virgo signals; Event Horizon Telescope images of M87* and Sgr A*." "fitted: signals matched to general relativity's templates"
-    "Solutions with horizons exist, and two of them merge into a third.",
+  t "G6" .gravity "Orbiting pairs lose energy to gravitational waves, which travel at light speed with two polarizations." "PSR B1913+16's orbit shrinks: its period changes by −2.398 ± 0.004 × 10⁻¹² s/s once the galaxy's pull is taken out; GW170817's waves matched light speed to about 10⁻¹⁵; detector networks see the two tensor polarizations." "fitted: the pulsar's masses come from general relativity's timing parameters"
+    "Gravitational waves move at c; for a direction of travel there are exactly two modes, and a turn about that direction turns them by twice its angle (spin 2); and the predicted orbit decay of the binary pulsar PSR B1913+16 lies in the measured range (units of 10⁻¹⁵ s/s)." (.interval "units of 10⁻¹⁵ s/s" (-2406) (-2390)),
+  t "G7" .gravity "Black holes exist: they merge, ring down and cast shadows, and a merger never shrinks the horizon." "LIGO–Virgo signals; Event Horizon Telescope images of M87* and Sgr A*; in GW250114 the final horizon's area came out larger than the two starting ones together." "fitted: signals and horizon areas matched to general relativity's templates"
+    "Solutions with horizons exist and two of them merge into a third; every horizon has a positive area, and the final area is at least the two starting areas together.",
   t "G8" .gravity "A spinning mass drags the space round it." "Gravity Probe B: 37.2 ± 7.2 milliarcseconds per year." "raw: Everitt et al. 2011"
     "Predict Gravity Probe B's frame-dragging rate in the measured range." (.interval "tenths of a milliarcsecond per year" 228 516),
-  t "G9" .gravity "Galaxies spin faster at their edges than their visible matter explains." "NGC 3198 turns at about 150 km/s out to 30 kpc, far past most of its light." "raw: H I rotation curve (Begeman 1989); the visible mass given as data uses a fitted mass-to-light ratio"
+  t "G9" .gravity "Galaxies spin faster at their edges than their visible matter explains." "NGC 3198 turns at about 150 km/s out to 30 kpc, far past most of its light." "raw: H I rotation curve (Begeman 1989); the visible mass given as data uses a fitted mass-to-light ratio; the ±6 km/s window is a round figure, not yet checked against the printed error bars"
     "Given NGC 3198's visible mass as data, predict its rotation speed far out in the measured range." (.interval "km/s" 144 156),
   -- Light, the speed limit and moving frames
   t "L1" .light "There is one top speed, the same for every observer." "Light speed doesn't depend on the source or the observer's motion." "raw: Michelson–Morley 1887 and successors"
@@ -91,8 +91,8 @@ def targets : List Target := [
     "Two paths interfere: for some detector and two path states, the squared amplitude of the sum is not the sum of the squared amplitudes.",
   t "Q3" .quantum "Odds are the squared size of an amplitude (the Born rule)." "Three-slit tests limit any extra interference term to about 10⁻²." "raw: Sinha et al. 2010"
     "For a unit state, each outcome's probability is the squared size of its amplitude.",
-  t "Q4" .quantum "Amplitudes need complex numbers; real ones are not enough." "Network experiments scored above about 7.66, the best a real-number theory can reach in the game of Renou et al. (2021)." "raw: Li et al. 2022; Chen et al. 2022"
-    "Amplitudes have an i with i² = −1, and the theory's best score in the three-party network game of Renou et al. (2021) lies above the best real-amplitude score and within the measured range (thousandths)." (.interval "thousandths of a point" 7661 8486),
+  t "Q4" .quantum "Amplitudes need complex numbers; real ones are not enough." "In the network game of Renou et al. (2021) real amplitudes reach at most about 7.66 and complex ones 6√2 ≈ 8.485. Experiments scored 8.09 ± 0.01 (superconducting qubits) and 7.83 ± 0.03 (photons). The 7.66 bound assumes the two sources are independent (Hoffreumon and Woods 2026)." "raw: Chen et al. 2022; Wu et al. 2022"
+    "Amplitudes have an i with i² = −1, and the theory's best score in the three-party network game of Renou et al. (2021) lies above the best real-amplitude score, 7.66, and at most quantum theory's 6√2 (thousandths)." (.interval "thousandths of a point" 7661 8486),
   t "Q5" .quantum "Entangled pairs beat Bell's limit of 2, up to 2√2, and still send no signal." "Loophole-free Bell tests." "raw: Hensen et al. 2015; Giustina et al. 2015; Shalm et al. 2015"
     "The CHSH sum never passes 2√2 (its square is at most 8), reaches it, and Alice's odds don't depend on Bob's setting.",
   t "Q6" .quantum "A measurement gives one definite result." "Every detector click." "raw"

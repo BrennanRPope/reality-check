@@ -101,7 +101,6 @@ def TId.name : TId → String
 /-! ## Measured ranges (whole numbers in the unit each target names; about two standard deviations) -/
 
 def range : TId → Int × Int
-  | .M9 => (3, 3)
   | .M12 => (604, 620)
   | .F5 => (12491, 12559)
   | .G3 => (1750800, 1751500)
@@ -109,7 +108,7 @@ def range : TId → Int × Int
   | .G6 => (-2406, -2390)
   | .G8 => (228, 516)
   | .G9 => (144, 156)
-  | .Q4 => (7661, 8486)
+  | .Q4 => (7661, 8486)   -- not a measured spread: from the real-amplitude bound to 6√2
   | .Q7 => (13598, 13599)
   | .Q8 => (100115965218033, 100115965218085)
   | .K4 => (2390, 2510)
@@ -190,6 +189,19 @@ def M8 (q : Quanta sc) : Prop :=
   q.mass q.photon = 0 ∧ q.charge q.photon = 0 ∧
   ∃ k, q.charge k ≠ 0 ∧ q.becomes [k, q.anti k] [q.photon, q.photon]
 
+/-- M9. Three charged kinds differ only in mass (the electron, muon and tau): same nonzero charge, spin ½, baryon
+number 0, colourless and the same weak charge, with three different masses, and every kind with that charge, spin
+½, baryon number 0 and no colour is one of them. A kind here is the whole particle, both handednesses together. -/
+def M9 (q : Quanta sc) : Prop :=
+  ∃ e μ τ : q.Kind,
+    q.charge e ≠ 0 ∧ q.charge μ = q.charge e ∧ q.charge τ = q.charge e ∧
+    q.spin2 e = 1 ∧ q.spin2 μ = 1 ∧ q.spin2 τ = 1 ∧
+    q.baryon e = 0 ∧ q.baryon μ = 0 ∧ q.baryon τ = 0 ∧
+    q.colourless e ∧ q.colourless μ ∧ q.colourless τ ∧
+    q.weakCharge μ = q.weakCharge e ∧ q.weakCharge τ = q.weakCharge e ∧
+    q.mass e ≠ q.mass μ ∧ q.mass μ ≠ q.mass τ ∧ q.mass e ≠ q.mass τ ∧
+    ∀ k, q.charge k = q.charge e → q.spin2 k = 1 → q.baryon k = 0 → q.colourless k → k = e ∨ k = μ ∨ k = τ
+
 /-- M10. Every kind that can exist alone is colourless, some quark kind is not, and the energy to pull a quark
 pair apart passes any bound. -/
 def M10 (q : Quanta sc) : Prop :=
@@ -242,14 +254,32 @@ def G5 (cs : Constants sc) (g : Gravity sc) : Prop :=
   ∃ K : sc.S, ∀ p p', Near (g.clockRate p - g.clockRate p') ((g.potential p - g.potential p') / (cs.c * cs.c))
     (K * (g.potential p * g.potential p + g.potential p' * g.potential p') / (cs.c * cs.c * cs.c * cs.c))
 
-/-- G6. Gravitational waves move at c with two polarizations, and the predicted orbit decay of the binary pulsar
-PSR B1913+16 lies in the measured range (units of 10⁻¹⁵ s/s). -/
-def G6 (m : Model) (cs : Constants sc) (g : Gravity sc) : Prop :=
-  g.waveSpeed = cs.c ∧ g.polarizations = 2 ∧ NumGoal .G6 m
+/-- A wave's mode a·e₀ + b·e₁. -/
+def _root_.RealityCheck.Gravity.comb2 (g : Gravity sc) (e₀ e₁ : g.Mode) (a b : sc.S) : g.Mode :=
+  g.madd (g.msmul a e₀) (g.msmul b e₁)
 
-/-- G7. Solutions with horizons exist, and two of them merge into a third. -/
+/-- G6. Gravitational waves move at c; for a direction of travel they have exactly two modes, every mode being one
+way a·e₀ + b·e₁; a turn about the direction of travel acts on modes by sums and scaling and turns the two by twice
+its angle (cos 2θ = c² − s², sin 2θ = 2cs), the mark of a spin-2 wave; and the predicted orbit decay of the binary
+pulsar PSR B1913+16 lies in the measured range (units of 10⁻¹⁵ s/s). -/
+def G6 (m : Model) (cs : Constants sc) (g : Gravity sc) : Prop :=
+  g.waveSpeed = cs.c ∧
+  (∃ e₀ e₁ : g.Mode,
+    (∀ w, ∃ a b, g.comb2 e₀ e₁ a b = w) ∧
+    (∀ a b a' b', g.comb2 e₀ e₁ a b = g.comb2 e₀ e₁ a' b' → a = a' ∧ b = b') ∧
+    ∀ c s, c * c + s * s = 1 →
+      (∀ w w', g.turnMode c s (g.madd w w') = g.madd (g.turnMode c s w) (g.turnMode c s w')) ∧
+      (∀ r w, g.turnMode c s (g.msmul r w) = g.msmul r (g.turnMode c s w)) ∧
+      g.turnMode c s e₀ = g.comb2 e₀ e₁ (c * c - s * s) (2 * c * s) ∧
+      g.turnMode c s e₁ = g.comb2 e₀ e₁ (-(2 * c * s)) (c * c - s * s)) ∧
+  NumGoal .G6 m
+
+/-- G7. Solutions with horizons exist and two of them merge into a third; every horizon has a positive area, and a
+merger never shrinks it: the final area is at least the two starting areas together (Hawking's area theorem). -/
 def G7 (g : Gravity sc) : Prop :=
-  ∃ s₁ s₂ s₃, g.horizon s₁ ∧ g.horizon s₂ ∧ g.horizon s₃ ∧ g.merges s₁ s₂ s₃
+  (∃ s₁ s₂ s₃, g.horizon s₁ ∧ g.horizon s₂ ∧ g.horizon s₃ ∧ g.merges s₁ s₂ s₃) ∧
+  (∀ s, g.horizon s → 0 < g.area s) ∧
+  ∀ s₁ s₂ s₃, g.merges s₁ s₂ s₃ → g.area s₁ + g.area s₂ ≤ g.area s₃
 
 /-! ## Light, the speed limit and moving frames -/
 
@@ -311,7 +341,8 @@ def Q3 (q : Quanta sc) : Prop :=
   ∀ o r s, q.inner s s = 1 → q.prob o r s = q.normSq (q.inner (q.eigen o r) s)
 
 /-- Q4. Amplitudes have an i with i² = −1, and the theory's best score in the three-party network game of Renou et
-al. (2021) lies above the best real-amplitude score and within the measured range (thousandths). -/
+al. (2021) lies above the best real-amplitude score, about 7.66, and at most quantum theory's 6√2 ≈ 8.485
+(thousandths). Both experiments so far scored inside that window. -/
 def Q4 (m : Model) (q : Quanta sc) : Prop :=
   q.i * q.i = -1 ∧ NumGoal .Q4 m
 
@@ -424,7 +455,7 @@ def Statement : TId → Model → Prop
   | .M6, m => match m.quanta with | some q => M6 q | none => False
   | .M7, m => match m.quanta with | some q => M7 q | none => False
   | .M8, m => match m.quanta with | some q => M8 q | none => False
-  | .M9, m => NumGoal .M9 m
+  | .M9, m => match m.quanta with | some q => M9 q | none => False
   | .M10, m => match m.quanta with | some q => M10 q | none => False
   | .M11, m => Predicts m "M11.electron" electronSizeRange ∧ Predicts m "M11.proton" protonRadiusRange
   | .M12, m => NumGoal .M12 m

@@ -92,12 +92,17 @@ structure Gravity (sc : Scalars) where
   Place : Type
   potential : Place → sc.S
   clockRate : Place → sc.S
-  /-- Gravitational waves: their speed and their number of polarizations. -/
+  /-- Gravitational waves: their speed; the wave's shapes (modes) for one direction of travel, which add and scale;
+  and how a turn about the direction of travel, given by its cosine and sine, acts on a mode. -/
   waveSpeed : sc.S
-  polarizations : Nat
-  /-- Solutions, which have a horizon, and which pairs merge into which. -/
+  Mode : Type
+  madd : Mode → Mode → Mode
+  msmul : sc.S → Mode → Mode
+  turnMode : sc.S → sc.S → Mode → Mode
+  /-- Solutions, which have a horizon, the horizon's area, and which pairs merge into which. -/
   Solution : Type
   horizon : Solution → Prop
+  area : Solution → sc.S
   merges : Solution → Solution → Solution → Prop
 
 /-- Particles, forces and quantum behaviour (M1 to M10, F1 to F5, Q1 to Q7, Q9), sharing one set of states. -/
