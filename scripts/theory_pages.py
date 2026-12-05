@@ -57,8 +57,9 @@ def main():
         "else).",
         "",
         "These answer sheets are a first pass with sources named in each, written Dec 3, 2026. Corrections from "
-        "people who know these theories are welcome. Nothing about the physical world is proved in Lean yet, so "
-        "every theory meets 0 for now; the bars show how much each gets right without that.",
+        "people who know these theories are welcome. Only a target proved in Lean counts, so most meet none yet; "
+        "special relativity and Newton meet a few with pieces built on their own sheets. The bars show how much "
+        "each gets right beyond that.",
         "",
         "![Progress by label for each theory](compare.svg)",
         "",

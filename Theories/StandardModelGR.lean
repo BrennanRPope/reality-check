@@ -18,7 +18,7 @@ anomaly cancellation conditions and the Higgs potential's minimum, which touch M
 here, and this sheet imports nothing beyond Reality Check.
 
 A first pass, written Dec 3, 2026, to show how a mainstream theory fares under the same rule as any other
-(Brennan: "I also think we should include the reality checks for leading theories"). Corrections welcome.
+Corrections welcome.
 Only a target proved in Lean counts as met, so this sheet meets none.
 -/
 

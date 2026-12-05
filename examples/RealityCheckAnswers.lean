@@ -13,8 +13,10 @@ Every target starts at `.notYet`. Change an answer as the theory gets further:
 Evidence: .proved (in Lean), .checked (by a script), .partly, .adapted, .forcedFit, .unproven, .notYet, .ruledOut.
 Each shows as a coloured label: Derived (.proved and met), Partly derived (.checked, .partly), Adapted
 (.adapted, .forcedFit), Unproven (.unproven, or the older .borrowed), Not yet, Ruled out. Add `origin := "..."` to credit where an idea came from.
-A target counts as met only when it is .proved with at least one theorem named in `proofs`, and any
-number given with `value := some n` lands inside the measured range.
+A target counts as met only when it is .proved and `met` holds a proof of its goal for your `model`
+(see RealityCheck/Goals.lean and examples/ToyTheory.lean in the Reality Check repo). A target whose goal is a
+predicted number caps at Adapted for now, and the last line audits every proof here: nothing may rest on
+sorry, native_decide or an axiom of your own.
 -/
 
 namespace RealityCheckAnswers
@@ -45,7 +47,7 @@ def theory : Theory := { name := "reality-check", answers := [
   { id := "G4", evidence := .notYet },  -- Mercury's orbit turns faster than Newton's pull from the other planets explains.
   { id := "G5", evidence := .notYet },  -- Clocks run slower lower down in a gravitational field.
   { id := "G6", evidence := .notYet },  -- Orbiting pairs lose energy to gravitational waves, which travel at light speed with two…
-  { id := "G7", evidence := .notYet },  -- Black holes exist: they merge, ring down and cast shadows.
+  { id := "G7", evidence := .notYet },  -- Black holes exist: they merge, ring down and cast shadows, and a merger never shrinks th…
   { id := "G8", evidence := .notYet },  -- A spinning mass drags the space round it.
   { id := "G9", evidence := .notYet },  -- Galaxies spin faster at their edges than their visible matter explains.
   { id := "L1", evidence := .notYet },  -- There is one top speed, the same for every observer.
@@ -87,3 +89,5 @@ def theory : Theory := { name := "reality-check", answers := [
 end RealityCheckAnswers
 
 def main : IO UInt32 := RealityCheck.run RealityCheckAnswers.theory
+
+#reality_check_audit

@@ -18,7 +18,7 @@ namespace RealityCheck
 def targets : List Target := [
   -- Matter and particles
   t "M1" .matter "Some particles last indefinitely: the electron and the proton have never been seen to decay." "Electron lifetime over 6.6 × 10²⁸ years; proton over 10³⁴ years." "raw: Borexino 2015; Super-Kamiokande"
-    "Decays conserve charge and baryon number, and some charged kind and some kind with baryon number have no allowed decay.",
+    "Decays conserve charge and baryon number, and some kind carries charge and some kind carries baryon number.",
   t "M2" .matter "Unstable particles decay at random, each kind with its own fixed half-life, so a sample falls off exponentially." "Free neutron lifetime about 878 s in bottles and 888 s in beams, a disagreement still open." "raw: UCNtau 2021 and beam experiments"
     "Some kind decays, and every kind that can decay has a survival chance with S(0) = 1, S(t + s) = S(t)·S(s) and S(t) < 1 for some t: exponential decay with one rate per kind.",
   t "M3" .matter "Particles come in a few discrete kinds, and every particle of a kind has the same mass." "Particle Data Group tables; every electron 0.51099895 MeV." "raw"
@@ -90,37 +90,37 @@ def targets : List Target := [
   t "Q2" .quantum "Single particles interfere with themselves, even sent one at a time." "Electron double slit built up one dot at a time." "raw: Tonomura et al. 1989"
     "Two paths interfere: for some detector and two path states, the squared amplitude of the sum is not the sum of the squared amplitudes.",
   t "Q3" .quantum "Odds are the squared size of an amplitude (the Born rule)." "Three-slit tests limit any extra interference term to about 10⁻²." "raw: Sinha et al. 2010"
-    "For a unit state, each outcome's probability is the squared size of its amplitude.",
+    "A unit state exists, and for a unit state each outcome's probability is the squared size of its amplitude.",
   t "Q4" .quantum "Amplitudes need complex numbers; real ones are not enough." "In the network game of Renou et al. (2021) real amplitudes reach at most about 7.66 and complex ones 6√2 ≈ 8.485. Experiments scored 8.09 ± 0.01 (superconducting qubits) and 7.83 ± 0.03 (photons). The 7.66 bound assumes the two sources are independent (Hoffreumon and Woods 2026)." "raw: Chen et al. 2022; Wu et al. 2022"
     "Amplitudes have an i with i² = −1, and the theory's best score in the three-party network game of Renou et al. (2021) lies above the best real-amplitude score, 7.66, and at most quantum theory's 6√2 (thousandths)." (.interval "thousandths of a point" 7661 8486),
   t "Q5" .quantum "Entangled pairs beat Bell's limit of 2, up to 2√2, and still send no signal." "Loophole-free Bell tests." "raw: Hensen et al. 2015; Giustina et al. 2015; Shalm et al. 2015"
     "The CHSH sum never passes 2√2 (its square is at most 8), reaches it, and Alice's odds don't depend on Bob's setting.",
   t "Q6" .quantum "A measurement gives one definite result." "Every detector click." "raw"
-    "Measuring again at once gives the same result: an outcome that can occur has probability 1 in the state it leaves.",
+    "Measuring again at once gives the same result: some outcome can occur, and an outcome that can occur has probability 1 in the state it leaves.",
   t "Q7" .quantum "Energy comes in quanta set by Planck's constant, and bound systems have discrete levels." "Hydrogen's ionization energy is 13.598434 eV, and its spectral lines are sharp." "raw"
     "Hydrogen's bound levels rise in steps and are its only bound energies, and its predicted ionization energy lies in the measured range (meV)." (.interval "meV" 13598 13599),
   t "Q8" .quantum "The electron's magnetic moment is g/2 = 1.00115965218059(13)." "Measured in a Penning trap." "raw: Fan et al. 2023"
     "Predict the electron's g/2 in the measured range." (.interval "units of 10⁻¹⁴" 100115965218033 100115965218085),
   t "Q9" .quantum "Position and momentum can't both be sharp: the product of their spreads is at least ħ/2." "Every test of the uncertainty relation." "raw"
-    "In every unit state the spreads of position and momentum multiply to at least ħ/2.",
+    "ħ > 0, a unit state exists, and in every unit state the spreads of position and momentum multiply to at least ħ/2.",
   -- Time, heat and information
   t "T1" .time "Time has a direction: we remember the past, not the future." "Everyday experience; every record." "raw"
     "Records point one way: from the starting condition, a history holds records only of earlier steps, and some record forms.",
   t "T2" .time "The entropy of a closed system never falls (the second law)." "No exception ever seen." "raw"
     "From the starting condition, entropy never falls along a history, and it rises somewhere.",
   t "T3" .time "Erasing a bit of information costs at least kT ln 2 of heat." "Landauer's bound reached in a colloidal bit." "raw: Bérut et al. 2012"
-    "Erasing a bit at temperature T > 0 releases at least kT·ln 2 of heat, with ln 2 between 0.6931 and 0.6932, and the bound is reached to that accuracy.",
+    "Boltzmann's constant is positive, and erasing a bit at temperature T > 0 releases at least kT·ln 2 of heat, with ln 2 between 0.6931 and 0.6932, and the bound is reached to that accuracy.",
   t "T4" .time "Closed quantum systems lose no information: their evolution can be undone." "Spin echoes and reversed evolutions." "raw"
     "The evolution can be undone exactly.",
   -- What is conserved
   t "C1" .conservation "Energy is conserved." "In every closed process measured." "raw"
-    "Energy stays the same under evolution, and it isn't the same for every state.",
+    "The total energy stays the same under evolution and isn't the same for every state, and some evolution moves energy between the two parts.",
   t "C2" .conservation "Momentum is conserved." "In every collision measured." "raw"
-    "Momentum stays the same under evolution, and it isn't the same for every state.",
+    "The total momentum stays the same under evolution and isn't the same for every state, and some evolution moves momentum between the two parts.",
   t "C3" .conservation "Angular momentum is conserved." "In every closed process measured." "raw"
-    "Angular momentum stays the same under evolution, and it isn't the same for every state.",
+    "The total angular momentum stays the same under evolution and isn't the same for every state, and some evolution moves angular momentum between the two parts.",
   t "C4" .conservation "Electric charge is conserved." "The electron's stability (M1) is its sharpest test." "raw: Borexino 2015"
-    "Charge stays the same under evolution, and it isn't the same for every state.",
+    "The total charge stays the same under evolution and isn't the same for every state, and some evolution moves charge between the two parts.",
   -- The universe as a whole
   t "K1" .cosmos "The universe expands: farther galaxies recede faster." "Hubble's constant 67 to 73 km/s/Mpc, two methods in tension." "fitted: distance ladder, or CMB through ΛCDM"
     "The scale factor is growing now, and nearby galaxies recede at H times their distance for some H > 0.",

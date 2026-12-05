@@ -8,7 +8,7 @@ Dynamical Theory of the Electromagnetic Field" (1865); Jackson, Classical Electr
 Rayleigh–Jeans law (1900–1905) for its failure on light from hot bodies.
 
 A first pass, written Dec 3, 2026, to show how far a past theory got under the same rule as any other
-(Brennan: "theories from the past. And how much they passed"). Corrections welcome.
+Corrections welcome.
 Only a target proved in Lean counts as met, so this sheet meets none.
 -/
 

@@ -9,15 +9,12 @@ clock runs at 2D/(D² + 1), so every quantity stays rational. Displacements are 
 (u, w) = (t + x, t − x); a boost by D sends them to (D·u, w/D), keeps the interval −u·w, and an influence is a
 displacement inside or on the forward light cone (u ≥ 0 and w ≥ 0).
 
-`kin` is that model as a Reality Check kinematics kit, with c = 1 (`consts`), and `l1`, `l2`, `l4`, `l5` prove
-targets L1, L2, L4 and L5 for it. A history here is a forward displacement along which something can travel, so L2
-says only that boosts keep the light cone: a theory with richer histories has to prove L2 for those. On one line
-there are no spatial rotations, so L3 (four dimensions) and L6 (Thomas's rotation) can't be met here.
+The kit holds only the algebra of the Doppler factor: speed, clock rate, and when a speed is below or at light. It
+has no ready-made model, so it meets no target by itself: a theory meets one only by handing over its own pieces
+and proving the goal for them, and these lemmas shorten those proofs. The special relativity sheet
+(`Theories/SpecialRelativity.lean`) shows one way to build such pieces and meet L1, L2, L4 and L5 with them.
 
-Known mathematics (Einstein 1905; Minkowski 1908; Bondi 1964). Citing the kit doesn't meet a target for another
-theory: a theory meets one only by handing over its own pieces and proving the goal for them. A theory whose pieces
-are these (special relativity, say) can use the kit's model and proofs directly; a theory that builds the same
-pieces its own way can copy the proofs.
+Known mathematics (Einstein 1905; Minkowski 1908; Bondi 1964).
 -/
 
 namespace RealityCheck.Lorentz
@@ -113,7 +110,7 @@ theorem below_iff (D : Rat) (h : 0 ≤ D) : speed D < 1 ↔ 0 < D := by
     · intro e; exact a.mpr (by grind)
 
 /-- Light speed exactly at the wall D = 0. -/
-theorem light_iff_wall (D : Rat) (h : 0 ≤ D) : speed D = 1 ↔ D = 0 := by
+theorem light_iff_zero (D : Rat) (h : 0 ≤ D) : speed D = 1 ↔ D = 0 := by
   have hp := den_pos D
   have hm := frac_mul D
   have bl := below_iff D h
@@ -173,58 +170,7 @@ theorem speed_pos (D : Rat) (h : D * D ≠ 1) : 0 < speed D := by
   | inr h0 => grind
 
 
-/-! ## The model -/
-
-/-- A velocity, named by its Doppler factor D ≥ 0. -/
-structure Vel where
-  D : Rat
-  nonneg : 0 ≤ D
-
-/-- A displacement in light-cone coordinates: u = t + x, w = t − x. -/
-structure Disp where
-  u : Rat
-  w : Rat
-
-/-- Boost a displacement by a velocity's Doppler factor: (u, w) ↦ (D·u, w/D). -/
-def boostD (v : Vel) (d : Disp) : Disp := ⟨v.D * d.u, d.w / v.D⟩
-
-/-- Inside or on the forward light cone. -/
-def forward (d : Disp) : Prop := 0 ≤ d.u ∧ 0 ≤ d.w
-
-def smulD (r : Rat) (d : Disp) : Disp := ⟨r * d.u, r * d.w⟩
-def timeOf (d : Disp) : Rat := (d.u + d.w) / 2
-def distOf (d : Disp) : Rat := mag (d.u - d.w) / 2
-def intervalOf (d : Disp) : Rat := -(d.u * d.w)
-
-def consts : Constants ratScalars := { c := 1, hbar := 1, kB := 1 }
-
-def kin : Kinematics ratScalars where
-  Vel := Vel
-  add u v := ⟨u.D * v.D, Rat.mul_nonneg u.nonneg v.nonneg⟩
-  speed v := speed v.D
-  clockRate v := rate v.D
-  Disp := Disp
-  dadd a b := ⟨a.u + b.u, a.w + b.w⟩
-  smul := smulD
-  time := timeOf
-  dist := distOf
-  interval := intervalOf
-  influences := forward
-  boost := boostD
-  History := Disp
-  allowed := forward
-  boostHistory := boostD
-
-def model : Model := { consts := some consts, kin := some kin }
-
-/-- A boost keeps the interval. -/
-theorem boost_keeps_interval (v : Vel) (h : 0 < v.D) (d : Disp) :
-    kin.interval (boostD v d) = kin.interval d := by
-  show intervalOf (boostD v d) = intervalOf d
-  unfold intervalOf boostD; simp only
-  have : d.w / v.D * v.D = d.w := Rat.div_mul_cancel (by grind)
-  grind
-
+/-- A quotient of a nonnegative number by a positive one is nonnegative. -/
 theorem div_nonneg' (a b : Rat) (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤ a / b := by
   have hm : a / b * b = a := Rat.div_mul_cancel (by grind)
   rcases (@Rat.le_total 0 (a / b)) with h | h
@@ -234,60 +180,5 @@ theorem div_nonneg' (a b : Rat) (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤ a / b := by
     · have := Rat.mul_le_mul_of_nonneg_right h (Rat.le_of_lt hb)
       have : a ≤ 0 := by grind
       exact absurd (by grind : a = 0) ha0
-
-/-- L1: light has one speed, slower speeds exist, and composing keeps light at light and slow below it. -/
-theorem l1 : Statement .L1 model := by
-  show Goals.L1 consts kin
-  refine ⟨show (0:Rat) < 1 by grind, ⟨⟨0, by grind⟩, ?_⟩, ⟨⟨2, by grind⟩, ?_⟩, ?_, ?_⟩
-  · exact (light_iff_wall 0 (by grind)).mpr rfl
-  · exact ⟨speed_pos 2 (by grind), (below_iff 2 (by grind)).mpr (by grind)⟩
-  · intro u v _ hv
-    have hv0 : v.D = 0 := (light_iff_wall v.D v.nonneg).mp hv
-    show speed (u.D * v.D) = 1
-    rw [hv0, Rat.mul_zero]
-    exact (light_iff_wall 0 (by grind)).mpr rfl
-  · intro u v hu hv
-    have hu0 := (below_iff u.D u.nonneg).mp hu
-    have hv0 := (below_iff v.D v.nonneg).mp hv
-    exact (below_iff (u.D * v.D) (Rat.mul_nonneg u.nonneg v.nonneg)).mpr (Rat.mul_pos hu0 hv0)
-
-/-- L2: a boost below light keeps the forward light cone, and a boost by D = 2 moves (1, 1) to (2, 1/2). -/
-theorem l2 : Statement .L2 model := by
-  show Goals.L2 consts kin
-  refine ⟨?_, ⟨⟨2, by grind⟩, ⟨1, 1⟩, ?_, ?_, ?_⟩⟩
-  · intro v h hv hh
-    have hD := (below_iff v.D v.nonneg).mp hv
-    exact ⟨Rat.mul_nonneg v.nonneg hh.1, div_nonneg' _ _ hh.2 hD⟩
-  · exact (below_iff 2 (by grind)).mpr (by grind)
-  · exact ⟨by grind, by grind⟩
-  · intro e
-    have := congrArg Disp.u e
-    simp [kin, boostD] at this
-
-/-- L4: every influence goes forward in time and no farther than light goes, and (1, 1), one tick at rest, is one. -/
-theorem l4 : Statement .L4 model := by
-  show Goals.L4 consts kin
-  refine ⟨?_, ⟨⟨1, 1⟩, ⟨by grind, by grind⟩, ?_⟩⟩
-  · intro d hd
-    have h1 := hd.1; have h2 := hd.2
-    show 0 ≤ timeOf d ∧ distOf d ≤ 1 * timeOf d
-    unfold timeOf distOf
-    have e1 : (d.u + d.w) / 2 * 2 = d.u + d.w := Rat.div_mul_cancel (by grind)
-    have e2 : mag (d.u - d.w) / 2 * 2 = mag (d.u - d.w) := Rat.div_mul_cancel (by grind)
-    have hm : mag (d.u - d.w) ≤ d.u + d.w := by unfold mag; split <;> grind
-    constructor <;> grind
-  · show (0:Rat) < timeOf ⟨1, 1⟩
-    unfold timeOf; simp only
-    have : ((1:Rat) + 1) / 2 * 2 = 1 + 1 := Rat.div_mul_cancel (by grind)
-    grind
-
-/-- L5: a clock moving below light ticks at a positive rate r with r²c² = c² − v². -/
-theorem l5 : Statement .L5 model := by
-  show Goals.L5 consts kin
-  intro v hv
-  have hv0 := (below_iff v.D v.nonneg).mp hv
-  refine ⟨rate_pos v.D hv0, ?_⟩
-  show rate v.D * rate v.D * (1 * 1) = 1 * 1 - speed v.D * speed v.D
-  rw [rate_sq]; grind
 
 end RealityCheck.Lorentz

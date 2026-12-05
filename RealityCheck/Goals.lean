@@ -140,11 +140,12 @@ variable {sc : Scalars}
 
 /-! ## Matter and particles -/
 
-/-- M1. Decays conserve charge and baryon number, and some charged kind and some kind with baryon number have no
-allowed decay. -/
+/-- M1. Decays conserve charge and baryon number, and some kind carries charge and some kind carries baryon number
+(so the rule isn't empty). Observation bounds the electron's and proton's lifetimes from below rather than showing
+they never decay, so the goal doesn't ask for kinds with no decay at all. -/
 def M1 (q : Quanta sc) : Prop :=
   (∀ k ch, ch ∈ q.decays k → (ch.map q.charge).sum = q.charge k ∧ (ch.map q.baryon).sum = q.baryon k) ∧
-  (∃ k, q.charge k ≠ 0 ∧ q.decays k = []) ∧ (∃ k, q.baryon k ≠ 0 ∧ q.decays k = [])
+  (∃ k, q.charge k ≠ 0) ∧ (∃ k, q.baryon k ≠ 0)
 
 /-- M2. Some kind decays, and every kind that can decay has a survival chance with S(0) = 1,
 S(t + s) = S(t)·S(s) and S(t) < 1 for some t: exponential decay with one rate per kind. -/
@@ -336,9 +337,10 @@ sum of the squared amplitudes. -/
 def Q2 (q : Quanta sc) : Prop :=
   ∃ d s t, q.normSq (q.inner d (q.sadd s t)) ≠ q.normSq (q.inner d s) + q.normSq (q.inner d t)
 
-/-- Q3. For a unit state, each outcome's probability is the squared size of its amplitude. -/
+/-- Q3. A unit state exists, and for a unit state each outcome's probability is the squared size of its
+amplitude. -/
 def Q3 (q : Quanta sc) : Prop :=
-  ∀ o r s, q.inner s s = 1 → q.prob o r s = q.normSq (q.inner (q.eigen o r) s)
+  (∃ s, q.inner s s = 1) ∧ ∀ o r s, q.inner s s = 1 → q.prob o r s = q.normSq (q.inner (q.eigen o r) s)
 
 /-- Q4. Amplitudes have an i with i² = −1, and the theory's best score in the three-party network game of Renou et
 al. (2021) lies above the best real-amplitude score, about 7.66, and at most quantum theory's 6√2 ≈ 8.485
@@ -357,10 +359,10 @@ def Q5 (q : Quanta sc) : Prop :=
   (∃ a c b d, q.chsh a c b d * q.chsh a c b d = 8 ∧ 0 < q.chsh a c b d) ∧
   ∀ a b b', q.aliceProb a b = q.aliceProb a b'
 
-/-- Q6 (restated). Measuring again at once gives the same result: an outcome that can occur has probability 1 in
-the state it leaves. -/
+/-- Q6 (restated). Measuring again at once gives the same result: some outcome can occur, and an outcome that can
+occur has probability 1 in the state it leaves. -/
 def Q6 (q : Quanta sc) : Prop :=
-  ∀ o r s, q.prob o r s ≠ 0 → q.prob o r (q.after o r s) = 1
+  (∃ o r s, q.prob o r s ≠ 0) ∧ ∀ o r s, q.prob o r s ≠ 0 → q.prob o r (q.after o r s) = 1
 
 /-- Q7. Hydrogen's bound levels rise in steps and are its only bound energies, and its predicted ionization
 energy lies in the measured range (meV). -/
@@ -368,9 +370,10 @@ def Q7 (m : Model) (q : Quanta sc) : Prop :=
   (∀ n, q.hydrogenLevel n < q.hydrogenLevel (n + 1)) ∧ (∀ x, q.boundEnergy x ↔ ∃ n, x = q.hydrogenLevel n) ∧
   NumGoal .Q7 m
 
-/-- Q9. In every unit state the spreads of position and momentum multiply to at least ħ/2. -/
+/-- Q9. ħ > 0, a unit state exists, and in every unit state the spreads of position and momentum multiply to at
+least ħ/2. -/
 def Q9 (cs : Constants sc) (q : Quanta sc) : Prop :=
-  ∀ s, q.inner s s = 1 → 0 ≤ q.spreadX s ∧ 0 ≤ q.spreadP s ∧ cs.hbar ≤ 2 * (q.spreadX s * q.spreadP s)
+  0 < cs.hbar ∧ (∃ s, q.inner s s = 1) ∧ ∀ s, q.inner s s = 1 → 0 ≤ q.spreadX s ∧ 0 ≤ q.spreadP s ∧ cs.hbar ≤ 2 * (q.spreadX s * q.spreadP s)
 
 /-! ## Time, heat and information -/
 
@@ -384,10 +387,10 @@ def T2 (t : Thermo sc) : Prop :=
   (∀ h, t.fromStart h → ∀ n, t.entropy h n ≤ t.entropy h (n + 1)) ∧
   ∃ h n, t.fromStart h ∧ t.entropy h n < t.entropy h (n + 1)
 
-/-- T3. Erasing a bit at temperature T > 0 releases at least kT·ln 2 of heat, with ln 2 between 0.6931 and
+/-- T3. Boltzmann's constant is positive, and erasing a bit at temperature T > 0 releases at least kT·ln 2 of heat, with ln 2 between 0.6931 and
 0.6932, and the bound is reached to that accuracy. -/
 def T3 (cs : Constants sc) (t : Thermo sc) : Prop :=
-  ∀ T, 0 < T → 6931 / 10000 * (cs.kB * T) ≤ t.eraseHeat T ∧ t.eraseHeat T ≤ 6932 / 10000 * (cs.kB * T)
+  0 < cs.kB ∧ ∀ T, 0 < T → 6931 / 10000 * (cs.kB * T) ≤ t.eraseHeat T ∧ t.eraseHeat T ≤ 6932 / 10000 * (cs.kB * T)
 
 /-- T4. The evolution can be undone exactly. -/
 def T4 (t : Thermo sc) : Prop :=
@@ -397,24 +400,24 @@ def T4 (t : Thermo sc) : Prop :=
 
 /-- C1. Energy passes between the two parts while the total stays the same: the total never changes under
 evolution, and some evolution changes what the first part carries. (A free particle, where nothing is exchanged,
-doesn't meet it.) -/
+doesn't meet it.) The total isn't the same for every state, so a split that sums to a constant doesn't meet it either. -/
 def C1 (k : Conserved sc) : Prop :=
-  (∀ t x, k.energy (k.evolve t x) = k.energy x) ∧ ∃ t x, k.energyOf 0 (k.evolve t x) ≠ k.energyOf 0 x
+  (∀ t x, k.energy (k.evolve t x) = k.energy x) ∧ (∃ x y, k.energy x ≠ k.energy y) ∧ ∃ t x, k.energyOf 0 (k.evolve t x) ≠ k.energyOf 0 x
 
 /-- C2. Momentum passes between the two parts while the total stays the same. -/
 def C2 (k : Conserved sc) : Prop :=
-  (∀ t x i, k.momentum (k.evolve t x) i = k.momentum x i) ∧
+  (∀ t x i, k.momentum (k.evolve t x) i = k.momentum x i) ∧ (∃ x y i, k.momentum x i ≠ k.momentum y i) ∧
   ∃ t x i, k.momentumOf 0 (k.evolve t x) i ≠ k.momentumOf 0 x i
 
 /-- C3. Angular momentum passes between the two parts while the total stays the same. -/
 def C3 (k : Conserved sc) : Prop :=
-  (∀ t x i, k.angMom (k.evolve t x) i = k.angMom x i) ∧
+  (∀ t x i, k.angMom (k.evolve t x) i = k.angMom x i) ∧ (∃ x y i, k.angMom x i ≠ k.angMom y i) ∧
   ∃ t x i, k.angMomOf 0 (k.evolve t x) i ≠ k.angMomOf 0 x i
 
 /-- C4. Charge passes between the two parts (it moves from one region to the other) while the total stays the
 same. -/
 def C4 (k : Conserved sc) : Prop :=
-  (∀ t x, k.charge (k.evolve t x) = k.charge x) ∧ ∃ t x, k.chargeOf 0 (k.evolve t x) ≠ k.chargeOf 0 x
+  (∀ t x, k.charge (k.evolve t x) = k.charge x) ∧ (∃ x y, k.charge x ≠ k.charge y) ∧ ∃ t x, k.chargeOf 0 (k.evolve t x) ≠ k.chargeOf 0 x
 
 /-! ## The universe as a whole -/
 

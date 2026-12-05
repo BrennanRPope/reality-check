@@ -27,11 +27,12 @@ You don't need to answer all 60 targets, or any of them, to start. A first run s
    readers where the theory stands; only Derived counts toward the score.
 5. **Add the workflow** below, so the score, picture and badge update on every push.
 
-A worked example: [Root Composition](https://github.com/BrennanRPope/root-composition/blob/main/lean-library/RootCompositionRealityCheck.lean)
-hands over c and a velocity kit (a velocity named by its Doppler factor, composed by multiplying) and proves light's
-speed limit (L1) and moving clocks (L5) for it, about sixty lines. [examples/ToyTheory.lean](examples/ToyTheory.lean)
-is a smaller complete sheet, and [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) meets four
-targets with the shared Lorentz kit. If a goal says something your theory denies, mark it ruled out; a theory that is wrong
+A worked example: [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) hands over c and a velocity
+kit (a velocity named by its Doppler factor, composed by multiplying) built from its own postulates, and proves
+light's speed limit (L1), boosts (L2), causes (L4) and moving clocks (L5) for it, using the Lorentz kit's algebra.
+[examples/ToyTheory.lean](examples/ToyTheory.lean) is a smaller complete sheet. End the sheet with
+`#reality_check_audit`: it fails if any proof rests on `sorry`, `native_decide` or an axiom of your own, and the
+workflow runs it on every sheet either way. If a goal says something your theory denies, mark it ruled out; a theory that is wrong
 about the world should say where.
 
 ## The rule
@@ -157,15 +158,12 @@ doesn't meet a target, since the theory still has to derive that its pairs behav
 [RealityCheck/Reversible.lean](RealityCheck/Reversible.lean), for T4 and L4: a two-step update next = cur +
 μ·(cur − prev) + F(cur) undoes exactly for any F when μ is invertible, so the last two states fix the whole history;
 undoing is the same kind of step with 1/μ, so the update picks no arrow; one step's determinant is μ.
-[RealityCheck/Lorentz.lean](RealityCheck/Lorentz.lean), for L1, L2, L4 and L5: special relativity on a line in
-rationals, velocities named by their Doppler factor (Bondi's k-calculus) and displacements in light-cone coordinates,
-handed over as a ready model (`Lorentz.model`) with all four goals proved for it. A theory whose pieces are these can
-use the model and proofs as they stand ([Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) does, and
-meets four targets); a theory that builds the same pieces its own way can copy the proofs, about a hundred lines.
+[RealityCheck/Lorentz.lean](RealityCheck/Lorentz.lean), for L1, L2, L4 and L5: the algebra of a velocity named by
+its Doppler factor (Bondi's k-calculus): its speed, its clock rate, and when it is below or at light.
 [RealityCheck/Collision.lean](RealityCheck/Collision.lean), for C1 and C2: two bodies bouncing elastically on a line
-(Newton), with kinetic energy and momentum proved the same after for any positive masses, handed over as a model in
-which energy and momentum pass from one body to the other ([Theories/Newton.lean](Theories/Newton.lean) uses it and
-meets both).
+(Newton), with kinetic energy and momentum proved the same after for any positive masses. Neither hands over a
+model, so citing them scores nothing: [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) and
+[Theories/Newton.lean](Theories/Newton.lean) build their own pieces on the sheet and prove the goals for those.
 
 ## What it can't do yet
 
@@ -173,8 +171,12 @@ meets both).
   and a toy piece can pass one goal ([examples/ToyTheory.lean](examples/ToyTheory.lean) passes T4 with a one-bit
   system). What limits that is that every goal is about one model, and that the pieces are there for readers to
   judge, as with any formal statement of a physical theory.
-- **It can't tell a derived number from one written in.** A number goal checks the prediction lands in the range;
-  whether the theory derived it or chose it is what the evidence label says (a chosen number is a forced fit).
+- **It can't tell a derived number from one written in.** A number goal checks the prediction lands in the range,
+  and any theory can write a number into `predict`. So a proved answer to a number goal shows as Adapted and doesn't
+  count, until the check can see the number come out of the theory's own pieces.
+- **Some goals are easy to pass with thin pieces.** L1 passes with a model that has only rest and light; L4 and L5
+  hold almost by how the special relativity sheet defines time, distance and clock rate; the collision sheet leaves
+  positions out. Each sheet says so, and readers judge the pieces.
 - **Some goals are only as strong as the piece they're about.** Gravitational waves (G6) are now stated through how a
   turn acts on the wave's modes, mergers (G7) through the horizon area that a merger can't shrink, generations
   (M9) through the particle kinds themselves, and conservation (C1 to C4) as an amount passing between two parts

@@ -38,7 +38,9 @@ def main():
         "Each shows as a coloured label: Derived (.proved and met), Partly derived (.checked, .partly), Adapted",
         "(.adapted, .forcedFit), Unproven (.unproven, or the older .borrowed), Not yet, Ruled out. Add `origin := \"...\"` to credit where an idea came from.",
         "A target counts as met only when it is .proved and `met` holds a proof of its goal for your `model`",
-        "(see RealityCheck/Goals.lean and examples/ToyTheory.lean in the Reality Check repo).",
+        "(see RealityCheck/Goals.lean and examples/ToyTheory.lean in the Reality Check repo). A target whose goal is a",
+        "predicted number caps at Adapted for now, and the last line audits every proof here: nothing may rest on",
+        "sorry, native_decide or an axiom of your own.",
         "-/",
         "",
         "namespace RealityCheckAnswers",
@@ -56,6 +58,8 @@ def main():
         "end RealityCheckAnswers",
         "",
         "def main : IO UInt32 := RealityCheck.run RealityCheckAnswers.theory",
+        "",
+        "#reality_check_audit",
         "",
     ]
     print("\n".join(out), end="")

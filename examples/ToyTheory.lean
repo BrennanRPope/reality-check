@@ -4,15 +4,16 @@ import RealityCheck
 # A toy theory: the scorer's sanity check
 
 Not a theory of anything. It exists to show that the scorer counts a target as met when, and only when, the rule
-says it should (Brennan, Dec 3, 2026: "Run the sanity check"). CI runs it on every push and expects exactly
-**2 of the targets met**:
+says it should. CI runs it on every push and expects exactly
+**1 of the targets met**:
 
-- G3, a number target: the toy's model predicts 1751000 microarcseconds, and `g3_met` proves that lies in the
-  measured range.
 - T4, a statement target: the toy's one-bit system flips each step, and `t4_met` proves the step can be undone.
 
 Every other answer below is a trap that must stay open:
 
+- G3, a number target: the toy's model predicts 1751000 microarcseconds, and `g3_met` proves that lies in the
+  measured range. That used to meet it. But any theory can write a number into `predict`, so number goals now cap
+  at adapted (Dec 5, 2026) until the check can see a number come out of the theory's own pieces.
 - L1: marked proved and names a real theorem, but gives no proof of L1's goal. Naming a theorem used to be enough;
   now only a typed proof of the target's own goal counts.
 - G4: marked proved, and the model predicts 4000 (outside the range), so no proof of G4's goal can exist.
@@ -22,6 +23,7 @@ Every other answer below is a trap that must stay open:
 T4 also shows the limit: one toy piece can pass one goal. What stops a toy from passing many is that every goal is
 about the same model, and that a model's pieces are there for readers to judge.
 `examples/WrongProof.lean` shows the other half: a proof of one target's goal offered for another doesn't compile.
+`examples/SorryProof.lean` shows a third: a proof that leans on `sorry` or `native_decide` fails the axiom audit.
 -/
 
 namespace RealityCheckToy
@@ -51,7 +53,7 @@ def theory : Theory := {
   name := "Toy theory (scorer sanity check)", model := model,
   met := [⟨.G3, g3_met⟩, ⟨.T4, t4_met⟩],
   answers := [
-  { id := "G3", evidence := .proved, proofs := [``g3_met], note := "Should be met: proved, with a typed proof." },
+  { id := "G3", evidence := .proved, proofs := [``g3_met], note := "Should stay open, shown as adapted: a number written into predict isn't derived." },
   { id := "T4", evidence := .proved, proofs := [``t4_met], note := "Should be met: proved, with a typed proof." },
   { id := "L1", evidence := .proved, proofs := [``unrelated], note := "Should stay open: a theorem named, but no proof of L1's goal." },
   { id := "G4", evidence := .proved, proofs := [``unrelated], note := "Should stay open: the number is outside the range." },
@@ -65,3 +67,5 @@ def theory : Theory := {
 end RealityCheckToy
 
 def main : IO UInt32 := RealityCheck.run RealityCheckToy.theory
+
+#reality_check_audit

@@ -8,7 +8,7 @@ Bohr's model of the atom. Sources: Bohr, "On the Constitution of Atoms and Molec
 Coulomb's law, so it is marked borrowed.
 
 A first pass, written Dec 3, 2026, to show how far a past theory got under the same rule as any other
-(Brennan: "theories from the past. And how much they passed"). Corrections welcome.
+Corrections welcome.
 Only a target proved in Lean counts as met, so this sheet meets none.
 -/
 

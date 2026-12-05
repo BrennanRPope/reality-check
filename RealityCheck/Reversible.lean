@@ -9,7 +9,7 @@
 
     - When μ has an inverse the step undoes exactly, for every F, and the last two states
       fix the whole history, past and future (`history_from_two`). No information is lost.
-    - μ = 0 forgets the state before (`wall_forgets`).
+    - μ = 0 forgets the state before (`zero_forgets`).
     - Undoing is itself such a step, with coefficient 1/μ (`readBack_is_write`): a
       time-reversed run is a run of the same family, so the update alone picks no arrow.
     - For one site with a linear force s·cur, a step's 2×2 matrix has determinant μ and n
@@ -54,21 +54,21 @@ theorem write_readBack (μ ν : R) (h : μ * ν = 1) (F : (ι → R) → ι → 
       = -((μ * ν) * (cur i - next i + F cur i)) := by grind
   rw [e, h]; grind
 
-/-- 4. Time reversal: reading back is an axiom-5 write with memory dial ν and the pull scaled by ν. -/
+/-- 4. Time reversal: reading back is a write with coefficient ν and the pull scaled by ν. -/
 theorem readBack_is_write (ν : R) (F : (ι → R) → ι → R) (cur next : ι → R) :
     readBack ν F cur next = write ν (fun c i => ν * F c i) next cur := by
   funext i
   unfold readBack write
   grind
 
-/-- 3. The wall: with μ = 0 the write forgets the entry before. -/
-theorem wall_forgets (F : (ι → R) → ι → R) (prev prev' cur : ι → R) :
+/-- 3. With μ = 0 the write forgets the entry before. -/
+theorem zero_forgets (F : (ι → R) → ι → R) (prev prev' cur : ι → R) :
     write (0 : R) F prev cur = write 0 F prev' cur := by
   funext i
   unfold write
   grind
 
-/-- A run of axiom 5: entries at steps 0, 1, 2, … -/
+/-- A run of the update: entries at steps 0, 1, 2, … -/
 def Run (μ : R) (F : (ι → R) → ι → R) (L : Nat → ι → R) : Prop :=
   ∀ t, L (t + 2) = write μ F (L t) (L (t + 1))
 

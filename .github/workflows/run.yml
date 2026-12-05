@@ -7,7 +7,8 @@
 # It fetches the latest targets, builds the theory (the `setup` command), creates a blank answer sheet if the theory
 # has none, runs the sheet, and publishes a score page, a picture and a badge to the theory's
 # `reality-check-results` branch. The job passes while targets are open, so it reports without blocking; it fails
-# only if the sheet doesn't build, or, with `strict: true`, while any target is open. On a scheduled run it skips
+# if the sheet doesn't build, if anything in it rests on sorry, native_decide or an axiom of its own (the audit), or,
+# with `strict: true`, while any target is open. On a scheduled run it skips
 # the work when neither the theory nor the target list has changed since the last run.
 name: Reality Check (reusable)
 
@@ -125,6 +126,22 @@ jobs:
             lp="$lp:$(lake env printenv LEAN_PATH)"
           fi
           echo "RC_LEAN_PATH=$lp" >> "$GITHUB_ENV"
+
+      - name: Audit the sheet's axioms (only propext, Classical.choice and Quot.sound)
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          audited="$(dirname "$ANSWERS")/.reality-check-audit.lean"
+          { cat "$ANSWERS"; printf '\n#reality_check_audit\n'; } > "$audited"
+          set +e
+          LEAN_PATH="$RC_LEAN_PATH" lean "$audited" > "$RUNNER_TEMP/audit.txt" 2>&1
+          code=$?
+          set -e
+          rm -f "$audited"
+          grep -v "warning" "$RUNNER_TEMP/audit.txt" | tail -40
+          if [ "$code" != 0 ]; then
+            echo "::error::The audit failed: a proof in $ANSWERS rests on sorry, native_decide or an axiom of its own, so nothing is scored."
+            exit 1
+          fi
 
       - name: Run the answer sheet
         id: run

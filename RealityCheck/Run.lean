@@ -6,7 +6,8 @@ import RealityCheck.Targets
 
 `run th` prints every target with the theory's answer, then exits with 0 only if every target is met.
 A target is met when the answer is `proved` and the theory's `met` list holds a proof of that target's goal for the
-theory's model (Lean has already checked the proof's type). Until then the run fails, on purpose.
+theory's model (Lean has already checked the proof's type). A target whose goal is a predicted number can't be met
+yet: Lean checks the range, not that the number was derived, so a proved answer there shows as adapted. Until then the run fails, on purpose.
 
 If the environment variable `REALITY_CHECK_JSON` names a file, the run also writes every target, answer and
 verdict there as JSON, which `scripts/report.py` turns into a score page, a picture and a badge.
@@ -31,10 +32,18 @@ def shownValue (th : Theory) (tg : Target) (a? : Option Answer) : Option Int :=
 /-- The theory's `met` list holds a typed proof of this target's goal. -/
 def hasProof (th : Theory) (tg : Target) : Bool := th.met.any (fun p => p.id.name == tg.id)
 
+/-- A goal with a predicted number in it. Lean can check that a number lies in its range, but not that the theory
+derived it: any theory can write the number into `predict`. So these targets cap at Adapted and can't be met until
+the check can see the number come out of the theory's own pieces. -/
+def Goal.isNumber : Goal → Bool
+  | .interval .. => true
+  | .words => false
+
 /-- The coloured fit label an answer is shown with: `derived` only when the target is met, so the derived count is
-always the score. -/
-def fitOf (met : Bool) (a : Answer) : Fit :=
-  if a.evidence == Evidence.proved && !met then .partlyDerived else a.evidence.fit
+always the score. A proved answer to a number goal shows as adapted. -/
+def fitOf (met : Bool) (a : Answer) (capped : Bool := false) : Fit :=
+  if a.evidence == Evidence.proved && capped then .adapted
+  else if a.evidence == Evidence.proved && !met then .partlyDerived else a.evidence.fit
 
 /-- Whether a theory meets one target, and a line saying where it stands. -/
 def verdict (th : Theory) (tg : Target) (a? : Option Answer) : Bool × String :=
@@ -43,16 +52,18 @@ def verdict (th : Theory) (tg : Target) (a? : Option Answer) : Bool × String :=
   | some a =>
     let proved := a.evidence == Evidence.proved
     let pf := hasProof th tg
+    let capped := tg.goal.isNumber
     let names := if a.proofs.isEmpty then "" else
       " [" ++ ", ".intercalate (a.proofs.map (fun n => n.toString)) ++ "]"
     let flag :=
-      if proved && !pf then "marked proved, but no proof of the goal is given"
+      if proved && capped then "a number goal: Lean checks the range but not that the number was derived, so it caps at adapted"
+      else if proved && !pf then "marked proved, but no proof of the goal is given"
       else if pf && !proved then "a proof of the goal is given, but the answer isn't marked proved"
       else ""
     let credit := if a.origin.isEmpty then "" else "originally from " ++ a.origin
-    let parts := [(fitOf (proved && pf) a).label ++ " (" ++ a.evidence.label ++ ")" ++ names, flag, numberText tg.goal (shownValue th tg a?), a.note, credit].filter
+    let parts := [(fitOf (proved && pf && !capped) a (proved && capped)).label ++ " (" ++ a.evidence.label ++ ")" ++ names, flag, numberText tg.goal (shownValue th tg a?), a.note, credit].filter
       (fun s => !s.isEmpty)
-    (proved && pf, "; ".intercalate parts)
+    (proved && pf && !capped, "; ".intercalate parts)
 
 /-! ## The JSON report (read by scripts/report.py) -/
 
@@ -125,7 +136,7 @@ def targetJson (th : Theory) (tg : Target) : String :=
   jobj [("id", jstr tg.id), ("area", jstr tg.area.key), ("observed", jstr tg.observed),
         ("measured", jstr tg.measured), ("via", jstr tg.via), ("test", jstr tg.test), ("goal", goalJson tg.goal),
         ("met", if r.1 then "true" else "false"), ("verdict", jstr r.2),
-        ("fit", match a? with | none => "null" | some a => jstr (fitOf r.1 a).key),
+        ("fit", match a? with | none => "null" | some a => jstr (fitOf r.1 a tg.goal.isNumber).key),
         ("answer", answerJson (shownValue th tg a?) a?)]
 
 def toJson (th : Theory) : String :=
@@ -159,7 +170,7 @@ def run (th : Theory) : IO UInt32 := do
   IO.println "Answers by fit (only Derived counts):"
   for f in Fit.all do
     let here := targets.filterMap (fun tg => (th.answers.find? (fun a => a.id == tg.id)).bind (fun a =>
-      if fitOf (verdict th tg (some a)).1 a == f then some a else none))
+      if fitOf (verdict th tg (some a)).1 a tg.goal.isNumber == f then some a else none))
     let detail := Evidence.all.filterMap (fun e =>
       let n := (here.filter (fun a => a.evidence == e)).length
       if n == 0 then none else some s!"{n} {e.label}")
