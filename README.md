@@ -166,9 +166,10 @@ undoing is the same kind of step with 1/μ, so the update picks no arrow; one st
 - **It can't tell a derived number from one written in.** A number goal checks the prediction lands in the range;
   whether the theory derived it or chose it is what the evidence label says (a chosen number is a forced fit).
 - **Some goals are only as strong as the piece they're about.** Gravitational waves (G6) are now stated through how a
-  turn acts on the wave's modes, mergers (G7) through the horizon area that a merger can't shrink, and generations
-  (M9) through the particle kinds themselves. One weak goal is left: which steps hold a record of which (T1) is still
-  a piece the theory declares. A record is a coarse-grained thing, and under exactly reversible laws the present fixes
+  turn acts on the wave's modes, mergers (G7) through the horizon area that a merger can't shrink, generations
+  (M9) through the particle kinds themselves, and conservation (C1 to C4) as an amount passing between two parts
+  while the total stays, so a free particle that exchanges nothing can't meet it. One weak goal is left: which steps
+  hold a record of which (T1) is still a piece the theory declares. A record is a coarse-grained thing, and under exactly reversible laws the present fixes
   the future as fully as the past, so a theory-neutral definition of "a record" is an open problem, not a missing
   piece of Lean. Mergers still rest on which solutions the theory says merge. A richer shared language for fields,
   states and time evolution would let these be stated from more basic pieces.

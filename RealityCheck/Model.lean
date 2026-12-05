@@ -201,14 +201,25 @@ structure Thermo (sc : Scalars) where
   step : Micro → Micro
 
 /-- What is conserved (C1 to C4): a closed system's states, its evolution over a time, and its energy, momentum,
-angular momentum and charge. -/
+angular momentum and charge, each as the sum of what two parts of the system carry (say two bodies, or two regions),
+so that a goal can ask for the amount to pass between the parts while the total stays. -/
 structure Conserved (sc : Scalars) where
   Sys : Type
   evolve : sc.S → Sys → Sys
-  energy : Sys → sc.S
-  momentum : Sys → Fin 3 → sc.S
-  angMom : Sys → Fin 3 → sc.S
-  charge : Sys → sc.S
+  /-- What each of the two parts carries. -/
+  energyOf : Fin 2 → Sys → sc.S
+  momentumOf : Fin 2 → Sys → Fin 3 → sc.S
+  angMomOf : Fin 2 → Sys → Fin 3 → sc.S
+  chargeOf : Fin 2 → Sys → sc.S
+
+namespace Conserved
+variable {sc : Scalars} (k : Conserved sc)
+/-- The totals: what the two parts carry together. -/
+def energy (x : k.Sys) : sc.S := k.energyOf 0 x + k.energyOf 1 x
+def momentum (x : k.Sys) (i : Fin 3) : sc.S := k.momentumOf 0 x i + k.momentumOf 1 x i
+def angMom (x : k.Sys) (i : Fin 3) : sc.S := k.angMomOf 0 x i + k.angMomOf 1 x i
+def charge (x : k.Sys) : sc.S := k.chargeOf 0 x + k.chargeOf 1 x
+end Conserved
 
 /-- The universe as a whole (K1, K2, K3, K5). -/
 structure Cosmos (sc : Scalars) where

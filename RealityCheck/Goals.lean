@@ -395,24 +395,26 @@ def T4 (t : Thermo sc) : Prop :=
 
 /-! ## What is conserved -/
 
-/-- Something moves under the evolution. -/
-def _root_.RealityCheck.Conserved.moves (k : Conserved sc) : Prop := ∃ t x, k.evolve t x ≠ x
-
-/-- C1. Energy stays the same under evolution, and it isn't the same for every state. -/
+/-- C1. Energy passes between the two parts while the total stays the same: the total never changes under
+evolution, and some evolution changes what the first part carries. (A free particle, where nothing is exchanged,
+doesn't meet it.) -/
 def C1 (k : Conserved sc) : Prop :=
-  k.moves ∧ (∀ t x, k.energy (k.evolve t x) = k.energy x) ∧ ∃ x y, k.energy x ≠ k.energy y
+  (∀ t x, k.energy (k.evolve t x) = k.energy x) ∧ ∃ t x, k.energyOf 0 (k.evolve t x) ≠ k.energyOf 0 x
 
-/-- C2. Momentum stays the same under evolution, and it isn't the same for every state. -/
+/-- C2. Momentum passes between the two parts while the total stays the same. -/
 def C2 (k : Conserved sc) : Prop :=
-  k.moves ∧ (∀ t x i, k.momentum (k.evolve t x) i = k.momentum x i) ∧ ∃ x y i, k.momentum x i ≠ k.momentum y i
+  (∀ t x i, k.momentum (k.evolve t x) i = k.momentum x i) ∧
+  ∃ t x i, k.momentumOf 0 (k.evolve t x) i ≠ k.momentumOf 0 x i
 
-/-- C3. Angular momentum stays the same under evolution, and it isn't the same for every state. -/
+/-- C3. Angular momentum passes between the two parts while the total stays the same. -/
 def C3 (k : Conserved sc) : Prop :=
-  k.moves ∧ (∀ t x i, k.angMom (k.evolve t x) i = k.angMom x i) ∧ ∃ x y i, k.angMom x i ≠ k.angMom y i
+  (∀ t x i, k.angMom (k.evolve t x) i = k.angMom x i) ∧
+  ∃ t x i, k.angMomOf 0 (k.evolve t x) i ≠ k.angMomOf 0 x i
 
-/-- C4. Charge stays the same under evolution, and it isn't the same for every state. -/
+/-- C4. Charge passes between the two parts (it moves from one region to the other) while the total stays the
+same. -/
 def C4 (k : Conserved sc) : Prop :=
-  k.moves ∧ (∀ t x, k.charge (k.evolve t x) = k.charge x) ∧ ∃ x y, k.charge x ≠ k.charge y
+  (∀ t x, k.charge (k.evolve t x) = k.charge x) ∧ ∃ t x, k.chargeOf 0 (k.evolve t x) ≠ k.chargeOf 0 x
 
 /-! ## The universe as a whole -/
 
