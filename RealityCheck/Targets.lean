@@ -98,7 +98,7 @@ def targets : List Target := [
     "raw: Particle Data Group"
     "The photon is a spin-1 force carrier; there are two more spin-1 carriers, a charged one and a heavier neutral one; every carrier has whole spin; and not every kind is a carrier.",
   t "F5" .forces [.particles] .S "There is a spin-0 boson that couples to other particles in proportion to their mass."
-    "Spin 0; couplings as mass/v to within 5% for fermions together (κ_F = 0.94 ± 0.05) and 2.6% for the W and Z (κ_V = 1.023 ± 0.026); seen for the W, Z, top, bottom, tau and (3σ) the muon. Its mass is 125.2 GeV. Raw data: event rates per channel."
+    "Spin 0; couplings as mass/v to within 5% for fermions together (κ_F = 0.94 ± 0.05) and 2.6% for the W and Z (κ_V = 1.023 ± 0.026); seen for the W, Z, top, bottom, tau and (3σ) the muon. Its mass is its own target, N6. Raw data: event rates per channel."
     "inferred through the Standard Model's rate formulas: ATLAS and CMS 2022"
     "A neutral spin-0 kind that is not made of others exists, with a mass; there is a value v > 0 such that every charged spin-½ kind that is not made of others has mass equal to its coupling times v within 16%; and a charged carrier's mass is half the weak strength times v.",
   t "G1" .gravity [.gravity] .W "Everything falls the same way, whatever it is made of."
@@ -128,7 +128,7 @@ def targets : List Target := [
     "raw: Delva et al. 2018"
     "With c > 0, clock rates at two places differ by the potential difference over c², to 52 parts in 10⁶ of that difference plus an allowance of second order in the potentials; some place has potential 0 and there are places with a potential as weak as you like but not 0.",
   t "G6" .gravity [.gravity] .W "Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave."
-    "GW170817 and its gamma-ray burst arrived 1.74 ± 0.05 s apart after 130 million years: the speeds are equal within −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ (an emission delay is assumed). Pure vector and pure scalar patterns are disfavoured, a bound and not a measurement of \"exactly two\". The binary pulsar PSR B1913+16 loses orbital energy at the rate such waves carry off: −(2.398 ± 0.004) × 10⁻¹² s/s."
+    "GW170817 and its gamma-ray burst arrived 1.74 ± 0.05 s apart after 130 million years: the speeds are equal within −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ (an emission delay is assumed). Pure vector and pure scalar patterns are disfavoured, a bound and not a measurement of \"exactly two\". The binary pulsar's shrinking orbit is its own target, G10."
     "raw: LIGO, Virgo, Fermi and INTEGRAL 2017"
     "Gravitational waves move at c to within −3 parts in 10¹⁵ and +7 parts in 10¹⁶; for a direction of travel there are exactly two modes; and a turn about that direction turns them by twice its angle (spin 2).",
   t "G7" .gravity [.gravity] .D "There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size."
@@ -149,6 +149,18 @@ def targets : List Target := [
     "Derive NGC 3198's rotation speed at 48 kpc, in km/s, from declared inputs, inside the measured window. A halo or any parameter fitted to this galaxy can't be an input; a universal constant fixed from other galaxies can."
     (goal := .interval "km/s" 137 167)
     (own := ["v_NGC3198", "halo_NGC3198"]),
+  t "G10" .gravity [.gravity] .D "The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away."
+    "PSR B1913+16: the orbital period falls by (2.398 ± 0.004) × 10⁻¹² seconds per second once the Galaxy's pull is taken out (2.423(1) × 10⁻¹² as observed). Givens: the orbital period 0.322997448918(3) days, the eccentricity 0.6171340(4), the advance of periastron 4.226585(4)° per year and the timing parameter γ = 4.307(4) ms."
+    "raw: pulsar timing, with a modelled correction for the Galaxy's pull (Weisberg and Huang 2016)"
+    "Derive the rate of change of the orbital period, in units of 10⁻¹⁵ seconds per second, from declared inputs (the orbital period, the eccentricity, the advance of periastron and γ), inside the measured window."
+    (goal := .interval "units of 10⁻¹⁵ s/s" (-2406) (-2390))
+    (own := ["Pb_dot_B1913"]),
+  t "G11" .gravity [.gravity] .D "A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give."
+    "Cassini's radio link behind the Sun in 2002: γ − 1 = (2.1 ± 2.3) × 10⁻⁵. The one-way delay is (1 + γ)·GM/c³ times the logarithm of a ratio of distances, so the coefficient (1 + γ)·GM/c³ is 9.851 microseconds for the Sun, whose GM is given as data. Raw data: the Doppler shift of the radio carrier."
+    "inferred through the PPN delay model: Cassini radio tracking (Bertotti, Iess and Tortora 2003)"
+    "Derive the delay coefficient (1 + γ)·GM/c³ for the Sun, in picoseconds, from declared inputs (the Sun's GM and c), inside the measured window."
+    (goal := .interval "picoseconds" 9850858 9851312)
+    (own := ["gamma_PPN", "shapiro_delay", "Cassini_gamma"]),
   t "L1" .light [.motion, .light] .W "Light's speed is the same whatever the motion of its source, and slower speeds do not simply add."
     "Gamma rays from pions moving at 0.99975c travel at c to (−3 ± 13) × 10⁻⁵. Light in moving water is dragged by 0.434 ± 0.02 of the water's speed (Michelson and Morley 1886, not re-opened)."
     "raw: Alväger et al. 1964"
@@ -175,6 +187,10 @@ def targets : List Target := [
     "raw: atomic spectra"
     "(Merged.)").retire
     "Merged into L3: it follows from the restated L2 and L3, no experiment isolates it (its evidence goes through atomic theory), and as written special relativity could not meet it over the rationals. Its non-commuting clause is now part of L3.",
+  t "L7" .light [.motion, .particles] .W "Mass lost against energy given off: when a silicon or sulfur nucleus gives off gamma rays after taking in a neutron, the mass it loses (weighed in a Penning trap) times c² matches the gamma rays' energy (measured by crystal diffraction)."
+    "1 − Δmc²/E = (−1.4 ± 4.4) × 10⁻⁷."
+    "raw: Rainville et al., Nature 438, 1096 (2005)"
+    "With c > 0: some system at rest gives off energy, and whenever one gives off an energy E > 0 and stays at rest, the mass it loses times c² is E to within −1.02 and +0.74 parts in 10⁶. (The masses and the energy are declared pieces for now.)",
   t "Q1" .quantum [.quantum] .S "Some measurements disturb each other: measure A, then B, then A again, and the second A need not repeat the first, though A straight after A always does."
     "Sequential Stern–Gerlach and polarizer experiments; neutron-spin error and disturbance. No single number."
     "raw: Erhart et al. 2012"
@@ -215,6 +231,16 @@ def targets : List Target := [
     "Molecules of 70 carbon atoms behind a slit spread as the relation requires; neutron single-slit diffraction."
     "raw: Nairz et al. 2002; Shull 1969"
     "ħ > 0, in every unit state the spreads of position and momentum multiply to at least ħ/2, and position alone can be made as sharp as you like. (The spreads are declared pieces for now.)",
+  t "Q10" .quantum [.quantum] .W "The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality)."
+    "Two trapped calcium ions: the three row products plus the first two column products, less the third column's, come to 5.46 ± 0.04. Values fixed in advance give at most 4; quantum theory gives 6."
+    "raw: Kirchmair et al. 2009"
+    "Every row and column of the square has a table of chances; a measurement's own odds are the same in its row as in its column; and the three row products plus the first two column products less the third column's come to at least 5.38. Fixed values, and any mix of them, stay within 4 (proved in the Contextual kit).",
+  t "Q11" .quantum [.particles] .D "The muon's magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145)."
+    "World average 1 165 920 715 (145) × 10⁻¹², set by Fermilab's final result from all its runs, 1 165 920 705 (148) × 10⁻¹². This is the measured value only. The Standard Model's own value depends on which hadronic input is used (measured electron–positron cross-sections or lattice calculations), so a gap between theory and experiment is not part of this target."
+    "raw: muons in a storage ring (Fermilab Muon g − 2, final result)"
+    "Derive the muon's anomaly, in units of 10⁻¹², from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹²" 1165920425 1165921005)
+    (own := ["a_mu", "g_mu"]),
   (t "T1" .time [.thermal] .S "Time has a direction: we remember the past and not the future."
     "Everyday records; no experiment isolates it."
     "raw: none"
@@ -305,7 +331,13 @@ def targets : List Target := [
     "inferred through Friedmann models: Planck 2018; supernovae"
     "Derive Λ times the Planck length squared, in units of 10⁻¹²⁴, from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻¹²⁴" 200 400)
-    (own := ["Lambda", "Omega_Lambda"])
+    (own := ["Lambda", "Omega_Lambda"]),
+  t "N6" .numbers [.particles] .D "The Higgs boson is 1.373 times as heavy as the Z boson."
+    "m_H = 125.20 ± 0.11 GeV and m_Z = 91.1880 ± 0.0020 GeV, so the ratio is 1.37299 ± 0.00121."
+    "raw: invariant masses at ATLAS and CMS, and the Z's line shape at LEP (Particle Data Group 2025)"
+    "Derive the Higgs-to-Z mass ratio, in units of 10⁻⁵, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁵" 137057 137541)
+    (own := ["m_H", "m_H/m_Z"])
 ]
 
 /-- The targets that count: every target not merged or retired. -/

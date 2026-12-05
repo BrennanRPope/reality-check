@@ -21,7 +21,9 @@ and re-opened the sources. This page is the summary. The full notes are in [docs
 | Restated | 39 | every other live target |
 | Merged (the id stays listed and no longer counts) | 4 | M3 into M7, L6 into L3, Q4 into Q5, T1 into T2 |
 | Retired outright | 0 | |
-| **Targets that count** | **56** | |
+| **Targets that count after the audit** | **56** | |
+| Added on the owner's word, Dec 5, 2026 ("Add all six") | 6 | G10 (split from G6), N6 (split from F5), L7, G11, Q10, Q11 |
+| **Targets that count now** | **62** | |
 
 The main findings:
 
@@ -48,7 +50,7 @@ where two routes disagree. A disputed value (the Hubble constant) gets no window
 
 ## What a score says now
 
-A sheet's headline is `Met m of 56 · true but not yet in Lean t · inputs needed k · ruled out r`. (Since Dec 5,
+A sheet's headline is `Met m of 62 · true but not yet in Lean t · inputs needed k · ruled out r`. (Since Dec 5,
 2026 a sheet is graded on the domains it declares, so the headline reads `Met m of N in its own domains`, with the
 whole-list figure beside it: [DOMAINS.md](DOMAINS.md).) Only **m** is the
 score. "True but not yet in Lean" is for a result the theory is known to give, derived in the literature the answer
@@ -79,11 +81,14 @@ explains are kept on purpose as open: why three generations (M9), the matter exc
 - **Provisional.** M2, F1, G2, G4, G7, L1, Q7, K3 and K5 carry a note saying which tolerance or source has not
   been re-opened. No unconfirmed number sets a window that scores a target. **G7 has no window yet and can't be
   met by anyone**, until the mass and distance of the black hole at our galaxy's centre are confirmed.
-- **Weak.** F3, T3, F5, Q5 and Q9 can be passed with thin pieces, and a derived number's formula is the theory's
+- **Weak.** F3, T3, F5, L7, Q5, Q9 and Q10 can be passed with thin pieces, and a derived number's formula is the theory's
   word. The README's "What it can't do yet" says how.
 
 ## Proposed, awaiting approval
 
-Nothing here is a target, and no id is taken, until the owner says yes: two splits (G10 out of G6, N6 out of F5)
-and six candidate new targets (L7, G11, Q10, Q11, M13, G12). They are listed at the end of
-[TARGETS.md](../TARGETS.md), with the audit's recommendation for each.
+The owner approved six of the audit's eight proposals on Dec 5, 2026 ("Add all six"), and they are counted
+targets now: the two splits (G10 out of G6, N6 out of F5) and four new targets (L7, G11, Q10, Q11).
+[CHANGELOG.md](../CHANGELOG.md) says how each is stated.
+
+Two are still proposed, on the audit's advice to hold: M13 and G12. Neither is a target, and no id is taken, until
+the owner says yes. They are listed at the end of [TARGETS.md](../TARGETS.md).

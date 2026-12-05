@@ -104,6 +104,12 @@ def standardModelGR : Theory := {
     origin := "Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024)" },
   { id := "G9", evidence := .ruledOut,
     note := "With only Standard Model matter, general relativity predicts falling rotation curves; dark matter beyond the Standard Model is needed." },
+  { id := "G10", evidence := .established, value := some (-2403),
+    note := "The quadrupole formula gives −2.40263 × 10⁻¹² from the pulsar's timing.",
+    origin := "Peters and Mathews (1963); Weisberg and Huang (2016)" },
+  { id := "G11", evidence := .established, value := some 9850982,
+    note := "The delay coefficient is 2GM/c³, 9.851 microseconds for the Sun; worked out in Lean on the general relativity sheet, not here.",
+    origin := "Shapiro (1964); Bertotti, Iess and Tortora (2003)" },
   { id := "L1", evidence := .established,
     note := "A starting postulate of relativity.",
     origin := "Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024)" },
@@ -118,6 +124,9 @@ def standardModelGR : Theory := {
   { id := "L5", evidence := .established,
     note := "Time dilation and length contraction follow from Lorentz transformations.",
     origin := "Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024)" },
+  { id := "L7", evidence := .established,
+    note := "A bound system's mass is its total energy over c².",
+    origin := "Einstein (1905)" },
   { id := "Q1", evidence := .established,
     note := "Non-commuting operators, a starting rule of quantum mechanics.",
     origin := "Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024)" },
@@ -141,6 +150,12 @@ def standardModelGR : Theory := {
   { id := "Q9", evidence := .established,
     note := "Heisenberg's bound follows from the commutator.",
     origin := "Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024)" },
+  { id := "Q10", evidence := .established,
+    note := "Quantum theory gives 6 for any state of two two-level systems.",
+    origin := "Kochen and Specker (1967); Cabello (2008)" },
+  { id := "Q11", evidence := .established,
+    note := "True given inputs: the strong force's part depends on which hadronic input is used. With lattice QCD the total agrees with the measurement; with the older cross-section data it sat lower.",
+    origin := "Aoyama et al., Physics Reports 887 (2020); Aliberti et al., the 2025 White Paper update" },
   { id := "T2", evidence := .partly,
     note := "Statistical mechanics gives it from a low-entropy start, which the theory doesn't explain." },
   { id := "T3", evidence := .established,
@@ -184,7 +199,9 @@ def standardModelGR : Theory := {
   { id := "N4", evidence := .input,
     note := "G and the masses are inputs; why gravity is so weak (the hierarchy problem) is unexplained." },
   { id := "N5", evidence := .forcedFit,
-    note := "An input; quantum field theory's naive estimate of the vacuum's energy is off by about 10¹²⁰." }
+    note := "An input; quantum field theory's naive estimate of the vacuum's energy is off by about 10¹²⁰." },
+  { id := "N6", evidence := .input,
+    note := "The Higgs mass is a free parameter, fixed by measurement." }
 ] }
 
 end Theories

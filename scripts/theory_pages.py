@@ -71,7 +71,7 @@ def main():
         "on Dec 5 against the audited targets ([docs/TARGET-AUDIT.md](../docs/TARGET-AUDIT.md)) and again by "
         "domain. Corrections from people who know these theories are welcome. Only a target proved in Lean counts, "
         "so most meet few: quantum mechanics, special relativity and Newton meet some with small models built on "
-        "their own sheets, and general relativity meets one derived number (light bending, from declared inputs). "
+        "their own sheets, and general relativity meets two derived numbers (light bending and the radar delay past the Sun, from declared inputs). "
         "The Standard Model, ΛCDM, string theory and loop quantum gravity meet none yet; where their results are "
         "established in the literature the page says \"Not yet in Lean\", which is a statement about the "
         "formalizing, not about the theory.",

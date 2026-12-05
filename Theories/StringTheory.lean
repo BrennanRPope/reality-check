@@ -103,6 +103,12 @@ def stringTheory : Theory := {
     origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
   { id := "G9", evidence := .notYet,
     note := "Offers dark matter candidates; nothing derived." },
+  { id := "G10", evidence := .established,
+    note := "Through general relativity's limit.",
+    origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
+  { id := "G11", evidence := .established,
+    note := "Through general relativity's limit.",
+    origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
   { id := "L1", evidence := .established,
     note := "Lorentz invariant by construction.",
     origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
@@ -115,6 +121,9 @@ def stringTheory : Theory := {
     note := "Causal in the limits studied.",
     origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
   { id := "L5", evidence := .established,
+    note := "Lorentz invariant by construction.",
+    origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
+  { id := "L7", evidence := .established,
     note := "Lorentz invariant by construction.",
     origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
   { id := "Q1", evidence := .established,
@@ -139,6 +148,11 @@ def stringTheory : Theory := {
   { id := "Q9", evidence := .established,
     note := "A quantum theory.",
     origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
+  { id := "Q10", evidence := .established,
+    note := "A quantum theory.",
+    origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
+  { id := "Q11", evidence := .notYet,
+    note := "No Standard Model is recovered to compute it from." },
   { id := "T2", evidence := .partly,
     note := "From statistical mechanics with a low-entropy start." },
   { id := "T3", evidence := .established,
@@ -181,7 +195,9 @@ def stringTheory : Theory := {
   { id := "N4", evidence := .notYet,
     note := "Not explained." },
   { id := "N5", evidence := .notYet,
-    note := "The landscape of foldings allows many values; no prediction." }
+    note := "The landscape of foldings allows many values; no prediction." },
+  { id := "N6", evidence := .notYet,
+    note := "Depends on the folding; no unique value." }
 ] }
 
 end Theories

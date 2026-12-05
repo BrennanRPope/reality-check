@@ -104,7 +104,7 @@ structure Gravity (sc : Scalars) where
   msmul : sc.S → Mode → Mode
   turnMode : sc.S → sc.S → Mode → Mode
 
-/-- Particles, forces and quantum behaviour (M1 to M10, F1 to F5, Q1 to Q7, Q9, C4), sharing one set of states.
+/-- Particles, forces and quantum behaviour (M1 to M10, F1 to F5, Q1 to Q7, Q9, Q10, C4), sharing one set of states.
 A **kind** is a whole particle (both handednesses together); `prob` is a rate, defined on unnormalized states
 too; only ideal, discrete measurements are handed over; the full turn is declared, not built from a family of
 rotations. -/
@@ -181,8 +181,23 @@ structure Quanta (sc : Scalars) where
   SetA : Type
   SetB : Type
   joint : SetA → SetB → Bool → Bool → sc.S
+  /-- A contextuality test on a 3 × 3 square of yes-or-no measurements (Peres and Mermin's square), where the
+  three in any row or any column can be measured together. `square true j` is row `j` and `square false k` is
+  column `k`: the chance of each triple of results (`true` is +1), in the order of the row or column. The
+  measurement in row `j` and column `k` is the `k`-th of row `j` and the `j`-th of column `k`. Left out, the
+  table is all zeros, which is not a table of chances, so Q10 is false. -/
+  square : Bool → Fin 3 → Bool → Bool → Bool → sc.S := fun _ _ _ _ _ => 0
 
 attribute [instance] Quanta.ampRing
+
+/-- Mass against energy (L7): the theory's processes in which a system at rest gives off energy and stays at
+rest (a nucleus giving off gamma rays, say), with the system's mass before and after and the energy given off.
+(Declared functions: a theory can write the relation in. What limits that is `c`, shared with every other goal.) -/
+structure Emission (sc : Scalars) where
+  Process : Type
+  massBefore : Process → sc.S
+  massAfter : Process → sc.S
+  energyOut : Process → sc.S
 
 /-- Time, heat and information (T2 to T4). -/
 structure Thermo (sc : Scalars) where
@@ -250,6 +265,7 @@ structure Model where
   thermo : Option (Thermo sc) := none
   conserved : Option (Conserved sc) := none
   cosmos : Option (Cosmos sc) := none
+  emission : Option (Emission sc) := none
   /-- The theory's predicted whole numbers, by key (the target id, or `"M11.proton"` and the like), in the unit
   the target names. -/
   predict : String → Option Int := fun _ => none

@@ -3,6 +3,89 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 5, 2026: six targets added, and the list is 62
+
+The owner, on the six proposals the audit recommended: "Add all six". They are counted targets now, with ids G10,
+G11, L7, Q10, Q11 and N6. M13 and G12 stay proposed, as the audit advised, and so do O4 to O6 for the overlap
+tier.
+
+Met still needs a typed Lean proof, and the audit still allows only propext, Classical.choice and Quot.sound.
+
+### The six
+
+| Id | Section | Domains | Form | What it asks | Window |
+|---|---|---|---|---|---|
+| G10 | Gravity | gravity | derived number | The Hulse–Taylor pulsar's orbital period falls at the rate gravitational waves would carry energy away, worked out from declared inputs (the period, the eccentricity, the advance of periastron, γ). | −2406 to −2390, in units of 10⁻¹⁵ s/s: (−2.398 ± 0.004) × 10⁻¹², two standard deviations (Weisberg and Huang 2016) |
+| G11 | Gravity | gravity | derived number | The radar delay past the Sun: the delay coefficient (1 + γ)·GM/c³ for the Sun, from declared inputs. | 9850858 to 9851312 picoseconds: Cassini's γ − 1 = (2.1 ± 2.3) × 10⁻⁵, two standard deviations, with the Sun's GM as data (Bertotti, Iess and Tortora 2003) |
+| L7 | Light and moving frames | spacetime and motion; particles and nuclei | window | Mass lost against energy given off: whenever a system at rest gives off an energy E > 0, the mass it loses times c² is E. The owner's wording of what is observed is kept as it was. No formula is in its name. | 1 − Δmc²/E within −1.02 and +0.74 parts in 10⁶: (−1.4 ± 4.4) × 10⁻⁷, two standard deviations (Rainville et al., Nature 438, 1096, 2005) |
+| Q10 | Quantum behaviour | quantum and atomic | window | Contextuality: a square of nine yes-or-no measurements whose rows and columns have tables of chances, with each measurement's own odds the same in its row and its column, reaches a sum above what fixed results allow. | at least 5.38: 5.46 ± 0.04 less two standard deviations, against a proved bound of 4 (Kirchmair et al. 2009) |
+| Q11 | Quantum behaviour | particles and nuclei | derived number | The muon's magnetic anomaly, the measured value only. The Standard Model's own value depends on which hadronic input is used, so a gap between theory and experiment is not part of the target. | 1165920425 to 1165921005, in units of 10⁻¹²: 1 165 920 715 (145), two standard deviations (Fermilab final result) |
+| N6 | The numbers nature picked | particles and nuclei | derived number | The Higgs boson's mass as a multiple of the Z's. | 137057 to 137541, in units of 10⁻⁵ (Particle Data Group 2025) |
+
+Choices made in writing them, each open to correction:
+
+- **G11 is stated as a physical number, not as γ.** A derived number has to come from declared measured inputs by
+  a formula, and γ − 1 near zero can't be reached that way. So the target is the delay coefficient for the Sun in
+  picoseconds, and the window is Cassini's γ carried onto it. Its source line says "inferred through the PPN delay
+  model", so a theory with no such quantity may answer that it would refit the raw Doppler data.
+- **L7 needs a new optional kit, `Emission`** (a system's mass before and after, and the energy it gives off). The
+  three are declared pieces, so a thin model can pass it; the README's list of weak goals says so.
+- **Q10 needs a table of chances for the square on the `Quanta` kit** (`square`, with a default so no existing
+  sheet has to change), and a new shared kit, [RealityCheck/Contextual.lean](RealityCheck/Contextual.lean), which
+  proves that results fixed in advance, and any weighted mix of them, keep the sum within 4
+  (`noncontextual_misses_q10`). Like Q5, a table of chances can pass it; the proved bound carries the content.
+- **Q11 is tagged particles and nuclei only**, though it is listed beside the electron's moment (Q8, which is also
+  quantum and atomic): it is a storage-ring measurement of a particle, not of an atom or a single trapped system.
+
+### G6 and F5, reworded to match the split
+
+Neither goal changed, and neither asks for anything more or less than before. Only the "measured" text moved:
+
+- **G6** no longer quotes the binary pulsar's orbital decay; it ends "The binary pulsar's shrinking orbit is its
+  own target, G10." Its Lean goal never held that number.
+- **F5** no longer quotes the Higgs mass; it says "Its mass is its own target, N6." Its Lean goal never held it.
+
+### Counts
+
+62 targets count. By domain: gravity 12, light and electromagnetism 5, quantum and atomic 16, particles and nuclei
+23, heat and information 4, cosmology 9, spacetime and motion 10. 15 targets sit in more than one domain (L7 is
+the new one). [examples/Degenerate.lean](examples/Degenerate.lean) now proves an empty-handed model fails all 44
+statement goals, L7 and Q10 included. docs/PREDICTIONS.md has the six as counted rows.
+
+### The sample theories, re-scored
+
+Two of the six are now met, each by a typed Lean proof:
+
+- **General relativity meets G11**, the same way it meets G3: the sheet writes the formula 2GM/c³ in declared
+  inputs (the Sun's GM and c) and Lean proves the value, 9850982 picoseconds, lands in the window for inputs
+  within two standard deviations. The formula is the theory's word and is labelled so; it is not derived in Lean
+  from the field equations.
+- **Quantum mechanics meets Q10**, on its own two-spin model: Peres and Mermin's square on the singlet state, with
+  each row's and column's chances worked out by Lean from the operators and the state. The sum is 6. That the
+  three measurements of a row or column commute is used to write the chances and is not itself proved there.
+
+G10 is not met by general relativity's sheet: the quadrupole formula needs 5/3 powers the rational sheet can't
+take, so it is marked "Not yet in Lean". Nobody meets L7, Q11 or N6.
+
+| Theory | In its own domains, before | Now | Whole list, before | Now |
+|---|---|---|---|---|
+| Newton | 2 of 19, ruled out 11 | 2 of 22, ruled out 14 | 2 of 56 | 2 of 62 |
+| Maxwell | 0 of 5 | 0 of 5 | 0 of 56 | 0 of 62 |
+| Special relativity with Maxwell | 4 of 13 | 4 of 14 | 4 of 56 | 4 of 62 |
+| Bohr's atom | 0 of 15 | 0 of 16 | 0 of 56 | 0 of 62 |
+| General relativity | 1 of 19 | 2 of 22 | 1 of 56 | 2 of 62 |
+| Quantum mechanics | 6 of 15 | 7 of 16 | 6 of 56 | 7 of 62 |
+| The Standard Model | 0 of 39 | 0 of 43 | 0 of 56 | 0 of 62 |
+| ΛCDM | 0 of 9 | 0 of 9 | 0 of 56 | 0 of 62 |
+| Standard Model + general relativity | 0 of 56 | 0 of 62 | 0 of 56 | 0 of 62 |
+| String theory | 0 of 56 | 0 of 62 | 0 of 56 | 0 of 62 |
+| Loop quantum gravity | 0 of 56 | 0 of 62 | 0 of 56 | 0 of 62 |
+
+Newton's three new ruled-out answers are in his own domains: no gravitational waves (G10), no radar delay
+(G11), and mass that is kept whatever energy leaves (L7). The Standard Model takes the Higgs mass as an input (N6)
+and its Q11 answer says the value depends on the hadronic input. Every sheet answers all six; the notes on each
+page say why.
+
 ## Dec 5, 2026: theories are graded on the domains they claim; an overlap tier for where domains meet
 
 The owner, on why a theory should not be marked down for what it never claimed: "these theories aren't claiming to

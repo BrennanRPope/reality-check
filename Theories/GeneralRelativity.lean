@@ -10,12 +10,14 @@ and Wheeler, Gravitation (1973); Wald, General Relativity (1984); Will, "The Con
 Relativity and Experiment", Living Reviews in Relativity (2014).
 
 A first pass, written Dec 5, 2026. Corrections welcome.
-Only a target proved in Lean counts as met, and this sheet meets one: G3, light bending at the Sun's limb, as a
-number worked out from declared inputs (the Sun's GM, the speed of light, the Sun's radius and π, none of them a
-light-bending measurement) by the formula 4GM/(c²R), with a Lean proof that the value lies in the measured
-window. The formula itself is general relativity's weak-field result and is written here, not yet derived in Lean
-from the field equations. The other strong answers (Mercury, redshift, waves, frame dragging) need differential
-geometry and are marked "in the literature, not yet in Lean". The flat-spacetime targets L1, L2, L4 and L5 are proved on the special relativity sheet; they hold in general
+Only a target proved in Lean counts as met, and this sheet meets two, both as numbers worked out from declared
+inputs with a Lean proof that the value lies in the measured window. G3, light bending at the Sun's limb, uses
+the Sun's GM, the speed of light, the Sun's radius and π (none of them a light-bending measurement) in the
+formula 4GM/(c²R). G11, the radar delay past the Sun, uses the Sun's GM and the speed of light (neither of them
+a delay measurement) in the delay coefficient 2GM/c³. Both formulas are general relativity's weak-field results
+and are written here, not yet derived in Lean from the field equations. The other strong answers (Mercury,
+redshift, waves, the binary pulsar, frame dragging) need differential geometry and are marked "in the
+literature, not yet in Lean". The flat-spacetime targets L1, L2, L4 and L5 are proved on the special relativity sheet; they hold in general
 relativity only locally, and this sheet does not copy those proofs and claim them.
 
 Domains: gravity, and spacetime and motion. General relativity on its own claims gravity and the spacetime
@@ -29,7 +31,8 @@ open RealityCheck
 
 namespace GR
 
-/-- The measured constants the light-bending number is worked out from. None is a measurement of light bending. -/
+/-- The measured constants the two numbers are worked out from. None is a measurement of light bending or of
+the radar delay. -/
 def inputs : List Input := [
   { name := "GM_sun", quantity := "GM_sun", num := 132712440018, den := 1, unit := "10⁹ m³/s²",
     source := "Solar mass parameter from planetary ephemerides (IAU 2015 nominal value)" },
@@ -38,7 +41,8 @@ def inputs : List Input := [
     source := "Solar radius from helioseismology (IAU 2015 nominal value; Haberreiter et al. 2008)" },
   { name := "pi", quantity := "pi", num := 314159265358979, den := 100000000000000, source := "mathematics" } ]
 
-def model : Model := { predict := fun k => if k = "G3" then some 1751170 else none }
+def model : Model :=
+  { predict := fun k => if k = "G3" then some 1751170 else if k = "G11" then some 9850982 else none }
 
 open Formula in
 /-- 4·GM/(c²·R) radians, in microarcseconds: times 180·3600·10⁶/π. GM is declared in units of 10⁹ m³/s². -/
@@ -56,16 +60,34 @@ theorem g3_value :
   · exact ratNe _ _ (by decide +kernel)
   · exact InRange.of (1750750, 1751450) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
 
+open Formula in
+/-- 2·GM/c³ seconds, in picoseconds: times 10¹². The one-way delay of a signal passing the Sun is this
+coefficient times the logarithm of a ratio of distances; the 2 is 1 + γ with γ = 1. GM is declared in units of
+10⁹ m³/s². -/
+def delay : Formula :=
+  .div (.mul (.mul (.nat 2) (.mul (.input "GM_sun") (.nat 1000000000))) (.nat 1000000000000))
+    (.pow (.input "c") 3)
+
+theorem g11_number : Statement .G11 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model]
+
+theorem g11_value :
+    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) delay x ∧ InRange (sc := ratScalars) "G11" x := by
+  refine ⟨_, .div (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) (.pow (.input rfl)) ?_, ?_⟩
+  · exact ratNe _ _ (by decide +kernel)
+  · exact InRange.of (9850858, 9851312) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+
 end GR
 
 def generalRelativity : Theory := {
   name := "General relativity (1915)",
   domains := [.gravity, .motion],
   model := GR.model, inputs := GR.inputs,
-  met := [⟨.G3, GR.g3_number⟩],
+  met := [⟨.G3, GR.g3_number⟩, ⟨.G11, GR.g11_number⟩],
   derived := [
-    { key := "G3", formula := GR.bending, note := "4GM/(c²R), in microarcseconds", proof := Derived.atDeclared GR.g3_value } ],
-  about := "Einstein's theory of gravity on its own: curved spacetime, with matter put in by hand and no quanta. Its classic predictions are derived in the literature but need differential geometry, which core Lean lacks, so nothing is proved in Lean here. Sources: Einstein (1915, 1916); Misner, Thorne and Wheeler, Gravitation (1973); Wald, General Relativity (1984); Will, Living Reviews in Relativity (2014).",
+    { key := "G3", formula := GR.bending, note := "4GM/(c²R), in microarcseconds", proof := Derived.atDeclared GR.g3_value },
+    { key := "G11", formula := GR.delay, note := "2GM/c³, in picoseconds", proof := Derived.atDeclared GR.g11_value } ],
+  about := "Einstein's theory of gravity on its own: curved spacetime, with matter put in by hand and no quanta. Its classic predictions are derived in the literature but need differential geometry, which core Lean lacks; two numbers (light bending and the radar delay past the Sun) are worked out in Lean from declared inputs by its weak-field formulas. Sources: Einstein (1915, 1916); Misner, Thorne and Wheeler, Gravitation (1973); Wald, General Relativity (1984); Will, Living Reviews in Relativity (2014).",
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this: matter and quanta are outside the theory." },
@@ -116,8 +138,8 @@ def generalRelativity : Theory := {
     note := "Gravitational redshift, from the equivalence principle.",
     origin := "Einstein (1911); Pound and Rebka (1960)" },
   { id := "G6", evidence := .established,
-    note := "Linearized waves travel at c with two polarizations, and the quadrupole formula gives the binary pulsar's decay.",
-    origin := "Einstein (1916, 1918); Peters and Mathews (1963); Weisberg and Huang (2016)" },
+    note := "Linearized waves travel at c with two polarizations.",
+    origin := "Einstein (1916, 1918)" },
   { id := "G7", evidence := .partly,
     note := "The Schwarzschild and Kerr solutions; Hawking's area theorem; numerical relativity matches merger signals. The target can't be met yet: no window is set until the mass and distance of the black hole at our galaxy's centre are confirmed.",
     origin := "Schwarzschild (1916); Kerr (1963); Hawking (1971)" },
@@ -127,6 +149,12 @@ def generalRelativity : Theory := {
   { id := "G9", evidence := .ruledOut,
     note := "With only the visible mass, it predicts speeds that fall off far out; matching the curve needs unseen matter put in.",
     origin := "Begeman (1989)" },
+  { id := "G10", evidence := .established, value := some (-2403),
+    note := "The quadrupole formula gives a period change of −2.40263 × 10⁻¹² from the pulsar's measured period, eccentricity, periastron advance and γ. Not in Lean here: the formula has 5/3 powers, whose roots the rationals lack, and deriving it needs differential geometry.",
+    origin := "Einstein (1918); Peters and Mathews (1963); Weisberg and Huang (2016)" },
+  { id := "G11", evidence := .proved, value := some 9850982, proofs := [``GR.g11_value],
+    note := "9.851 microseconds: the delay coefficient 2GM/c³, worked out in Lean from the Sun's GM and c and proved to lie in the measured window. The 2 is the theory's weak-field result (γ = 1: curved space adds as much delay as slowed clocks), written in, not yet derived in Lean from the field equations.",
+    origin := "Shapiro (1964); Bertotti, Iess and Tortora (2003)" },
   { id := "L1", evidence := .established,
     note := "Locally, yes. In a small enough region spacetime is flat and special relativity holds, which is where the special relativity sheet's Lean proofs apply; this sheet builds no curved-spacetime pieces in Lean (that needs differential geometry, not in core Lean), so it claims none of them.",
     origin := "Einstein (1905, 1915)" },
@@ -141,6 +169,9 @@ def generalRelativity : Theory := {
   { id := "L5", evidence := .established,
     note := "Holds in every local frame, as in special relativity; not proved on this sheet.",
     origin := "Misner, Thorne and Wheeler, Gravitation (1973)" },
+  { id := "L7", evidence := .established,
+    note := "Holds in every local frame, as in special relativity; not proved on this sheet.",
+    origin := "Einstein (1905)" },
   { id := "Q1", evidence := .notYet,
     note := "Says nothing about this: matter and quanta are outside the theory." },
   { id := "Q2", evidence := .notYet,
@@ -156,6 +187,10 @@ def generalRelativity : Theory := {
   { id := "Q8", evidence := .notYet,
     note := "Says nothing about this: matter and quanta are outside the theory." },
   { id := "Q9", evidence := .notYet,
+    note := "Says nothing about this: matter and quanta are outside the theory." },
+  { id := "Q10", evidence := .notYet,
+    note := "Says nothing about this: matter and quanta are outside the theory." },
+  { id := "Q11", evidence := .notYet,
     note := "Says nothing about this: matter and quanta are outside the theory." },
   { id := "T2", evidence := .partly,
     note := "A black hole's horizon area never shrinks, which behaves like an entropy; ordinary entropy is outside the theory.",
@@ -203,7 +238,9 @@ def generalRelativity : Theory := {
     note := "G is a measured input." },
   { id := "N5", evidence := .forcedFit,
     note := "The cosmological constant is a free number in the field equations.",
-    origin := "Einstein (1917)" }
+    origin := "Einstein (1917)" },
+  { id := "N6", evidence := .notYet,
+    note := "Says nothing about this: matter and quanta are outside the theory." }
 ] }
 
 end Theories

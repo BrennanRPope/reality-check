@@ -1,9 +1,9 @@
 # Reality Check: Loop quantum gravity
 
-**Met 0 of 56 across every domain · true but not yet in Lean 7 · inputs needed 0 · ruled out 0.**
+**Met 0 of 62 across every domain · true but not yet in Lean 8 · inputs needed 0 · ruled out 0.**
 
-- **Its domains:** every domain (7 of 7; it claims to unify everything). 56 of the 56 targets are in them.
-- **Whole list: met 0 of 56 · true but not yet in Lean 7 · inputs needed 0 · ruled out 0.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Its domains:** every domain (7 of 7; it claims to unify everything). 62 of the 62 targets are in them.
+- **Whole list: met 0 of 62 · true but not yet in Lean 8 · inputs needed 0 · ruled out 0.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier (consistency requirements, not counted): 0 of 3 met; O1 partly derived, O2 partly derived, O3 adapted.**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/LoopQuantumGravity.lean).
@@ -17,11 +17,11 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
-| ![](fit-notInLean.svg) | **Not yet in Lean** | 7 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 7 in the literature, not yet in Lean |
-| ![](fit-partlyDerived.svg) | **Partly derived** | 18 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 18 partly shown |
+| ![](fit-notInLean.svg) | **Not yet in Lean** | 8 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 8 in the literature, not yet in Lean |
+| ![](fit-partlyDerived.svg) | **Partly derived** | 21 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 21 partly shown |
 | ![](fit-input.svg) | **Input** | 0 | a measured constant the theory takes as given, not claimed as a prediction |  |
 | ![](fit-adapted.svg) | **Adapted** | 4 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 4 forced fit |
-| ![](fit-unproven.svg) | **Unproven** | 23 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 23 unproven |
+| ![](fit-unproven.svg) | **Unproven** | 25 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 25 unproven |
 | ![](fit-doesNotApply.svg) | **Does not apply (refit)** | 0 | the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 0 | the theory gets it wrong: it predicts something outside what was measured |  |
 | ![](fit-notYet.svg) | **Not yet** | 4 | nothing yet | 4 not yet |
@@ -32,13 +32,13 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
 |---|---|---|---|---|---|
-| Gravity | 10 | **yes** | 0 | 0 | 0 |
+| Gravity | 12 | **yes** | 0 | 0 | 0 |
 | Light and electromagnetism | 5 | **yes** | 0 | 0 | 0 |
-| Quantum and atomic | 15 | **yes** | 0 | 6 | 0 |
-| Particles and nuclei | 20 | **yes** | 0 | 0 | 0 |
+| Quantum and atomic | 16 | **yes** | 0 | 7 | 0 |
+| Particles and nuclei | 23 | **yes** | 0 | 0 | 0 |
 | Heat and information | 4 | **yes** | 0 | 0 | 0 |
 | Cosmology | 9 | **yes** | 0 | 1 | 0 |
-| Spacetime and motion | 9 | **yes** | 0 | 0 | 0 |
+| Spacetime and motion | 10 | **yes** | 0 | 0 | 0 |
 
 ## Matter and particles
 
@@ -79,6 +79,8 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | G7 | Gravity | There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size. | ![](fit-adapted.svg) Adapted (forced fit) | Black-hole entropy matches Bekenstein–Hawking once the Barbero–Immirzi parameter is chosen to match. *Provisional target: No window is set: Sgr A*'s mass and distance (GRAVITY) have not been re-opened. Until they are, this target has no Lean goal and can't be met by anyone.* |
 | G8 | Gravity | A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
 | G9 | Gravity, Cosmology | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-notYet.svg) Not yet | Nothing specific. |
+| G10 | Gravity | The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
+| G11 | Gravity | A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
 
 ## Light, the speed limit and moving frames
 
@@ -89,6 +91,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | L3 | Spacetime and motion | Space has three directions and time one, and boosts in different directions don't commute. | ![](fit-adapted.svg) Adapted (forced fit) | Starts from three space dimensions and one time. |
 | L4 | Spacetime and motion | Nothing outruns light, and causes come before their effects for every observer. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Causal structure in spin foams is studied, not settled. |
 | L5 | Spacetime and motion | Moving clocks run slow. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit. |
+| L7 | Spacetime and motion, Particles and nuclei | Mass lost against energy given off: when a silicon or sulfur nucleus gives off gamma rays after taking in a neutron, the mass it loses (weighed in a Penning trap) times c² matches the gamma rays' energy (measured by crystal diffraction). | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit. |
 
 ## Quantum behaviour
 
@@ -102,6 +105,8 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | Q7 | Quantum and atomic | Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n². | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory; areas and volumes come in discrete steps too. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). *Provisional target: The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure.* |
 | Q8 | Quantum and atomic, Particles and nuclei | The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13). | ![](fit-unproven.svg) Unproven | From QED, taken from the Standard Model. |
 | Q9 | Quantum and atomic | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
+| Q10 | Quantum and atomic | The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
+| Q11 | Particles and nuclei | The muon's magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145). | ![](fit-unproven.svg) Unproven | From the Standard Model's calculation, taken as given. |
 
 ## Time, heat and information
 
@@ -142,6 +147,7 @@ Numbers no theory yet predicts; taking one as an input is not a failure.
 | N3 | Particles and nuclei | The muon is 206.7682827 times as heavy as the electron. It stands for the whole unexplained list of masses (with M9). | ![](fit-unproven.svg) Unproven | Taken from the Standard Model, which fits it. |
 | N4 | Gravity, Particles and nuclei | Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push. | ![](fit-notYet.svg) Not yet | Not explained. |
 | N5 | Cosmology | The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation. | ![](fit-adapted.svg) Adapted (forced fit) | A parameter chosen to match. |
+| N6 | Particles and nuclei | The Higgs boson is 1.373 times as heavy as the Z boson. | ![](fit-unproven.svg) Unproven | Taken from the Standard Model, which fits it. |
 
 ## Overlap tier: consistency requirements, not measurements
 

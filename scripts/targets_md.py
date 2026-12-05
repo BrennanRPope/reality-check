@@ -40,19 +40,6 @@ FORMS = {"S": "structure", "W": "window", "D": "derived number"}
 
 # Proposed, awaiting approval: not targets, not counted, no ids taken until approved.
 PROPOSED = [
-    ("G10", "Split from G6", "The orbit of the Hulse–Taylor pulsar shrinks at the rate gravitational waves would "
-     "carry its energy away, as a number worked out from declared inputs. Until approved, G6 stays one target."),
-    ("N6", "Split from F5", "The Higgs boson's mass as a multiple of the Z's (137057 to 137541, in units of 10⁻⁵), "
-     "as a number no theory yet predicts. Until approved, F5 stays one target."),
-    ("L7", "New; the owner wants it as a measurement (Dec 5, 2026)", "Mass lost against energy given off: when a "
-     "silicon or sulfur nucleus gives off gamma rays after taking in a neutron, the mass it loses (weighed in a "
-     "Penning trap) times c² matches the gamma rays' energy (measured by crystal diffraction): "
-     "1 − Δmc²/E = (−1.4 ± 4.4) × 10⁻⁷ (Rainville et al., Nature 438, 1096, 2005)."),
-    ("G11", "New; the audit says add", "The Cassini radar delay past the Sun: γ − 1 = (2.1 ± 2.3) × 10⁻⁵."),
-    ("Q10", "New; the audit says add, lower priority", "Contextuality: 5.46 ± 0.04 against a bound of 4 for "
-     "pre-existing values (Kirchmair et al. 2009)."),
-    ("Q11", "New; the audit says add, with a note", "The muon's magnetic anomaly, measured value only: "
-     "1 165 920 715 (145) × 10⁻¹²."),
     ("M13", "New; the audit says hold", "The number of light neutrino kinds, 2.996 ± 0.007, inferred through the "
      "Standard Model's Z line shape."),
     ("G12", "New; the audit says hold", "Gravity Probe B's geodetic drift, −6601.8 ± 18.3 milliarcseconds a year."),

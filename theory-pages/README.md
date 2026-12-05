@@ -4,7 +4,7 @@ How far each theory gets on the targets in [TARGETS.md](../TARGETS.md), under on
 
 **Each theory is graded on what it claims to cover** ([docs/DOMAINS.md](../docs/DOMAINS.md)). Every target is tagged with one or more of seven domains, each sheet declares its domains, and its score is the targets met out of the targets in those domains. Targets outside them are shown as "outside its domain": they count neither for nor against the theory, so Newton is not marked wrong about quanta it never spoke of. Its wrong answers inside its own domains still count. The table shows how many domains each theory declares, so a small test reads as a small test, and the **Whole list** column gives the same sheet against all the targets. A theory that claims to unify everything is graded on every domain, and is also asked for the **overlap tier**: three consistency requirements for where domains meet (black hole interiors, the very early universe, black hole entropy). Those are not measurements, none has a Lean goal yet, and they are never counted in a score.
 
-These answer sheets are a first pass with sources named in each, written Dec 3 to 5, 2026, and re-scored on Dec 5 against the audited targets ([docs/TARGET-AUDIT.md](../docs/TARGET-AUDIT.md)) and again by domain. Corrections from people who know these theories are welcome. Only a target proved in Lean counts, so most meet few: quantum mechanics, special relativity and Newton meet some with small models built on their own sheets, and general relativity meets one derived number (light bending, from declared inputs). The Standard Model, ΛCDM, string theory and loop quantum gravity meet none yet; where their results are established in the literature the page says "Not yet in Lean", which is a statement about the formalizing, not about the theory.
+These answer sheets are a first pass with sources named in each, written Dec 3 to 5, 2026, and re-scored on Dec 5 against the audited targets ([docs/TARGET-AUDIT.md](../docs/TARGET-AUDIT.md)) and again by domain. Corrections from people who know these theories are welcome. Only a target proved in Lean counts, so most meet few: quantum mechanics, special relativity and Newton meet some with small models built on their own sheets, and general relativity meets two derived numbers (light bending and the radar delay past the Sun, from declared inputs). The Standard Model, ΛCDM, string theory and loop quantum gravity meet none yet; where their results are established in the literature the page says "Not yet in Lean", which is a statement about the formalizing, not about the theory.
 
 ![Progress by label for each theory](compare.svg)
 
@@ -12,22 +12,22 @@ These answer sheets are a first pass with sources named in each, written Dec 3 t
 
 | Theory | Domains it declares | Met in its own domains | Whole list | Inputs needed | Derived | Not yet in Lean | Partly derived | Input | Adapted | Unproven | Ruled out | Not yet | Outside its domain | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Newton's mechanics and gravity (1687)](newton/) | 2 of 7: gravity; spacetime and motion | **2 of 19** | 2 of 56 | 0 | 2 | 4 | 0 | 0 | 1 | 0 | 11 | 1 | 37 | not asked |
-| [Maxwell's electromagnetism (1865)](maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 0 of 56 | 0 | 0 | 2 | 1 | 0 | 1 | 0 | 1 | 0 | 51 | not asked |
-| [Special relativity with Maxwell's electromagnetism (1905)](special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **4 of 13** | 4 of 56 | 0 | 4 | 6 | 0 | 0 | 2 | 0 | 1 | 0 | 43 | not asked |
-| [Bohr's atom (1913)](bohr-atom/) | 1 of 7: quantum and atomic | **0 of 15** | 0 of 56 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 1 | 12 | 41 | not asked |
+| [Newton's mechanics and gravity (1687)](newton/) | 2 of 7: gravity; spacetime and motion | **2 of 22** | 2 of 62 | 0 | 2 | 4 | 0 | 0 | 1 | 0 | 14 | 1 | 40 | not asked |
+| [Maxwell's electromagnetism (1865)](maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 0 of 62 | 0 | 0 | 2 | 1 | 0 | 1 | 0 | 1 | 0 | 57 | not asked |
+| [Special relativity with Maxwell's electromagnetism (1905)](special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **4 of 14** | 4 of 62 | 0 | 4 | 7 | 0 | 0 | 2 | 0 | 1 | 0 | 48 | not asked |
+| [Bohr's atom (1913)](bohr-atom/) | 1 of 7: quantum and atomic | **0 of 16** | 0 of 62 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 1 | 13 | 46 | not asked |
 
 ## Leading theories today
 
 | Theory | Domains it declares | Met in its own domains | Whole list | Inputs needed | Derived | Not yet in Lean | Partly derived | Input | Adapted | Unproven | Ruled out | Not yet | Outside its domain | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [General relativity (1915)](general-relativity/) | 2 of 7: gravity; spacetime and motion | **1 of 19** | 1 of 56 | 5 | 1 | 9 | 6 | 1 | 1 | 0 | 1 | 0 | 37 | not asked |
-| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **6 of 15** | 6 of 56 | 0 | 6 | 5 | 0 | 0 | 2 | 0 | 1 | 1 | 41 | not asked |
-| [The Standard Model (quantum field theory)](standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **0 of 39** | 0 of 56 | 3 | 0 | 27 | 2 | 3 | 4 | 0 | 1 | 2 | 17 | not asked |
-| [ΛCDM, the standard model of cosmology](lambda-cdm/) | 1 of 7: cosmology | **0 of 9** | 0 of 56 | 3 | 0 | 4 | 0 | 3 | 2 | 0 | 0 | 0 | 47 | not asked |
-| [Standard Model + general relativity](standard-model-gr/) | all 7 | **0 of 56** | 0 of 56 | 4 | 0 | 37 | 5 | 4 | 7 | 1 | 2 | 0 | 0 | not asked |
-| [String theory](string-theory/) | all 7 (claims to unify) | **0 of 56** | 0 of 56 | 0 | 0 | 30 | 9 | 0 | 4 | 2 | 0 | 11 | 0 | O1 partly derived, O2 unproven, O3 partly derived |
-| [Loop quantum gravity](loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 56** | 0 of 56 | 0 | 0 | 7 | 18 | 0 | 4 | 23 | 0 | 4 | 0 | O1 partly derived, O2 partly derived, O3 adapted |
+| [General relativity (1915)](general-relativity/) | 2 of 7: gravity; spacetime and motion | **2 of 22** | 2 of 62 | 5 | 2 | 11 | 6 | 1 | 1 | 0 | 1 | 0 | 40 | not asked |
+| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **7 of 16** | 7 of 62 | 0 | 7 | 5 | 0 | 0 | 2 | 0 | 1 | 1 | 46 | not asked |
+| [The Standard Model (quantum field theory)](standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **0 of 43** | 0 of 62 | 4 | 0 | 30 | 2 | 4 | 4 | 0 | 1 | 2 | 19 | not asked |
+| [ΛCDM, the standard model of cosmology](lambda-cdm/) | 1 of 7: cosmology | **0 of 9** | 0 of 62 | 3 | 0 | 4 | 0 | 3 | 2 | 0 | 0 | 0 | 53 | not asked |
+| [Standard Model + general relativity](standard-model-gr/) | all 7 | **0 of 62** | 0 of 62 | 5 | 0 | 42 | 5 | 5 | 7 | 1 | 2 | 0 | 0 | not asked |
+| [String theory](string-theory/) | all 7 (claims to unify) | **0 of 62** | 0 of 62 | 0 | 0 | 34 | 9 | 0 | 4 | 2 | 0 | 13 | 0 | O1 partly derived, O2 unproven, O3 partly derived |
+| [Loop quantum gravity](loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 62** | 0 of 62 | 0 | 0 | 8 | 21 | 0 | 4 | 25 | 0 | 4 | 0 | O1 partly derived, O2 partly derived, O3 adapted |
 
 ## Theories that run it themselves
 

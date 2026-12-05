@@ -92,6 +92,10 @@ def loopQuantumGravity : Theory := {
     note := "Expected in the large-scale limit; not fully shown." },
   { id := "G9", evidence := .notYet,
     note := "Nothing specific." },
+  { id := "G10", evidence := .partly,
+    note := "Expected in the large-scale limit; not fully shown." },
+  { id := "G11", evidence := .partly,
+    note := "Expected in the large-scale limit; not fully shown." },
   { id := "L1", evidence := .partly,
     note := "Whether discrete space keeps exact Lorentz invariance is debated." },
   { id := "L2", evidence := .partly,
@@ -101,6 +105,8 @@ def loopQuantumGravity : Theory := {
   { id := "L4", evidence := .partly,
     note := "Causal structure in spin foams is studied, not settled." },
   { id := "L5", evidence := .partly,
+    note := "Expected in the large-scale limit." },
+  { id := "L7", evidence := .partly,
     note := "Expected in the large-scale limit." },
   { id := "Q1", evidence := .established,
     note := "A quantum theory: inherits quantum mechanics' rules.",
@@ -124,6 +130,11 @@ def loopQuantumGravity : Theory := {
   { id := "Q9", evidence := .established,
     note := "A quantum theory.",
     origin := "Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011)" },
+  { id := "Q10", evidence := .established,
+    note := "A quantum theory.",
+    origin := "Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011)" },
+  { id := "Q11", evidence := .unproven,
+    note := "From the Standard Model's calculation, taken as given." },
   { id := "T2", evidence := .partly,
     note := "From statistical mechanics with a low-entropy start." },
   { id := "T3", evidence := .unproven,
@@ -160,7 +171,9 @@ def loopQuantumGravity : Theory := {
   { id := "N4", evidence := .notYet,
     note := "Not explained." },
   { id := "N5", evidence := .forcedFit,
-    note := "A parameter chosen to match." }
+    note := "A parameter chosen to match." },
+  { id := "N6", evidence := .unproven,
+    note := "Taken from the Standard Model, which fits it." }
 ] }
 
 end Theories

@@ -28,13 +28,13 @@ namespace RealityCheck
 inductive TId where
   | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | M11 | M12
   | F1 | F2 | F3 | F4 | F5
-  | G1 | G2 | G3 | G4 | G5 | G6 | G7 | G8 | G9
-  | L1 | L2 | L3 | L4 | L5 | L6
-  | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9
+  | G1 | G2 | G3 | G4 | G5 | G6 | G7 | G8 | G9 | G10 | G11
+  | L1 | L2 | L3 | L4 | L5 | L6 | L7
+  | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 | Q11
   | T1 | T2 | T3 | T4
   | C1 | C2 | C3 | C4
   | K1 | K2 | K3 | K4 | K5 | K6
-  | N1 | N2 | N3 | N4 | N5
+  | N1 | N2 | N3 | N4 | N5 | N6
   deriving DecidableEq, Repr, Inhabited
 
 def TId.name : TId → String
@@ -64,12 +64,15 @@ def TId.name : TId → String
   | .G7 => "G7"
   | .G8 => "G8"
   | .G9 => "G9"
+  | .G10 => "G10"
+  | .G11 => "G11"
   | .L1 => "L1"
   | .L2 => "L2"
   | .L3 => "L3"
   | .L4 => "L4"
   | .L5 => "L5"
   | .L6 => "L6"
+  | .L7 => "L7"
   | .Q1 => "Q1"
   | .Q2 => "Q2"
   | .Q3 => "Q3"
@@ -79,6 +82,8 @@ def TId.name : TId → String
   | .Q7 => "Q7"
   | .Q8 => "Q8"
   | .Q9 => "Q9"
+  | .Q10 => "Q10"
+  | .Q11 => "Q11"
   | .T1 => "T1"
   | .T2 => "T2"
   | .T3 => "T3"
@@ -98,6 +103,7 @@ def TId.name : TId → String
   | .N3 => "N3"
   | .N4 => "N4"
   | .N5 => "N5"
+  | .N6 => "N6"
 
 /-! ## Measured windows of the derived-number targets (whole numbers in the unit each target names) -/
 
@@ -108,13 +114,17 @@ def range : TId → Int × Int
   | .G4 => (4290, 4306)                          -- 0.01″ per century (an inherited round window)
   | .G8 => (228, 516)                            -- 0.1 mas/yr
   | .G9 => (137, 167)                            -- km/s at 48 kpc in NGC 3198
+  | .G10 => (-2406, -2390)                       -- 10⁻¹⁵ s/s: the binary pulsar's period change ± 2σ
+  | .G11 => (9850858, 9851312)                   -- ps: (1 + γ)·GM/c³ for the Sun, Cassini's γ ± 2σ
   | .Q8 => (100115965218033, 100115965218085)    -- g/2 in 10⁻¹⁴
+  | .Q11 => (1165920425, 1165921005)             -- the muon's anomaly in 10⁻¹², world average ± 2σ
   | .K4 => (2390, 2510)                          -- 10⁻⁴
   | .N1 => (137035998992, 137035999228)          -- 10⁻⁹: hull of the Rb and Cs recoil values
   | .N2 => (1836152673362, 1836152673490)        -- 10⁻⁹, CODATA 2022
   | .N3 => (2067682735, 2067682919)              -- 10⁻⁷, CODATA 2022
   | .N4 => (8090, 8096)                          -- 10⁻⁴⁰
   | .N5 => (200, 400)                            -- 10⁻¹²⁴
+  | .N6 => (137057, 137541)                      -- the Higgs mass over the Z's, in 10⁻⁵, ± 2σ
   | _ => (0, 0)
 
 /-- The theory predicts, under `key`, a whole number inside `[lo, hi]`. -/
@@ -391,6 +401,16 @@ def L5 (cs : Constants sc) (k : Kinematics sc) : Prop :=
       (5 * (cs.c * cs.c) / ofInt (10^9))) ∧
   ∀ v d, k.speedSq v < cs.c * cs.c → k.distSq d = 0 → k.time (k.boost v d) * k.clockRate v = k.time d
 
+/-- L7 (W). With c > 0: some system gives off energy, and whenever a system at rest gives off an energy E > 0
+and stays at rest, the mass it loses times c² equals E to within the measured window: 1 − Δm·c²/E lies between
+−1.02 and +0.74 parts in 10⁶ (Rainville et al. 2005, (−1.4 ± 4.4) × 10⁻⁷, two standard deviations). An exact
+relation proves it with room to spare. The masses and the energy are declared pieces. -/
+def L7 (cs : Constants sc) (e : Emission sc) : Prop :=
+  0 < cs.c ∧ (∃ p, 0 < e.energyOut p) ∧
+  ∀ p, 0 < e.energyOut p →
+    -(102 * e.energyOut p) ≤ (e.energyOut p - (e.massBefore p - e.massAfter p) * (cs.c * cs.c)) * ofInt (10^8) ∧
+    (e.energyOut p - (e.massBefore p - e.massAfter p) * (cs.c * cs.c)) * ofInt (10^8) ≤ 74 * e.energyOut p
+
 /-! ## Quantum behaviour -/
 
 /-- Q1 (S). Some measurements disturb each other: an outcome r of A that can occur repeats for certain straight
@@ -447,6 +467,42 @@ def Q5 (q : Quanta sc) : Prop :=
   (∀ a b b', q.aliceProb a b = q.aliceProb a b') ∧ (∀ a a' b, q.bobProb a b = q.bobProb a' b) ∧
   (∀ a c b d, q.chsh a c b d * q.chsh a c b d ≤ 8) ∧
   ∃ a c b d, 28266 ≤ 10000 * q.chsh a c b d
+
+/-- The average of the product of the three results in one row (`true`) or column (`false`) of the square. -/
+def _root_.RealityCheck.Quanta.squareProd (q : Quanta sc) (row : Bool) (j : Fin 3) : sc.S :=
+  q.square row j true true true - q.square row j true true false - q.square row j true false true
+    + q.square row j true false false - q.square row j false true true + q.square row j false true false
+    + q.square row j false false true - q.square row j false false false
+
+/-- The chance that the `i`-th measurement of a row or column gives +1, whatever the other two give. -/
+def _root_.RealityCheck.Quanta.squareOdds (q : Quanta sc) (row : Bool) (j : Fin 3) (i : Fin 3) : sc.S :=
+  match i with
+  | 0 => q.square row j true true true + q.square row j true true false + q.square row j true false true
+      + q.square row j true false false
+  | 1 => q.square row j true true true + q.square row j true true false + q.square row j false true true
+      + q.square row j false true false
+  | 2 => q.square row j true true true + q.square row j true false true + q.square row j false true true
+      + q.square row j false false true
+
+/-- The sum the contextuality test measures: the three row products and the first two column products, less
+the third column's. -/
+def _root_.RealityCheck.Quanta.squareSum (q : Quanta sc) : sc.S :=
+  q.squareProd true 0 + q.squareProd true 1 + q.squareProd true 2
+    + q.squareProd false 0 + q.squareProd false 1 - q.squareProd false 2
+
+/-- Q10 (W). For a 3 × 3 square of yes-or-no measurements whose rows and columns can each be measured together:
+every row and column has a table of chances (none negative, its eight add to 1); a measurement's own odds are
+the same in its row as in its column (it is one measurement, whichever two others go with it); and the three
+row products plus the first two column products less the third column's come to at least 5.38, the measured
+5.46 ± 0.04 less two standard deviations. Results fixed in advance, and any mix of them, stay within 4
+(`RealityCheck/Contextual.lean`). -/
+def Q10 (q : Quanta sc) : Prop :=
+  (∀ row j x y z, 0 ≤ q.square row j x y z) ∧
+  (∀ row j, q.square row j true true true + q.square row j true true false + q.square row j true false true
+    + q.square row j true false false + q.square row j false true true + q.square row j false true false
+    + q.square row j false false true + q.square row j false false false = 1) ∧
+  (∀ j k, q.squareOdds true j k = q.squareOdds false k j) ∧
+  538 ≤ 100 * q.squareSum
 
 /-- Q6 (S). An ideal measurement, repeated at once, gives the same result: an outcome that can occur has
 chance 1 in the state it leaves, and some outcome is a real chance, neither certain nor impossible, before the
@@ -631,12 +687,15 @@ def Statement : TId → Model → Prop
   | .G7, _ => False
   | .G8, m => NumGoal .G8 m
   | .G9, m => NumGoal .G9 m
+  | .G10, m => NumGoal .G10 m
+  | .G11, m => NumGoal .G11 m
   | .L1, m => match m.consts, m.kin with | some c, some k => L1 c k | _, _ => False
   | .L2, m => match m.consts, m.kin with | some c, some k => L2 c k | _, _ => False
   | .L3, m => match m.consts, m.kin with | some c, some k => L3 c k | _, _ => False
   | .L4, m => match m.consts, m.kin with | some c, some k => L4 c k | _, _ => False
   | .L5, m => match m.consts, m.kin with | some c, some k => L5 c k | _, _ => False
   | .L6, _ => False
+  | .L7, m => match m.consts, m.emission with | some c, some e => L7 c e | _, _ => False
   | .Q1, m => match m.quanta with | some q => Q1 q | none => False
   | .Q2, m => match m.quanta with | some q => Q2 q | none => False
   | .Q3, m => match m.quanta with | some q => Q3 q | none => False
@@ -646,6 +705,8 @@ def Statement : TId → Model → Prop
   | .Q7, m => match m.quanta with | some q => Q7 q | none => False
   | .Q8, m => NumGoal .Q8 m
   | .Q9, m => match m.consts, m.quanta with | some c, some q => Q9 c q | _, _ => False
+  | .Q10, m => match m.quanta with | some q => Q10 q | none => False
+  | .Q11, m => NumGoal .Q11 m
   | .T1, _ => False
   | .T2, m => match m.thermo with | some t => T2 t | none => False
   | .T3, m => match m.consts, m.thermo with | some c, some t => T3 c t | _, _ => False
@@ -665,6 +726,7 @@ def Statement : TId → Model → Prop
   | .N3, m => NumGoal .N3 m
   | .N4, m => NumGoal .N4 m
   | .N5, m => NumGoal .N5 m
+  | .N6, m => NumGoal .N6 m
 
 /-- A proof that a theory's model meets one target. Lean checks the proof's type when the sheet compiles. -/
 structure Meets (m : Model) where

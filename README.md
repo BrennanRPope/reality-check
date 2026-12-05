@@ -8,7 +8,7 @@ Reality Check lists those facts in one place, states each one about **observatio
 and gives any theory a way to plug in and see how far it gets. The run fails until every target is met, so
 passing it is a way to tell people a theory has made it.
 
-The full list is [TARGETS.md](TARGETS.md): 56 targets in nine areas (matter and particles, forces, gravity,
+The full list is [TARGETS.md](TARGETS.md): 62 targets in nine areas (matter and particles, forces, gravity,
 light and moving frames, quantum behaviour, time and information, what is conserved, the universe as a
 whole, and the numbers nature picked). When a goal's statement changes, [CHANGELOG.md](CHANGELOG.md) says what
 changed and why; ids never change. Every target was audited against its sources in December 2026:
@@ -24,7 +24,7 @@ requirements for where domains meet. [docs/DOMAINS.md](docs/DOMAINS.md) has the 
 
 ## Start here: bringing your own theory
 
-You don't need to answer all 56 targets, or any of them, to start. A first run scores 0 and that is fine.
+You don't need to answer all 62 targets, or any of them, to start. A first run scores 0 and that is fine.
 
 1. **Read [TARGETS.md](TARGETS.md)** and pick the targets your theory actually speaks to. Each says what is observed,
    how the number was got (raw, or fitted through another theory) and the Lean goal.
@@ -86,7 +86,7 @@ is the theory's own, and the score page shows a progress bar split by these labe
 | **Not yet** | grey | nothing yet | `.notYet` |
 
 A score page opens with four figures: `Met m of N in its own domains · true but not yet in Lean t · inputs needed
-k · ruled out r`. Only **m** is the score. **N** is how many targets sit in the domains the theory declares (56 for
+k · ruled out r`. Only **m** is the score. **N** is how many targets sit in the domains the theory declares (62 for
 a theory that claims to unify, or that declares none). **t** keeps "nobody has formalized it" apart from "the
 theory fails"; **k** counts the measured constants a theory needs handed to it, which is its own honest measure.
 Under it the page gives the same four figures for the whole list, labelled as such.
@@ -103,7 +103,7 @@ own"; "they're claiming to cover what they cover, but then they don't agree with
   domain": they count neither for nor against the theory, and its own answer to each is still printed. Newton is
   no longer marked wrong about quanta he never spoke of; he is still marked wrong about light bending, Mercury,
   clocks and the speed limit, which are in his domains.
-- **It can't be gamed by declaring little.** A sheet that declares no domain is graded on all 56. The number of
+- **It can't be gamed by declaring little.** A sheet that declares no domain is graded on all 62. The number of
   targets is in the score itself (`0 of 5` reads as a small test), the page and the comparison table say how many
   of the seven domains are declared, a made-up domain does not compile, and CI checks every sample sheet's
   declaration. The whole-list figure is always shown beside the score.
@@ -241,6 +241,7 @@ a kit can't lean on `sorry`, `native_decide` or an added axiom.
 | [Decay](RealityCheck/Decay.lean) | M2, K3 | The memoryless curve read once per step: rⁿ⁺ᵐ = rⁿ·rᵐ, positive, never rising, below 1 after a step; `stepSurvival_m2` is M2's whole survival clause for the staircase r^⌊t⌋; `planck` and `planck_mul` give 1 + 1/n = xᵏ for n = 1/(xᵏ − 1), K3's blackbody rule per frequency step. |
 | [Complex](RealityCheck/Complex.lean) | Q1 to Q6 | Complex numbers with rational parts as a ring `grind` understands, usable as a theory's amplitudes: i² = −1, a squared size that multiplies and vanishes only at zero, the interference term (`normSq_add`), a dark fringe (`dark`), a two-state step that keeps total probability (`mix_unitary`), and probabilities of a unit pair adding to 1 (`born_total`). |
 | [Derive](RealityCheck/Derive.lean) | every derived-number target | Formulas in declared inputs (`Formula`, with sums, products, quotients, powers and roots), what it means for one to take a value (`Eval`), and the proof a derived number needs (`Derived`): for input values within two standard deviations of the declared ones, the formula lands in the measured range. |
+| [Contextual](RealityCheck/Contextual.lean) | Q10 | Nine yes-or-no results fixed in advance give the square's sum (three row products and two column products, less the third column's) a value within ±4 (`ksRow_bound`), and any weighted mix of fixed results stays within 4 (`ks_mix`), so no model with pre-existing values meets Q10 (`noncontextual_misses_q10`). |
 | [Bell](RealityCheck/Bell.lean) | Q5 | Fixed answers give a CHSH sum of exactly ±2, and any weighted mix of them stays within 2 (`chsh_mix`), so no local model meets Q5 (`local_misses_q5`); correlations that are dot products of unit directions lie in [−1, 1], have S² ≤ 8 (Tsirelson, as a sum of squares and as an inequality), reach 2√2 where √2 exists, and reach 2.8 with rational settings from the 3-4-5 triangle (`chsh_345`). |
 
 The calculus layer's kits (Mathlib; `import RealityCheckCalculus`):
@@ -266,7 +267,7 @@ No kit scores anything, and CI audits all three layers.
 [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean), [Theories/Newton.lean](Theories/Newton.lean)
 and [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) build their own pieces on the sheet and prove
 the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
-[Theories/GeneralRelativity.lean](Theories/GeneralRelativity.lean) meets one derived number (light bending).
+[Theories/GeneralRelativity.lean](Theories/GeneralRelativity.lean) meets two derived numbers (light bending and the radar delay past the Sun).
 
 ## What it can't do yet
 
@@ -277,11 +278,13 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
 - **It can't check a derived number's formula.** A derived number must come from declared inputs by a formula
   proved to land in the range, the target's own measurement is barred, and a bare literal doesn't count. But the
   formula itself, and the whole numbers inside it, are the theory's word: general relativity's sheet writes
-  4GM/(c²R) for light bending and does not derive it in Lean from the field equations. Readers judge the formula.
+  4GM/(c²R) for light bending and 2GM/c³ for the radar delay, and derives neither in Lean from the field equations. Readers judge the formula.
 - **Some goals are easy to pass with thin pieces.** These are known and kept in view:
   F3 (the strong coupling over a window of scales: `1/μ` passes); T3 and F5 (a declared function or coupling
   can be written to fit); Q5 (a table of chances passes; what carries the content is the proved classical bound
-  in the Bell kit); Q9 (the spreads are declared, so they can be written to fit). What a goal does rule out is
+  in the Bell kit); Q10 (the same: a table of chances for the square passes, and the content is the proved bound
+  for fixed results in the Contextual kit); L7 (the masses and the energy given off are declared, so they can be
+  written to fit); Q9 (the spreads are declared, so they can be written to fit). What a goal does rule out is
   a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed model
   meets none of the structure and window goals, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed.
 - **G7 can't be met by anyone yet.** Its window (the shadow of the black hole at our galaxy's centre, from its
@@ -302,36 +305,36 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
 ## Theories run against it
 
 Each theory is graded on the domains it declares. **Met in its own domains** is the score. **Whole list** is the
-same sheet against all 56 targets, so nothing is hidden. The overlap tier is shown apart and never counted.
+same sheet against all 62 targets, so nothing is hidden. The overlap tier is shown apart and never counted.
 
 | Theory | Domains it declares | Met in its own domains | True but not yet in Lean | Inputs needed | Ruled out | Whole list (met, ruled out) | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|
-| [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **2 of 19** | 4 | 0 | 11 | 2 of 56, 16 | not asked |
-| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 2 | 0 | 1 | 0 of 56, 2 | not asked |
-| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **4 of 13** | 6 | 0 | 1 | 4 of 56, 2 | not asked |
-| [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **0 of 15** | 1 | 0 | 1 | 0 of 56, 1 | not asked |
-| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **1 of 19** | 9 | 5 | 1 | 1 of 56, 1 | not asked |
-| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **6 of 15** | 5 | 0 | 1 | 6 of 56, 5 | not asked |
-| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **0 of 39** | 27 | 3 | 1 | 0 of 56, 1 | not asked |
-| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **0 of 9** | 4 | 3 | 0 | 0 of 56, 0 | not asked |
-| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **0 of 56** | 37 | 4 | 2 | 0 of 56, 2 | not asked |
-| [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 56** | 30 | 0 | 0 | 0 of 56, 0 | O1 partly derived, O2 unproven, O3 partly derived |
-| [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 56** | 7 | 0 | 0 | 0 of 56, 0 | O1 partly derived, O2 partly derived, O3 adapted |
+| [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **2 of 22** | 4 | 0 | 14 | 2 of 62, 20 | not asked |
+| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 2 | 0 | 1 | 0 of 62, 2 | not asked |
+| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **4 of 14** | 7 | 0 | 1 | 4 of 62, 2 | not asked |
+| [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **0 of 16** | 1 | 0 | 1 | 0 of 62, 1 | not asked |
+| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **2 of 22** | 11 | 5 | 1 | 2 of 62, 1 | not asked |
+| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **7 of 16** | 5 | 0 | 1 | 7 of 62, 7 | not asked |
+| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **0 of 43** | 30 | 4 | 1 | 0 of 62, 1 | not asked |
+| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **0 of 9** | 4 | 3 | 0 | 0 of 62, 0 | not asked |
+| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **0 of 62** | 42 | 5 | 2 | 0 of 62, 2 | not asked |
+| [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 62** | 34 | 0 | 0 | 0 of 62, 0 | O1 partly derived, O2 unproven, O3 partly derived |
+| [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 62** | 8 | 0 | 0 | 0 of 62, 0 | O1 partly derived, O2 partly derived, O3 adapted |
 
-Reading it: only a target proved in Lean counts, so most meet few. Quantum mechanics meets six of its fifteen,
-special relativity four of thirteen, Newton two of nineteen and general relativity one of nineteen, each with a
+Reading it: only a target proved in Lean counts, so most meet few. Quantum mechanics meets seven of its sixteen,
+special relativity four of fourteen, Newton two of twenty-two and general relativity two of twenty-two, each with a
 small model or a derived number built on its own sheet. Where a theory's result is established in the literature
-and not formalized here, its page says "Not yet in Lean", kept apart from "Ruled out". Newton's eleven ruled-out
-answers are all inside his own domains (light bending, Mercury, clocks, gravitational waves, the speed limit); his
-five on quantum targets are now outside his domain and count neither way. Maxwell's domain is small (five
+and not formalized here, its page says "Not yet in Lean", kept apart from "Ruled out". Newton's fourteen ruled-out
+answers are all inside his own domains (light bending, Mercury, clocks, gravitational waves, the radar delay, the
+speed limit, mass lost against energy given off); his six on quantum targets are now outside his domain and count neither way. Maxwell's domain is small (five
 targets), and the table says so. String theory and loop quantum gravity claim to cover everything, so they are
-graded on all 56 and asked for the overlap tier. The Standard Model with general relativity declares all seven
-domains and is graded on all 56, but it is two theories side by side that are known not to agree where gravity and
+graded on all 62 and asked for the overlap tier. The Standard Model with general relativity declares all seven
+domains and is graded on all 62, but it is two theories side by side that are known not to agree where gravity and
 quanta meet, so it does not claim to unify and is not asked for the overlap tier
 ([docs/DOMAINS.md](docs/DOMAINS.md) says why for each sheet).
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
-  unify, so it is graded on all 56 and asked for the overlap tier. Its answers live in its own repo, it runs this
+  unify, so it is graded on all 62 and asked for the overlap tier. Its answers live in its own repo, it runs this
   repo's reusable workflow, and its live score is
   [here](https://github.com/BrennanRPope/root-composition/blob/reality-check-results/REALITY-CHECK.md).
 - [Every sample theory, side by side](theory-pages/README.md), each with its own page: theories from the past

@@ -3,6 +3,7 @@ import RealityCheck.Goals
 import RealityCheck.Derive
 import RealityCheck.Basic
 import RealityCheck.Bell
+import RealityCheck.Contextual
 import RealityCheck.Reversible
 import RealityCheck.Lorentz
 import RealityCheck.Collision

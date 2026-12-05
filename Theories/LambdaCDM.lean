@@ -89,6 +89,12 @@ def lambdaCDM : Theory := {
   { id := "G9", evidence := .adapted,
     note := "Each galaxy sits in a cold dark matter halo; simulations give the halo's shape, and its mass is fitted to the curve.",
     origin := "Navarro, Frenk and White (1996); Begeman (1989)" },
+  { id := "G10", evidence := .unproven,
+    note := "Takes general relativity as given.",
+    origin := "Einstein (1915)" },
+  { id := "G11", evidence := .unproven,
+    note := "Takes general relativity as given.",
+    origin := "Einstein (1915)" },
   { id := "L1", evidence := .unproven,
     note := "Takes general relativity as given.",
     origin := "Einstein (1915)" },
@@ -101,6 +107,9 @@ def lambdaCDM : Theory := {
     note := "Takes general relativity as given.",
     origin := "Einstein (1915)" },
   { id := "L5", evidence := .unproven,
+    note := "Takes general relativity as given.",
+    origin := "Einstein (1915)" },
+  { id := "L7", evidence := .unproven,
     note := "Takes general relativity as given.",
     origin := "Einstein (1915)" },
   { id := "Q1", evidence := .notYet,
@@ -118,6 +127,10 @@ def lambdaCDM : Theory := {
   { id := "Q8", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "Q9", evidence := .notYet,
+    note := "Says nothing about this." },
+  { id := "Q10", evidence := .notYet,
+    note := "Says nothing about this." },
+  { id := "Q11", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "T2", evidence := .partly,
     note := "Entropy rises from the assumed smooth start as structure forms.",
@@ -163,7 +176,9 @@ def lambdaCDM : Theory := {
     note := "Says nothing about this." },
   { id := "N5", evidence := .input, value := some 290,
     note := "The cosmological constant is fitted: about 2.9 × 10⁻¹²² in Planck units.",
-    origin := "Planck Collaboration, 2018 results VI: cosmological parameters (2020)" }
+    origin := "Planck Collaboration, 2018 results VI: cosmological parameters (2020)" },
+  { id := "N6", evidence := .notYet,
+    note := "Says nothing about this." }
 ] }
 
 end Theories

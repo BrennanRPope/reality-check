@@ -99,6 +99,10 @@ def standardModel : Theory := {
     note := "Says nothing about this: gravity and the universe as a whole are outside the theory." },
   { id := "G9", evidence := .notYet,
     note := "Says nothing about this: gravity and the universe as a whole are outside the theory." },
+  { id := "G10", evidence := .notYet,
+    note := "Says nothing about this: gravity and the universe as a whole are outside the theory." },
+  { id := "G11", evidence := .notYet,
+    note := "Says nothing about this: gravity and the universe as a whole are outside the theory." },
   { id := "L1", evidence := .established,
     note := "Lorentz invariance is a starting postulate of relativistic field theory; the flat-spacetime proofs on the special relativity sheet are not repeated here.",
     origin := "Weinberg, The Quantum Theory of Fields (1995–96)" },
@@ -113,6 +117,9 @@ def standardModel : Theory := {
   { id := "L5", evidence := .established,
     note := "Follows from Lorentz transformations; unstable particles' lifetimes stretch as computed.",
     origin := "Bailey et al. (1977)" },
+  { id := "L7", evidence := .established,
+    note := "Built on special relativity: a bound system's mass is its total energy over c², so a nucleus that gives off gamma rays of energy E loses mass E/c².",
+    origin := "Einstein (1905)" },
   { id := "Q1", evidence := .established,
     note := "Canonical commutation relations, a starting rule.",
     origin := "Weinberg, The Quantum Theory of Fields (1995–96)" },
@@ -137,6 +144,12 @@ def standardModel : Theory := {
   { id := "Q9", evidence := .established,
     note := "Follows from the commutator.",
     origin := "Kennard (1927); Robertson (1929)" },
+  { id := "Q10", evidence := .established,
+    note := "Quantum theory gives 6 for any state of two two-level systems; shown for trapped ions' spins. Not proved on this sheet.",
+    origin := "Kochen and Specker (1967); Cabello (2008)" },
+  { id := "Q11", evidence := .established,
+    note := "True given inputs. QED, the weak force and the strong force each add a part; the strong part can't be computed from first principles on paper and depends on which hadronic input is used. With lattice QCD the total agrees with the measurement (the 2025 White Paper); with the older electron–positron cross-section data it sat lower.",
+    origin := "Aoyama et al., Physics Reports 887 (2020); Aliberti et al., the 2025 White Paper update" },
   { id := "T2", evidence := .partly,
     note := "Statistical mechanics of the fields gives it from a low-entropy start it doesn't explain." },
   { id := "T3", evidence := .established,
@@ -183,7 +196,10 @@ def standardModel : Theory := {
     note := "Says nothing about this: gravity and the universe as a whole are outside the theory." },
   { id := "N5", evidence := .notYet,
     note := "Without gravity the vacuum's energy has no effect; estimates of it are about 10¹²⁰ too large once gravity is added.",
-    origin := "Weinberg (1989)" }
+    origin := "Weinberg (1989)" },
+  { id := "N6", evidence := .input,
+    note := "The Higgs mass is a free parameter, fixed by measurement.",
+    origin := "Particle Data Group, Review of Particle Physics (2024)" }
 ] }
 
 end Theories

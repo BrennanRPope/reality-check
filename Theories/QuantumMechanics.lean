@@ -15,7 +15,7 @@ Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980).
 A first pass, written Dec 5, 2026. Corrections welcome.
 Only a target proved in Lean counts as met. The pieces below are the smallest quantum system, one spin ½ (two
 complex amplitudes with rational parts, from the shared kit RealityCheck.Complex) and a pair of them, and they meet
-M5, Q2, Q3, Q5, Q6 and T4. Each proof rests on one of the theory's own starting rules (superposition, the Born
+M5, Q2, Q3, Q5, Q6, Q10 and T4. Each proof rests on one of the theory's own starting rules (superposition, the Born
 rule, the projection postulate, unitary evolution, the half-angle rule for spin ½), and the answer's note says
 which; none of those rules is derived from anything deeper here. Q1 is meetable with a second
 measurement axis on this model and is not proved yet; Q9 needs infinite-dimensional states and Q7 differential
@@ -199,6 +199,40 @@ def ydir : Dir := ⟨0, 1, 0, by unfold Bell.dot; grind⟩
 def bdir : Dir := ⟨-pb, -qb, 0, by have := pq2; unfold Bell.dot; grind⟩
 def ddir : Dir := ⟨-qb, pb, 0, by have := pq2; unfold Bell.dot; grind⟩
 
+/-! ### Nine measurements in a square (contextuality)
+
+Peres and Mermin's square for two spins. The three measurements in any row or column commute, so they can be
+made together, and each has results ±1:
+
+    σz on the first      σz on the second     σz on both
+    σx on the second     σx on the first      σx on both
+    σz, σx               σx, σz               σy on both -/
+
+def zdir : Dir := ⟨0, 0, 1, by unfold Bell.dot; grind⟩
+
+/-- The measurement in row `j`, column `k` of the square, as it acts on a pair. -/
+def sq : Fin 3 → Fin 3 → Pair → Pair
+  | 0, 0 => onA zdir
+  | 0, 1 => onB zdir
+  | 0, 2 => fun t => onA zdir (onB zdir t)
+  | 1, 0 => onB xdir
+  | 1, 1 => onA xdir
+  | 1, 2 => fun t => onA xdir (onB xdir t)
+  | 2, 0 => fun t => onA zdir (onB xdir t)
+  | 2, 1 => fun t => onA xdir (onB zdir t)
+  | 2, 2 => fun t => onA ydir (onB ydir t)
+
+/-- The chance that three measurements A, B, C that can be made together give results α, β, γ in the singlet
+state: the average of the three projectors (1 + α·A)/2, (1 + β·B)/2 and (1 + γ·C)/2, multiplied out. -/
+def triple (A B C : Pair → Pair) (α β γ : Bool) : Rat :=
+  (avg (fun t => t) + sgn α * avg A + sgn β * avg B + sgn γ * avg C
+    + sgn α * sgn β * avg (fun t => A (B t)) + sgn α * sgn γ * avg (fun t => A (C t))
+    + sgn β * sgn γ * avg (fun t => B (C t)) + sgn α * sgn β * sgn γ * avg (fun t => A (B (C t)))) / 8
+
+/-- The square's table of chances: row `j` when `row` is true, column `j` when it is false. -/
+def square (row : Bool) (j : Fin 3) : Bool → Bool → Bool → Rat :=
+  if row then triple (sq j 0) (sq j 1) (sq j 2) else triple (sq 0 j) (sq 1 j) (sq 2 j)
+
 /-! ### One step of evolution -/
 
 /-- A step of evolution that keeps total probability: the rotation (x, y) ↦ (p·x + q·y, p·y − q·x) with
@@ -277,6 +311,7 @@ def quanta : Quanta ratScalars where
   SetA := Dir
   SetB := Dir
   joint := joint
+  square := square
 
 /-- Only the evolution step is handed over (for T4). The spinors are not a finite list, so no coarse cells are
 given and T2 is not claimed. -/
@@ -405,6 +440,37 @@ theorem q5 : Statement .Q5 model := by
     show -Bell.chshDot 1 0 0 0 1 0 (-pb) (-qb) 0 (-qb) pb 0 = 2 * pb + 2 * qb
     unfold Bell.chshDot Bell.dot; grind
 
+/-- A scalar of this sheet read as the rational it is. -/
+def asRat (x : Rat) : Rat := x
+
+theorem square_nn : ∀ (row : Bool) (j : Fin 3) (x y z : Bool), decide ((0 : Rat) ≤ square row j x y z) = true := by
+  decide +kernel
+
+theorem square_total : ∀ (row : Bool) (j : Fin 3),
+    decide (square row j true true true + square row j true true false + square row j true false true
+      + square row j true false false + square row j false true true + square row j false true false
+      + square row j false false true + square row j false false false = (1 : Rat)) = true := by
+  decide +kernel
+
+theorem square_odds : ∀ j k : Fin 3,
+    decide (asRat (quanta.squareOdds true j k) = asRat (quanta.squareOdds false k j)) = true := by
+  decide +kernel
+
+theorem square_sum : decide ((538 : Rat) ≤ 100 * asRat quanta.squareSum) = true := by decide +kernel
+
+/-- Q10: the singlet's table of chances for the nine measurements of the square. Each row's and column's chances
+are the average of its three projectors, so none is negative and each eight add to 1; a measurement's own odds
+are one half in its row and in its column; every row's product is +1 for certain and so are the first two
+columns', while the third column's is −1 for certain, so the sum is 6. Lean works the table out from the
+operators and the state. -/
+theorem q10 : Statement .Q10 model := by
+  show Goals.Q10 quanta
+  have h1 := fun row j x y z => of_decide_eq_true (square_nn row j x y z)
+  have h2 := fun row j => of_decide_eq_true (square_total row j)
+  have h3 := fun j k => of_decide_eq_true (square_odds j k)
+  have h4 := of_decide_eq_true square_sum
+  exact ⟨h1, h2, h3, h4⟩
+
 /-- T4: the evolution step is undone exactly by its inverse rotation, and it moves "up" somewhere else. -/
 theorem t4 : Statement .T4 model := by
   show Goals.T4 thermo
@@ -423,7 +489,7 @@ def quantumMechanics : Theory := {
   domains := [.quantum],
   about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980).",
   model := QM.model,
-  met := [⟨.M5, QM.m5⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.T4, QM.t4⟩],
+  met := [⟨.M5, QM.m5⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩],
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
@@ -482,6 +548,10 @@ def quantumMechanics : Theory := {
     note := "Says nothing about this." },
   { id := "G9", evidence := .notYet,
     note := "Says nothing about this." },
+  { id := "G10", evidence := .notYet,
+    note := "Says nothing about this." },
+  { id := "G11", evidence := .notYet,
+    note := "Says nothing about this." },
   { id := "L1", evidence := .ruledOut,
     note := "The Schrödinger equation is Galilean: velocities add without limit.",
     origin := "Schrödinger (1926)" },
@@ -495,6 +565,8 @@ def quantumMechanics : Theory := {
     origin := "Hegerfeldt (1974)" },
   { id := "L5", evidence := .ruledOut,
     note := "Time is absolute here: moving clocks don't run slow." },
+  { id := "L7", evidence := .ruledOut,
+    note := "Mass is a fixed number for each particle here: a bound system weighs what its parts weigh, whatever energy it gives off." },
   { id := "Q1", evidence := .established,
     note := "The order of two measurements matters: spin along z, then along x, then along z again no longer gives the first result for sure. Not proved here yet: this sheet's model hands over one measurement axis only. The fact behind it for position and momentum, xp − px = iħ, is proved in PhysLean and restated in RealityCheckPhyslib/Commutator.lean.",
     origin := "Born and Jordan (1925); Dirac (1930)" },
@@ -519,6 +591,12 @@ def quantumMechanics : Theory := {
   { id := "Q9", evidence := .established,
     note := "Follows from the commutator by the Cauchy–Schwarz inequality; needs the infinite-dimensional states of Q1, so not in Lean here.",
     origin := "Kennard (1927); Robertson (1929)" },
+  { id := "Q10", evidence := .proved, proofs := [``QM.q10],
+    note := "Proved for two spin-½ particles in the singlet state with Peres and Mermin's square (σz and σx on each spin, their products, and σy on both). Each row's and column's chances are the average of its three projectors, multiplied out, and Lean works the table out from the operators and the state: none is negative, each eight add to 1, every measurement's own odds are one half in its row and in its column, and the rows' products are +1 and the third column's −1 for certain, so the sum is 6, above the measured 5.46. The three measurements of a row or column commute; that is used to write the chances and is not itself proved here.",
+    origin := "Kochen and Specker (1967); Peres (1990); Mermin (1990); Cabello (2008)" },
+  { id := "Q11", evidence := .ruledOut, value := some 0,
+    note := "Pauli's spin theory puts g = 2 in by hand, so the anomaly is exactly 0; the measured excess needs field theory.",
+    origin := "Pauli (1927); Schwinger (1948)" },
   { id := "T2", evidence := .partly,
     note := "Unitary evolution keeps von Neumann's entropy fixed; a rise needs coarse-graining and a low-entropy start, both added from outside.",
     origin := "von Neumann (1932)" },
@@ -561,6 +639,8 @@ def quantumMechanics : Theory := {
   { id := "N4", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "N5", evidence := .notYet,
+    note := "Says nothing about this." },
+  { id := "N6", evidence := .notYet,
     note := "Says nothing about this." }
 ] }
 

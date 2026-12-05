@@ -5,7 +5,7 @@ import RealityCheck
 
 A fairness check on the goals themselves (Dec 5, 2026; redone for the audited list). The model below hands over
 every kit, but with nothing in it: one-point types, every number zero, every rule the trivial one. A goal such a
-model could pass would be too weak to mean anything, so for each of the 42 statement goals (forms S and W) this
+model could pass would be too weak to mean anything, so for each of the 44 statement goals (forms S and W) this
 file proves the model does **not** meet it. CI compiles the file on every push; a goal loosened by mistake stops
 it compiling.
 
@@ -57,8 +57,11 @@ def cosmos : Cosmos ratScalars :=
     Dir := Unit, afterglowTemp := fun _ => 0, contrast := fun _ => 0, matterStart := 0, matterEnd := 0,
     angleExcess := fun _ => 0 }
 
+def emission : Emission ratScalars :=
+  { Process := Unit, massBefore := fun _ => 0, massAfter := fun _ => 0, energyOut := fun _ => 0 }
+
 def model : Model :=
-  { consts := some consts, kin := some kin, grav := some grav, quanta := some quanta, thermo := some thermo,
+  { consts := some consts, emission := some emission, kin := some kin, grav := some grav, quanta := some quanta, thermo := some thermo,
     conserved := some conserved, cosmos := some cosmos }
 
 theorem lt_irr (h : (0:Rat) < 0) : False := by grind
@@ -130,6 +133,8 @@ theorem l4 : ¬ Statement .L4 model := fun ⟨_, _, ⟨_, _, h, _⟩, _⟩ => lt
 theorem l5 : ¬ Statement .L5 model := fun ⟨_, ⟨_, h, _⟩, _⟩ => by
   have : (1024:Rat) * (1 * 1) ≤ 10000 * 0 := h; grind
 
+theorem l7 : ¬ Statement .L7 model := fun ⟨_, ⟨_, h⟩, _⟩ => lt_irr h
+
 /-! ## Quantum behaviour -/
 
 theorem q1 : ¬ Statement .Q1 model := fun ⟨_, _, _, _, _, h, _⟩ => lt_irr h
@@ -137,6 +142,8 @@ theorem q2 : ¬ Statement .Q2 model := fun ⟨_, _, _, _, _, h, _⟩ => lt_irr h
 theorem q3 : ¬ Statement .Q3 model := fun ⟨_, h⟩ => q2 h
 theorem q5 : ¬ Statement .Q5 model := fun ⟨_, h, _⟩ => by
   have : (0:Rat) + 0 + 0 + 0 = 1 := h () (); grind
+theorem q10 : ¬ Statement .Q10 model := fun ⟨_, h, _⟩ => by
+  have : (0:Rat) + 0 + 0 + 0 + 0 + 0 + 0 + 0 = 1 := h true 0; grind
 theorem q6 : ¬ Statement .Q6 model := fun ⟨⟨_, _, _, h, _⟩, _⟩ => lt_irr h
 theorem q7 : ¬ Statement .Q7 model := fun ⟨h, _⟩ => lt_irr (h 0).2
 theorem q9 : ¬ Statement .Q9 model := fun ⟨_, h, _⟩ => by

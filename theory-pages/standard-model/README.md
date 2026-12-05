@@ -1,9 +1,9 @@
 # Reality Check: The Standard Model (quantum field theory)
 
-**Met 0 of 39 in its own domains · true but not yet in Lean 27 · inputs needed 3 · ruled out 1.**
+**Met 0 of 43 in its own domains · true but not yet in Lean 30 · inputs needed 4 · ruled out 1.**
 
-- **Its domains:** Light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion (4 of 7 domains). 39 of the 56 targets are in them; the other 17 are shown as "outside its domain" and count neither for nor against it.
-- **Whole list: met 0 of 56 · true but not yet in Lean 28 · inputs needed 3 · ruled out 1.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Its domains:** Light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion (4 of 7 domains). 43 of the 62 targets are in them; the other 19 are shown as "outside its domain" and count neither for nor against it.
+- **Whole list: met 0 of 62 · true but not yet in Lean 31 · inputs needed 4 · ruled out 1.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier: not asked (it does not claim to unify everything).**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/StandardModel.lean).
@@ -17,15 +17,15 @@ The Standard Model of particle physics on its own: a relativistic quantum field 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
-| ![](fit-notInLean.svg) | **Not yet in Lean** | 27 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 27 in the literature, not yet in Lean |
+| ![](fit-notInLean.svg) | **Not yet in Lean** | 30 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 30 in the literature, not yet in Lean |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 2 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 2 partly shown |
-| ![](fit-input.svg) | **Input** | 3 | a measured constant the theory takes as given, not claimed as a prediction | 3 a measured input |
+| ![](fit-input.svg) | **Input** | 4 | a measured constant the theory takes as given, not claimed as a prediction | 4 a measured input |
 | ![](fit-adapted.svg) | **Adapted** | 4 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 4 forced fit |
 | ![](fit-unproven.svg) | **Unproven** | 0 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess |  |
 | ![](fit-doesNotApply.svg) | **Does not apply (refit)** | 0 | the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 1 | the theory gets it wrong: it predicts something outside what was measured | 1 ruled out as it stands |
 | ![](fit-notYet.svg) | **Not yet** | 2 | nothing yet | 2 not yet |
-| ![](fit-outside.svg) | Outside its domain | 17 | not in a domain the theory claims to cover: not counted for or against it | |
+| ![](fit-outside.svg) | Outside its domain | 19 | not in a domain the theory claims to cover: not counted for or against it | |
 
 ## Domains
 
@@ -33,13 +33,13 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
 |---|---|---|---|---|---|
-| Gravity | 10 | no | outside | outside | outside |
+| Gravity | 12 | no | outside | outside | outside |
 | Light and electromagnetism | 5 | **yes** | 0 | 3 | 0 |
-| Quantum and atomic | 15 | **yes** | 0 | 12 | 0 |
-| Particles and nuclei | 20 | **yes** | 0 | 12 | 1 |
+| Quantum and atomic | 16 | **yes** | 0 | 13 | 0 |
+| Particles and nuclei | 23 | **yes** | 0 | 14 | 1 |
 | Heat and information | 4 | no | outside | outside | outside |
 | Cosmology | 9 | no | outside | outside | outside |
-| Spacetime and motion | 9 | **yes** | 0 | 8 | 0 |
+| Spacetime and motion | 10 | **yes** | 0 | 9 | 0 |
 
 ## Matter and particles
 
@@ -80,6 +80,8 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | G7 | Gravity | There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: No window is set: Sgr A*'s mass and distance (GRAVITY) have not been re-opened. Until they are, this target has no Lean goal and can't be met by anyone.* |
 | G8 | Gravity | A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
 | G9 | Gravity, Cosmology | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| G10 | Gravity | The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| G11 | Gravity | A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
 
 ## Light, the speed limit and moving frames
 
@@ -90,6 +92,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | L3 | Spacetime and motion | Space has three directions and time one, and boosts in different directions don't commute. | ![](fit-adapted.svg) Adapted (forced fit) | Three space directions and one time are put in. |
 | L4 | Spacetime and motion | Nothing outruns light, and causes come before their effects for every observer. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Microcausality: fields commute outside the light cone. Originally from Streater and Wightman (1964). |
 | L5 | Spacetime and motion | Moving clocks run slow. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Follows from Lorentz transformations; unstable particles' lifetimes stretch as computed. Originally from Bailey et al. (1977). |
+| L7 | Spacetime and motion, Particles and nuclei | Mass lost against energy given off: when a silicon or sulfur nucleus gives off gamma rays after taking in a neutron, the mass it loses (weighed in a Penning trap) times c² matches the gamma rays' energy (measured by crystal diffraction). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Built on special relativity: a bound system's mass is its total energy over c², so a nucleus that gives off gamma rays of energy E loses mass E/c². Originally from Einstein (1905). |
 
 ## Quantum behaviour
 
@@ -103,6 +106,8 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | Q7 | Quantum and atomic | Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n². | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Hydrogen's levels from the Dirac equation with QED corrections agree with the measured ionization energy, given α and the masses. Originally from Dirac (1928); Lamb and Retherford (1947); CODATA 2022. *Provisional target: The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure.* |
 | Q8 | Quantum and atomic, Particles and nuclei | The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | QED gives g/2 to about a part in 10¹² given α, taken from another measurement. Originally from Schwinger (1948); Aoyama, Kinoshita and Nio (2019). |
 | Q9 | Quantum and atomic | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Follows from the commutator. Originally from Kennard (1927); Robertson (1929). |
+| Q10 | Quantum and atomic | The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Quantum theory gives 6 for any state of two two-level systems; shown for trapped ions' spins. Not proved on this sheet. Originally from Kochen and Specker (1967); Cabello (2008). |
+| Q11 | Particles and nuclei | The muon's magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | True given inputs. QED, the weak force and the strong force each add a part; the strong part can't be computed from first principles on paper and depends on which hadronic input is used. With lattice QCD the total agrees with the measurement (the 2025 White Paper); with the older electron–positron cross-section data it sat lower. Originally from Aoyama et al., Physics Reports 887 (2020); Aliberti et al., the 2025 White Paper update. |
 
 ## Time, heat and information
 
@@ -143,6 +148,7 @@ Numbers no theory yet predicts; taking one as an input is not a failure.
 | N3 | Particles and nuclei | The muon is 206.7682827 times as heavy as the electron. It stands for the whole unexplained list of masses (with M9). | ![](fit-input.svg) Input (a measured input) | Both masses are inputs. Originally from Particle Data Group, Review of Particle Physics (2024). |
 | N4 | Gravity, Particles and nuclei | Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
 | N5 | Cosmology | The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Without gravity the vacuum's energy has no effect; estimates of it are about 10¹²⁰ too large once gravity is added. Originally from Weinberg (1989). |
+| N6 | Particles and nuclei | The Higgs boson is 1.373 times as heavy as the Z boson. | ![](fit-input.svg) Input (a measured input) | The Higgs mass is a free parameter, fixed by measurement. Originally from Particle Data Group, Review of Particle Physics (2024). |
 
 ## Overlap tier
 
