@@ -15,9 +15,11 @@
 <rect x="646.0" y="96" width="9.3" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
 <rect x="655.3" y="96" width="438.7" height="24" fill="#D4D4D4"><title>Not yet: 47</title></rect>
 <text x="874.7" y="113" font-size="12" text-anchor="middle" fill="#111">47</text>
-<text x="20" y="152" font-size="14" fill="#222">Special relativity with Maxwell&#x27;s electromagnetism (1905) (0 met)</text>
-<rect x="534.0" y="136" width="112.0" height="24" fill="#56B4E9"><title>Partly derived: 12</title></rect>
-<text x="590.0" y="153" font-size="12" text-anchor="middle" fill="#111">12</text>
+<text x="20" y="152" font-size="14" fill="#222">Special relativity with Maxwell&#x27;s electromagnetism (1905) (4 met)</text>
+<rect x="534.0" y="136" width="37.3" height="24" fill="#0072B2"><title>Derived: 4</title></rect>
+<text x="552.7" y="153" font-size="12" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="571.3" y="136" width="74.7" height="24" fill="#56B4E9"><title>Partly derived: 8</title></rect>
+<text x="608.7" y="153" font-size="12" text-anchor="middle" fill="#111">8</text>
 <rect x="646.0" y="136" width="18.7" height="24" fill="#F0E442"><title>Adapted: 2</title></rect>
 <rect x="664.7" y="136" width="9.3" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
 <rect x="674.0" y="136" width="420.0" height="24" fill="#D4D4D4"><title>Not yet: 45</title></rect>
@@ -54,9 +56,10 @@
 <text x="944.7" y="313" font-size="12" text-anchor="middle" fill="#111">24</text>
 <rect x="1056.7" y="296" width="37.3" height="24" fill="#D4D4D4"><title>Not yet: 4</title></rect>
 <text x="1075.3" y="313" font-size="12" text-anchor="middle" fill="#111">4</text>
-<rect x="20" y="340" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="40" y="352" font-size="13" fill="#222">Partly derived</text>
-<rect x="150.8" y="340" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="170.8" y="352" font-size="13" fill="#222">Adapted</text>
-<rect x="231.20000000000002" y="340" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="251.20000000000002" y="352" font-size="13" fill="#222">Unproven</text>
-<rect x="318.8" y="340" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="338.8" y="352" font-size="13" fill="#222">Ruled out</text>
-<rect x="413.6" y="340" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="433.6" y="352" font-size="13" fill="#222">Not yet</text>
+<rect x="20" y="340" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="352" font-size="13" fill="#222">Derived</text>
+<rect x="100.4" y="340" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="120.4" y="352" font-size="13" fill="#222">Partly derived</text>
+<rect x="231.20000000000002" y="340" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="251.20000000000002" y="352" font-size="13" fill="#222">Adapted</text>
+<rect x="311.6" y="340" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="331.6" y="352" font-size="13" fill="#222">Unproven</text>
+<rect x="399.20000000000005" y="340" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="419.20000000000005" y="352" font-size="13" fill="#222">Ruled out</text>
+<rect x="494.00000000000006" y="340" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="514.0" y="352" font-size="13" fill="#222">Not yet</text>
 <text x="20" y="380" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points.</text></svg>

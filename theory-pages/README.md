@@ -8,20 +8,20 @@ These answer sheets are a first pass with sources named in each, written Dec 3, 
 
 ## Theories from the past
 
-| Theory | Met (derived) | Partly derived | Adapted | Unproven | Ruled out | Not yet |
-|---|---|---|---|---|---|---|
-| [Newton's mechanics and gravity (1687)](newton/) | **0 of 60** | 10 | 1 | 0 | 15 | 34 |
-| [Maxwell's electromagnetism (1865)](maxwell/) | **0 of 60** | 10 | 2 | 0 | 1 | 47 |
-| [Special relativity with Maxwell's electromagnetism (1905)](special-relativity/) | **0 of 60** | 12 | 2 | 0 | 1 | 45 |
-| [Bohr's atom (1913)](bohr-atom/) | **0 of 60** | 1 | 1 | 6 | 1 | 51 |
+| Theory | Met (derived) | Derived | Partly derived | Adapted | Unproven | Ruled out | Not yet |
+|---|---|---|---|---|---|---|---|
+| [Newton's mechanics and gravity (1687)](newton/) | **0 of 60** | 0 | 10 | 1 | 0 | 15 | 34 |
+| [Maxwell's electromagnetism (1865)](maxwell/) | **0 of 60** | 0 | 10 | 2 | 0 | 1 | 47 |
+| [Special relativity with Maxwell's electromagnetism (1905)](special-relativity/) | **4 of 60** | 4 | 8 | 2 | 0 | 1 | 45 |
+| [Bohr's atom (1913)](bohr-atom/) | **0 of 60** | 0 | 1 | 1 | 6 | 1 | 51 |
 
 ## Leading theories today
 
-| Theory | Met (derived) | Partly derived | Adapted | Unproven | Ruled out | Not yet |
-|---|---|---|---|---|---|---|
-| [Standard Model + general relativity](standard-model-gr/) | **0 of 60** | 46 | 11 | 1 | 2 | 0 |
-| [String theory](string-theory/) | **0 of 60** | 43 | 4 | 2 | 0 | 11 |
-| [Loop quantum gravity](loop-quantum-gravity/) | **0 of 60** | 28 | 4 | 24 | 0 | 4 |
+| Theory | Met (derived) | Derived | Partly derived | Adapted | Unproven | Ruled out | Not yet |
+|---|---|---|---|---|---|---|---|
+| [Standard Model + general relativity](standard-model-gr/) | **0 of 60** | 0 | 46 | 11 | 1 | 2 | 0 |
+| [String theory](string-theory/) | **0 of 60** | 0 | 43 | 4 | 2 | 0 | 11 |
+| [Loop quantum gravity](loop-quantum-gravity/) | **0 of 60** | 0 | 28 | 4 | 24 | 0 | 4 |
 
 ## Theories that run it themselves
 
