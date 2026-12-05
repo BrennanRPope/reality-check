@@ -3,6 +3,10 @@ newton	newton	past	Newton
 maxwell	maxwell	past	Maxwell
 specialRelativity	special-relativity	past	SpecialRelativity
 bohrModel	bohr-atom	past	BohrModel
+generalRelativity	general-relativity	leading	GeneralRelativity
+quantumMechanics	quantum-mechanics	leading	QuantumMechanics
+standardModel	standard-model	leading	StandardModel
+lambdaCDM	lambda-cdm	leading	LambdaCDM
 standardModelGR	standard-model-gr	leading	StandardModelGR
 stringTheory	string-theory	leading	StringTheory
 loopQuantumGravity	loop-quantum-gravity	leading	LoopQuantumGravity

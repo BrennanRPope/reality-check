@@ -169,9 +169,9 @@ a kit can't lean on `sorry`, `native_decide` or an added axiom.
 | [Complex](RealityCheck/Complex.lean) | Q1 to Q6 | Complex numbers with rational parts as a ring `grind` understands, usable as a theory's amplitudes: i² = −1, a squared size that multiplies and vanishes only at zero, the interference term (`normSq_add`), a dark fringe (`dark`), a two-state step that keeps total probability (`mix_unitary`), and probabilities of a unit pair adding to 1 (`born_total`). |
 | [Bell](RealityCheck/Bell.lean) | Q5 | Fixed answers give a CHSH sum of exactly ±2, and any weighted mix of them stays within 2 (`chsh_mix`), so no local model meets Q5 (`local_misses_q5`); correlations that are dot products of unit directions lie in [−1, 1], have S² ≤ 8 (Tsirelson, as a sum of squares and as an inequality), reach 2√2 where √2 exists, and reach 2.8 with rational settings from the 3-4-5 triangle (`chsh_345`). |
 
-[Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) and [Theories/Newton.lean](Theories/Newton.lean)
-build their own pieces on the sheet and prove the goals for those, citing the Lorentz and Collision kits for the
-algebra.
+[Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean), [Theories/Newton.lean](Theories/Newton.lean)
+and [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) build their own pieces on the sheet and prove
+the goals for those, citing the Lorentz, Collision, Complex and Bell kits for the algebra.
 
 ## What it can't do yet
 
@@ -208,10 +208,13 @@ algebra.
   [here](https://github.com/BrennanRPope/root-composition/blob/reality-check-results/REALITY-CHECK.md).
 - [Every sample theory, side by side](theory-pages/README.md), each with its own page: theories from the past
   (Newton's mechanics and gravity, Maxwell's electromagnetism, special relativity, Bohr's atom) and leading
-  theories today (the Standard Model with general relativity, string theory, loop quantum gravity). The answer
-  sheets are in [Theories/](Theories), a first pass with sources named in each, scored by the same rule as any
-  theory. None meets a target yet, because almost nothing about the physical world is proved in Lean; the pages
-  show how much each gets right without that. Corrections from people who work on these theories are welcome.
+  theories today (general relativity, quantum mechanics, the Standard Model, ΛCDM cosmology, the Standard Model
+  with general relativity, string theory, loop quantum gravity). The answer sheets are in [Theories/](Theories),
+  a first pass with sources named in each, scored by the same rule as any theory. Quantum mechanics meets six
+  targets, special relativity four and Newton two, each with a small model built on its own sheet from the
+  theory's starting rules; the rest meet none, because their results need differential geometry or quantum field
+  theory, which core Lean without Mathlib can't state yet. The pages show how much each gets right without that.
+  Corrections from people who work on these theories are welcome.
 
 ## Licence
 

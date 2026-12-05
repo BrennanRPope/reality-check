@@ -3,6 +3,23 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+
+## Dec 5, 2026: answer sheets for more leading theories
+
+Four sheets added under [Theories/](Theories), each with a page under [theory-pages/](theory-pages/README.md), a
+note and a source on every answer, and the same rule as any theory (met only with a typed Lean proof):
+
+- **Quantum mechanics (1925–1932)**: 6 of 60 (M5, Q2, Q3, Q5, Q6, T4), proved for one spin ½ and a pair of them
+  built on the sheet from the Complex and Bell kits. Each proof rests on one of the theory's starting rules, named
+  in the answer's note. Q1 and Q9 need infinite-dimensional states and Q7 differential equations, which core Lean
+  doesn't have.
+- **General relativity (1915)**: 0 of 60. Its results need differential geometry; the flat-spacetime proofs on
+  the special relativity sheet hold only locally and are not claimed.
+- **The Standard Model (quantum field theory)**: 0 of 60. Derived and computed in the literature, not in Lean.
+- **ΛCDM, the standard model of cosmology**: 0 of 60. Built on the two above, with six fitted numbers.
+
+No target or rule changed, and no other sheet's score changed.
+
 ## December 5, 2026: a review of all 60 targets
 
 Each goal was tried against models that hand over nothing real: empty or one-point types, every number zero, a

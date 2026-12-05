@@ -56,10 +56,12 @@ def main():
         "unproved guess), Not yet, or Ruled out (it predicts something "
         "else).",
         "",
-        "These answer sheets are a first pass with sources named in each, written Dec 3, 2026. Corrections from "
-        "people who know these theories are welcome. Only a target proved in Lean counts, so most meet none yet; "
-        "special relativity and Newton meet a few with pieces built on their own sheets. The bars show how much "
-        "each gets right beyond that.",
+        "These answer sheets are a first pass with sources named in each, written Dec 3 to 5, 2026. Corrections "
+        "from people who know these theories are welcome. Only a target proved in Lean counts, so most meet none "
+        "yet; quantum mechanics, special relativity and Newton meet a few with small models built on their own "
+        "sheets, and the theories whose results need differential geometry or quantum field theory (general "
+        "relativity, the Standard Model, ΛCDM, string theory, loop quantum gravity) meet none, because core Lean "
+        "without Mathlib can't state those derivations yet. The bars show how much each gets right beyond that.",
         "",
         "![Progress by label for each theory](compare.svg)",
         "",

@@ -3,6 +3,10 @@ import Theories.Newton
 import Theories.Maxwell
 import Theories.SpecialRelativity
 import Theories.BohrModel
+import Theories.GeneralRelativity
+import Theories.QuantumMechanics
+import Theories.StandardModel
+import Theories.LambdaCDM
 import Theories.StandardModelGR
 import Theories.StringTheory
 import Theories.LoopQuantumGravity
