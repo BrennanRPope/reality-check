@@ -162,6 +162,10 @@ rationals, velocities named by their Doppler factor (Bondi's k-calculus) and dis
 handed over as a ready model (`Lorentz.model`) with all four goals proved for it. A theory whose pieces are these can
 use the model and proofs as they stand ([Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) does, and
 meets four targets); a theory that builds the same pieces its own way can copy the proofs, about a hundred lines.
+[RealityCheck/Collision.lean](RealityCheck/Collision.lean), for C1 and C2: two bodies bouncing elastically on a line
+(Newton), with kinetic energy and momentum proved the same after for any positive masses, handed over as a model in
+which energy and momentum pass from one body to the other ([Theories/Newton.lean](Theories/Newton.lean) uses it and
+meets both).
 
 ## What it can't do yet
 

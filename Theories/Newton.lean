@@ -1,4 +1,5 @@
 import RealityCheck.Basic
+import RealityCheck.Collision
 
 /-!
 # Newton's mechanics and gravity (1687): a first-pass answer sheet
@@ -12,7 +13,8 @@ nothing, not yet.
 
 A first pass, written Dec 3, 2026, to show how far a past theory got under the same rule as any other
 (Brennan: "theories from the past. And how much they passed"). Corrections welcome.
-Only a target proved in Lean counts as met, so this sheet meets none.
+Only a target proved in Lean counts as met. The shared kit RealityCheck.Collision proves C1 and C2 for Newton's
+elastic collision on a line (Dec 5, 2026); the rest stay checked or ruled out.
 -/
 
 namespace Theories
@@ -22,6 +24,8 @@ open RealityCheck
 def newton : Theory := {
   name := "Newton's mechanics and gravity (1687)",
   about := "Newton's three laws of motion and universal gravitation, in absolute space and time, as in the Principia (1687). It gets falling, orbits and the conservation laws right, and predicts something else for light bending, Mercury, clocks, top speed and anything quantum. Sources: Newton, Principia (1687); Soldner (1801) on light bending; Le Verrier (1859) on Mercury; Will, Living Reviews in Relativity (2014).",
+  model := Collision.model,
+  met := [⟨.C1, Collision.c1⟩, ⟨.C2, Collision.c2⟩],
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
@@ -113,10 +117,10 @@ def newton : Theory := {
     note := "Says nothing about this." },
   { id := "T4", evidence := .checked,
     note := "Motion is deterministic and can be run backwards exactly." },
-  { id := "C1", evidence := .checked,
-    note := "Energy is conserved for conservative forces (stated later, from Newton's laws)." },
-  { id := "C2", evidence := .checked,
-    note := "From the third law." },
+  { id := "C1", evidence := .proved, proofs := [``Collision.collide_energy, ``Collision.c1],
+    note := "Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for an elastic collision on a line, where energy passes between the two bodies." },
+  { id := "C2", evidence := .proved, proofs := [``Collision.collide_momentum, ``Collision.c2],
+    note := "From the third law. Proved for an elastic collision on a line, where momentum passes between the two bodies." },
   { id := "C3", evidence := .checked,
     note := "From central forces." },
   { id := "C4", evidence := .notYet,
