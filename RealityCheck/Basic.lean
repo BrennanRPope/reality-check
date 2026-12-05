@@ -44,6 +44,31 @@ def Area.title : Area → String
 def Area.all : List Area :=
   [.matter, .forces, .gravity, .light, .quantum, .time, .conservation, .cosmos, .numbers]
 
+/-- The domains of physics a target belongs to and a theory claims to cover (docs/DOMAINS.md has the rule for
+choosing them). An area (above) only says where a target is listed; a domain decides which theories are graded
+on it. A target can sit in more than one domain. -/
+inductive Domain where
+  | gravity
+  | light
+  | quantum
+  | particles
+  | thermal
+  | cosmology
+  | motion
+  deriving BEq, Repr, Inhabited
+
+def Domain.title : Domain → String
+  | .gravity => "Gravity"
+  | .light => "Light and electromagnetism"
+  | .quantum => "Quantum and atomic"
+  | .particles => "Particles and nuclei"
+  | .thermal => "Heat and information"
+  | .cosmology => "Cosmology"
+  | .motion => "Spacetime and motion"
+
+def Domain.all : List Domain :=
+  [.gravity, .light, .quantum, .particles, .thermal, .cosmology, .motion]
+
 /-- A predicted number `x` lands in the measured range `[lo, hi]`. -/
 abbrev Within (lo hi x : Int) : Prop := lo ≤ x ∧ x ≤ hi
 
@@ -72,6 +97,9 @@ tell a raw observation from a number already fitted through another theory. -/
 structure Target where
   id : String
   area : Area
+  /-- The domains this target belongs to (at least one; `Targets.lean` proves it). A theory is graded on a
+  target only when it declares one of them. -/
+  domains : List Domain := []
   observed : String
   measured : String
   via : String
@@ -96,10 +124,29 @@ def Target.inferred (tg : Target) : Bool := tg.via.startsWith "inferred"
 
 
 /-- Shorthand for writing the target list one target per entry. -/
-def t (id : String) (area : Area) (form : Form) (observed measured via test : String) (goal : Goal := .words)
-    (own : List String := []) (provisional : String := "") : Target :=
-  { id := id, area := area, observed := observed, measured := measured, via := via, test := test, goal := goal,
-    own := own, form := form, provisional := provisional }
+def t (id : String) (area : Area) (domains : List Domain) (form : Form) (observed measured via test : String)
+    (goal : Goal := .words) (own : List String := []) (provisional : String := "") : Target :=
+  { id := id, area := area, domains := domains, observed := observed, measured := measured, via := via,
+    test := test, goal := goal, own := own, form := form, provisional := provisional }
+
+/-- One requirement of the **overlap tier**: a consistency requirement for where domains meet and data is scarce
+or absent. It is not a measurement, it is not one of the experimental targets, and it never counts toward the
+experimental score. Only a theory that claims to unify everything is asked for it. -/
+structure Overlap where
+  id : String
+  /-- The domains that meet here. -/
+  meets : List Domain
+  title : String
+  /-- The requirement, in words. -/
+  requirement : String
+  /-- What it is grounded in, said plainly: which theoretical results, and what has and has not been observed. -/
+  grounded : String
+  sources : String
+  deriving Repr, Inhabited
+
+/-- Shorthand for writing the overlap tier one requirement per entry. -/
+def o (id : String) (meets : List Domain) (title requirement grounded sources : String) : Overlap :=
+  { id := id, meets := meets, title := title, requirement := requirement, grounded := grounded, sources := sources }
 
 /-- Mark a target retired, with the reason (and the id that absorbed it, for a merge). -/
 def Target.retire (tg : Target) (why : String) : Target := { tg with retired := why }
@@ -257,6 +304,23 @@ structure Theory where
   inputs : List Input := []
   /-- Numbers derived from the inputs, each with a Lean proof that it lands in the measured range. -/
   derived : List (Derived model.sc inputs) := []
+  /-- The domains the theory claims to cover. It is graded on the targets in these domains; the rest are shown
+  as "outside its domain" and count neither for nor against it. A theory that declares none is graded on the
+  whole list, so an empty declaration can't shrink the test. -/
+  domains : List Domain := []
+  /-- The theory claims to unify everything: it is graded on every domain, whatever `domains` says, and it is
+  asked for the overlap tier too. -/
+  unifies : Bool := false
+  /-- Answers to the overlap tier's requirements (`RealityCheck/Overlap.lean`), by id. Shown apart from the
+  experimental score, never counted in it. -/
+  overlap : List Answer := []
   deriving Inhabited
+
+/-- The domains a theory is graded on: every domain if it claims to unify or declares none, else its own. -/
+def Theory.scope (th : Theory) : List Domain :=
+  if th.unifies || th.domains.isEmpty then Domain.all else Domain.all.filter (fun d => th.domains.contains d)
+
+/-- Whether a target is in a theory's scope: it shares a domain with it. -/
+def Theory.covers (th : Theory) (tg : Target) : Bool := tg.domains.any (fun d => th.scope.contains d)
 
 end RealityCheck

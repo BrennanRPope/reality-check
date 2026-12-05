@@ -1,133 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1124" height="550" viewBox="0 0 1124 550" font-family="Helvetica, Arial, sans-serif"><rect width="1124" height="550" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1139" height="584" viewBox="0 0 1139 584" font-family="Helvetica, Arial, sans-serif"><rect width="1139" height="584" fill="#fff"/>
 <text x="20" y="30" font-size="17" font-weight="bold" fill="#222">Reality Check: progress by label, per theory</text>
-<text x="20" y="72" font-size="14" fill="#222">Newton&#x27;s mechanics and gravity (1687) (2 met)</text>
-<rect x="534.0" y="56" width="20.0" height="24" fill="#0072B2"><title>Derived: 2</title></rect>
-<rect x="554.0" y="56" width="40.0" height="24" fill="#009E73"><title>Not yet in Lean: 4</title></rect>
-<text x="574.0" y="73" font-size="12" text-anchor="middle" fill="#ffffff">4</text>
-<rect x="594.0" y="56" width="10.0" height="24" fill="#56B4E9"><title>Partly derived: 1</title></rect>
-<rect x="604.0" y="56" width="10.0" height="24" fill="#F0E442"><title>Adapted: 1</title></rect>
-<rect x="614.0" y="56" width="160.0" height="24" fill="#D55E00"><title>Ruled out: 16</title></rect>
-<text x="694.0" y="73" font-size="12" text-anchor="middle" fill="#111">16</text>
-<rect x="774.0" y="56" width="320.0" height="24" fill="#D4D4D4"><title>Not yet: 32</title></rect>
-<text x="934.0" y="73" font-size="12" text-anchor="middle" fill="#111">32</text>
-<text x="20" y="112" font-size="14" fill="#222">Maxwell&#x27;s electromagnetism (1865) (0 met)</text>
-<rect x="534.0" y="96" width="70.0" height="24" fill="#009E73"><title>Not yet in Lean: 7</title></rect>
-<text x="569.0" y="113" font-size="12" text-anchor="middle" fill="#ffffff">7</text>
-<rect x="604.0" y="96" width="30.0" height="24" fill="#56B4E9"><title>Partly derived: 3</title></rect>
-<text x="619.0" y="113" font-size="12" text-anchor="middle" fill="#111">3</text>
-<rect x="634.0" y="96" width="20.0" height="24" fill="#F0E442"><title>Adapted: 2</title></rect>
-<rect x="654.0" y="96" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
-<rect x="664.0" y="96" width="430.0" height="24" fill="#D4D4D4"><title>Not yet: 43</title></rect>
-<text x="879.0" y="113" font-size="12" text-anchor="middle" fill="#111">43</text>
-<text x="20" y="152" font-size="14" fill="#222">Special relativity with Maxwell&#x27;s electromagnetism (1905) (4 met)</text>
-<rect x="534.0" y="136" width="40.0" height="24" fill="#0072B2"><title>Derived: 4</title></rect>
-<text x="554.0" y="153" font-size="12" text-anchor="middle" fill="#ffffff">4</text>
-<rect x="574.0" y="136" width="60.0" height="24" fill="#009E73"><title>Not yet in Lean: 6</title></rect>
-<text x="604.0" y="153" font-size="12" text-anchor="middle" fill="#ffffff">6</text>
-<rect x="634.0" y="136" width="10.0" height="24" fill="#56B4E9"><title>Partly derived: 1</title></rect>
-<rect x="644.0" y="136" width="20.0" height="24" fill="#F0E442"><title>Adapted: 2</title></rect>
-<rect x="664.0" y="136" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
-<rect x="674.0" y="136" width="420.0" height="24" fill="#D4D4D4"><title>Not yet: 42</title></rect>
-<text x="884.0" y="153" font-size="12" text-anchor="middle" fill="#111">42</text>
-<text x="20" y="192" font-size="14" fill="#222">Bohr&#x27;s atom (1913) (0 met)</text>
-<rect x="534.0" y="176" width="10.0" height="24" fill="#009E73"><title>Not yet in Lean: 1</title></rect>
-<rect x="544.0" y="176" width="10.0" height="24" fill="#F0E442"><title>Adapted: 1</title></rect>
-<rect x="554.0" y="176" width="60.0" height="24" fill="#E69F00"><title>Unproven: 6</title></rect>
-<text x="584.0" y="193" font-size="12" text-anchor="middle" fill="#111">6</text>
-<rect x="614.0" y="176" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
-<rect x="624.0" y="176" width="470.0" height="24" fill="#D4D4D4"><title>Not yet: 47</title></rect>
-<text x="859.0" y="193" font-size="12" text-anchor="middle" fill="#111">47</text>
-<text x="20" y="232" font-size="14" fill="#222">General relativity (1915) (1 met)</text>
-<rect x="534.0" y="216" width="10.0" height="24" fill="#0072B2"><title>Derived: 1</title></rect>
-<rect x="544.0" y="216" width="100.0" height="24" fill="#009E73"><title>Not yet in Lean: 10</title></rect>
-<text x="594.0" y="233" font-size="12" text-anchor="middle" fill="#ffffff">10</text>
-<rect x="644.0" y="216" width="80.0" height="24" fill="#56B4E9"><title>Partly derived: 8</title></rect>
-<text x="684.0" y="233" font-size="12" text-anchor="middle" fill="#111">8</text>
-<rect x="724.0" y="216" width="10.0" height="24" fill="#CC79A7"><title>Input: 1</title></rect>
-<rect x="734.0" y="216" width="40.0" height="24" fill="#F0E442"><title>Adapted: 4</title></rect>
-<text x="754.0" y="233" font-size="12" text-anchor="middle" fill="#111">4</text>
-<rect x="774.0" y="216" width="40.0" height="24" fill="#E69F00"><title>Unproven: 4</title></rect>
-<text x="794.0" y="233" font-size="12" text-anchor="middle" fill="#111">4</text>
-<rect x="814.0" y="216" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
-<rect x="824.0" y="216" width="270.0" height="24" fill="#D4D4D4"><title>Not yet: 27</title></rect>
-<text x="959.0" y="233" font-size="12" text-anchor="middle" fill="#111">27</text>
-<text x="20" y="272" font-size="14" fill="#222">Quantum mechanics (1925–1932) (6 met)</text>
-<rect x="534.0" y="256" width="60.0" height="24" fill="#0072B2"><title>Derived: 6</title></rect>
-<text x="564.0" y="273" font-size="12" text-anchor="middle" fill="#ffffff">6</text>
-<rect x="594.0" y="256" width="80.0" height="24" fill="#009E73"><title>Not yet in Lean: 8</title></rect>
-<text x="634.0" y="273" font-size="12" text-anchor="middle" fill="#ffffff">8</text>
-<rect x="674.0" y="256" width="20.0" height="24" fill="#56B4E9"><title>Partly derived: 2</title></rect>
-<rect x="694.0" y="256" width="50.0" height="24" fill="#F0E442"><title>Adapted: 5</title></rect>
-<text x="719.0" y="273" font-size="12" text-anchor="middle" fill="#111">5</text>
-<rect x="744.0" y="256" width="30.0" height="24" fill="#E69F00"><title>Unproven: 3</title></rect>
-<text x="759.0" y="273" font-size="12" text-anchor="middle" fill="#111">3</text>
-<rect x="774.0" y="256" width="50.0" height="24" fill="#D55E00"><title>Ruled out: 5</title></rect>
-<text x="799.0" y="273" font-size="12" text-anchor="middle" fill="#111">5</text>
-<rect x="824.0" y="256" width="270.0" height="24" fill="#D4D4D4"><title>Not yet: 27</title></rect>
-<text x="959.0" y="273" font-size="12" text-anchor="middle" fill="#111">27</text>
-<text x="20" y="312" font-size="14" fill="#222">The Standard Model (quantum field theory) (0 met)</text>
-<rect x="534.0" y="296" width="280.0" height="24" fill="#009E73"><title>Not yet in Lean: 28</title></rect>
-<text x="674.0" y="313" font-size="12" text-anchor="middle" fill="#ffffff">28</text>
-<rect x="814.0" y="296" width="30.0" height="24" fill="#56B4E9"><title>Partly derived: 3</title></rect>
-<text x="829.0" y="313" font-size="12" text-anchor="middle" fill="#111">3</text>
-<rect x="844.0" y="296" width="30.0" height="24" fill="#CC79A7"><title>Input: 3</title></rect>
-<text x="859.0" y="313" font-size="12" text-anchor="middle" fill="#111">3</text>
-<rect x="874.0" y="296" width="40.0" height="24" fill="#F0E442"><title>Adapted: 4</title></rect>
-<text x="894.0" y="313" font-size="12" text-anchor="middle" fill="#111">4</text>
-<rect x="914.0" y="296" width="10.0" height="24" fill="#E69F00"><title>Unproven: 1</title></rect>
-<rect x="924.0" y="296" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
-<rect x="934.0" y="296" width="160.0" height="24" fill="#D4D4D4"><title>Not yet: 16</title></rect>
-<text x="1014.0" y="313" font-size="12" text-anchor="middle" fill="#111">16</text>
-<text x="20" y="352" font-size="14" fill="#222">ΛCDM, the standard model of cosmology (0 met)</text>
-<rect x="534.0" y="336" width="40.0" height="24" fill="#009E73"><title>Not yet in Lean: 4</title></rect>
-<text x="554.0" y="353" font-size="12" text-anchor="middle" fill="#ffffff">4</text>
-<rect x="574.0" y="336" width="20.0" height="24" fill="#56B4E9"><title>Partly derived: 2</title></rect>
-<rect x="594.0" y="336" width="30.0" height="24" fill="#CC79A7"><title>Input: 3</title></rect>
-<text x="609.0" y="353" font-size="12" text-anchor="middle" fill="#111">3</text>
-<rect x="624.0" y="336" width="30.0" height="24" fill="#F0E442"><title>Adapted: 3</title></rect>
-<text x="639.0" y="353" font-size="12" text-anchor="middle" fill="#111">3</text>
-<rect x="654.0" y="336" width="180.0" height="24" fill="#E69F00"><title>Unproven: 18</title></rect>
-<text x="744.0" y="353" font-size="12" text-anchor="middle" fill="#111">18</text>
-<rect x="834.0" y="336" width="260.0" height="24" fill="#D4D4D4"><title>Not yet: 26</title></rect>
-<text x="964.0" y="353" font-size="12" text-anchor="middle" fill="#111">26</text>
-<text x="20" y="392" font-size="14" fill="#222">Standard Model + general relativity (0 met)</text>
-<rect x="534.0" y="376" width="370.0" height="24" fill="#009E73"><title>Not yet in Lean: 37</title></rect>
-<text x="719.0" y="393" font-size="12" text-anchor="middle" fill="#ffffff">37</text>
-<rect x="904.0" y="376" width="50.0" height="24" fill="#56B4E9"><title>Partly derived: 5</title></rect>
-<text x="929.0" y="393" font-size="12" text-anchor="middle" fill="#111">5</text>
-<rect x="954.0" y="376" width="40.0" height="24" fill="#CC79A7"><title>Input: 4</title></rect>
-<text x="974.0" y="393" font-size="12" text-anchor="middle" fill="#111">4</text>
-<rect x="994.0" y="376" width="70.0" height="24" fill="#F0E442"><title>Adapted: 7</title></rect>
-<text x="1029.0" y="393" font-size="12" text-anchor="middle" fill="#111">7</text>
-<rect x="1064.0" y="376" width="10.0" height="24" fill="#E69F00"><title>Unproven: 1</title></rect>
-<rect x="1074.0" y="376" width="20.0" height="24" fill="#D55E00"><title>Ruled out: 2</title></rect>
-<text x="20" y="432" font-size="14" fill="#222">String theory (0 met)</text>
-<rect x="534.0" y="416" width="300.0" height="24" fill="#009E73"><title>Not yet in Lean: 30</title></rect>
-<text x="684.0" y="433" font-size="12" text-anchor="middle" fill="#ffffff">30</text>
-<rect x="834.0" y="416" width="90.0" height="24" fill="#56B4E9"><title>Partly derived: 9</title></rect>
-<text x="879.0" y="433" font-size="12" text-anchor="middle" fill="#111">9</text>
-<rect x="924.0" y="416" width="40.0" height="24" fill="#F0E442"><title>Adapted: 4</title></rect>
-<text x="944.0" y="433" font-size="12" text-anchor="middle" fill="#111">4</text>
-<rect x="964.0" y="416" width="20.0" height="24" fill="#E69F00"><title>Unproven: 2</title></rect>
-<rect x="984.0" y="416" width="110.0" height="24" fill="#D4D4D4"><title>Not yet: 11</title></rect>
-<text x="1039.0" y="433" font-size="12" text-anchor="middle" fill="#111">11</text>
-<text x="20" y="472" font-size="14" fill="#222">Loop quantum gravity (0 met)</text>
-<rect x="534.0" y="456" width="70.0" height="24" fill="#009E73"><title>Not yet in Lean: 7</title></rect>
-<text x="569.0" y="473" font-size="12" text-anchor="middle" fill="#ffffff">7</text>
-<rect x="604.0" y="456" width="180.0" height="24" fill="#56B4E9"><title>Partly derived: 18</title></rect>
-<text x="694.0" y="473" font-size="12" text-anchor="middle" fill="#111">18</text>
-<rect x="784.0" y="456" width="40.0" height="24" fill="#F0E442"><title>Adapted: 4</title></rect>
-<text x="804.0" y="473" font-size="12" text-anchor="middle" fill="#111">4</text>
-<rect x="824.0" y="456" width="230.0" height="24" fill="#E69F00"><title>Unproven: 23</title></rect>
-<text x="939.0" y="473" font-size="12" text-anchor="middle" fill="#111">23</text>
-<rect x="1054.0" y="456" width="40.0" height="24" fill="#D4D4D4"><title>Not yet: 4</title></rect>
-<text x="1074.0" y="473" font-size="12" text-anchor="middle" fill="#111">4</text>
-<rect x="20" y="500" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="512" font-size="13" fill="#222">Derived</text>
-<rect x="100.4" y="500" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="120.4" y="512" font-size="13" fill="#222">Not yet in Lean</text>
-<rect x="238.4" y="500" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="258.4" y="512" font-size="13" fill="#222">Partly derived</text>
-<rect x="369.20000000000005" y="500" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="389.20000000000005" y="512" font-size="13" fill="#222">Input</text>
-<rect x="435.20000000000005" y="500" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="455.20000000000005" y="512" font-size="13" fill="#222">Adapted</text>
-<rect x="515.6" y="500" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="535.6" y="512" font-size="13" fill="#222">Unproven</text>
-<rect x="603.2" y="500" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="623.2" y="512" font-size="13" fill="#222">Ruled out</text>
-<rect x="698.0" y="500" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="718.0" y="512" font-size="13" fill="#222">Not yet</text>
-<text x="20" y="540" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points.</text></svg>
+<text x="20" y="50" font-size="12" fill="#555">Beside each name: targets met, out of the targets in the domains the theory declares. The bar is the whole list.</text>
+<text x="20" y="84" font-size="14" fill="#222">Newton&#x27;s mechanics and gravity (1687) (2 of 19)</text>
+<rect x="549.0" y="68" width="20.0" height="24" fill="#0072B2"><title>Derived: 2</title></rect>
+<rect x="569.0" y="68" width="40.0" height="24" fill="#009E73"><title>Not yet in Lean: 4</title></rect>
+<text x="589.0" y="85" font-size="12" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="609.0" y="68" width="10.0" height="24" fill="#F0E442"><title>Adapted: 1</title></rect>
+<rect x="619.0" y="68" width="110.0" height="24" fill="#D55E00"><title>Ruled out: 11</title></rect>
+<text x="674.0" y="85" font-size="12" text-anchor="middle" fill="#111">11</text>
+<rect x="729.0" y="68" width="10.0" height="24" fill="#D4D4D4"><title>Not yet: 1</title></rect>
+<rect x="739.0" y="68" width="370.0" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 37</title></rect>
+<text x="924.0" y="85" font-size="12" text-anchor="middle" fill="#999">37</text>
+<text x="20" y="124" font-size="14" fill="#222">Maxwell&#x27;s electromagnetism (1865) (0 of 5)</text>
+<rect x="549.0" y="108" width="20.0" height="24" fill="#009E73"><title>Not yet in Lean: 2</title></rect>
+<rect x="569.0" y="108" width="10.0" height="24" fill="#56B4E9"><title>Partly derived: 1</title></rect>
+<rect x="579.0" y="108" width="10.0" height="24" fill="#F0E442"><title>Adapted: 1</title></rect>
+<rect x="589.0" y="108" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
+<rect x="599.0" y="108" width="510.0" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 51</title></rect>
+<text x="854.0" y="125" font-size="12" text-anchor="middle" fill="#999">51</text>
+<text x="20" y="164" font-size="14" fill="#222">Special relativity with Maxwell&#x27;s electromagnetism (1905) (4 of 13)</text>
+<rect x="549.0" y="148" width="40.0" height="24" fill="#0072B2"><title>Derived: 4</title></rect>
+<text x="569.0" y="165" font-size="12" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="589.0" y="148" width="60.0" height="24" fill="#009E73"><title>Not yet in Lean: 6</title></rect>
+<text x="619.0" y="165" font-size="12" text-anchor="middle" fill="#ffffff">6</text>
+<rect x="649.0" y="148" width="20.0" height="24" fill="#F0E442"><title>Adapted: 2</title></rect>
+<rect x="669.0" y="148" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
+<rect x="679.0" y="148" width="430.0" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 43</title></rect>
+<text x="894.0" y="165" font-size="12" text-anchor="middle" fill="#999">43</text>
+<text x="20" y="204" font-size="14" fill="#222">Bohr&#x27;s atom (1913) (0 of 15)</text>
+<rect x="549.0" y="188" width="10.0" height="24" fill="#009E73"><title>Not yet in Lean: 1</title></rect>
+<rect x="559.0" y="188" width="10.0" height="24" fill="#F0E442"><title>Adapted: 1</title></rect>
+<rect x="569.0" y="188" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
+<rect x="579.0" y="188" width="120.0" height="24" fill="#D4D4D4"><title>Not yet: 12</title></rect>
+<text x="639.0" y="205" font-size="12" text-anchor="middle" fill="#111">12</text>
+<rect x="699.0" y="188" width="410.0" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 41</title></rect>
+<text x="904.0" y="205" font-size="12" text-anchor="middle" fill="#999">41</text>
+<text x="20" y="244" font-size="14" fill="#222">General relativity (1915) (1 of 19)</text>
+<rect x="549.0" y="228" width="10.0" height="24" fill="#0072B2"><title>Derived: 1</title></rect>
+<rect x="559.0" y="228" width="90.0" height="24" fill="#009E73"><title>Not yet in Lean: 9</title></rect>
+<text x="604.0" y="245" font-size="12" text-anchor="middle" fill="#ffffff">9</text>
+<rect x="649.0" y="228" width="60.0" height="24" fill="#56B4E9"><title>Partly derived: 6</title></rect>
+<text x="679.0" y="245" font-size="12" text-anchor="middle" fill="#111">6</text>
+<rect x="709.0" y="228" width="10.0" height="24" fill="#CC79A7"><title>Input: 1</title></rect>
+<rect x="719.0" y="228" width="10.0" height="24" fill="#F0E442"><title>Adapted: 1</title></rect>
+<rect x="729.0" y="228" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
+<rect x="739.0" y="228" width="370.0" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 37</title></rect>
+<text x="924.0" y="245" font-size="12" text-anchor="middle" fill="#999">37</text>
+<text x="20" y="284" font-size="14" fill="#222">Quantum mechanics (1925–1932) (6 of 15)</text>
+<rect x="549.0" y="268" width="60.0" height="24" fill="#0072B2"><title>Derived: 6</title></rect>
+<text x="579.0" y="285" font-size="12" text-anchor="middle" fill="#ffffff">6</text>
+<rect x="609.0" y="268" width="50.0" height="24" fill="#009E73"><title>Not yet in Lean: 5</title></rect>
+<text x="634.0" y="285" font-size="12" text-anchor="middle" fill="#ffffff">5</text>
+<rect x="659.0" y="268" width="20.0" height="24" fill="#F0E442"><title>Adapted: 2</title></rect>
+<rect x="679.0" y="268" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
+<rect x="689.0" y="268" width="10.0" height="24" fill="#D4D4D4"><title>Not yet: 1</title></rect>
+<rect x="699.0" y="268" width="410.0" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 41</title></rect>
+<text x="904.0" y="285" font-size="12" text-anchor="middle" fill="#999">41</text>
+<text x="20" y="324" font-size="14" fill="#222">The Standard Model (quantum field theory) (0 of 39)</text>
+<rect x="549.0" y="308" width="270.0" height="24" fill="#009E73"><title>Not yet in Lean: 27</title></rect>
+<text x="684.0" y="325" font-size="12" text-anchor="middle" fill="#ffffff">27</text>
+<rect x="819.0" y="308" width="20.0" height="24" fill="#56B4E9"><title>Partly derived: 2</title></rect>
+<rect x="839.0" y="308" width="30.0" height="24" fill="#CC79A7"><title>Input: 3</title></rect>
+<text x="854.0" y="325" font-size="12" text-anchor="middle" fill="#111">3</text>
+<rect x="869.0" y="308" width="40.0" height="24" fill="#F0E442"><title>Adapted: 4</title></rect>
+<text x="889.0" y="325" font-size="12" text-anchor="middle" fill="#111">4</text>
+<rect x="909.0" y="308" width="10.0" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
+<rect x="919.0" y="308" width="20.0" height="24" fill="#D4D4D4"><title>Not yet: 2</title></rect>
+<rect x="939.0" y="308" width="170.0" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 17</title></rect>
+<text x="1024.0" y="325" font-size="12" text-anchor="middle" fill="#999">17</text>
+<text x="20" y="364" font-size="14" fill="#222">ΛCDM, the standard model of cosmology (0 of 9)</text>
+<rect x="549.0" y="348" width="40.0" height="24" fill="#009E73"><title>Not yet in Lean: 4</title></rect>
+<text x="569.0" y="365" font-size="12" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="589.0" y="348" width="30.0" height="24" fill="#CC79A7"><title>Input: 3</title></rect>
+<text x="604.0" y="365" font-size="12" text-anchor="middle" fill="#111">3</text>
+<rect x="619.0" y="348" width="20.0" height="24" fill="#F0E442"><title>Adapted: 2</title></rect>
+<rect x="639.0" y="348" width="470.0" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 47</title></rect>
+<text x="874.0" y="365" font-size="12" text-anchor="middle" fill="#999">47</text>
+<text x="20" y="404" font-size="14" fill="#222">Standard Model + general relativity (0 of 56)</text>
+<rect x="549.0" y="388" width="370.0" height="24" fill="#009E73"><title>Not yet in Lean: 37</title></rect>
+<text x="734.0" y="405" font-size="12" text-anchor="middle" fill="#ffffff">37</text>
+<rect x="919.0" y="388" width="50.0" height="24" fill="#56B4E9"><title>Partly derived: 5</title></rect>
+<text x="944.0" y="405" font-size="12" text-anchor="middle" fill="#111">5</text>
+<rect x="969.0" y="388" width="40.0" height="24" fill="#CC79A7"><title>Input: 4</title></rect>
+<text x="989.0" y="405" font-size="12" text-anchor="middle" fill="#111">4</text>
+<rect x="1009.0" y="388" width="70.0" height="24" fill="#F0E442"><title>Adapted: 7</title></rect>
+<text x="1044.0" y="405" font-size="12" text-anchor="middle" fill="#111">7</text>
+<rect x="1079.0" y="388" width="10.0" height="24" fill="#E69F00"><title>Unproven: 1</title></rect>
+<rect x="1089.0" y="388" width="20.0" height="24" fill="#D55E00"><title>Ruled out: 2</title></rect>
+<text x="20" y="444" font-size="14" fill="#222">String theory (0 of 56)</text>
+<rect x="549.0" y="428" width="300.0" height="24" fill="#009E73"><title>Not yet in Lean: 30</title></rect>
+<text x="699.0" y="445" font-size="12" text-anchor="middle" fill="#ffffff">30</text>
+<rect x="849.0" y="428" width="90.0" height="24" fill="#56B4E9"><title>Partly derived: 9</title></rect>
+<text x="894.0" y="445" font-size="12" text-anchor="middle" fill="#111">9</text>
+<rect x="939.0" y="428" width="40.0" height="24" fill="#F0E442"><title>Adapted: 4</title></rect>
+<text x="959.0" y="445" font-size="12" text-anchor="middle" fill="#111">4</text>
+<rect x="979.0" y="428" width="20.0" height="24" fill="#E69F00"><title>Unproven: 2</title></rect>
+<rect x="999.0" y="428" width="110.0" height="24" fill="#D4D4D4"><title>Not yet: 11</title></rect>
+<text x="1054.0" y="445" font-size="12" text-anchor="middle" fill="#111">11</text>
+<text x="20" y="484" font-size="14" fill="#222">Loop quantum gravity (0 of 56)</text>
+<rect x="549.0" y="468" width="70.0" height="24" fill="#009E73"><title>Not yet in Lean: 7</title></rect>
+<text x="584.0" y="485" font-size="12" text-anchor="middle" fill="#ffffff">7</text>
+<rect x="619.0" y="468" width="180.0" height="24" fill="#56B4E9"><title>Partly derived: 18</title></rect>
+<text x="709.0" y="485" font-size="12" text-anchor="middle" fill="#111">18</text>
+<rect x="799.0" y="468" width="40.0" height="24" fill="#F0E442"><title>Adapted: 4</title></rect>
+<text x="819.0" y="485" font-size="12" text-anchor="middle" fill="#111">4</text>
+<rect x="839.0" y="468" width="230.0" height="24" fill="#E69F00"><title>Unproven: 23</title></rect>
+<text x="954.0" y="485" font-size="12" text-anchor="middle" fill="#111">23</text>
+<rect x="1069.0" y="468" width="40.0" height="24" fill="#D4D4D4"><title>Not yet: 4</title></rect>
+<text x="1089.0" y="485" font-size="12" text-anchor="middle" fill="#111">4</text>
+<rect x="20" y="512" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="524" font-size="13" fill="#222">Derived</text>
+<rect x="100.4" y="512" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="120.4" y="524" font-size="13" fill="#222">Not yet in Lean</text>
+<rect x="238.4" y="512" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="258.4" y="524" font-size="13" fill="#222">Partly derived</text>
+<rect x="369.20000000000005" y="512" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="389.20000000000005" y="524" font-size="13" fill="#222">Input</text>
+<rect x="435.20000000000005" y="512" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="455.20000000000005" y="524" font-size="13" fill="#222">Adapted</text>
+<rect x="515.6" y="512" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="535.6" y="524" font-size="13" fill="#222">Unproven</text>
+<rect x="603.2" y="512" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="623.2" y="524" font-size="13" fill="#222">Ruled out</text>
+<rect x="698.0" y="512" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="718.0" y="524" font-size="13" fill="#222">Not yet</text>
+<rect x="778.4" y="512" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#888" stroke-dasharray="3 2"/><text x="798.4" y="524" font-size="13" fill="#222">Outside its domain</text>
+<text x="20" y="552" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points. Hollow: outside the theory's declared domains, not counted.</text></svg>

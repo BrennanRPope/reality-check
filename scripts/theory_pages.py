@@ -56,13 +56,25 @@ def main():
         "The others are Partly derived, Adapted (made to fit), Unproven (leaned on without proof), Does not apply "
         "(the number is inferred through another theory's model) and Not yet.",
         "",
+        "**Each theory is graded on what it claims to cover** ([docs/DOMAINS.md](../docs/DOMAINS.md)). Every target "
+        "is tagged with one or more of seven domains, each sheet declares its domains, and its score is the targets "
+        "met out of the targets in those domains. Targets outside them are shown as \"outside its domain\": they "
+        "count neither for nor against the theory, so Newton is not marked wrong about quanta it never spoke of. "
+        "Its wrong answers inside its own domains still count. The table shows how many domains each theory "
+        "declares, so a small test reads as a small test, and the **Whole list** column gives the same sheet "
+        "against all the targets. A theory that claims to unify everything is graded on every domain, and is also "
+        "asked for the **overlap tier**: three consistency requirements for where domains meet (black hole "
+        "interiors, the very early universe, black hole entropy). Those are not measurements, none has a Lean goal "
+        "yet, and they are never counted in a score.",
+        "",
         "These answer sheets are a first pass with sources named in each, written Dec 3 to 5, 2026, and re-scored "
-        "on Dec 5 against the audited targets ([docs/TARGET-AUDIT.md](../docs/TARGET-AUDIT.md)). Corrections from "
-        "people who know these theories are welcome. Only a target proved in Lean counts, so most meet few: quantum "
-        "mechanics, special relativity and Newton meet some with small models built on their own sheets, and general "
-        "relativity meets one derived number (light bending, from declared inputs). The Standard Model, ΛCDM, string "
-        "theory and loop quantum gravity meet none yet; where their results are established in the literature the "
-        "page says \"Not yet in Lean\", which is a statement about the formalizing, not about the theory.",
+        "on Dec 5 against the audited targets ([docs/TARGET-AUDIT.md](../docs/TARGET-AUDIT.md)) and again by "
+        "domain. Corrections from people who know these theories are welcome. Only a target proved in Lean counts, "
+        "so most meet few: quantum mechanics, special relativity and Newton meet some with small models built on "
+        "their own sheets, and general relativity meets one derived number (light bending, from declared inputs). "
+        "The Standard Model, ΛCDM, string theory and loop quantum gravity meet none yet; where their results are "
+        "established in the literature the page says \"Not yet in Lean\", which is a statement about the "
+        "formalizing, not about the theory.",
         "",
         "![Progress by label for each theory](compare.svg)",
         "",
@@ -71,8 +83,9 @@ def main():
         r, s, lab = tally([data for _, data in groups[g]])
         lines += [f"## {title}", "", table(r, shown, labels, [f"{it['slug']}/" for it, _ in groups[g]])]
     lines += ["## Theories that run it themselves", "",
-              f"- [Root Composition]({RC_LIVE}): its answers live in its own repo, and it runs this repo's "
-              "reusable workflow on every push.", ""]
+              f"- [Root Composition]({RC_LIVE}): it claims to unify, so it is graded on every domain and asked "
+              "for the overlap tier. Its answers live in its own repo, and it runs this repo's reusable workflow "
+              "on every push.", ""]
     (out / "README.md").write_text("\n".join(lines), encoding="utf-8")
     print(table(rows, shown, labels), end="")
 

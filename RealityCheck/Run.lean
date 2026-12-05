@@ -1,5 +1,6 @@
 import RealityCheck.Basic
 import RealityCheck.Targets
+import RealityCheck.Overlap
 
 /-!
 # Reality Check: the run
@@ -10,6 +11,11 @@ theory's model (Lean has already checked the proof's type). A target whose goal 
 number is also derived in Lean from the theory's declared inputs (`RealityCheck/Derive.lean`) and none of those
 inputs is the target's own measurement; a number written into `predict` shows as adapted. Until every target is met
 the run fails, on purpose.
+
+A theory is graded on the targets in the domains it declares (`Theory.scope`): its headline is met out of that
+count, and the targets outside are shown as "outside its domain", counted neither for nor against it. The
+whole-list figure is always printed beside it. A theory that declares no domain, or that claims to unify, is
+graded on every target. The overlap tier (`RealityCheck/Overlap.lean`) is shown apart and never counted.
 
 If the environment variable `REALITY_CHECK_JSON` names a file, the run also writes every target, answer and
 verdict there as JSON, which `scripts/report.py` turns into a score page, a picture and a badge.
@@ -140,6 +146,15 @@ def Form.key : Form → String
   | .W => "W"
   | .D => "D"
 
+def Domain.key : Domain → String
+  | .gravity => "gravity"
+  | .light => "light"
+  | .quantum => "quantum"
+  | .particles => "particles"
+  | .thermal => "thermal"
+  | .cosmology => "cosmology"
+  | .motion => "motion"
+
 def Area.key : Area → String
   | .matter => "matter"
   | .forces => "forces"
@@ -192,6 +207,8 @@ def targetJson (th : Theory) (tg : Target) : String :=
         ("met", if r.1 then "true" else "false"), ("verdict", jstr r.2),
         ("fit", match a? with | none => "null" | some a => jstr (fitOf r.1 a tg.goal.isNumber tg.inferred).key),
         ("form", jstr tg.form.key), ("provisional", jstr tg.provisional),
+        ("domains", jlist (tg.domains.map (fun d => jstr d.key))),
+        ("inDomain", if th.covers tg then "true" else "false"),
         ("own", jlist (tg.own.map jstr)),
         ("derivation", jlist ((numberKeys tg).filterMap (fun key =>
           (th.derived.find? (fun d => d.key == key)).map (fun d =>
@@ -199,18 +216,54 @@ def targetJson (th : Theory) (tg : Target) : String :=
                   ("inputs", jlist (d.formula.inputs.eraseDups.map jstr))])))),
         ("answer", answerJson (shownValue th tg a?) a?)]
 
-/-- The four figures of the headline: targets met; true of the theory but not yet in Lean; inputs needed (the
-declared inputs, plus targets answered "a measured input"); and targets the theory gets wrong. Only the first
-is the score. -/
-def headline (th : Theory) : Nat × Nat × Nat × Nat :=
-  let fits := liveTargets.filterMap (fun tg => (th.answers.find? (fun a => a.id == tg.id)).map (fun a =>
+/-- The targets a theory is graded on: the ones that count and share a domain with its scope. -/
+def scopeTargets (th : Theory) : List Target := liveTargets.filter (fun tg => th.covers tg)
+
+/-- The four figures over a list of targets: targets met; true of the theory but not yet in Lean; inputs needed
+(the declared inputs, plus targets answered "a measured input"); and targets the theory gets wrong. Only the
+first is the score. -/
+def headlineOver (th : Theory) (ts : List Target) : Nat × Nat × Nat × Nat :=
+  let fits := ts.filterMap (fun tg => (th.answers.find? (fun a => a.id == tg.id)).map (fun a =>
     fitOf (verdict th tg (some a)).1 a tg.goal.isNumber tg.inferred))
   let n := fun (f : Fit) => (fits.filter (· == f)).length
   (n .derived, n .notInLean, th.inputs.length + n .input, n .ruledOut)
 
+/-- The headline: the four figures over the targets in the theory's own domains. -/
+def headline (th : Theory) : Nat × Nat × Nat × Nat := headlineOver th (scopeTargets th)
+
+/-- The same four figures over the whole list, whatever the theory declares. -/
+def headlineWhole (th : Theory) : Nat × Nat × Nat × Nat := headlineOver th liveTargets
+
+/-- The theory's domains in words: "gravity; spacetime and motion". -/
+def scopeText (th : Theory) : String :=
+  if th.unifies then s!"every domain ({Domain.all.length} of {Domain.all.length}; it claims to unify)"
+  else if th.domains.isEmpty then s!"every domain ({Domain.all.length} of {Domain.all.length}; it declares none, so it is graded on the whole list)"
+  else "; ".intercalate (th.scope.map (fun d => d.title)) ++ s!" ({th.scope.length} of {Domain.all.length} domains)"
+
 def headlineText (th : Theory) : String :=
   let h := headline th
-  s!"Met {h.1} of {liveTargets.length} · true but not yet in Lean {h.2.1} · inputs needed {h.2.2.1} · ruled out {h.2.2.2}"
+  let wh := if th.scope.length == Domain.all.length then "across every domain" else "in its own domains"
+  s!"Met {h.1} of {(scopeTargets th).length} {wh} · true but not yet in Lean {h.2.1} · inputs needed {h.2.2.1} · ruled out {h.2.2.2}"
+
+def wholeText (th : Theory) : String :=
+  let h := headlineWhole th
+  s!"Whole list: met {h.1} of {liveTargets.length} · true but not yet in Lean {h.2.1} · inputs needed {h.2.2.1} · ruled out {h.2.2.2}"
+
+/-- The label an overlap answer is shown with. No overlap requirement has a Lean goal yet, so none is met and
+`proved` shows as partly derived; "does not apply" is for inferred numbers only, so here it shows as not yet. -/
+def overlapFit (a : Answer) : Fit := fitOf false a false false
+
+def overlapJson (th : Theory) (r : Overlap) : String :=
+  let a? := th.overlap.find? (fun a => a.id == r.id)
+  jobj [("id", jstr r.id), ("title", jstr r.title), ("requirement", jstr r.requirement),
+        ("grounded", jstr r.grounded), ("sources", jstr r.sources),
+        ("meets", jlist (r.meets.map (fun d => jstr d.key))),
+        ("fit", match a? with | none => "null" | some a => jstr (overlapFit a).key),
+        ("answer", answerJson (a?.bind (·.value)) a?)]
+
+def figuresJson (h : Nat × Nat × Nat × Nat) (n : Nat) : String :=
+  jobj [("met", toString h.1), ("notInLean", toString h.2.1), ("inputs", toString h.2.2.1),
+        ("ruledOut", toString h.2.2.2), ("of", toString n)]
 
 def toJson (th : Theory) : String :=
   jobj [("theory", jstr th.name),
@@ -224,9 +277,14 @@ def toJson (th : Theory) : String :=
           ("num", toString i.num), ("den", toString i.den), ("sigma", toString i.sigmaNum), ("unit", jstr i.unit),
           ("source", jstr i.source),
           ("usedBy", jlist ((th.derived.filter (fun d => d.formula.inputs.contains i.name)).map (fun d => jstr d.key)))]))),
-        ("headline", jobj [("met", toString (headline th).1), ("notInLean", toString (headline th).2.1),
-          ("inputs", toString (headline th).2.2.1), ("ruledOut", toString (headline th).2.2.2),
-          ("of", toString liveTargets.length)]),
+        ("headline", figuresJson (headline th) (scopeTargets th).length),
+        ("wholeList", figuresJson (headlineWhole th) liveTargets.length),
+        ("domains", jlist (Domain.all.map (fun d => jobj [("key", jstr d.key), ("title", jstr d.title),
+          ("count", toString d.count)]))),
+        ("declared", jlist (th.domains.map (fun d => jstr d.key))),
+        ("scope", jlist (th.scope.map (fun d => jstr d.key))),
+        ("unifies", if th.unifies then "true" else "false"),
+        ("overlap", jlist (overlapTier.map (overlapJson th))),
         ("targets", jlist (liveTargets.map (targetJson th))),
         ("retired", jlist (retiredTargets.map (fun tg => jobj [("id", jstr tg.id), ("observed", jstr tg.observed),
           ("why", jstr tg.retired)])))] ++ "\n"
@@ -235,6 +293,7 @@ def run (th : Theory) : IO UInt32 := do
   if let some path := (← IO.getEnv "REALITY_CHECK_JSON") then
     if !path.isEmpty then IO.FS.writeFile path (toJson th)
   IO.println s!"Reality Check: {th.name}, against {liveTargets.length} targets"
+  IO.println s!"Domains: {scopeText th}; {(scopeTargets th).length} of the {liveTargets.length} targets are in them"
   let mut met := 0
   for ar in Area.all do
     IO.println ""
@@ -244,26 +303,42 @@ def run (th : Theory) : IO UInt32 := do
       if r.1 then met := met + 1
       let mark := if r.1 then "MET " else "OPEN"
       IO.println s!"  {mark} {tg.id}: {tg.observed}"
-      IO.println s!"         {r.2}"
+      if th.covers tg then IO.println s!"         {r.2}"
+      else IO.println s!"         outside its domain (not counted for or against); the sheet's own answer: {r.2}"
   for a in th.answers do
     if !(targets.any (fun x => x.id == a.id)) then
       IO.println s!"  note: an answer names {a.id}, which is not a target"
     else if retiredTargets.any (fun x => x.id == a.id) then
       IO.println s!"  note: an answer names {a.id}, which is retired and no longer counts"
   IO.println ""
-  IO.println "Answers by fit (only Derived counts):"
+  IO.println "Answers by fit, in its own domains (only Derived counts):"
   for f in Fit.all do
-    let here := liveTargets.filterMap (fun tg => (th.answers.find? (fun a => a.id == tg.id)).bind (fun a =>
+    let here := (scopeTargets th).filterMap (fun tg => (th.answers.find? (fun a => a.id == tg.id)).bind (fun a =>
       if fitOf (verdict th tg (some a)).1 a tg.goal.isNumber tg.inferred == f then some a else none))
     let detail := Evidence.all.filterMap (fun e =>
       let n := (here.filter (fun a => a.evidence == e)).length
       if n == 0 then none else some s!"{n} {e.label}")
     let extra := if detail.isEmpty then "" else " (" ++ ", ".intercalate detail ++ ")"
     IO.println s!"  {f.label}: {here.length}{extra}"
-  let answered := liveTargets.filter (fun tg => th.answers.any (fun a => a.id == tg.id))
-  IO.println s!"  no answer: {liveTargets.length - answered.length}"
+  let answered := (scopeTargets th).filter (fun tg => th.answers.any (fun a => a.id == tg.id))
+  IO.println s!"  no answer: {(scopeTargets th).length - answered.length}"
+  IO.println s!"  outside its domain: {liveTargets.length - (scopeTargets th).length}"
+  IO.println ""
+  IO.println "Overlap tier (consistency requirements, not measurements; never counted in the score):"
+  if th.unifies then
+    for r in overlapTier do
+      let w := match th.overlap.find? (fun a => a.id == r.id) with
+        | none => "no answer"
+        | some a => (overlapFit a).label ++ " (" ++ a.evidence.label ++ ")" ++ (if a.note.isEmpty then "" else "; " ++ a.note)
+      IO.println s!"  {r.id} {r.title}: {w}"
+  else
+    IO.println "  not asked: the theory does not claim to unify everything"
+  for a in th.overlap do
+    if !(overlapTier.any (fun r => r.id == a.id)) then
+      IO.println s!"  note: an overlap answer names {a.id}, which is not an overlap requirement"
   IO.println ""
   IO.println (headlineText th)
+  IO.println (wholeText th)
   IO.println s!"{met} of {liveTargets.length} targets met (derived)."
   if met == liveTargets.length then
     IO.println "Every target is met."

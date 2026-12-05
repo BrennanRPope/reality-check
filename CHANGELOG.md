@@ -3,6 +3,115 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 5, 2026: theories are graded on the domains they claim; an overlap tier for where domains meet
+
+The owner, on why a theory should not be marked down for what it never claimed: "these theories aren't claiming to
+cover everything on their own"; "they're claiming to cover what they cover, but then they don't agree with each
+other in certain areas." His standing rule is that the targets are mostly experimental results. He approved the
+plan with "Make it so".
+
+**No target changed.** No wording, window or goal moved, and no id. This entry is about grouping and scoring only.
+Met still needs a typed Lean proof, and the audit still allows only propext, Classical.choice and Quot.sound.
+[docs/DOMAINS.md](docs/DOMAINS.md) is the page for all of it.
+
+### Domains
+
+Every target now carries one or more of seven domains, written on the target in Lean (`Target.domains`, a list of
+`Domain`) and shown as a column in TARGETS.md. Lean proves that every target has a domain and every domain has a
+target. Counts, over the 56 that count:
+
+| Domain | Targets |
+|---|---|
+| Gravity | 10 |
+| Light and electromagnetism | 5 |
+| Quantum and atomic | 15 |
+| Particles and nuclei | 20 |
+| Heat and information | 4 |
+| Cosmology | 9 |
+| Spacetime and motion | 9 |
+
+14 targets sit in two or three domains: M2, M5, M6, M7, M11 and Q8 (quantum, particles), M12 (particles,
+cosmology), G9 (gravity, cosmology), L1 (motion, light), C4 (particles, light), N1 (light, quantum), N4 (gravity,
+particles), T4 (heat and information, quantum, motion) and K3 (cosmology, heat and information, light). The rule:
+tag by what was measured and what the statement is about, not by which theory explains it, and never to help or
+hurt a theory. The nine sections of TARGETS.md are unchanged.
+
+### Scoring
+
+- A sheet declares the domains it claims (`domains := [.gravity, .motion]`). Its headline is met out of the
+  targets in those domains: `Met 1 of 19 in its own domains`. The four figures (met, true but not yet in Lean,
+  inputs needed, ruled out) are counted within the domain.
+- Targets outside its domains are shown as "outside its domain". They count neither for nor against it, and the
+  sheet's own answer is still printed beside each.
+- The whole-list figure is printed beside every headline, labelled "Whole list", so nothing is hidden.
+- A sheet that declares no domain is graded on the whole list, so an empty declaration can't shrink the test.
+  The size of the test is in the score, the number of domains declared is shown on the page and in the
+  comparison table, a made-up domain does not compile, and CI checks every sample sheet's declaration.
+- The badge reads `m of N derived in its domains` when N is not the whole list.
+
+### The overlap tier
+
+A separate tier for where domains meet and data is scarce or absent, starting with the owner's three examples.
+These are **consistency requirements, not measurements**. They have their own ids, they are not experimental
+targets, and they are never counted in the experimental score. Each says what it is grounded in
+([RealityCheck/Overlap.lean](RealityCheck/Overlap.lean); the end of TARGETS.md). None has a Lean goal yet, so none
+can be shown as met: a theory's answer is a label.
+
+- **O1, black hole interiors.** The theory's equations keep giving finite answers for what falls in. Grounded in
+  Penrose's singularity theorem (1965); nothing inside a horizon has been observed.
+- **O2, the very early universe.** The theory's history can be followed back past the first minutes with finite
+  answers. Grounded in the Hawking and Penrose theorems (1970) and Borde, Guth and Vilenkin (2003); nothing
+  before the first minutes has been measured.
+- **O3, black hole entropy.** Counting the theory's own states gives a quarter of the horizon area in Planck
+  units, with the ¼ not put in. This is the Bekenstein–Hawking area formula, **a theoretical result and not a
+  measurement**: Hawking radiation has never been detected.
+
+Three more candidates (black hole evaporation keeping information, the gravity of a mass in superposition, and
+general relativity's quantum corrections at low energy) are listed in TARGETS.md under "Proposed for the overlap
+tier, awaiting approval". They are not in the tier.
+
+### Theories that claim to unify
+
+A sheet with `unifies := true` is graded on every domain, and the overlap tier is shown beside its score, apart.
+String theory claims it. Loop quantum gravity is treated as claiming it: it does not claim to unify the forces,
+but it claims a quantum theory of gravity with the Standard Model's matter, and the overlap tier is where its
+headline results are. The Standard Model with general relativity declares all seven domains and is graded on all
+56, but does not claim to unify: it is two theories side by side, known not to agree where gravity and quanta
+meet. Root Composition claims to unify, and its sheet (in its own repo) now says so.
+
+### The sample theories, re-scored
+
+| Theory | Declares | Before (whole list) | Now, in its own domains | Whole list now |
+|---|---|---|---|---|
+| Newton | gravity; spacetime and motion | met 2 of 56, ruled out 16 | met 2 of 19, ruled out 11 | met 2 of 56, ruled out 16 |
+| Maxwell | light and electromagnetism | met 0 of 56, ruled out 1 | met 0 of 5, ruled out 1 | met 0 of 56, ruled out 2 |
+| Special relativity with Maxwell | spacetime and motion; light and electromagnetism | met 4 of 56, ruled out 1 | met 4 of 13, ruled out 1 | met 4 of 56, ruled out 2 |
+| Bohr's atom | quantum and atomic | met 0 of 56, ruled out 1 | met 0 of 15, ruled out 1 | met 0 of 56, ruled out 1 |
+| General relativity | gravity; spacetime and motion | met 1 of 56, ruled out 1 | met 1 of 19, ruled out 1 | met 1 of 56, ruled out 1 |
+| Quantum mechanics | quantum and atomic | met 6 of 56, ruled out 5 | met 6 of 15, ruled out 1 | met 6 of 56, ruled out 5 |
+| The Standard Model | particles; quantum; light; spacetime and motion | met 0 of 56, ruled out 1 | met 0 of 39, ruled out 1 | met 0 of 56, ruled out 1 |
+| ΛCDM | cosmology | met 0 of 56, ruled out 0 | met 0 of 9, ruled out 0 | met 0 of 56, ruled out 0 |
+| Standard Model + general relativity | all seven | met 0 of 56, ruled out 2 | met 0 of 56, ruled out 2 | the same |
+| String theory | all seven (claims to unify) | met 0 of 56, ruled out 0 | met 0 of 56, ruled out 0 | the same |
+| Loop quantum gravity | all seven (claims to unify) | met 0 of 56, ruled out 0 | met 0 of 56, ruled out 0 | the same |
+
+No theory meets a target it did not meet before, and none lost one. Two answers changed, both on K3 (the
+blackbody afterglow), on the sheets for Maxwell and for special relativity with Maxwell: from "not yet (says
+nothing about this)" to **ruled out**. Both sheets already said the theory fails on the light from hot bodies,
+but they had put that failure on Q7 (hydrogen's lines), which is outside their domains. K3 is the target that
+asks for the blackbody curve, and it is tagged light, so the failure now sits where it belongs and still counts.
+Without that fix, grading by domain would have hidden Maxwell's one real failure.
+
+### In the code
+
+- `Domain`, `Target.domains`, `Overlap`, and on a sheet `domains`, `unifies` and `overlap`
+  (RealityCheck/Basic.lean). All three sheet fields have defaults, so a sheet written before today builds
+  unchanged and is graded on the whole list. The core layer is still core Lean only.
+- The target shorthand gained one argument: `t id area domains form ...`.
+- The run's JSON gained `domains`, `declared`, `scope`, `unifies`, `wholeList`, `overlap`, and on each target
+  `domains` and `inDomain`. `headline` is now the figure in the theory's own domains.
+- The exit code is unchanged: the run still fails until every one of the 56 targets is met.
+
 
 ## Dec 5, 2026: a record of which came first, prediction or measurement
 

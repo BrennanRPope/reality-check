@@ -10,6 +10,9 @@ Rayleigh–Jeans law (1900–1905) for its failure on light from hot bodies.
 A first pass, written Dec 3, 2026, to show how far a past theory got under the same rule as any other
 Corrections welcome.
 Only a target proved in Lean counts as met, so this sheet meets none.
+
+Domain: light and electromagnetism, the only thing Maxwell's equations claim to describe. It is a small
+domain and the score page shows its size beside the score.
 -/
 
 namespace Theories
@@ -18,6 +21,7 @@ open RealityCheck
 
 def maxwell : Theory := {
   name := "Maxwell's electromagnetism (1865)",
+  domains := [.light],
   about := "Maxwell's equations with the Lorentz force: classical electricity, magnetism and light, without quanta. It explains the 1/r² force, light as an electromagnetic wave and the conservation of charge, and fails on the light from hot bodies. Sources: Maxwell, A Dynamical Theory of the Electromagnetic Field (1865); Jackson, Classical Electrodynamics; Rayleigh and Jeans on blackbody light.",
   answers := [
   { id := "M1", evidence := .notYet,
@@ -121,8 +125,8 @@ def maxwell : Theory := {
     note := "Says nothing about this." },
   { id := "K2", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "K3", evidence := .notYet,
-    note := "Says nothing about this." },
+  { id := "K3", evidence := .ruledOut,
+    note := "The afterglow itself is outside the theory, but the blackbody curve the target asks for is not: classical fields share heat equally among their modes, which gives the Rayleigh–Jeans curve and endless light at high frequency, not the measured curve." },
   { id := "K4", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "K5", evidence := .notYet,

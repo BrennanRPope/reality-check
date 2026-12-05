@@ -21,6 +21,10 @@ which; none of those rules is derived from anything deeper here. Q1 is meetable 
 measurement axis on this model and is not proved yet; Q9 needs infinite-dimensional states and Q7 differential
 equations, which belong on the calculus layer. All three are marked "in the literature, not yet in Lean".
 The fields the two-level model doesn't use (kinds' masses, charges, decays, forces) are left empty or zero.
+
+Domain: quantum and atomic. The non-relativistic theory claims quantum behaviour and atoms; it has no
+relativity, no fields and no gravity, so its Galilean answers on the speed limit are outside its domain. Its
+wrong answer inside its domain (the electron's magnetic moment, which needs field theory) still counts.
 -/
 
 namespace Theories
@@ -416,6 +420,7 @@ end QM
 
 def quantumMechanics : Theory := {
   name := "Quantum mechanics (1925–1932)",
+  domains := [.quantum],
   about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980).",
   model := QM.model,
   met := [⟨.M5, QM.m5⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.T4, QM.t4⟩],

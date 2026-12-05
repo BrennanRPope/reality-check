@@ -23,7 +23,7 @@ jobs:
       - name: Install Lean, check the core layer alone, fetch Mathlib's cache, build
         uses: ./.github/actions/lean-setup
 
-      - name: TARGETS.md matches RealityCheck/Targets.lean
+      - name: TARGETS.md matches the Lean lists; every target's domains and every sheet's declared domains are real tags
         run: python3 scripts/targets_md.py --check
 
       - name: lake-manifest.json is current (Reservoir needs it at the top level)
@@ -39,6 +39,17 @@ jobs:
           [ "$code" = 1 ] || { echo "expected exit 1 (targets open), got $code"; exit 1; }
           python3 scripts/report.py "$RUNNER_TEMP/results.json" --out "$RUNNER_TEMP/out" --summary "$GITHUB_STEP_SUMMARY"
           grep -q '"message": "0 of' "$RUNNER_TEMP/out/badge.json"
+          python3 - "$RUNNER_TEMP/results.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          # A sheet that declares no domain is graded on the whole list: an empty declaration can't shrink the test.
+          assert d["declared"] == [] and not d["unifies"], (d["declared"], d["unifies"])
+          assert len(d["scope"]) == len(d["domains"]), d["scope"]
+          assert d["headline"]["of"] == len(d["targets"]) == d["wholeList"]["of"], (d["headline"], d["wholeList"])
+          assert all(t["inDomain"] and t["domains"] for t in d["targets"])
+          assert [r["id"] for r in d["overlap"]] == ["O1", "O2", "O3"], d["overlap"]
+          print("ok: no domains declared, so graded on all", d["headline"]["of"], "targets")
+          PY
 
       - name: Scorer sanity check (a toy theory meets exactly T4; every trap stays open, the number targets G3 and M11 included)
         run: |
@@ -133,3 +144,52 @@ jobs:
             files="$files $RUNNER_TEMP/$th.json"
           done
           python3 scripts/compare.py $files --out "$RUNNER_TEMP/compare" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Each sample theory is graded on real declared domains, its domain count is shown, and the overlap tier is never in a score
+        run: |
+          for th in $(tail -n +2 theory-pages/theories.tsv | cut -f1); do
+            python3 scripts/report.py "$RUNNER_TEMP/$th.json" --out "$RUNNER_TEMP/page-$th" > /dev/null
+            python3 - "$RUNNER_TEMP/$th.json" "$RUNNER_TEMP/page-$th" <<'PY'
+          import json, pathlib, sys
+          d = json.load(open(sys.argv[1]))
+          out = pathlib.Path(sys.argv[2])
+          name = d["theory"]
+          keys = [x["key"] for x in d["domains"]]
+          count = {x["key"]: x["count"] for x in d["domains"]}
+          assert len(keys) == 7 and all(count[k] > 0 for k in keys), count
+          # every target carries real domains, and the counts are the tags
+          for t in d["targets"]:
+              assert t["domains"] and set(t["domains"]) <= set(keys), (t["id"], t["domains"])
+          for k in keys:
+              assert count[k] == sum(k in t["domains"] for t in d["targets"]), k
+          # the declaration is real, not empty and not repeated; a sample sheet declares domains or claims to unify
+          dec = d["declared"]
+          assert set(dec) <= set(keys) and len(set(dec)) == len(dec), (name, dec)
+          assert dec or d["unifies"], f"{name} declares no domains and does not claim to unify"
+          scope = d["scope"]
+          assert scope == (keys if d["unifies"] else [k for k in keys if k in dec]), (name, scope)
+          # the score is over exactly the targets in the declared domains
+          inside = [t for t in d["targets"] if set(t["domains"]) & set(scope)]
+          assert [t["id"] for t in inside] == [t["id"] for t in d["targets"] if t["inDomain"]], name
+          h, w = d["headline"], d["wholeList"]
+          assert h["of"] == len(inside) >= 1 and w["of"] == len(d["targets"]), (name, h, w)
+          assert h["met"] == sum(t["met"] for t in inside) and w["met"] == sum(t["met"] for t in d["targets"]), name
+          assert h["met"] <= w["met"] and h["ruledOut"] <= w["ruledOut"], name
+          # the overlap tier has its own ids, is asked only of a unifier, and nothing in it is ever met or derived
+          ids = {t["id"] for t in d["targets"]}
+          for r in d["overlap"]:
+              assert r["id"].startswith("O") and r["id"] not in ids, r["id"]
+              assert "not a measurement" in r["grounded"], r["id"]
+              assert r["fit"] != "derived", (name, r["id"])
+              assert d["unifies"] or r["answer"] is None, f"{name} answers the overlap tier without claiming to unify"
+          # the page shows the domain count beside the score, the whole-list figure, and the overlap tier apart
+          page = (out / "REALITY-CHECK.md").read_text(encoding="utf-8")
+          assert f"Met {h['met']} of {h['of']} " in page.splitlines()[2], page.splitlines()[2]
+          assert f"({len(scope)} of 7" in page and f"Whole list: met {w['met']} of {w['of']}" in page, name
+          assert "## Overlap tier" in page, name
+          badge = json.load(open(out / "badge.json"))["message"]
+          assert badge.startswith(f"{h['met']} of {h['of']} derived"), badge
+          print(f"ok: {name}: {len(scope)} of 7 domains, met {h['met']} of {h['of']} in them, whole list {w['met']} of {w['of']}"
+                + (", overlap tier asked" if d["unifies"] else ""))
+          PY
+          done

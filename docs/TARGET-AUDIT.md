@@ -48,7 +48,9 @@ where two routes disagree. A disputed value (the Hubble constant) gets no window
 
 ## What a score says now
 
-A sheet's headline is `Met m of 56 · true but not yet in Lean t · inputs needed k · ruled out r`. Only **m** is the
+A sheet's headline is `Met m of 56 · true but not yet in Lean t · inputs needed k · ruled out r`. (Since Dec 5,
+2026 a sheet is graded on the domains it declares, so the headline reads `Met m of N in its own domains`, with the
+whole-list figure beside it: [DOMAINS.md](DOMAINS.md).) Only **m** is the
 score. "True but not yet in Lean" is for a result the theory is known to give, derived in the literature the answer
 names, and not formalized here: it is kept apart from "Ruled out", where the theory gets it wrong. "Input" is a
 measured constant a theory takes as given. "Does not apply (refit)" is allowed only where the target's number is

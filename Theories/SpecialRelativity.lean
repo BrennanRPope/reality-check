@@ -14,6 +14,9 @@ below meet L1, L2, L4 and L5 (Dec 5, 2026), using the shared kit RealityCheck.Lo
 marked "in the literature, not yet in Lean", which doesn't count. Speeds and distances are handed over squared. On one line a history is a forward displacement, so L2 says only that boosts keep
 the light cone, and L4 and L5 hold for these pieces almost by how they are defined; rotations are absent, so L3
 can't be met here.
+
+Domains: spacetime and motion, and light and electromagnetism. The 1905 paper claims how moving frames
+relate and how Maxwell's light fits them; it has no gravity and no quanta.
 -/
 
 namespace Theories
@@ -223,6 +226,7 @@ end SR
 
 def specialRelativity : Theory := {
   name := "Special relativity with Maxwell's electromagnetism (1905)",
+  domains := [.motion, .light],
   about := "Einstein's special relativity with Maxwell's electromagnetism, as in On the Electrodynamics of Moving Bodies (1905): one top speed, no preferred frame, slowed clocks and shortened rulers. It has no gravity and no quanta. Sources: Einstein (1905); Bailey et al. (1977) on muon time dilation; Jackson, Classical Electrodynamics.",
   model := SR.model,
   met := [⟨.L1, SR.l1⟩, ⟨.L2, SR.l2⟩, ⟨.L4, SR.l4⟩, ⟨.L5, SR.l5⟩],
@@ -327,8 +331,8 @@ def specialRelativity : Theory := {
     note := "Says nothing about this." },
   { id := "K2", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "K3", evidence := .notYet,
-    note := "Says nothing about this." },
+  { id := "K3", evidence := .ruledOut,
+    note := "The afterglow itself is outside the theory, but the blackbody curve the target asks for is not: classical fields share heat equally among their modes, which gives the Rayleigh–Jeans curve and endless light at high frequency, not the measured curve." },
   { id := "K4", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "K5", evidence := .notYet,

@@ -18,6 +18,10 @@ force) are forced fits. Physlib (formerly HepLean, on Mathlib) formalizes anomal
 the Higgs potential's minimum; none of that proves a target here and this sheet imports nothing beyond Reality
 Check. The two-level proofs on the quantum mechanics sheet are not copied here: the Standard Model's states are
 field states, which that small model doesn't cover.
+
+Domains: particles and nuclei, quantum and atomic, light and electromagnetism, and spacetime and motion.
+It is a relativistic quantum field theory in flat spacetime, with electromagnetism as one of its forces. It
+claims no gravity, no cosmology and no thermodynamics of its own.
 -/
 
 namespace Theories
@@ -26,6 +30,7 @@ open RealityCheck
 
 def standardModel : Theory := {
   name := "The Standard Model (quantum field theory)",
+  domains := [.particles, .quantum, .light, .motion],
   about := "The Standard Model of particle physics on its own: a relativistic quantum field theory in flat spacetime, with no gravity. Derived and computed, often to many digits, on most particle and quantum targets, but not proved in Lean; a rigorous interacting field theory in four dimensions is itself an open problem. Its inputs (masses, couplings, three generations) are forced fits. Sources: Weinberg, The Quantum Theory of Fields; Peskin and Schroeder (1995); the Particle Data Group's Review of Particle Physics (2024).",
   answers := [
   { id := "M1", evidence := .established,

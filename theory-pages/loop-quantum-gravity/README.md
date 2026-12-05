@@ -1,6 +1,12 @@
 # Reality Check: Loop quantum gravity
 
-**Met 0 of 56 · true but not yet in Lean 7 · inputs needed 0 · ruled out 0.** Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/LoopQuantumGravity.lean).
+**Met 0 of 56 across every domain · true but not yet in Lean 7 · inputs needed 0 · ruled out 0.**
+
+- **Its domains:** every domain (7 of 7; it claims to unify everything). 56 of the 56 targets are in them.
+- **Whole list: met 0 of 56 · true but not yet in Lean 7 · inputs needed 0 · ruled out 0.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Overlap tier (consistency requirements, not counted): 0 of 3 met; O1 partly derived, O2 partly derived, O3 adapted.**
+
+Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/LoopQuantumGravity.lean).
 
 Loop quantum gravity: general relativity quantized without a background, giving discrete areas and volumes, with matter taken from the Standard Model. Recovering smooth general relativity at large scales is not fully shown. Sources: Rovelli and Vidotto, Covariant Loop Quantum Gravity (2014); Ashtekar and Lewandowski (2004).
 
@@ -20,108 +26,132 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 | ![](fit-ruledOut.svg) | **Ruled out** | 0 | the theory gets it wrong: it predicts something outside what was measured |  |
 | ![](fit-notYet.svg) | **Not yet** | 4 | nothing yet | 4 not yet |
 
+## Domains
+
+A theory is graded on the targets in the domains it declares. The count beside each domain is how many targets it holds (a target can sit in more than one), so a small declared domain shows as a small test.
+
+| Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
+|---|---|---|---|---|---|
+| Gravity | 10 | **yes** | 0 | 0 | 0 |
+| Light and electromagnetism | 5 | **yes** | 0 | 0 | 0 |
+| Quantum and atomic | 15 | **yes** | 0 | 6 | 0 |
+| Particles and nuclei | 20 | **yes** | 0 | 0 | 0 |
+| Heat and information | 4 | **yes** | 0 | 0 | 0 |
+| Cosmology | 9 | **yes** | 0 | 1 | 0 |
+| Spacetime and motion | 9 | **yes** | 0 | 0 | 0 |
+
 ## Matter and particles
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| M1 | Ordinary matter lasts. The proton has never been seen to decay. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
-| M2 | Unstable particles decay at random with a fixed half-life: a sample falls off exponentially, as far as it has been followed. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. *Provisional target: The tolerance 1/20 is looser than every limit read from Norman et al. 1988, whose table has not been re-opened.* |
-| M4 | Every particle that exists alone carries a whole number of electron charges. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
-| M5 | Matter particles have spin one half: a full turn flips their sign and only two full turns bring them back. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
-| M6 | Two identical spin-½ particles never share a state (exclusion), while whole-spin particles bunch. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
-| M7 | Particles of one kind are identical: swapping two changes nothing measurable, and they share one mass. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
-| M8 | Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
-| M9 | Matter comes in three copies that differ only in mass; no fourth has been found below 100 GeV. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
-| M10 | Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
-| M11 | The proton has a size: its charge radius is 0.841 fm. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
-| M12 | The universe holds far more matter than antimatter. | ![](fit-notYet.svg) Not yet | Nothing specific. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| M1 | Particles and nuclei | Ordinary matter lasts. The proton has never been seen to decay. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
+| M2 | Particles and nuclei, Quantum and atomic | Unstable particles decay at random with a fixed half-life: a sample falls off exponentially, as far as it has been followed. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. *Provisional target: The tolerance 1/20 is looser than every limit read from Norman et al. 1988, whose table has not been re-opened.* |
+| M4 | Particles and nuclei | Every particle that exists alone carries a whole number of electron charges. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
+| M5 | Quantum and atomic, Particles and nuclei | Matter particles have spin one half: a full turn flips their sign and only two full turns bring them back. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
+| M6 | Quantum and atomic, Particles and nuclei | Two identical spin-½ particles never share a state (exclusion), while whole-spin particles bunch. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
+| M7 | Quantum and atomic, Particles and nuclei | Particles of one kind are identical: swapping two changes nothing measurable, and they share one mass. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
+| M8 | Particles and nuclei | Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
+| M9 | Particles and nuclei | Matter comes in three copies that differ only in mass; no fourth has been found below 100 GeV. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
+| M10 | Particles and nuclei | Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
+| M11 | Particles and nuclei, Quantum and atomic | The proton has a size: its charge radius is 0.841 fm. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
+| M12 | Particles and nuclei, Cosmology | The universe holds far more matter than antimatter. | ![](fit-notYet.svg) Not yet | Nothing specific. |
 
 ## Forces
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| F1 | Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. *Provisional target: The 3 × 10⁻¹⁵ and the 10⁻⁴ come from sources not re-opened (Williams, Faller and Hill 1971; Rosa and Dorsey 1907).* |
-| F2 | The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
-| F3 | The strong force weakens at short range: its strength falls as the energy rises, over every range measured. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
-| F4 | Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
-| F5 | There is a spin-0 boson that couples to other particles in proportion to their mass. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| F1 | Light and electromagnetism | Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. *Provisional target: The 3 × 10⁻¹⁵ and the 10⁻⁴ come from sources not re-opened (Williams, Faller and Hill 1971; Rosa and Dorsey 1907).* |
+| F2 | Particles and nuclei | The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
+| F3 | Particles and nuclei | The strong force weakens at short range: its strength falls as the energy rises, over every range measured. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
+| F4 | Particles and nuclei | Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
+| F5 | Particles and nuclei | There is a spin-0 boson that couples to other particles in proportion to their mass. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
 
 ## Gravity
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| G1 | Everything falls the same way, whatever it is made of. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Built from general relativity; recovering it at large scales is not fully shown. |
-| G2 | Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. *Provisional target: The 1 part in 100 across the band is deliberately loose; the band tolerances (Adelberger et al. 2003) have not been re-opened.* |
-| G3 | Light passing the Sun bends, by twice what Newton's gravity would give a particle. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
-| G4 | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. *Provisional target: The window 42.90 to 43.06 is an inherited round figure with no traced source for its width.* |
-| G5 | Clocks run slower lower down in a gravitational field. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
-| G6 | Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Gravitons on a flat background in spin-foam calculations; not fully shown. |
-| G7 | There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size. | ![](fit-adapted.svg) Adapted (forced fit) | Black-hole entropy matches Bekenstein–Hawking once the Barbero–Immirzi parameter is chosen to match. *Provisional target: No window is set: Sgr A*'s mass and distance (GRAVITY) have not been re-opened. Until they are, this target has no Lean goal and can't be met by anyone.* |
-| G8 | A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
-| G9 | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-notYet.svg) Not yet | Nothing specific. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| G1 | Gravity | Everything falls the same way, whatever it is made of. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Built from general relativity; recovering it at large scales is not fully shown. |
+| G2 | Gravity | Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. *Provisional target: The 1 part in 100 across the band is deliberately loose; the band tolerances (Adelberger et al. 2003) have not been re-opened.* |
+| G3 | Gravity | Light passing the Sun bends, by twice what Newton's gravity would give a particle. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
+| G4 | Gravity | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. *Provisional target: The window 42.90 to 43.06 is an inherited round figure with no traced source for its width.* |
+| G5 | Gravity | Clocks run slower lower down in a gravitational field. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
+| G6 | Gravity | Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Gravitons on a flat background in spin-foam calculations; not fully shown. |
+| G7 | Gravity | There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size. | ![](fit-adapted.svg) Adapted (forced fit) | Black-hole entropy matches Bekenstein–Hawking once the Barbero–Immirzi parameter is chosen to match. *Provisional target: No window is set: Sgr A*'s mass and distance (GRAVITY) have not been re-opened. Until they are, this target has no Lean goal and can't be met by anyone.* |
+| G8 | Gravity | A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
+| G9 | Gravity, Cosmology | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-notYet.svg) Not yet | Nothing specific. |
 
 ## Light, the speed limit and moving frames
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| L1 | Light's speed is the same whatever the motion of its source, and slower speeds do not simply add. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Whether discrete space keeps exact Lorentz invariance is debated. *Provisional target: The measured window on how speeds compose (the drag fraction 0.41 to 0.46 near 0.75c) is not in the goal yet: its source has not been re-opened, and a number that is not confirmed may not decide a score.* |
-| L2 | No experiment can tell a moving laboratory from one at rest. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Whether discrete space keeps exact Lorentz invariance is debated. |
-| L3 | Space has three directions and time one, and boosts in different directions don't commute. | ![](fit-adapted.svg) Adapted (forced fit) | Starts from three space dimensions and one time. |
-| L4 | Nothing outruns light, and causes come before their effects for every observer. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Causal structure in spin foams is studied, not settled. |
-| L5 | Moving clocks run slow. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| L1 | Spacetime and motion, Light and electromagnetism | Light's speed is the same whatever the motion of its source, and slower speeds do not simply add. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Whether discrete space keeps exact Lorentz invariance is debated. *Provisional target: The measured window on how speeds compose (the drag fraction 0.41 to 0.46 near 0.75c) is not in the goal yet: its source has not been re-opened, and a number that is not confirmed may not decide a score.* |
+| L2 | Spacetime and motion | No experiment can tell a moving laboratory from one at rest. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Whether discrete space keeps exact Lorentz invariance is debated. |
+| L3 | Spacetime and motion | Space has three directions and time one, and boosts in different directions don't commute. | ![](fit-adapted.svg) Adapted (forced fit) | Starts from three space dimensions and one time. |
+| L4 | Spacetime and motion | Nothing outruns light, and causes come before their effects for every observer. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Causal structure in spin foams is studied, not settled. |
+| L5 | Spacetime and motion | Moving clocks run slow. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit. |
 
 ## Quantum behaviour
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| Q1 | Some measurements disturb each other: measure A, then B, then A again, and the second A need not repeat the first, though A straight after A always does. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory: inherits quantum mechanics' rules. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
-| Q2 | Single particles interfere with themselves, even sent one at a time: a dark fringe appears where either path alone gives clicks, and the rest of the pattern still gets clicks. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
-| Q3 | Paths interfere in pairs and no further: with three paths open, the pattern is fully accounted for by the one-path and two-path patterns. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory: the Born rule is a starting postulate. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
-| Q5 | Entangled pairs beat Bell's limit of 2 and still send no signal. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
-| Q6 | An ideal measurement, repeated at once, gives the same result; before the first, the result was a matter of chance. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Inherits the measurement problem. |
-| Q7 | Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n². | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory; areas and volumes come in discrete steps too. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). *Provisional target: The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure.* |
-| Q8 | The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13). | ![](fit-unproven.svg) Unproven | From QED, taken from the Standard Model. |
-| Q9 | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| Q1 | Quantum and atomic | Some measurements disturb each other: measure A, then B, then A again, and the second A need not repeat the first, though A straight after A always does. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory: inherits quantum mechanics' rules. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
+| Q2 | Quantum and atomic | Single particles interfere with themselves, even sent one at a time: a dark fringe appears where either path alone gives clicks, and the rest of the pattern still gets clicks. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
+| Q3 | Quantum and atomic | Paths interfere in pairs and no further: with three paths open, the pattern is fully accounted for by the one-path and two-path patterns. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory: the Born rule is a starting postulate. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
+| Q5 | Quantum and atomic | Entangled pairs beat Bell's limit of 2 and still send no signal. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
+| Q6 | Quantum and atomic | An ideal measurement, repeated at once, gives the same result; before the first, the result was a matter of chance. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Inherits the measurement problem. |
+| Q7 | Quantum and atomic | Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n². | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory; areas and volumes come in discrete steps too. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). *Provisional target: The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure.* |
+| Q8 | Quantum and atomic, Particles and nuclei | The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13). | ![](fit-unproven.svg) Unproven | From QED, taken from the Standard Model. |
+| Q9 | Quantum and atomic | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
 
 ## Time, heat and information
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| T2 | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | From statistical mechanics with a low-entropy start. |
-| T3 | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-unproven.svg) Unproven | From statistical mechanics, not from the theory. |
-| T4 | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Unitarity is expected; black-hole evaporation in the theory is not settled. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| T2 | Heat and information | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | From statistical mechanics with a low-entropy start. |
+| T3 | Heat and information | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-unproven.svg) Unproven | From statistical mechanics, not from the theory. |
+| T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Unitarity is expected; black-hole evaporation in the theory is not settled. |
 
 ## What is conserved
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| C1 | Energy is conserved. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | With no background time, energy is tied to a constraint; global energy is subtle (the problem of time). |
-| C2 | Momentum is conserved. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Recovered only in the large-scale limit. |
-| C3 | Angular momentum is conserved. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Recovered only in the large-scale limit. |
-| C4 | Electric charge is never made or lost: whatever turns into whatever, the total charge stays. | ![](fit-unproven.svg) Unproven | From the Standard Model's gauge symmetry. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| C1 | Spacetime and motion | Energy is conserved. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | With no background time, energy is tied to a constraint; global energy is subtle (the problem of time). |
+| C2 | Spacetime and motion | Momentum is conserved. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Recovered only in the large-scale limit. |
+| C3 | Spacetime and motion | Angular momentum is conserved. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Recovered only in the large-scale limit. |
+| C4 | Particles and nuclei, Light and electromagnetism | Electric charge is never made or lost: whatever turns into whatever, the total charge stays. | ![](fit-unproven.svg) Unproven | From the Standard Model's gauge symmetry. |
 
 ## The universe as a whole
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| K1 | The universe expands: farther galaxies recede faster, and distant events are seen slowed by the same factor that stretches their light. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Loop quantum cosmology expands, after a bounce in place of the Big Bang. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
-| K2 | Over the last few billion years the expansion has been speeding up. | ![](fit-adapted.svg) Adapted (forced fit) | Needs a cosmological constant chosen to match. |
-| K3 | Space is filled with heat radiation with a blackbody spectrum, the same in every direction to better than 1 part in 1000 once our own motion is removed. | ![](fit-unproven.svg) Unproven | Needs the hot Big Bang with Standard Model matter. *Provisional target: The evenness bound of 1 part in 10³ is safe on an estimate of the sky's extremes that has not been checked against the Planck map.* |
-| K4 | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-unproven.svg) Unproven | Needs Standard Model nuclear physics. |
-| K5 | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Loop quantum cosmology computes early ripples; not settled against data. *Provisional target: The 10% is from growth-rate figures not re-opened.* |
-| K6 | Space is flat on the largest scales, to within 1%. | ![](fit-notYet.svg) Not yet | Nothing specific. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| K1 | Cosmology | The universe expands: farther galaxies recede faster, and distant events are seen slowed by the same factor that stretches their light. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Loop quantum cosmology expands, after a bounce in place of the Big Bang. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
+| K2 | Cosmology | Over the last few billion years the expansion has been speeding up. | ![](fit-adapted.svg) Adapted (forced fit) | Needs a cosmological constant chosen to match. |
+| K3 | Cosmology, Heat and information, Light and electromagnetism | Space is filled with heat radiation with a blackbody spectrum, the same in every direction to better than 1 part in 1000 once our own motion is removed. | ![](fit-unproven.svg) Unproven | Needs the hot Big Bang with Standard Model matter. *Provisional target: The evenness bound of 1 part in 10³ is safe on an estimate of the sky's extremes that has not been checked against the Planck map.* |
+| K4 | Cosmology | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-unproven.svg) Unproven | Needs Standard Model nuclear physics. |
+| K5 | Cosmology | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Loop quantum cosmology computes early ripples; not settled against data. *Provisional target: The 10% is from growth-rate figures not re-opened.* |
+| K6 | Cosmology | Space is flat on the largest scales, to within 1%. | ![](fit-notYet.svg) Not yet | Nothing specific. |
 
 ## The numbers nature picked
 
 Numbers no theory yet predicts; taking one as an input is not a failure.
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| N1 | The fine-structure constant at low energy: 1/α. | ![](fit-unproven.svg) Unproven | Taken from the Standard Model, which fits it. |
-| N2 | The proton is 1836.152673426 times as heavy as the electron. | ![](fit-unproven.svg) Unproven | Taken from the Standard Model, which fits it. |
-| N3 | The muon is 206.7682827 times as heavy as the electron. It stands for the whole unexplained list of masses (with M9). | ![](fit-unproven.svg) Unproven | Taken from the Standard Model, which fits it. |
-| N4 | Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push. | ![](fit-notYet.svg) Not yet | Not explained. |
-| N5 | The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation. | ![](fit-adapted.svg) Adapted (forced fit) | A parameter chosen to match. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| N1 | Light and electromagnetism, Quantum and atomic | The fine-structure constant at low energy: 1/α. | ![](fit-unproven.svg) Unproven | Taken from the Standard Model, which fits it. |
+| N2 | Particles and nuclei | The proton is 1836.152673426 times as heavy as the electron. | ![](fit-unproven.svg) Unproven | Taken from the Standard Model, which fits it. |
+| N3 | Particles and nuclei | The muon is 206.7682827 times as heavy as the electron. It stands for the whole unexplained list of masses (with M9). | ![](fit-unproven.svg) Unproven | Taken from the Standard Model, which fits it. |
+| N4 | Gravity, Particles and nuclei | Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push. | ![](fit-notYet.svg) Not yet | Not explained. |
+| N5 | Cosmology | The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation. | ![](fit-adapted.svg) Adapted (forced fit) | A parameter chosen to match. |
+
+## Overlap tier: consistency requirements, not measurements
+
+Where domains meet and data is scarce or absent. **These are not experimental targets and are never counted in the score above.** Each is a consistency requirement, and each says what it is grounded in. Only a theory that claims to unify everything is asked for them. None has a Lean goal yet, so none can be shown as met.
+
+| Id | Where domains meet | The requirement | Grounded in | Label | Where it stands |
+|---|---|---|---|---|---|
+| O1 | **Black hole interiors** (Gravity, Quantum and atomic) | The theory says what happens to matter that falls into a black hole all the way in. Its own equations keep giving finite answers there: no place where a predicted density, curvature or tidal force is infinite, and no path of a falling body that simply ends. Outside the horizon it gives what is measured (G5, G6 and, once it has a window, G7). | A consistency requirement, not a measurement. Nothing inside a horizon has been observed, and nothing there can be seen from outside. It is grounded in a theorem: general relativity, given a trapped surface and matter with non-negative energy density, predicts paths that end after a finite time (Penrose 1965; Hawking and Penrose 1970), so general relativity predicts that its own description stops. What is observed is the outside only: horizon-scale images and mergers (G6, G7). Sources: Penrose, Phys. Rev. Lett. 14, 57 (1965); Hawking and Penrose, Proc. R. Soc. Lond. A 314, 529 (1970); Hawking and Ellis, The Large Scale Structure of Space-Time (1973). | ![](fit-partlyDerived.svg) Partly derived (partly shown) | In models cut down by symmetry the singularity is replaced by a bounce. Not derived from the full theory. Originally from Ashtekar and Bojowald (2006); Ashtekar, Olmedo and Singh (2018). |
+| O2 | **The very early universe** (Cosmology, Gravity, Quantum and atomic, Particles and nuclei) | The theory's history of the universe can be followed back past the first minutes with its own equations still giving finite answers: no moment at which a predicted density, temperature or curvature is infinite, and no moment before which the theory says nothing. From the first minutes on it gives the expansion and the relics that are measured (K1, K3, K4). | A consistency requirement, not a measurement. The earliest times with direct data are the first minutes (the light elements, K4) and about 380,000 years (the afterglow, K3); nothing earlier has been measured. It is grounded in theorems: general relativity with ordinary matter predicts that an expanding universe has paths that end a finite time ago (Hawking and Penrose 1970), and a universe that has on average been expanding can't be continued back for ever (Borde, Guth and Vilenkin 2003). Sources: Hawking and Penrose, Proc. R. Soc. Lond. A 314, 529 (1970); Hawking and Ellis, The Large Scale Structure of Space-Time (1973); Borde, Guth and Vilenkin, Phys. Rev. Lett. 90, 151301 (2003). | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Loop quantum cosmology replaces the big bang with a bounce in models cut down by symmetry. Not derived from the full theory. Originally from Bojowald (2001); Ashtekar, Pawlowski and Singh (2006). |
+| O3 | **Black hole entropy** (Gravity, Quantum and atomic, Heat and information) | Counting the theory's own microscopic states of a black hole gives the Bekenstein–Hawking entropy for large black holes: S = k·c³·A/(4·G·ħ), a quarter of the horizon's area A in Planck units, with the factor ¼ coming out of the count and not put in. | A consistency requirement, not a measurement. The area formula is a theoretical result: Bekenstein (1973) argued that a black hole's entropy is proportional to its horizon area, and Hawking (1975) fixed the factor ¼ by calculating, with quantum fields on a curved background, that a black hole radiates at temperature ħc³/(8πGMk). That radiation has never been detected (for a black hole of the Sun's mass it is about 6 × 10⁻⁸ K, far below the afterglow's 2.7 K), and no black hole's entropy has been measured. What has been checked against data is only that horizon area did not shrink in one merger (Isi et al. 2021), which TARGETS.md records under G7 as a consistency check of general relativity. Sources: Bekenstein, Phys. Rev. D 7, 2333 (1973); Bardeen, Carter and Hawking, Commun. Math. Phys. 31, 161 (1973); Hawking, Commun. Math. Phys. 43, 199 (1975); Isi et al., Phys. Rev. Lett. 127, 011103 (2021). | ![](fit-adapted.svg) Adapted (forced fit) | Counting horizon states gives an entropy proportional to the area; the factor ¼ comes out only after the Barbero–Immirzi parameter is set to match it. Originally from Rovelli (1996); Ashtekar, Baez, Corichi and Krasnov (1998). |
 
 ## Merged targets (not counted)
 

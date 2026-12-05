@@ -14,6 +14,11 @@ A first pass, written Dec 3, 2026, to show how far a past theory got under the s
 Corrections welcome.
 Only a target proved in Lean counts as met. The pieces below meet C1 and C2 for Newton's
 elastic collision on a line (Dec 5, 2026); the rest stay checked or ruled out.
+
+Domains: gravity, and spacetime and motion. That is what the Principia claims: how bodies move and how they
+attract. It says nothing about light as a wave, atoms, particles, heat or the universe as a whole, so those
+targets are shown as outside its domain and count neither for nor against it. Its wrong answers inside its own
+domains (light bending, Mercury, clocks, the top speed) still count as ruled out.
 -/
 
 namespace Theories
@@ -114,6 +119,7 @@ end NewtonPieces
 
 def newton : Theory := {
   name := "Newton's mechanics and gravity (1687)",
+  domains := [.gravity, .motion],
   about := "Newton's three laws of motion and universal gravitation, in absolute space and time, as in the Principia (1687). It gets falling, orbits and the conservation laws right, and predicts something else for light bending, Mercury, clocks, top speed and anything quantum. Sources: Newton, Principia (1687); Soldner (1801) on light bending; Le Verrier (1859) on Mercury; Will, Living Reviews in Relativity (2014).",
   model := NewtonPieces.model,
   met := [⟨.C1, NewtonPieces.c1⟩, ⟨.C2, NewtonPieces.c2⟩],

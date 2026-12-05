@@ -1,127 +1,152 @@
 # Reality Check: The Standard Model (quantum field theory)
 
-**Met 0 of 56 · true but not yet in Lean 28 · inputs needed 3 · ruled out 1.** Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/StandardModel.lean).
+**Met 0 of 39 in its own domains · true but not yet in Lean 27 · inputs needed 3 · ruled out 1.**
+
+- **Its domains:** Light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion (4 of 7 domains). 39 of the 56 targets are in them; the other 17 are shown as "outside its domain" and count neither for nor against it.
+- **Whole list: met 0 of 56 · true but not yet in Lean 28 · inputs needed 3 · ruled out 1.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Overlap tier: not asked (it does not claim to unify everything).**
+
+Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/StandardModel.lean).
 
 The Standard Model of particle physics on its own: a relativistic quantum field theory in flat spacetime, with no gravity. Derived and computed, often to many digits, on most particle and quantum targets, but not proved in Lean; a rigorous interacting field theory in four dimensions is itself an open problem. Its inputs (masses, couplings, three generations) are forced fits. Sources: Weinberg, The Quantum Theory of Fields; Peskin and Schroeder (1995); the Particle Data Group's Review of Particle Physics (2024).
 
 ![A progress bar split by label, then one square per target in its label's colour](reality-check.svg)
 
-**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Unproven while it is put in by hand or rests on outside results.
+**Progress, by label, in its own domains.** Every answer gets one coloured label for how much of it is the theory's own. The score counts only Derived; the rest show how far along each journey is. An idea that came from another theory counts as Derived once it is proved in Lean from this theory's own starting points, and keeps a credit note saying where it came from; it stays Unproven while it is put in by hand or rests on outside results.
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
-| ![](fit-notInLean.svg) | **Not yet in Lean** | 28 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 28 in the literature, not yet in Lean |
-| ![](fit-partlyDerived.svg) | **Partly derived** | 3 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 3 partly shown |
+| ![](fit-notInLean.svg) | **Not yet in Lean** | 27 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 27 in the literature, not yet in Lean |
+| ![](fit-partlyDerived.svg) | **Partly derived** | 2 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 2 partly shown |
 | ![](fit-input.svg) | **Input** | 3 | a measured constant the theory takes as given, not claimed as a prediction | 3 a measured input |
 | ![](fit-adapted.svg) | **Adapted** | 4 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 4 forced fit |
-| ![](fit-unproven.svg) | **Unproven** | 1 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 1 unproven |
+| ![](fit-unproven.svg) | **Unproven** | 0 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess |  |
 | ![](fit-doesNotApply.svg) | **Does not apply (refit)** | 0 | the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 1 | the theory gets it wrong: it predicts something outside what was measured | 1 ruled out as it stands |
-| ![](fit-notYet.svg) | **Not yet** | 16 | nothing yet | 16 not yet |
+| ![](fit-notYet.svg) | **Not yet** | 2 | nothing yet | 2 not yet |
+| ![](fit-outside.svg) | Outside its domain | 17 | not in a domain the theory claims to cover: not counted for or against it | |
+
+## Domains
+
+A theory is graded on the targets in the domains it declares. The count beside each domain is how many targets it holds (a target can sit in more than one), so a small declared domain shows as a small test.
+
+| Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
+|---|---|---|---|---|---|
+| Gravity | 10 | no | outside | outside | outside |
+| Light and electromagnetism | 5 | **yes** | 0 | 3 | 0 |
+| Quantum and atomic | 15 | **yes** | 0 | 12 | 0 |
+| Particles and nuclei | 20 | **yes** | 0 | 12 | 1 |
+| Heat and information | 4 | no | outside | outside | outside |
+| Cosmology | 9 | no | outside | outside | outside |
+| Spacetime and motion | 9 | **yes** | 0 | 8 | 0 |
 
 ## Matter and particles
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| M1 | Ordinary matter lasts. The proton has never been seen to decay. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The electron is the lightest charged particle, so charge conservation keeps it; the proton is kept by baryon number, an accidental symmetry of the allowed terms. Originally from Weinberg, The Quantum Theory of Fields (1995–96). |
-| M2 | Unstable particles decay at random with a fixed half-life: a sample falls off exponentially, as far as it has been followed. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Decay rates are computed from the couplings (the muon's from the Fermi constant, a fitted input); exponential decay is the standard approximation. Originally from Weisskopf and Wigner (1930); Particle Data Group, Review of Particle Physics (2024). *Provisional target: The tolerance 1/20 is looser than every limit read from Norman et al. 1988, whose table has not been re-opened.* |
-| M4 | Every particle that exists alone carries a whole number of electron charges. | ![](fit-adapted.svg) Adapted (forced fit) | Hypercharges are chosen to match; anomaly cancellation ties them together (formalized in Physlib, on Mathlib, not used here). Originally from Bouchiat, Iliopoulos and Meyer (1972). |
-| M5 | Matter particles have spin one half: a full turn flips their sign and only two full turns bring them back. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Spin ½ comes from the Lorentz group's spinor representation. Originally from Dirac (1928). |
-| M6 | Two identical spin-½ particles never share a state (exclusion), while whole-spin particles bunch. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The spin–statistics theorem, proved in axiomatic field theory, not in Lean. Originally from Pauli (1940); Streater and Wightman, PCT, Spin and Statistics, and All That (1964). |
-| M7 | Particles of one kind are identical: swapping two changes nothing measurable, and they share one mass. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Particles are quanta of one field, so they are exactly identical. Originally from Weinberg, The Quantum Theory of Fields (1995–96). |
-| M8 | Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The CPT theorem gives every particle an antiparticle of equal mass; QED gives annihilation into light. Originally from Dirac (1931); Lüders (1954); Pauli (1955). |
-| M9 | Matter comes in three copies that differ only in mass; no fourth has been found below 100 GeV. | ![](fit-adapted.svg) Adapted (forced fit) | Three generations are put in by hand. Originally from Kobayashi and Maskawa (1973). |
-| M10 | Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Lattice QCD shows confinement numerically; a proof is the open Yang–Mills mass-gap problem. Originally from Wilson (1974); Jaffe and Witten, Clay problem statement (2000). |
-| M11 | The proton has a size: its charge radius is 0.841 fm. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | The electron is pointlike; lattice QCD gives the proton's radius to a few per cent, not to the measured precision. Originally from Djukanovic et al. (2024). |
-| M12 | The universe holds far more matter than antimatter. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Its CP violation and electroweak transition give far too little matter excess. Originally from Sakharov (1967); Gavela et al. (1994). |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| M1 | Particles and nuclei | Ordinary matter lasts. The proton has never been seen to decay. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The electron is the lightest charged particle, so charge conservation keeps it; the proton is kept by baryon number, an accidental symmetry of the allowed terms. Originally from Weinberg, The Quantum Theory of Fields (1995–96). |
+| M2 | Particles and nuclei, Quantum and atomic | Unstable particles decay at random with a fixed half-life: a sample falls off exponentially, as far as it has been followed. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Decay rates are computed from the couplings (the muon's from the Fermi constant, a fitted input); exponential decay is the standard approximation. Originally from Weisskopf and Wigner (1930); Particle Data Group, Review of Particle Physics (2024). *Provisional target: The tolerance 1/20 is looser than every limit read from Norman et al. 1988, whose table has not been re-opened.* |
+| M4 | Particles and nuclei | Every particle that exists alone carries a whole number of electron charges. | ![](fit-adapted.svg) Adapted (forced fit) | Hypercharges are chosen to match; anomaly cancellation ties them together (formalized in Physlib, on Mathlib, not used here). Originally from Bouchiat, Iliopoulos and Meyer (1972). |
+| M5 | Quantum and atomic, Particles and nuclei | Matter particles have spin one half: a full turn flips their sign and only two full turns bring them back. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Spin ½ comes from the Lorentz group's spinor representation. Originally from Dirac (1928). |
+| M6 | Quantum and atomic, Particles and nuclei | Two identical spin-½ particles never share a state (exclusion), while whole-spin particles bunch. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The spin–statistics theorem, proved in axiomatic field theory, not in Lean. Originally from Pauli (1940); Streater and Wightman, PCT, Spin and Statistics, and All That (1964). |
+| M7 | Quantum and atomic, Particles and nuclei | Particles of one kind are identical: swapping two changes nothing measurable, and they share one mass. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Particles are quanta of one field, so they are exactly identical. Originally from Weinberg, The Quantum Theory of Fields (1995–96). |
+| M8 | Particles and nuclei | Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The CPT theorem gives every particle an antiparticle of equal mass; QED gives annihilation into light. Originally from Dirac (1931); Lüders (1954); Pauli (1955). |
+| M9 | Particles and nuclei | Matter comes in three copies that differ only in mass; no fourth has been found below 100 GeV. | ![](fit-adapted.svg) Adapted (forced fit) | Three generations are put in by hand. Originally from Kobayashi and Maskawa (1973). |
+| M10 | Particles and nuclei | Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Lattice QCD shows confinement numerically; a proof is the open Yang–Mills mass-gap problem. Originally from Wilson (1974); Jaffe and Witten, Clay problem statement (2000). |
+| M11 | Particles and nuclei, Quantum and atomic | The proton has a size: its charge radius is 0.841 fm. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | The electron is pointlike; lattice QCD gives the proton's radius to a few per cent, not to the measured precision. Originally from Djukanovic et al. (2024). |
+| M12 | Particles and nuclei, Cosmology | The universe holds far more matter than antimatter. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Its CP violation and electroweak transition give far too little matter excess. Originally from Sakharov (1967); Gavela et al. (1994). |
 
 ## Forces
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| F1 | Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | QED gives the Coulomb force at long range and light as the same field's wave. Originally from Feynman (1949); Weinberg, The Quantum Theory of Fields (1995–96). *Provisional target: The 3 × 10⁻¹⁵ and the 10⁻⁴ come from sources not re-opened (Williams, Faller and Hill 1971; Rosa and Dorsey 1907).* |
-| F2 | The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only. | ![](fit-adapted.svg) Adapted (forced fit) | Only left-handed fields are given weak charge: chosen to match Wu's experiment. Originally from Lee and Yang (1956); Weinberg (1967). |
-| F3 | The strong force weakens at short range: its strength falls as the energy rises, over every range measured. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Asymptotic freedom is computed; binding at long range comes from lattice QCD. Originally from Gross and Wilczek (1973); Politzer (1973). |
-| F4 | Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Gauge fields have spin 1 by construction; the W and Z get mass from the Higgs field. Originally from Yang and Mills (1954); Weinberg (1967). |
-| F5 | There is a spin-0 boson that couples to other particles in proportion to their mass. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The Higgs mechanism predicted the boson and that couplings grow with mass; its mass is an input. Originally from Englert and Brout (1964); Higgs (1964); ATLAS and CMS (2012). |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| F1 | Light and electromagnetism | Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | QED gives the Coulomb force at long range and light as the same field's wave. Originally from Feynman (1949); Weinberg, The Quantum Theory of Fields (1995–96). *Provisional target: The 3 × 10⁻¹⁵ and the 10⁻⁴ come from sources not re-opened (Williams, Faller and Hill 1971; Rosa and Dorsey 1907).* |
+| F2 | Particles and nuclei | The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only. | ![](fit-adapted.svg) Adapted (forced fit) | Only left-handed fields are given weak charge: chosen to match Wu's experiment. Originally from Lee and Yang (1956); Weinberg (1967). |
+| F3 | Particles and nuclei | The strong force weakens at short range: its strength falls as the energy rises, over every range measured. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Asymptotic freedom is computed; binding at long range comes from lattice QCD. Originally from Gross and Wilczek (1973); Politzer (1973). |
+| F4 | Particles and nuclei | Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Gauge fields have spin 1 by construction; the W and Z get mass from the Higgs field. Originally from Yang and Mills (1954); Weinberg (1967). |
+| F5 | Particles and nuclei | There is a spin-0 boson that couples to other particles in proportion to their mass. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The Higgs mechanism predicted the boson and that couplings grow with mass; its mass is an input. Originally from Englert and Brout (1964); Higgs (1964); ATLAS and CMS (2012). |
 
 ## Gravity
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| G1 | Everything falls the same way, whatever it is made of. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
-| G2 | Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: The 1 part in 100 across the band is deliberately loose; the band tolerances (Adelberger et al. 2003) have not been re-opened.* |
-| G3 | Light passing the Sun bends, by twice what Newton's gravity would give a particle. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
-| G4 | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: The window 42.90 to 43.06 is an inherited round figure with no traced source for its width.* |
-| G5 | Clocks run slower lower down in a gravitational field. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
-| G6 | Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
-| G7 | There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: No window is set: Sgr A*'s mass and distance (GRAVITY) have not been re-opened. Until they are, this target has no Lean goal and can't be met by anyone.* |
-| G8 | A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
-| G9 | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| G1 | Gravity | Everything falls the same way, whatever it is made of. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| G2 | Gravity | Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: The 1 part in 100 across the band is deliberately loose; the band tolerances (Adelberger et al. 2003) have not been re-opened.* |
+| G3 | Gravity | Light passing the Sun bends, by twice what Newton's gravity would give a particle. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| G4 | Gravity | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: The window 42.90 to 43.06 is an inherited round figure with no traced source for its width.* |
+| G5 | Gravity | Clocks run slower lower down in a gravitational field. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| G6 | Gravity | Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| G7 | Gravity | There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: No window is set: Sgr A*'s mass and distance (GRAVITY) have not been re-opened. Until they are, this target has no Lean goal and can't be met by anyone.* |
+| G8 | Gravity | A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| G9 | Gravity, Cosmology | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
 
 ## Light, the speed limit and moving frames
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| L1 | Light's speed is the same whatever the motion of its source, and slower speeds do not simply add. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Lorentz invariance is a starting postulate of relativistic field theory; the flat-spacetime proofs on the special relativity sheet are not repeated here. Originally from Weinberg, The Quantum Theory of Fields (1995–96). *Provisional target: The measured window on how speeds compose (the drag fraction 0.41 to 0.46 near 0.75c) is not in the goal yet: its source has not been re-opened, and a number that is not confirmed may not decide a score.* |
-| L2 | No experiment can tell a moving laboratory from one at rest. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A starting postulate: the fields carry representations of the Poincaré group. Originally from Wigner (1939). |
-| L3 | Space has three directions and time one, and boosts in different directions don't commute. | ![](fit-adapted.svg) Adapted (forced fit) | Three space directions and one time are put in. |
-| L4 | Nothing outruns light, and causes come before their effects for every observer. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Microcausality: fields commute outside the light cone. Originally from Streater and Wightman (1964). |
-| L5 | Moving clocks run slow. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Follows from Lorentz transformations; unstable particles' lifetimes stretch as computed. Originally from Bailey et al. (1977). |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| L1 | Spacetime and motion, Light and electromagnetism | Light's speed is the same whatever the motion of its source, and slower speeds do not simply add. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Lorentz invariance is a starting postulate of relativistic field theory; the flat-spacetime proofs on the special relativity sheet are not repeated here. Originally from Weinberg, The Quantum Theory of Fields (1995–96). *Provisional target: The measured window on how speeds compose (the drag fraction 0.41 to 0.46 near 0.75c) is not in the goal yet: its source has not been re-opened, and a number that is not confirmed may not decide a score.* |
+| L2 | Spacetime and motion | No experiment can tell a moving laboratory from one at rest. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A starting postulate: the fields carry representations of the Poincaré group. Originally from Wigner (1939). |
+| L3 | Spacetime and motion | Space has three directions and time one, and boosts in different directions don't commute. | ![](fit-adapted.svg) Adapted (forced fit) | Three space directions and one time are put in. |
+| L4 | Spacetime and motion | Nothing outruns light, and causes come before their effects for every observer. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Microcausality: fields commute outside the light cone. Originally from Streater and Wightman (1964). |
+| L5 | Spacetime and motion | Moving clocks run slow. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Follows from Lorentz transformations; unstable particles' lifetimes stretch as computed. Originally from Bailey et al. (1977). |
 
 ## Quantum behaviour
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| Q1 | Some measurements disturb each other: measure A, then B, then A again, and the second A need not repeat the first, though A straight after A always does. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Canonical commutation relations, a starting rule. Originally from Weinberg, The Quantum Theory of Fields (1995–96). |
-| Q2 | Single particles interfere with themselves, even sent one at a time: a dark fringe appears where either path alone gives clicks, and the rest of the pattern still gets clicks. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Superposition of amplitudes, a starting rule; proved for a two-level system on the quantum mechanics sheet, not repeated here. Originally from Dirac (1930). |
-| Q3 | Paths interfere in pairs and no further: with three paths open, the pattern is fully accounted for by the one-path and two-path patterns. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The Born rule, a starting postulate. Originally from Born (1926). |
-| Q5 | Entangled pairs beat Bell's limit of 2 and still send no signal. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Quantum theory gives Tsirelson's 2√2, and microcausality gives no signalling; proved for a spin pair on the quantum mechanics sheet. Originally from Tsirelson (1980). |
-| Q6 | An ideal measurement, repeated at once, gives the same result; before the first, the result was a matter of chance. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | The projection rule is assumed; how one result comes about is open. Originally from von Neumann (1932). |
-| Q7 | Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n². | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Hydrogen's levels from the Dirac equation with QED corrections agree with the measured ionization energy, given α and the masses. Originally from Dirac (1928); Lamb and Retherford (1947); CODATA 2022. *Provisional target: The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure.* |
-| Q8 | The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | QED gives g/2 to about a part in 10¹² given α, taken from another measurement. Originally from Schwinger (1948); Aoyama, Kinoshita and Nio (2019). |
-| Q9 | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Follows from the commutator. Originally from Kennard (1927); Robertson (1929). |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| Q1 | Quantum and atomic | Some measurements disturb each other: measure A, then B, then A again, and the second A need not repeat the first, though A straight after A always does. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Canonical commutation relations, a starting rule. Originally from Weinberg, The Quantum Theory of Fields (1995–96). |
+| Q2 | Quantum and atomic | Single particles interfere with themselves, even sent one at a time: a dark fringe appears where either path alone gives clicks, and the rest of the pattern still gets clicks. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Superposition of amplitudes, a starting rule; proved for a two-level system on the quantum mechanics sheet, not repeated here. Originally from Dirac (1930). |
+| Q3 | Quantum and atomic | Paths interfere in pairs and no further: with three paths open, the pattern is fully accounted for by the one-path and two-path patterns. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The Born rule, a starting postulate. Originally from Born (1926). |
+| Q5 | Quantum and atomic | Entangled pairs beat Bell's limit of 2 and still send no signal. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Quantum theory gives Tsirelson's 2√2, and microcausality gives no signalling; proved for a spin pair on the quantum mechanics sheet. Originally from Tsirelson (1980). |
+| Q6 | Quantum and atomic | An ideal measurement, repeated at once, gives the same result; before the first, the result was a matter of chance. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | The projection rule is assumed; how one result comes about is open. Originally from von Neumann (1932). |
+| Q7 | Quantum and atomic | Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n². | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Hydrogen's levels from the Dirac equation with QED corrections agree with the measured ionization energy, given α and the masses. Originally from Dirac (1928); Lamb and Retherford (1947); CODATA 2022. *Provisional target: The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure.* |
+| Q8 | Quantum and atomic, Particles and nuclei | The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | QED gives g/2 to about a part in 10¹² given α, taken from another measurement. Originally from Schwinger (1948); Aoyama, Kinoshita and Nio (2019). |
+| Q9 | Quantum and atomic | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Follows from the commutator. Originally from Kennard (1927); Robertson (1929). |
 
 ## Time, heat and information
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| T2 | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Statistical mechanics of the fields gives it from a low-entropy start it doesn't explain. |
-| T3 | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Landauer's bound from quantum statistical mechanics. Originally from Landauer (1961). |
-| T4 | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Evolution is unitary (the S-matrix is unitary by construction). Originally from Weinberg, The Quantum Theory of Fields (1995–96). |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| T2 | Heat and information | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Partly derived (partly shown). Statistical mechanics of the fields gives it from a low-entropy start it doesn't explain. |
+| T3 | Heat and information | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet in Lean (in the literature, not yet in Lean). Landauer's bound from quantum statistical mechanics. Originally from Landauer (1961). |
+| T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Evolution is unitary (the S-matrix is unitary by construction). Originally from Weinberg, The Quantum Theory of Fields (1995–96). |
 
 ## What is conserved
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| C1 | Energy is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From time-translation symmetry. Originally from Noether (1918). |
-| C2 | Momentum is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From space-translation symmetry. Originally from Noether (1918). |
-| C3 | Angular momentum is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From rotation symmetry. Originally from Noether (1918). |
-| C4 | Electric charge is never made or lost: whatever turns into whatever, the total charge stays. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From the U(1) gauge symmetry. Originally from Noether (1918); Weyl (1929). |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| C1 | Spacetime and motion | Energy is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From time-translation symmetry. Originally from Noether (1918). |
+| C2 | Spacetime and motion | Momentum is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From space-translation symmetry. Originally from Noether (1918). |
+| C3 | Spacetime and motion | Angular momentum is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From rotation symmetry. Originally from Noether (1918). |
+| C4 | Particles and nuclei, Light and electromagnetism | Electric charge is never made or lost: whatever turns into whatever, the total charge stays. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From the U(1) gauge symmetry. Originally from Noether (1918); Weyl (1929). |
 
 ## The universe as a whole
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| K1 | The universe expands: farther galaxies recede faster, and distant events are seen slowed by the same factor that stretches their light. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
-| K2 | Over the last few billion years the expansion has been speeding up. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
-| K3 | Space is filled with heat radiation with a blackbody spectrum, the same in every direction to better than 1 part in 1000 once our own motion is removed. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: The evenness bound of 1 part in 10³ is safe on an estimate of the sky's extremes that has not been checked against the Planck map.* |
-| K4 | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-unproven.svg) Unproven | Its nuclear rates give about 25% helium once the expansion history is supplied by general relativity. Originally from Cyburt, Fields, Olive and Yeh (2016). |
-| K5 | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: The 10% is from growth-rate figures not re-opened.* |
-| K6 | Space is flat on the largest scales, to within 1%. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| K1 | Cosmology | The universe expands: farther galaxies recede faster, and distant events are seen slowed by the same factor that stretches their light. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| K2 | Cosmology | Over the last few billion years the expansion has been speeding up. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| K3 | Cosmology, Heat and information, Light and electromagnetism | Space is filled with heat radiation with a blackbody spectrum, the same in every direction to better than 1 part in 1000 once our own motion is removed. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: The evenness bound of 1 part in 10³ is safe on an estimate of the sky's extremes that has not been checked against the Planck map.* |
+| K4 | Cosmology | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Unproven. Its nuclear rates give about 25% helium once the expansion history is supplied by general relativity. Originally from Cyburt, Fields, Olive and Yeh (2016). |
+| K5 | Cosmology | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. *Provisional target: The 10% is from growth-rate figures not re-opened.* |
+| K6 | Cosmology | Space is flat on the largest scales, to within 1%. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
 
 ## The numbers nature picked
 
 Numbers no theory yet predicts; taking one as an input is not a failure.
 
-| Id | What reality shows | Label | Where it stands |
-|---|---|---|---|
-| N1 | The fine-structure constant at low energy: 1/α. | ![](fit-input.svg) Input (a measured input) | α is a measured input. Originally from Particle Data Group, Review of Particle Physics (2024). |
-| N2 | The proton is 1836.152673426 times as heavy as the electron. | ![](fit-input.svg) Input (a measured input) | The electron's mass is an input; lattice QCD gives the proton's to under a per cent from fitted inputs, far short of the measured precision. Originally from Dürr et al. (2008); Borsanyi et al. (2015). |
-| N3 | The muon is 206.7682827 times as heavy as the electron. It stands for the whole unexplained list of masses (with M9). | ![](fit-input.svg) Input (a measured input) | Both masses are inputs. Originally from Particle Data Group, Review of Particle Physics (2024). |
-| N4 | Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
-| N5 | The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation. | ![](fit-notYet.svg) Not yet | Without gravity the vacuum's energy has no effect; estimates of it are about 10¹²⁰ too large once gravity is added. Originally from Weinberg (1989). |
+| Id | Domains | What reality shows | Label | Where it stands |
+|---|---|---|---|---|
+| N1 | Light and electromagnetism, Quantum and atomic | The fine-structure constant at low energy: 1/α. | ![](fit-input.svg) Input (a measured input) | α is a measured input. Originally from Particle Data Group, Review of Particle Physics (2024). |
+| N2 | Particles and nuclei | The proton is 1836.152673426 times as heavy as the electron. | ![](fit-input.svg) Input (a measured input) | The electron's mass is an input; lattice QCD gives the proton's to under a per cent from fitted inputs, far short of the measured precision. Originally from Dürr et al. (2008); Borsanyi et al. (2015). |
+| N3 | Particles and nuclei | The muon is 206.7682827 times as heavy as the electron. It stands for the whole unexplained list of masses (with M9). | ![](fit-input.svg) Input (a measured input) | Both masses are inputs. Originally from Particle Data Group, Review of Particle Physics (2024). |
+| N4 | Gravity, Particles and nuclei | Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push. | ![](fit-notYet.svg) Not yet | Says nothing about this: gravity and the universe as a whole are outside the theory. |
+| N5 | Cosmology | The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Without gravity the vacuum's energy has no effect; estimates of it are about 10¹²⁰ too large once gravity is added. Originally from Weinberg (1989). |
+
+## Overlap tier
+
+This theory does not claim to unify everything, so it is not asked for the overlap tier: the consistency requirements for where domains meet (O1 black hole interiors, O2 the very early universe, O3 black hole entropy). They are not measurements and are never counted in a score. They are listed in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md#overlap-tier-consistency-requirements-not-measurements).
 
 ## Merged targets (not counted)
 

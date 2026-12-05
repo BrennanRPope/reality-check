@@ -16,6 +16,9 @@ we know of.
 A first pass, written Dec 3, 2026, to show how a mainstream theory fares under the same rule as any other
 Corrections welcome.
 Only a target proved in Lean counts as met, so this sheet meets none.
+
+It claims to unify everything (one quantum theory of gravity, the forces and matter), so it is graded on
+every domain and is asked for the overlap tier too. The overlap answers are at the end of the sheet.
 -/
 
 namespace Theories
@@ -24,6 +27,17 @@ open RealityCheck
 
 def stringTheory : Theory := {
   name := "String theory",
+  unifies := true,
+  overlap := [
+  { id := "O1", evidence := .partly,
+    origin := "Dixon, Harvey, Vafa and Witten (1985); Strominger (1995); Mathur (2005)",
+    note := "Strings move smoothly on some singular spaces (orbifolds, conifolds). What replaces the singularity inside a realistic black hole is not settled; fuzzballs are one proposal." },
+  { id := "O2", evidence := .unproven,
+    origin := "Brandenberger and Vafa (1989); Gasperini and Veneziano (1993)",
+    note := "Proposals only (a string gas, a pre-big-bang phase); no agreed account of the first moment." },
+  { id := "O3", evidence := .partly,
+    origin := "Strominger and Vafa (1996)",
+    note := "Counting brane states gives exactly a quarter of the area for certain supersymmetric, charged black holes, with nothing put in. It is not shown for the uncharged or spinning black holes of astronomy." } ],
   about := "Superstring theory and its low-energy limits. It gives general relativity and gauge forces at low energy and is a quantum theory throughout; which particles and numbers come out depends on how six extra dimensions are folded, and no folding is known that gives exactly the Standard Model. Sources: Polchinski, String Theory (1998); Ibáñez and Uranga, String Theory and Particle Physics (2012).",
   answers := [
   { id := "M1", evidence := .partly,

@@ -11,7 +11,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ID = re.compile(r'^  t "(\w+)" \.(\w+) \.[SWD] "((?:[^"\\]|\\.)*)"', re.M)  # live targets only: merged ones start with `(t`
+ID = re.compile(r'^  t "(\w+)" \.(\w+) \[[^\]]*\] \.[SWD] "((?:[^"\\]|\\.)*)"', re.M)  # live targets only: merged ones start with `(t`
 
 
 def main():
@@ -42,6 +42,11 @@ def main():
         "A target counts as met only when it is .proved and `met` holds a proof of its goal for your `model`",
         "(see RealityCheck/Goals.lean and examples/ToyTheory.lean in the Reality Check repo). A target whose goal is a",
         "derived number also needs declared `inputs` and a `Derived` formula with its proof (examples/DerivedNumber.lean).",
+        "Domains: add `domains := [.gravity, .motion]` (from .gravity, .light, .quantum, .particles, .thermal,",
+        ".cosmology, .motion) to be graded on the targets in the domains your theory claims to cover; the rest are",
+        "then shown as outside its domain. With no domains declared, as here, the sheet is graded on the whole list.",
+        "A theory that claims to unify everything sets `unifies := true` instead: it is graded on every domain and",
+        "asked for the overlap tier, answered in `overlap := [{ id := \"O1\", evidence := .notYet }, ...]`.",
         "The last line audits every proof here: nothing may rest on sorry, native_decide or an axiom of your own.",
         "-/",
         "",

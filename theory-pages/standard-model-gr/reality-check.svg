@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="842" height="668" viewBox="0 0 842 668" font-family="Helvetica, Arial, sans-serif">
-<rect width="842" height="668" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="842" height="682" viewBox="0 0 842 682" font-family="Helvetica, Arial, sans-serif">
+<rect width="842" height="682" fill="#ffffff"/>
 <text x="20" y="28" font-size="18" font-weight="bold" fill="#222">Standard Model + general relativity: 0 of 56 targets met (derived)</text>
 <text x="20" y="62.0" font-size="14" fill="#222">Progress, by label</text>
 <rect x="250" y="44" width="572" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
@@ -85,9 +85,9 @@
 <rect x="474.79999999999995" y="584" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="494.79999999999995" y="596" font-size="13" fill="#222">Input (4)</text>
 <rect x="573.5999999999999" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="593.5999999999999" y="596" font-size="13" fill="#222">Adapted (7)</text>
 <rect x="686.8" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="706.8" y="596" font-size="13" fill="#222">Unproven (1)</text>
-<rect x="807.1999999999999" y="584" width="14" height="14" rx="3" fill="#999999" stroke="#888"/><text x="827.1999999999999" y="596" font-size="13" fill="#222">Does not apply (refit) (0)</text>
-<rect x="1028.3999999999999" y="584" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="1048.3999999999999" y="596" font-size="13" fill="#222">Ruled out (2)</text>
-<rect x="1155.9999999999998" y="584" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="1175.9999999999998" y="596" font-size="13" fill="#222">Not yet (0)</text>
-<text x="20" y="624" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points. Blues are the theory's own; warm colours come from outside.</text>
-<text x="20" y="644" font-size="12" fill="#555">Targets: github.com/BrennanRPope/reality-check</text>
+<rect x="20" y="606" width="14" height="14" rx="3" fill="#999999" stroke="#888"/><text x="40" y="618" font-size="13" fill="#222">Does not apply (refit) (0)</text>
+<rect x="241.20000000000002" y="606" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="261.20000000000005" y="618" font-size="13" fill="#222">Ruled out (2)</text>
+<rect x="368.8" y="606" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="388.8" y="618" font-size="13" fill="#222">Not yet (0)</text>
+<text x="20" y="646" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points. Blues are the theory's own; warm colours come from outside.</text>
+<text x="20" y="666" font-size="12" fill="#555">Targets: github.com/BrennanRPope/reality-check</text>
 </svg>

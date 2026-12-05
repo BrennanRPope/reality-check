@@ -15,6 +15,12 @@ matter and force targets are borrowed. No loop quantum gravity result is in publ
 A first pass, written Dec 3, 2026, to show how a mainstream theory fares under the same rule as any other
 Corrections welcome.
 Only a target proved in Lean counts as met, so this sheet meets none.
+
+It is graded on every domain and asked for the overlap tier. Loop quantum gravity does not claim to unify the
+forces: it claims a quantum theory of gravity with the Standard Model's matter put on it, which is a claim to
+cover every domain and, above all, the places where gravity and quanta meet (black hole interiors, the first
+moments, black hole entropy are its headline results). That is what `unifies` asks for here. The overlap
+answers are at the end of the sheet.
 -/
 
 namespace Theories
@@ -23,6 +29,17 @@ open RealityCheck
 
 def loopQuantumGravity : Theory := {
   name := "Loop quantum gravity",
+  unifies := true,
+  overlap := [
+  { id := "O1", evidence := .partly,
+    origin := "Ashtekar and Bojowald (2006); Ashtekar, Olmedo and Singh (2018)",
+    note := "In models cut down by symmetry the singularity is replaced by a bounce. Not derived from the full theory." },
+  { id := "O2", evidence := .partly,
+    origin := "Bojowald (2001); Ashtekar, Pawlowski and Singh (2006)",
+    note := "Loop quantum cosmology replaces the big bang with a bounce in models cut down by symmetry. Not derived from the full theory." },
+  { id := "O3", evidence := .forcedFit,
+    origin := "Rovelli (1996); Ashtekar, Baez, Corichi and Krasnov (1998)",
+    note := "Counting horizon states gives an entropy proportional to the area; the factor ¼ comes out only after the Barbero–Immirzi parameter is set to match it." } ],
   about := "Loop quantum gravity: general relativity quantized without a background, giving discrete areas and volumes, with matter taken from the Standard Model. Recovering smooth general relativity at large scales is not fully shown. Sources: Rovelli and Vidotto, Covariant Loop Quantum Gravity (2014); Ashtekar and Lewandowski (2004).",
   answers := [
   { id := "M1", evidence := .unproven,

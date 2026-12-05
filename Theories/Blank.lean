@@ -12,6 +12,12 @@ target id you can speak to. For example:
 
 Theorem names go in double backticks, so the file stops compiling if one doesn't exist. To meet a target, also
 hand over your pieces in `model` and put a proof of the target's goal in `met` (see examples/ToyTheory.lean).
+
+Declare the domains your theory claims to cover with `domains := [.gravity, .motion]` (the list is in
+docs/DOMAINS.md): the theory is then graded on the targets in those domains, and the rest are shown as outside
+its domain. A sheet that declares none, like this one, is graded on the whole list. A theory that claims to unify
+everything sets `unifies := true`: it is graded on every domain and asked for the overlap tier, answered in
+`overlap := [{ id := "O1", evidence := .notYet }, ...]`.
 -/
 
 namespace Theories

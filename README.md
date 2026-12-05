@@ -15,6 +15,13 @@ changed and why; ids never change. Every target was audited against its sources 
 [docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md) says what was kept, restated and merged, and what is still provisional.
 [docs/PREDICTIONS.md](docs/PREDICTIONS.md) records, for each target, whether a theory predicted the result before it was measured, and which theory.
 
+**A theory is graded on what it claims to cover.** Every target is tagged with one or more of seven domains
+(gravity, light and electromagnetism, quantum and atomic, particles and nuclei, heat and information, cosmology,
+spacetime and motion). A theory declares its domains and is scored on the targets in them; a theory that claims to
+unify everything is scored on all of them, and is also asked for a separate **overlap tier** of consistency
+requirements for where domains meet. [docs/DOMAINS.md](docs/DOMAINS.md) has the rule, and
+[the scores are below](#theories-run-against-it).
+
 ## Start here: bringing your own theory
 
 You don't need to answer all 56 targets, or any of them, to start. A first run scores 0 and that is fine.
@@ -28,7 +35,10 @@ You don't need to answer all 56 targets, or any of them, to start. A first run s
 3. **Prove a goal for that model.** `Statement .L1 model` is the exact claim; put the proof in `met`. Lean checks it.
 4. **Label every other answer honestly**: partly derived, adapted, unproven, not yet. These cost nothing and tell
    readers where the theory stands; only Derived counts toward the score.
-5. **Add the workflow** below, so the score, picture and badge update on every push.
+5. **Declare what your theory claims to cover**: `domains := [.gravity, .motion]`, or `unifies := true` for a theory
+   of everything ([docs/DOMAINS.md](docs/DOMAINS.md)). You are graded on the targets in those domains. Leave it out
+   and you are graded on the whole list.
+6. **Add the workflow** below, so the score, picture and badge update on every push.
 
 A worked example: [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) hands over c and a velocity
 kit (a velocity named by its Doppler factor, composed by multiplying) built from its own postulates, and proves
@@ -75,9 +85,38 @@ is the theory's own, and the score page shows a progress bar split by these labe
 | **Ruled out** | vermillion | the theory gets it wrong: it predicts something outside what was measured | `.ruledOut` |
 | **Not yet** | grey | nothing yet | `.notYet` |
 
-A score page opens with four figures: `Met m of 56 · true but not yet in Lean t · inputs needed k · ruled out r`.
-Only **m** is the score. **t** keeps "nobody has formalized it" apart from "the theory fails"; **k** counts the
-measured constants a theory needs handed to it, which is its own honest measure.
+A score page opens with four figures: `Met m of N in its own domains · true but not yet in Lean t · inputs needed
+k · ruled out r`. Only **m** is the score. **N** is how many targets sit in the domains the theory declares (56 for
+a theory that claims to unify, or that declares none). **t** keeps "nobody has formalized it" apart from "the
+theory fails"; **k** counts the measured constants a theory needs handed to it, which is its own honest measure.
+Under it the page gives the same four figures for the whole list, labelled as such.
+
+## Domains, and the overlap tier
+
+The owner's reason for grading by domain, Dec 5, 2026: "these theories aren't claiming to cover everything on their
+own"; "they're claiming to cover what they cover, but then they don't agree with each other in certain areas."
+
+- **Every target carries one or more domains**, written on the target in Lean
+  ([RealityCheck/Targets.lean](RealityCheck/Targets.lean)) and shown as a column in [TARGETS.md](TARGETS.md). Lean
+  proves every target has one and every domain has a target.
+- **A sheet declares its domains** and is graded on the targets in them. The rest are shown as "outside its
+  domain": they count neither for nor against the theory, and its own answer to each is still printed. Newton is
+  no longer marked wrong about quanta he never spoke of; he is still marked wrong about light bending, Mercury,
+  clocks and the speed limit, which are in his domains.
+- **It can't be gamed by declaring little.** A sheet that declares no domain is graded on all 56. The number of
+  targets is in the score itself (`0 of 5` reads as a small test), the page and the comparison table say how many
+  of the seven domains are declared, a made-up domain does not compile, and CI checks every sample sheet's
+  declaration. The whole-list figure is always shown beside the score.
+- **The overlap tier is separate.** Three consistency requirements for where domains meet and data is scarce or
+  absent: black hole interiors (O1), the very early universe (O2) and black hole entropy (O3, the Bekenstein–Hawking
+  area formula, which is a theoretical result and not a measurement). They are **not experimental targets and are
+  never counted in the experimental score**. Each says what it is grounded in
+  ([RealityCheck/Overlap.lean](RealityCheck/Overlap.lean), and the end of [TARGETS.md](TARGETS.md)). None has a
+  Lean goal yet, so none can be shown as met.
+- **A theory that claims to unify everything** sets `unifies := true`. It is graded on every domain, its headline
+  is the full experimental score, and the overlap tier is shown beside it, apart.
+- **Nothing about what counts as met has changed.** Met still needs a typed Lean proof, and the axiom audit still
+  allows only propext, Classical.choice and Quot.sound. No target's wording, window or goal moved.
 
 The colours are the Okabe–Ito palette, chosen to stay distinct with colour blindness, and the words are always shown
 beside them. Blues are the theory's own work; warm colours come from outside. An idea that came from another theory
@@ -126,6 +165,7 @@ set to not yet, so you start at 0. Import your library at the top and change ans
 def theory : Theory := {
   name := "My theory",
   model := { consts := some MyTheory.constants, kin := some MyTheory.kinematics },
+  domains := [.motion, .light],   -- what the theory claims to cover; or `unifies := true` for a theory of everything
   met := [⟨.L1, MyTheory.l1⟩],   -- MyTheory.l1 : Statement .L1 model
   answers := [
     { id := "L1", evidence := .proved, proofs := [``MyTheory.l1], note := "velocity addition caps at c" },
@@ -175,7 +215,7 @@ would rather run it locally with `lake env lean --run RealityCheckAnswers.lean`;
 ## Run it here
 
 **Actions** tab, **Reality Check**, **Run workflow** runs the workflow above on this repo as if it were a new theory
-(blank sheet, 0 of every target). Locally, with [elan](https://github.com/leanprover/elan):
+(blank sheet, 0 of every target, graded on the whole list because a blank sheet declares no domain). Locally, with [elan](https://github.com/leanprover/elan):
 
 ```
 lake build
@@ -252,22 +292,53 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
 - **Few sheets use the calculus layer yet.** The layer and its kits are there; the sample sheets' proofs are
   still over the rationals. A richer shared language for fields, states and time evolution is in
   [PhysLean](https://github.com/HEPLean/PhysLean), which the third layer now leans on.
+- **The overlap tier is words, not Lean goals.** Its three requirements are stated precisely with sources, but
+  none has a Lean goal yet, so a theory's answer there is a label and never a score. The domain tags are a first
+  pass by one rule ([docs/DOMAINS.md](docs/DOMAINS.md)); a corrected tag changes scores and goes through the
+  changelog.
 - **The list is not finished.** Propose a target with its measurement and source; ids are permanent and a
   retired target keeps its id.
 
 ## Theories run against it
 
-- [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. Its answers
-  live in its own repo, it runs this repo's reusable workflow, and its live score is
+Each theory is graded on the domains it declares. **Met in its own domains** is the score. **Whole list** is the
+same sheet against all 56 targets, so nothing is hidden. The overlap tier is shown apart and never counted.
+
+| Theory | Domains it declares | Met in its own domains | True but not yet in Lean | Inputs needed | Ruled out | Whole list (met, ruled out) | Overlap tier (not counted) |
+|---|---|---|---|---|---|---|---|
+| [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **2 of 19** | 4 | 0 | 11 | 2 of 56, 16 | not asked |
+| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 2 | 0 | 1 | 0 of 56, 2 | not asked |
+| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **4 of 13** | 6 | 0 | 1 | 4 of 56, 2 | not asked |
+| [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **0 of 15** | 1 | 0 | 1 | 0 of 56, 1 | not asked |
+| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **1 of 19** | 9 | 5 | 1 | 1 of 56, 1 | not asked |
+| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **6 of 15** | 5 | 0 | 1 | 6 of 56, 5 | not asked |
+| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **0 of 39** | 27 | 3 | 1 | 0 of 56, 1 | not asked |
+| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **0 of 9** | 4 | 3 | 0 | 0 of 56, 0 | not asked |
+| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **0 of 56** | 37 | 4 | 2 | 0 of 56, 2 | not asked |
+| [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 56** | 30 | 0 | 0 | 0 of 56, 0 | O1 partly derived, O2 unproven, O3 partly derived |
+| [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 56** | 7 | 0 | 0 | 0 of 56, 0 | O1 partly derived, O2 partly derived, O3 adapted |
+
+Reading it: only a target proved in Lean counts, so most meet few. Quantum mechanics meets six of its fifteen,
+special relativity four of thirteen, Newton two of nineteen and general relativity one of nineteen, each with a
+small model or a derived number built on its own sheet. Where a theory's result is established in the literature
+and not formalized here, its page says "Not yet in Lean", kept apart from "Ruled out". Newton's eleven ruled-out
+answers are all inside his own domains (light bending, Mercury, clocks, gravitational waves, the speed limit); his
+five on quantum targets are now outside his domain and count neither way. Maxwell's domain is small (five
+targets), and the table says so. String theory and loop quantum gravity claim to cover everything, so they are
+graded on all 56 and asked for the overlap tier. The Standard Model with general relativity declares all seven
+domains and is graded on all 56, but it is two theories side by side that are known not to agree where gravity and
+quanta meet, so it does not claim to unify and is not asked for the overlap tier
+([docs/DOMAINS.md](docs/DOMAINS.md) says why for each sheet).
+
+- [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
+  unify, so it is graded on all 56 and asked for the overlap tier. Its answers live in its own repo, it runs this
+  repo's reusable workflow, and its live score is
   [here](https://github.com/BrennanRPope/root-composition/blob/reality-check-results/REALITY-CHECK.md).
 - [Every sample theory, side by side](theory-pages/README.md), each with its own page: theories from the past
   (Newton's mechanics and gravity, Maxwell's electromagnetism, special relativity, Bohr's atom) and leading
   theories today (general relativity, quantum mechanics, the Standard Model, ΛCDM cosmology, the Standard Model
   with general relativity, string theory, loop quantum gravity). The answer sheets are in [Theories/](Theories),
-  a first pass with sources named in each, scored by the same rule as any theory. Quantum mechanics meets six
-  targets, special relativity four, Newton two and general relativity one, each with a small model or a derived
-  number built on its own sheet. Where a theory's result is established in the literature and not formalized
-  here, its page says "Not yet in Lean", kept apart from "Ruled out".
+  a first pass with sources named in each, scored by the same rule as any theory.
 
 ## Licence
 

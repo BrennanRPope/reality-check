@@ -14,4 +14,5 @@ import RealityCheck.Decay
 import RealityCheck.Undo
 import RealityCheck.Audit
 import RealityCheck.Targets
+import RealityCheck.Overlap
 import RealityCheck.Run

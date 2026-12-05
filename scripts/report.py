@@ -10,6 +10,11 @@ Writes into DIR:
   fit-*.svg          small colour swatches the page's table uses
   badge.json         a shields.io endpoint badge, "Reality Check: N of M derived"
   state.json         the score and any --state values (the workflow keeps commit ids here)
+
+A theory is graded on the targets in the domains it declares (docs/DOMAINS.md). The score, the bar and the label
+counts are over those targets; the rest are drawn hollow and listed as "outside its domain", with the sheet's own
+answer still shown, and the whole-list figure is printed beside the headline. The overlap tier gets its own
+section and is never counted.
 """
 import argparse
 import html
@@ -46,7 +51,9 @@ FITS = [
 COLOURS = {
     "derived": "#0072B2", "notInLean": "#009E73", "partlyDerived": "#56B4E9", "input": "#CC79A7", "adapted": "#F0E442", "unproven": "#E69F00",
     "doesNotApply": "#999999", "ruledOut": "#D55E00", "notYet": "#D4D4D4", None: "#F2F2F2",
+    "outside": "#FFFFFF",
 }
+OUTSIDE = "Outside its domain"
 TEXT_ON = {"derived": "#ffffff", "notInLean": "#ffffff"}
 # For run JSON written before fit labels existed: each kind of evidence's label.
 EVIDENCE_FIT = {
@@ -56,14 +63,65 @@ EVIDENCE_FIT = {
 FORMS = {"S": "structure", "W": "window", "D": "derived number"}
 
 
+def in_domain(t):
+    """Whether the theory is graded on this target (run JSON from before domains existed: always)."""
+    return t.get("inDomain", True)
+
+
+def graded(data):
+    """The targets the theory is graded on: the ones in its own domains."""
+    return [t for t in data["targets"] if in_domain(t)]
+
+
+def scope_words(data):
+    """The theory's domains in words, with how many of the domains they are."""
+    doms = data.get("domains")
+    if not doms:
+        return ""
+    title = {d["key"]: d["title"] for d in doms}
+    scope = data.get("scope", [])
+    if data.get("unifies"):
+        return f"every domain ({len(doms)} of {len(doms)}; it claims to unify everything)"
+    if not data.get("declared"):
+        return f"every domain ({len(doms)} of {len(doms)}; it declares none, so it is graded on the whole list)"
+    names = [title[k] for k in scope]
+    names = [names[0]] + [n[0].lower() + n[1:] for n in names[1:]]
+    return "; ".join(names) + f" ({len(scope)} of {len(doms)} domains)"
+
+
+def figures(h):
+    return (f"met {h['met']} of {h['of']} · true but not yet in Lean {h['notInLean']} · "
+            f"inputs needed {h['inputs']} · ruled out {h['ruledOut']}")
+
+
 def headline(data):
-    """The four figures, in order. Only the first is the score."""
+    """The four figures over the theory's own domains, in order. Only the first is the score."""
     h = data.get("headline")
     if not h:
         met = sum(t["met"] for t in data["targets"])
         return f"Met {met} of {len(data['targets'])}"
-    return (f"Met {h['met']} of {h['of']} · true but not yet in Lean {h['notInLean']} · "
-            f"inputs needed {h['inputs']} · ruled out {h['ruledOut']}")
+    if not data.get("domains"):
+        return "M" + figures(h)[1:]
+    where = "across every domain" if len(data.get("scope", [])) == len(data["domains"]) else "in its own domains"
+    return "M" + figures(h)[1:].replace(f" of {h['of']} ", f" of {h['of']} {where} ", 1)
+
+
+def whole_list(data):
+    """The same four figures over the whole list, labelled as such."""
+    w = data.get("wholeList")
+    return "Whole list: " + figures(w) if w else ""
+
+
+def overlap_words(data):
+    """One line on the overlap tier, shown apart from the score."""
+    ov = data.get("overlap") or []
+    if not ov:
+        return ""
+    if not data.get("unifies"):
+        return "Overlap tier: not asked (it does not claim to unify everything)"
+    labels = {f["key"]: f["label"] for f in fits_of(data)}
+    parts = [f"{r['id']} {labels.get(r.get('fit'), 'no answer').lower()}" for r in ov]
+    return f"Overlap tier (consistency requirements, not counted): 0 of {len(ov)} met; " + ", ".join(parts)
 
 
 def input_value(i):
@@ -96,16 +154,22 @@ def fits_of(data):
     return data.get("fits") or FITS
 
 
+def shown_fit(t):
+    """The label a target is drawn with: its fit label inside the theory's domains, "outside" elsewhere."""
+    return fit_of(t) if in_domain(t) else "outside"
+
+
 def fit_counts(data):
+    """Targets under each label, over the theory's own domains; the rest are counted under "outside"."""
     count = {}
     for t in data["targets"]:
-        count[fit_of(t)] = count.get(fit_of(t), 0) + 1
+        count[shown_fit(t)] = count.get(shown_fit(t), 0) + 1
     return count
 
 
 def bar(x, y, width, height, data):
-    """A progress bar split by fit label, in order from derived to not yet."""
-    total = len(data["targets"]) or 1
+    """A progress bar over the theory's own domains, split by fit label, in order from derived to not yet."""
+    total = len(graded(data)) or 1
     count = fit_counts(data)
     p = [f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="4" fill="{COLOURS[None]}" stroke="#999"/>']
     cx = x
@@ -143,14 +207,18 @@ def svg(data, labels=None):
     widest = max(len(ts) for _, ts in rows)
     width = int(left + widest * (cell + gap) + 20)
     height = top + len(rows) * (cell + gap) + 96
-    met = sum(t["met"] for t in targets)
+    met = sum(t["met"] for t in graded(data))
     fits = fits_of(data)
     flabel = {f["key"]: f["label"] for f in fits}
+    flabel["outside"] = OUTSIDE
+    n_out = len(targets) - len(graded(data))
+    where = " in its own domains" if n_out else ""
+    width = max(width, int(60 + 9.6 * len(f'{data["theory"]}: {met} of {len(graded(data))} targets met{where} (derived)')))
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
          f'viewBox="0 0 {width} {height}" font-family="Helvetica, Arial, sans-serif">',
          f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
          f'<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">'
-         f'{html.escape(data["theory"])}: {met} of {len(targets)} targets met (derived)</text>',
+         f'{html.escape(data["theory"])}: {met} of {len(graded(data))} targets met{where} (derived)</text>',
          f'<text x="20" y="{bar_top + bar_h / 2 + 5}" font-size="14" fill="#222">Progress, by label</text>']
     p += bar(left, bar_top, width - left - 20, bar_h, data)
     for r, (area, ts) in enumerate(rows):
@@ -158,24 +226,34 @@ def svg(data, labels=None):
         p.append(f'<text x="20" y="{y + cell / 2 + 5}" font-size="14" fill="#222">{html.escape(area["title"])}</text>')
         for c, t in enumerate(ts):
             x = left + c * (cell + gap)
-            fk = fit_of(t)
+            fk = shown_fit(t)
             word = flabel.get(fk, "no answer")
-            ring = ' stroke="#111" stroke-width="3"' if t["met"] else ' stroke="#888" stroke-width="1"'
+            ring = ' stroke="#111" stroke-width="3"' if t["met"] and fk != "outside" else ' stroke="#888" stroke-width="1"'
+            if fk == "outside":
+                ring = ' stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"'
+            ink = "#999" if fk == "outside" else TEXT_ON.get(fk, "#111")
             p.append(f'<g><title>{t["id"]} ({html.escape(word)}): {html.escape(t["observed"])}</title>'
                      f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="6" fill="{COLOURS[fk]}"{ring}/>'
                      f'<text x="{x + cell / 2}" y="{y + cell / 2 + 5}" font-size="13" text-anchor="middle" '
-                     f'fill="{TEXT_ON.get(fk, "#111")}">{t["id"]}</text></g>')
+                     f'fill="{ink}">{t["id"]}</text></g>')
     y = top + len(rows) * (cell + gap) + 24
     x = 20
     count = fit_counts(data)
-    for f in fits:
-        text = f'{f["label"]} ({count.get(f["key"], 0)})'
-        p.append(f'<rect x="{x}" y="{y - 12}" width="14" height="14" rx="3" fill="{COLOURS[f["key"]]}" stroke="#888"/>'
+    legend = [(f["key"], f["label"]) for f in fits] + ([("outside", OUTSIDE)] if n_out else [])
+    for key, lab in legend:
+        text = f'{lab} ({count.get(key, 0)})'
+        if x > 20 and x + 20 + 7.2 * len(text) > width - 10:
+            x, y = 20, y + 22
+        dash = ' stroke-dasharray="3 2"' if key == "outside" else ""
+        p.append(f'<rect x="{x}" y="{y - 12}" width="14" height="14" rx="3" fill="{COLOURS[key]}" stroke="#888"{dash}/>'
                  f'<text x="{x + 20}" y="{y}" font-size="13" fill="#222">{html.escape(text)}</text>')
         x += 34 + 7.2 * len(text)
     p.append(f'<text x="20" y="{y + 28}" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean '
              f'from the theory\'s own starting points. Blues are the theory\'s own; warm colours come from outside.</text>')
-    p.append(f'<text x="20" y="{y + 48}" font-size="12" fill="#555">Targets: github.com/BrennanRPope/reality-check</text>')
+    note = "Hollow squares are outside the theory\'s declared domains: not counted for or against it. " if n_out else ""
+    p.append(f'<text x="20" y="{y + 48}" font-size="12" fill="#555">{note}Targets: github.com/BrennanRPope/reality-check</text>')
+    p[0] = p[0].replace(f'height="{height}"', f'height="{y + 64}"').replace(f'0 0 {width} {height}', f'0 0 {width} {y + 64}')
+    p[1] = f'<rect width="{width}" height="{y + 64}" fill="#ffffff"/>'
     p.append("</svg>")
     return "\n".join(p) + "\n"
 
@@ -184,30 +262,89 @@ def cell_text(s):
     return s.replace("|", "/").replace("\n", " ")
 
 
+DOMAINS_URL = "https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md"
+
+
+def answer_note(t, a):
+    """The words beside a target's label: the answer's note, credit, Lean names, number and formula."""
+    note = a["note"] if a else ""
+    if a and a.get("origin"):
+        note = (note + " " if note else "") + f"Originally from {a['origin'].rstrip('.')}."
+    if a and a["proofs"]:
+        note = (note + " " if note else "") + "Lean: " + ", ".join(f"`{n}`" for n in a["proofs"]) + "."
+    if a and a["value"] is not None and t.get("goal", {}).get("kind") == "interval":
+        g = t["goal"]
+        note += f" Predicts {a['value']} {g['unit']} (measured range {g['lo']} to {g['hi']})."
+    for dv in t.get("derivation") or []:
+        note += f" Formula: `{dv['formula']}`" + (f" ({dv['note']})." if dv.get("note") else ".")
+    if t.get("provisional"):
+        note += f" *Provisional target: {t['provisional']}*"
+    return note.strip()
+
+
+def label_word(t, a, flabel, labels):
+    """A target's label in words, with the evidence word where it says more."""
+    fk = fit_of(t)
+    word = flabel.get(fk, "no answer")
+    if t.get("met"):
+        return f"**{word}** (met)"
+    if a:
+        ev_word = labels.get(a["evidence"], a["evidence"])
+        if ev_word.lower() != word.lower():
+            return f"{word} ({ev_word})"
+    return word
+
+
 def page(data, labels):
     targets = data["targets"]
-    met = sum(t["met"] for t in targets)
     fits = fits_of(data)
     flabel = {f["key"]: f["label"] for f in fits}
     count = fit_counts(data)
-    lines = [
-        f"# Reality Check: {data['theory']}",
-        "",
-        f"**{headline(data)}.** Only the first figure is the score: a target is met only when the theory proves "
-        f"its goal in Lean from its own starting points (for a derived number: a formula in declared measured "
-        f"inputs, proved to land in the measured range). \"True but not yet in Lean\" counts answers the "
-        f"published literature derives and nobody has formalized here; \"inputs needed\" counts the measured "
-        f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. The targets "
-        f"and their sources are in [TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow "
-        f"on every run.",
-        "",
-    ]
+    doms = data.get("domains") or []
+    dtitle = {d["key"]: d["title"] for d in doms}
+    scope = data.get("scope", [])
+    n_in, n_out = len(graded(data)), len(targets) - len(graded(data))
+    lines = [f"# Reality Check: {data['theory']}", ""]
+    if doms:
+        lines += [
+            f"**{headline(data)}.**",
+            "",
+            f"- **Its domains:** {scope_words(data)}. {n_in} of the {len(targets)} targets are in them"
+            + (f"; the other {n_out} are shown as \"outside its domain\" and count neither for nor against it."
+               if n_out else "."),
+            f"- **{whole_list(data)}.** This is the same sheet against every target, whatever it declares, so "
+            f"nothing is hidden.",
+            f"- **{overlap_words(data)}.**" if overlap_words(data) else "",
+            "",
+            f"Only the first figure is the score: a target is met only when the theory proves "
+            f"its goal in Lean from its own starting points (for a derived number: a formula in declared measured "
+            f"inputs, proved to land in the measured range). \"True but not yet in Lean\" counts answers the "
+            f"published literature derives and nobody has formalized here; \"inputs needed\" counts the measured "
+            f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. A theory "
+            f"is graded on the domains it claims to cover ([how domains work]({DOMAINS_URL})). The targets "
+            f"and their sources are in [TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow "
+            f"on every run.",
+            "",
+        ]
+        lines = [x for i, x in enumerate(lines) if x or (i and lines[i - 1])]
+    else:
+        lines += [
+            f"**{headline(data)}.** Only the first figure is the score: a target is met only when the theory proves "
+            f"its goal in Lean from its own starting points (for a derived number: a formula in declared measured "
+            f"inputs, proved to land in the measured range). \"True but not yet in Lean\" counts answers the "
+            f"published literature derives and nobody has formalized here; \"inputs needed\" counts the measured "
+            f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. The targets "
+            f"and their sources are in [TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow "
+            f"on every run.",
+            "",
+        ]
     if data.get("about"):
         lines += [data["about"], ""]
     lines += [
         "![A progress bar split by label, then one square per target in its label's colour](reality-check.svg)",
         "",
-        "**Progress, by label.** Every answer gets one coloured label for how much of it is the theory's own. "
+        "**Progress, by label" + (", in its own domains" if n_out else "") + ".** "
+        "Every answer gets one coloured label for how much of it is the theory's own. "
         "The score counts only Derived; the rest show how far along each journey is. An idea that came from "
         "another theory counts as Derived once it is proved in Lean from this theory's own starting points, "
         "and keeps a credit note saying where it came from; it stays Unproven while it is put in by hand or "
@@ -218,12 +355,29 @@ def page(data, labels):
     ]
     for f in fits:
         n = count.get(f["key"], 0)
-        per = [(sum(1 for t in targets if fit_of(t) == f["key"] and evidence_of(t) == e["key"]), e["label"])
+        per = [(sum(1 for t in graded(data) if fit_of(t) == f["key"] and evidence_of(t) == e["key"]), e["label"])
                for e in data["evidence"]]
         detail = ", ".join(f"{k} {lab}" for k, lab in per if k)
         lines.append(f"| {swatch_md(f['key'])} | **{f['label']}** | {n} | {f['means']} | {detail} |")
     if count.get(None):
         lines.append(f"| {swatch_md(None)} | no answer | {count[None]} | | |")
+    if n_out:
+        lines.append(f"| {swatch_md('outside')} | {OUTSIDE} | {n_out} | not in a domain the theory claims to "
+                     f"cover: not counted for or against it | |")
+    if doms:
+        lines += ["", "## Domains", "",
+                  "A theory is graded on the targets in the domains it declares. The count beside each domain is "
+                  "how many targets it holds (a target can sit in more than one), so a small declared domain "
+                  "shows as a small test.", "",
+                  "| Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |",
+                  "|---|---|---|---|---|---|"]
+        for d in doms:
+            here = [t for t in targets if d["key"] in t.get("domains", [])]
+            yes = d["key"] in scope
+            cells = [str(sum(1 for t in here if fit_of(t) == k)) for k in ("derived", "notInLean", "ruledOut")]
+            if not yes:
+                cells = ["outside", "outside", "outside"]
+            lines.append(f"| {d['title']} | {d['count']} | {'**yes**' if yes else 'no'} | " + " | ".join(cells) + " |")
     if data.get("inputs"):
         lines += ["", "## Declared inputs", "",
                   "Measured constants this theory takes as given. A derived number may use them; it may not use the "
@@ -239,30 +393,45 @@ def page(data, labels):
         lines += ["", f"## {area['title']}", ""]
         if area["key"] == "numbers":
             lines += ["Numbers no theory yet predicts; taking one as an input is not a failure.", ""]
-        lines += ["| Id | What reality shows | Label | Where it stands |", "|---|---|---|---|"]
+        if doms:
+            lines += ["| Id | Domains | What reality shows | Label | Where it stands |", "|---|---|---|---|---|"]
+        else:
+            lines += ["| Id | What reality shows | Label | Where it stands |", "|---|---|---|---|"]
         for t in ts:
             a = t["answer"]
-            note = a["note"] if a else ""
-            if a and a.get("origin"):
-                note = (note + " " if note else "") + f"Originally from {a['origin'].rstrip('.')}."
-            if a and a["proofs"]:
-                note = (note + " " if note else "") + "Lean: " + ", ".join(f"`{n}`" for n in a["proofs"]) + "."
-            if a and a["value"] is not None and t["goal"]["kind"] == "interval":
-                g = t["goal"]
-                note += f" Predicts {a['value']} {g['unit']} (measured range {g['lo']} to {g['hi']})."
-            for dv in t.get("derivation") or []:
-                note += f" Formula: `{dv['formula']}`" + (f" ({dv['note']})." if dv.get("note") else ".")
-            if t.get("provisional"):
-                note += f" *Provisional target: {t['provisional']}*"
-            fk = fit_of(t)
-            word = flabel.get(fk, "no answer")
-            if t["met"]:
-                word = f"**{word}** (met)"
-            elif a:
-                ev_word = labels.get(evidence_of(t), evidence_of(t))
-                if ev_word.lower() != word.lower():
-                    word = f"{word} ({ev_word})"
-            lines.append(f"| {t['id']} | {cell_text(t['observed'])} | {swatch_md(fk)} {word} | {cell_text(note.strip())} |")
+            note = answer_note(t, a)
+            word = label_word(t, a, flabel, labels)
+            if in_domain(t):
+                cell = f"{swatch_md(fit_of(t))} {word}"
+            else:
+                cell = f"{swatch_md('outside')} {OUTSIDE}"
+                note = (f"Not counted. The sheet's own answer: {word.replace('**', '')}. " + note).strip()
+            dom = (", ".join(dtitle.get(k, k) for k in t.get("domains", [])) + " | ") if doms else ""
+            lines.append(f"| {t['id']} | {dom}{cell_text(t['observed'])} | {cell} | {cell_text(note)} |")
+    ov = data.get("overlap") or []
+    if ov and not data.get("unifies"):
+        lines += ["", "## Overlap tier", "",
+                  "This theory does not claim to unify everything, so it is not asked for the overlap tier: the "
+                  f"consistency requirements for where domains meet ({', '.join(r['id'] + ' ' + r['title'][0].lower() + r['title'][1:] for r in ov)}). "
+                  f"They are not measurements and are never counted in a score. They are listed in "
+                  f"[TARGETS.md]({TARGETS_URL}#overlap-tier-consistency-requirements-not-measurements)."]
+    elif ov:
+        lines += ["", "## Overlap tier: consistency requirements, not measurements", "",
+                  "Where domains meet and data is scarce or absent. **These are not experimental targets and are "
+                  "never counted in the score above.** Each is a consistency requirement, and each says what it is "
+                  "grounded in. Only a theory that claims to unify everything is asked for them. None has a Lean "
+                  "goal yet, so none can be shown as met.", ""]
+        lines += ["| Id | Where domains meet | The requirement | Grounded in | Label | Where it stands |",
+                  "|---|---|---|---|---|---|"]
+        for r in ov:
+            a = r.get("answer")
+            rr = dict(r, met=False)
+            cell = f"{swatch_md(fit_of(rr) if a else None)} {label_word(rr, a, flabel, labels)}"
+            note = answer_note({}, a)
+            meets = ", ".join(dtitle.get(k, k) for k in r.get("meets", []))
+            lines.append(f"| {r['id']} | **{cell_text(r['title'])}** ({meets}) | {cell_text(r['requirement'])} | "
+                         f"{cell_text(r['grounded'])} Sources: {cell_text(r['sources'])}. | {cell} | "
+                         f"{cell_text(note)} |")
     if data.get("retired"):
         lines += ["", "## Merged targets (not counted)", "", "| Id | What was observed | What happened |",
                   "|---|---|---|"]
@@ -277,11 +446,13 @@ def write_swatches(out):
 
 
 def badge(data):
-    targets = data["targets"]
+    """The badge: met out of the targets in the theory's own domains, saying so when that is not the whole list."""
+    targets = graded(data)
     met = sum(t["met"] for t in targets)
     frac = met / len(targets) if targets else 0
     colour = "brightgreen" if frac == 1 else COLOURS["derived"].lstrip("#") if frac > 0 else "lightgrey"
-    return {"schemaVersion": 1, "label": "Reality Check", "message": f"{met} of {len(targets)} derived",
+    where = " in its domains" if len(targets) < len(data["targets"]) else ""
+    return {"schemaVersion": 1, "label": "Reality Check", "message": f"{met} of {len(targets)} derived{where}",
             "color": colour}
 
 
@@ -298,13 +469,15 @@ def main():
     labels = {e["key"]: e["label"] for e in data["evidence"]}
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    met = sum(t["met"] for t in data["targets"])
-    total = len(data["targets"])
+    met = sum(t["met"] for t in graded(data))
+    total = len(graded(data))
     (out / "REALITY-CHECK.md").write_text(page(data, labels), encoding="utf-8")
     (out / "reality-check.svg").write_text(svg(data, labels), encoding="utf-8")
     write_swatches(out)
     (out / "badge.json").write_text(json.dumps(badge(data)) + "\n", encoding="utf-8")
-    state = {"theory": data["theory"], "met": met, "total": total}
+    state = {"theory": data["theory"], "met": met, "total": total,
+             "whole_met": sum(t["met"] for t in data["targets"]), "whole_total": len(data["targets"]),
+             "domains": data.get("scope", []), "unifies": bool(data.get("unifies"))}
     for kv in args.state:
         k, _, v = kv.partition("=")
         state[k] = v
@@ -312,7 +485,12 @@ def main():
     if args.summary:
         count = fit_counts(data)
         split = ", ".join(f"{f['label']} {count.get(f['key'], 0)}" for f in fits_of(data))
+        if count.get("outside"):
+            split += f", {OUTSIDE.lower()} {count['outside']}"
         lines = [f"## Reality Check: {data['theory']}", "", f"**{headline(data)}.** {split}.", ""]
+        if data.get("domains"):
+            lines += [f"Its domains: {scope_words(data)}. {whole_list(data)}."
+                      + (f" {overlap_words(data)}." if overlap_words(data) else ""), ""]
         if args.repo:
             raw = f"https://raw.githubusercontent.com/{args.repo}/{args.branch}/badge.json"
             img = "https://img.shields.io/endpoint?url=" + urllib.parse.quote(raw, safe="")
@@ -321,7 +499,7 @@ def main():
                       f"[![Reality Check]({img})]({pagelink})", "```", ""]
         with open(args.summary, "a", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
-    print(f"{met} of {total} targets met (derived)")
+    print(f"{met} of {total} targets met in its own domains (derived)")
 
 
 if __name__ == "__main__":

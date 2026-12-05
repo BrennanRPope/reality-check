@@ -15,6 +15,9 @@ Standard Model), and its own six numbers are forced fits. What it derives itself
 afterglow, the light elements and the growth of structure, is worked out with differential equations and
 simulations, not in core Lean, so those are marked checked. Dark matter and the cosmological constant are named
 but not explained.
+
+Domain: cosmology. It claims the universe as a whole and leans on general relativity and the Standard Model
+for everything else, so the other targets are outside its domain.
 -/
 
 namespace Theories
@@ -23,6 +26,7 @@ open RealityCheck
 
 def lambdaCDM : Theory := {
   name := "ΛCDM, the standard model of cosmology",
+  domains := [.cosmology],
   about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, not in Lean. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
   answers := [
   { id := "M1", evidence := .unproven,

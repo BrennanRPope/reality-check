@@ -20,6 +20,11 @@ here, and this sheet imports nothing beyond Reality Check.
 A first pass, written Dec 3, 2026, to show how a mainstream theory fares under the same rule as any other
 Corrections welcome.
 Only a target proved in Lean counts as met, so this sheet meets none.
+
+Domains: all seven, because this sheet is the two leading theories put side by side and between them they
+speak to every domain. It does **not** claim to unify: the two halves are separate theories that are known not
+to fit together where gravity and quanta meet, and nobody presents the pair as one theory. So it is graded on
+every experimental target and is not asked for the overlap tier.
 -/
 
 namespace Theories
@@ -28,6 +33,7 @@ open RealityCheck
 
 def standardModelGR : Theory := {
   name := "Standard Model + general relativity",
+  domains := [.gravity, .light, .quantum, .particles, .thermal, .cosmology, .motion],
   about := "The Standard Model of particle physics with general relativity and Friedmann cosmology with a cosmological constant: today's mainstream physics. Derived and computed, often to many digits, on most targets, but nothing is proved in Lean. Inputs it does not explain (masses, α, three generations, the cosmological constant) are forced fits. Sources: the Particle Data Group's Review of Particle Physics; Weinberg, The Quantum Theory of Fields; Will, Living Reviews in Relativity (2014); Planck 2018.",
   answers := [
   { id := "M1", evidence := .established,

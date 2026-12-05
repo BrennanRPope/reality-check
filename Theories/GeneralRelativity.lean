@@ -17,6 +17,10 @@ window. The formula itself is general relativity's weak-field result and is writ
 from the field equations. The other strong answers (Mercury, redshift, waves, frame dragging) need differential
 geometry and are marked "in the literature, not yet in Lean". The flat-spacetime targets L1, L2, L4 and L5 are proved on the special relativity sheet; they hold in general
 relativity only locally, and this sheet does not copy those proofs and claim them.
+
+Domains: gravity, and spacetime and motion. General relativity on its own claims gravity and the spacetime
+it curves (special relativity is its local limit). The universe as a whole is ΛCDM's sheet, so the cosmology
+targets are outside this one's domain.
 -/
 
 namespace Theories
@@ -56,6 +60,7 @@ end GR
 
 def generalRelativity : Theory := {
   name := "General relativity (1915)",
+  domains := [.gravity, .motion],
   model := GR.model, inputs := GR.inputs,
   met := [⟨.G3, GR.g3_number⟩],
   derived := [
