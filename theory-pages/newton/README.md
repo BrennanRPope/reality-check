@@ -96,8 +96,8 @@ Newton's three laws of motion and universal gravitation, in absolute space and t
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| C1 | Energy is conserved. | ![](fit-derived.svg) **Derived** (met) | Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for an elastic collision on a line, where energy passes between the two bodies. Lean: `RealityCheck.Collision.collide_energy`, `RealityCheck.Collision.c1`. |
-| C2 | Momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | From the third law. Proved for an elastic collision on a line, where momentum passes between the two bodies. Lean: `RealityCheck.Collision.collide_momentum`, `RealityCheck.Collision.c2`. |
+| C1 | Energy is conserved. | ![](fit-derived.svg) **Derived** (met) | Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for an elastic collision on a line, where energy passes between the two bodies. Lean: `RealityCheck.Collision.collide_energy`, `Theories.NewtonPieces.c1`. |
+| C2 | Momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | From the third law. Proved for an elastic collision on a line, where momentum passes between the two bodies. Lean: `RealityCheck.Collision.collide_momentum`, `Theories.NewtonPieces.c2`. |
 | C3 | Angular momentum is conserved. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | From central forces. |
 | C4 | Electric charge is conserved. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 

@@ -62,11 +62,11 @@ Einstein's special relativity with Maxwell's electromagnetism, as in On the Elec
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| L1 | There is one top speed, the same for every observer. | ![](fit-derived.svg) **Derived** (met) | A starting postulate; on a line it follows in Lean from composing Doppler factors (Bondi's k-calculus). Lean: `RealityCheck.Lorentz.l1`. |
-| L2 | The laws are the same in every moving frame: there is no preferred frame. | ![](fit-derived.svg) **Derived** (met) | A starting postulate. Proved on a line for histories that are forward displacements: a boost keeps the light cone and the interval. Fields and particles with richer histories would need their own proof. Lean: `RealityCheck.Lorentz.l2`, `RealityCheck.Lorentz.boost_keeps_interval`. |
+| L1 | There is one top speed, the same for every observer. | ![](fit-derived.svg) **Derived** (met) | A starting postulate; on a line it follows in Lean from composing Doppler factors (Bondi's k-calculus). Lean: `Theories.SR.l1`. |
+| L2 | The laws are the same in every moving frame: there is no preferred frame. | ![](fit-derived.svg) **Derived** (met) | A starting postulate. Proved on a line for histories that are forward displacements: a boost keeps the light cone and the interval. Fields and particles with richer histories would need their own proof. Lean: `Theories.SR.l2`, `Theories.SR.boost_keeps_interval`. |
 | L3 | Space has three directions and time has one. | ![](fit-adapted.svg) Adapted (forced fit) | Three space directions and one time are assumed. |
-| L4 | Nothing outruns light, and causes come before their effects. | ![](fit-derived.svg) **Derived** (met) | Nothing travels faster than light, so causes come first in every frame; an influence is a displacement inside or on the forward light cone (proved on a line). Lean: `RealityCheck.Lorentz.l4`. |
-| L5 | Moving clocks run slow and moving rulers shorten. | ![](fit-derived.svg) **Derived** (met) | Time dilation, proved on a line (rate 2D/(D² + 1)); matched by muon lifetimes (Bailey et al. 1977). Lean: `RealityCheck.Lorentz.l5`. |
+| L4 | Nothing outruns light, and causes come before their effects. | ![](fit-derived.svg) **Derived** (met) | Nothing travels faster than light, so causes come first in every frame; an influence is a displacement inside or on the forward light cone (proved on a line). Lean: `Theories.SR.l4`. |
+| L5 | Moving clocks run slow and moving rulers shorten. | ![](fit-derived.svg) **Derived** (met) | Time dilation, proved on a line (rate 2D/(D² + 1)); matched by muon lifetimes (Bailey et al. 1977). Lean: `Theories.SR.l5`. |
 | L6 | Two boosts in different directions leave a rotation (Thomas precession). | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Thomas precession (1926) follows from composing boosts. |
 
 ## Quantum behaviour
