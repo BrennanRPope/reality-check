@@ -3,148 +3,311 @@ import RealityCheck.Basic
 /-!
 # Reality Check: the targets
 
-One line per target: `t id area observed measured via goal`. Each target is stated about what is
-observed, never about a theory. `via` says how the number was got: **raw** means read off the
-experiment; **fitted** means it passed through another theory's model on the way (for example the PPN
-framework of metric gravity, ΛCDM or QED), so a theory that isn't that one should refit the raw data
-before claiming a match. Intervals are about two standard deviations, rounded outward; tighten them
-against the source.
+One entry per target: `t id area form observed measured via test (goal) (own) (provisional)`. Each target is
+stated about what is observed, never about a theory.
 
-Ids are permanent: a retired target keeps its id and is never reused.
+- `form` is S (a statement), W (a windowed statement) or D (a derived number); see docs/TARGET-AUDIT.md.
+- `via` says how the measured value was got and opens one of three ways: `raw:` (read off the experiment),
+  `inferred through <theory>:` (it passed through another theory's model on the way, so a theory that isn't
+  that one should refit the raw data, and may answer "does not apply (refit)"), or `bound:` (a published limit).
+- A window is the published value ± 2 standard deviations, rounded outward; a published bound for a one-sided
+  result; the hull of both where two routes disagree. `provisional` says when a tolerance's source has not been
+  re-opened.
+- `own` lists the quantities that are a derived-number target's own measurement: a formula for it can't use them.
+
+Ids are permanent: a merged or retired target keeps its id, is still listed, and no longer counts.
+The list was audited target by target in December 2026 (docs/TARGET-AUDIT.md, docs/audit/).
 -/
 
 namespace RealityCheck
 
 def targets : List Target := [
-  -- Matter and particles
-  t "M1" .matter "Some particles last indefinitely: the electron and the proton have never been seen to decay." "Electron lifetime over 6.6 × 10²⁸ years; proton over 10³⁴ years." "raw: Borexino 2015; Super-Kamiokande"
-    "Decays conserve charge and baryon number and go downhill in mass (the products together weigh less than what decayed), and some charged kind and some baryon-carrying kind do decay. So the lightest charged kind has nothing to decay into.",
-  t "M2" .matter "Unstable particles decay at random, each kind with its own fixed half-life, so a sample falls off exponentially." "Free neutron lifetime about 878 s in bottles and 888 s in beams, a disagreement still open." "raw: UCNtau 2021 and beam experiments"
-    "Some kind decays, and every kind that can decay has a survival chance S with S(0) = 1, never zero and never rising, and memoryless over some time step τ > 0: S(t + τ) = S(τ)·S(t) with S(τ) < 1 (exponential decay, read every τ).",
-  t "M3" .matter "Particles come in a few discrete kinds, and every particle of a kind has the same mass." "Particle Data Group tables; every electron 0.51099895 MeV." "raw"
-    "A state's rest mass is its kind's mass, two different states share a kind, and not every state has the same mass.",
-  t "M4" .matter "Charge comes in whole steps of the electron's charge; quarks carry thirds and are never seen alone." "No free fractional charge in any search." "raw: Millikan 1913; Perl et al. 2009"
-    "There is a unit charge e: every charge is a whole multiple of e/3, every kind that can exist alone has a whole multiple of e, some charged kind can exist alone, and some kind's charge is not a whole multiple of e.",
-  t "M5" .matter "Matter particles have spin one half: a full turn flips their sign and only two full turns bring them back." "Neutron interferometry sees the sign flip at 360° and the return at 720°." "raw: Rauch et al. 1975; Werner et al. 1975"
+  t "M1" .matter .W "Ordinary matter lasts. The proton has never been seen to decay."
+    "No proton decay seen: its partial lifetime to a positron and a pion is above 2.4 × 10³⁴ years, and to anything invisible above 9 × 10²⁹ years (90% confidence)."
+    "bound: Super-Kamiokande 2020; Particle Data Group"
+    "Masses are not negative and decays go downhill in mass; a kind with no decay survives for certain; some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone survives a time t with chance at least 1 − t/(9 × 10²⁹ years). An exponential with a longer lifetime passes, and so does \"never decays\".",
+  t "M2" .matter .W "Unstable particles decay at random with a fixed half-life: a sample falls off exponentially, as far as it has been followed."
+    "Manganese-56 decays exponentially from about 0.3 to about 45 half-lives. Departures are known very early and very late, and quantum theory predicts them."
+    "raw: Norman et al. 1988"
+    "Some kind decays with a survival chance that starts at 1, never rises, and is exponential within 1 part in 20 over 40 steps of some time τ: S((n+1)τ) is S(τ)·S(nτ) within a twentieth."
+    (provisional := "The tolerance 1/20 is looser than every limit read from Norman et al. 1988, whose table has not been re-opened."),
+  (t "M3" .matter .S "Particles come in a few discrete kinds, and every particle of a kind has the same mass."
+    "Particle Data Group tables; every electron 0.51099895 MeV."
+    "raw: Particle Data Group"
+    "(Merged.)").retire
+    "Merged into M7: its main clause was true by definition. \"A state's rest mass is its kind's mass\" is now part of M7, and the measured masses are N2 and N3.",
+  t "M4" .matter .W "Every particle that exists alone carries a whole number of electron charges."
+    "The proton's and electron's charges cancel to within 10⁻²¹ e; the neutron's charge is (−0.2 ± 0.8) × 10⁻²¹ e; no free fractional charge above 1.17 × 10⁻²² per nucleon."
+    "raw: Bressi et al. 2011; Baumann et al. 1988; Particle Data Group"
+    "There is a unit charge e: every kind that exists alone carries a whole multiple of e to within e/10²¹, and some such kind is charged.",
+  t "M5" .matter .S "Matter particles have spin one half: a full turn flips their sign and only two full turns bring them back."
+    "Neutron interferometry sees the sign flip at 360° and the return at 720° (the 4π period at 62 ± 2 gauss)."
+    "raw: Werner et al. 1975; Rauch et al. 1975"
     "A full turn multiplies every half-odd-spin state by −1, two full turns bring it back, such a state exists that −1 changes, and a full turn leaves every whole-spin state alone.",
-  t "M6" .matter "Two identical spin-½ particles never share a state (exclusion), while whole-spin particles bunch." "Atomic shells and white dwarfs; Hanbury Brown–Twiss bunching of photons." "raw: Pauli 1925; Hanbury Brown and Twiss 1956"
+  t "M6" .matter .S "Two identical spin-½ particles never share a state (exclusion), while whole-spin particles bunch."
+    "In one apparatus helium-4 atoms (whole spin) bunch and helium-3 atoms (half spin) antibunch; searches for exclusion-breaking transitions see none."
+    "raw: Jeltes et al. 2007; VIP-2"
     "Two identical half-odd-spin particles can't share a state (the pair state is zero) though two of one kind in different states can coexist, and two particles of one whole-spin kind have a symmetric pair state and can share a state.",
-  t "M7" .matter "Particles of one kind are exactly identical: swapping two changes nothing measurable." "Bose–Einstein condensates and Fermi gases follow counting for indistinguishable particles." "raw: Anderson et al. 1995; DeMarco and Jin 1999"
-    "Every observable gives the same value after swapping two particles, swapping twice is doing nothing, some swap changes the pair state, and observables are not all constant.",
-  t "M8" .matter "Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light." "Proton and antiproton charge-to-mass ratios agree to 16 parts per trillion." "raw: BASE, Borchert et al. 2022"
-    "Every kind has an antikind of equal mass and opposite charge (and the antikind's antikind is itself), the photon is massless and neutral, whatever turns into whatever keeps the total charge, and some massive charged particle and its antiparticle can turn into two photons.",
-  t "M9" .matter "Matter comes in three copies (generations) that differ only in mass." "The electron, muon and tau share charge, spin and every other quantum number and weigh 0.511, 105.66 and 1776.9 MeV; the Z boson's width allows 2.984 ± 0.008 light neutrino kinds." "raw: Particle Data Group masses; the neutrino count is fitted through the Standard Model's Z line shape (LEP 2006)"
-    "Three charged kinds share charge, spin ½, baryon number 0, no colour and weak charge, with three different masses, and every kind with that charge, spin, baryon number and no colour is one of them.",
-  t "M10" .matter "Quarks are confined: they come in colourless threes and pairs, and pulling them apart makes new particles, not free quarks." "No free quark seen; collisions make jets." "raw"
-    "Some kind can exist alone, every kind that can is colourless, some quark kind is not, and the energy to pull a quark pair apart passes any bound.",
-  t "M11" .matter "Particles have definite sizes: the electron shows none down to about 10⁻¹⁸ m, while the proton's charge radius is about 0.84 fm." "Electron: colliders and g − 2; proton: muonic hydrogen." "fitted: radius extracted with QED bound-state theory (Pohl et al. 2010)"
-    "Predict the electron's size bound and the proton's charge radius: the electron's size in zeptometres (10⁻²¹ m) in 0 to 1000, and the proton's radius in the measured range." (.interval "units of 10⁻⁴ fm, the proton's radius" 8400 8417),
-  t "M12" .matter "The universe holds far more matter than antimatter." "About 6.1 baryons per 10¹⁰ photons." "fitted: CMB and light elements, through ΛCDM"
-    "Predict the number of baryons per 10¹² photons in the measured range." (.interval "baryons per 10¹² photons" 604 620),
-  -- Forces
-  t "F1" .forces "Charges pull or push as 1/r², and light is a wave of the same field." "Coulomb's exponent is 2 to within (2.7 ± 3.1) × 10⁻¹⁶." "raw: Williams, Faller and Hill 1971"
-    "At long range the electric force goes as k·q₁q₂/r² for some k > 0, and the field's waves exist and all move at c > 0.",
-  t "F2" .forces "The weak force acts only on left-handed matter (parity is broken)." "Cobalt-60 electrons come out preferentially against the nuclear spin." "raw: Wu et al. 1957"
-    "The weak force acts only on left-handed states: right-handed kinds exist and have no weak charge, no kind is both, and some left-handed kind has a weak charge.",
-  t "F3" .forces "The strong force binds quarks into protons and neutrons, weakens at short range and strengthens at long range." "Deep inelastic scattering; the hadron spectrum." "fitted: through QCD"
-    "The strong coupling is positive and shrinks as the energy grows (so it is weak at short distance and strong at long distance).",
-  t "F4" .forces "Forces are carried by whole-spin particles: the photon, the W and Z, and gluons." "All four kinds observed, with spin 1." "raw"
-    "The photon is a force carrier, a massive carrier exists too, every carrier has spin 1, and not every kind is a carrier.",
-  t "F5" .forces "Particles get their masses from a field whose quantum is a spin-0 boson." "A Higgs boson near 125 GeV, couplings growing with mass." "fitted: ATLAS and CMS 2012 onward, through the Standard Model"
-    "A spin-0 kind exists, its predicted mass lies in the measured range (in units of 10 MeV), and every spin-½ kind's mass is its coupling times one shared value v > 0." (.interval "units of 10 MeV" 12491 12559),
-  -- Gravity
-  t "G1" .gravity "Everything falls the same way, whatever it is made of." "Equal to about 1 part in 10¹⁵." "raw: MICROSCOPE 2022"
-    "Bodies of different makeup exist, every body falls along the same path from the same start, and the path does depend on the start.",
-  t "G2" .gravity "Gravity pulls as 1/r² at long range, grows with mass and never cancels." "Planetary orbits and lunar laser ranging; lab tests down to about 50 µm." "raw: Lee et al. 2020 and others"
-    "At long range the pull goes as G·m₁m₂/r² for some G > 0.",
-  t "G3" .gravity "Light grazing the Sun bends." "About 1.7511 arcseconds at the limb." "fitted: VLBI deflections reported as the PPN parameter γ"
-    "Predict the bending of light at the Sun's limb in the measured range." (.interval "microarcseconds" 1750800 1751500),
-  t "G4" .gravity "Mercury's orbit turns faster than Newton's pull from the other planets explains." "42.98 ± 0.04 arcseconds per century." "fitted: residual from planetary ephemerides, which are fitted in the PPN framework"
-    "Predict Mercury's extra turn in the measured range." (.interval "hundredths of an arcsecond per century" 4290 4306),
-  t "G5" .gravity "Clocks run slower lower down in a gravitational field." "Seen over 22.5 m (Pound–Rebka 1960) and 33 cm (optical clocks, Chou et al. 2010); GPS corrects for it." "raw"
-    "With c > 0, clock rates at two places differ by the potential difference over c², up to second order in the potentials; some place has potential 0 and there are places with a potential as weak as you like but not 0.",
-  t "G6" .gravity "Orbiting pairs lose energy to gravitational waves, which travel at light speed with two polarizations." "PSR B1913+16's orbit shrinks: its period changes by −2.398 ± 0.004 × 10⁻¹² s/s once the galaxy's pull is taken out; GW170817's waves matched light speed to about 10⁻¹⁵; detector networks see the two tensor polarizations." "fitted: the pulsar's masses come from general relativity's timing parameters"
-    "Gravitational waves move at c > 0; for a direction of travel there are exactly two modes, and a turn about that direction turns them by twice its angle (spin 2); and the predicted orbit decay of the binary pulsar PSR B1913+16 lies in the measured range (units of 10⁻¹⁵ s/s)." (.interval "units of 10⁻¹⁵ s/s" (-2406) (-2390)),
-  t "G7" .gravity "Black holes exist: they merge, ring down and cast shadows, and a merger never shrinks the horizon." "LIGO–Virgo signals; Event Horizon Telescope images of M87* and Sgr A*; in GW250114 the final horizon's area came out larger than the two starting ones together." "fitted: signals and horizon areas matched to general relativity's templates"
-    "Solutions with horizons exist and two of them merge into a third; every horizon has a positive area, and the final area is at least the two starting areas together.",
-  t "G8" .gravity "A spinning mass drags the space round it." "Gravity Probe B: 37.2 ± 7.2 milliarcseconds per year." "raw: Everitt et al. 2011"
-    "Predict Gravity Probe B's frame-dragging rate in the measured range." (.interval "tenths of a milliarcsecond per year" 228 516),
-  t "G9" .gravity "Galaxies spin faster at their edges than their visible matter explains." "NGC 3198 turns at about 150 km/s out to 30 kpc, far past most of its light." "raw: H I rotation curve (Begeman 1989); the visible mass given as data uses a fitted mass-to-light ratio; the ±6 km/s window is a round figure, not yet checked against the printed error bars"
-    "Given NGC 3198's visible mass as data, predict its rotation speed far out in the measured range." (.interval "km/s" 144 156),
-  -- Light, the speed limit and moving frames
-  t "L1" .light "There is one top speed, the same for every observer." "Light speed doesn't depend on the source or the observer's motion." "raw: Michelson–Morley 1887 and successors"
-    "There is a speed c > 0 that some velocity has; adding a slower velocity to it gives c again; adding two slower velocities stays slower; slower nonzero speeds exist; and some two slower velocities compose to one faster than either.",
-  t "L2" .light "The laws are the same in every moving frame: there is no preferred frame." "Lorentz violation limited to below about 10⁻¹⁸ in clock and spin tests." "raw"
-    "Boosting an allowed history by any slower-than-light velocity gives an allowed history; every such boost is undone by another; the laws rule some history out; and some boost changes some allowed history (so the boosts are real).",
-  t "L3" .light "Space has three directions and time has one." "Everyday and orbital physics; 1/r² forces." "raw"
-    "Spacetime has signature (3, 1): four displacements give every displacement exactly one way, and in them the interval is −a₀² + a₁² + a₂² + a₃².",
-  t "L4" .light "Nothing outruns light, and causes come before their effects." "No faster-than-light signal ever seen." "raw"
-    "With c > 0, every influence goes forward in time and no farther than light goes in that time, and some influence does travel (it takes time and covers distance).",
-  t "L5" .light "Moving clocks run slow and moving rulers shorten." "Muons in a storage ring live longer by their speed's factor." "raw: Bailey et al. 1977"
-    "With c > 0, a clock moving at speed v below c runs at a rate r > 0 with r²c² = c² − v² (slower by γ), and some velocity is moving and below c.",
-  t "L6" .light "Two boosts in different directions leave a rotation (Thomas precession)." "The factor ½ in atomic fine structure." "raw"
-    "With c > 0 and the interval being distance² − c²·time²: every boost below light keeps the interval and some boost changes a time; two boosts make a boost followed by a rotation (a map keeping time and distance); and for some pair the rotation can't be left out.",
-  -- Quantum behaviour
-  t "Q1" .quantum "Order matters: measuring position then momentum is not the same as measuring them the other way round." "Sequential measurements of non-commuting quantities." "raw"
-    "ħ > 0, i² = −1, and position and momentum don't commute: xp − px = iħ, which is not zero (though anything minus itself is).",
-  t "Q2" .quantum "Single particles interfere with themselves, even sent one at a time." "Electron double slit built up one dot at a time." "raw: Tonomura et al. 1989"
-    "Amplitudes add, and for some detector and two path states each path alone gives clicks but both together give none (a dark fringe).",
-  t "Q3" .quantum "Odds are the squared size of an amplitude (the Born rule)." "Three-slit tests limit any extra interference term to about 10⁻²." "raw: Sinha et al. 2010"
-    "For a unit state each outcome's probability is the squared size of its amplitude, and some outcome of some unit state is a real chance, neither certain nor impossible.",
-  t "Q4" .quantum "Amplitudes need complex numbers; real ones are not enough." "In the network game of Renou et al. (2021) real amplitudes reach at most about 7.66 and complex ones 6√2 ≈ 8.485. Experiments scored 8.09 ± 0.01 (superconducting qubits) and 7.83 ± 0.03 (photons). The 7.66 bound assumes the two sources are independent (Hoffreumon and Woods 2026)." "raw: Chen et al. 2022; Wu et al. 2022"
-    "Amplitudes have an i with i² = −1, and the theory's best score in the three-party network game of Renou et al. (2021) lies above the best real-amplitude score, 7.66, and at most quantum theory's 6√2 (thousandths)." (.interval "thousandths of a point" 7661 8486),
-  t "Q5" .quantum "Entangled pairs beat Bell's limit of 2, up to 2√2, and still send no signal." "Loophole-free Bell tests; the sharpest photon test reads 2.8276 ± 0.0005." "raw: Hensen et al. 2015; Giustina et al. 2015; Shalm et al. 2015; Poh et al. 2015"
-    "Every correlation lies between −1 and 1; the CHSH sum never passes 2√2 (its square is at most 8); some settings reach at least 2.8, well past Bell's limit of 2; and Alice's odds are odds and don't depend on Bob's setting.",
-  t "Q6" .quantum "A measurement gives one definite result." "Every detector click." "raw"
-    "Measuring again at once gives the same result: an outcome that can occur has probability 1 in the state it leaves, and some outcome is a real chance, neither certain nor impossible, before the first measurement.",
-  t "Q7" .quantum "Energy comes in quanta set by Planck's constant, and bound systems have discrete levels." "Hydrogen's ionization energy is 13.598434 eV, and its spectral lines are sharp." "raw"
-    "Hydrogen's bound levels rise in steps, are all below zero (the ionized atom) and crowd up to it, and are its only bound energies; and its predicted ionization energy lies in the measured range (meV)." (.interval "meV" 13598 13599),
-  t "Q8" .quantum "The electron's magnetic moment is g/2 = 1.00115965218059(13)." "Measured in a Penning trap." "raw: Fan et al. 2023"
-    "Predict the electron's g/2 in the measured range." (.interval "units of 10⁻¹⁴" 100115965218033 100115965218085),
-  t "Q9" .quantum "Position and momentum can't both be sharp: the product of their spreads is at least ħ/2." "Every test of the uncertainty relation." "raw"
-    "ħ > 0, in every unit state the spreads of position and momentum multiply to at least ħ/2, and position alone can be made as sharp as you like.",
-  -- Time, heat and information
-  t "T1" .time "Time has a direction: we remember the past, not the future." "Everyday experience; every record." "raw"
-    "Records point one way: from the starting condition, a history holds records only of earlier steps, and some record forms.",
-  t "T2" .time "The entropy of a closed system never falls (the second law)." "No exception ever seen." "raw"
-    "From the starting condition, entropy never falls along a history, and it rises somewhere.",
-  t "T3" .time "Erasing a bit of information costs at least kT ln 2 of heat." "Landauer's bound reached in a colloidal bit." "raw: Bérut et al. 2012"
-    "Boltzmann's constant is positive, and erasing a bit at temperature T > 0 releases at least kT·ln 2 of heat, with ln 2 between 0.6931 and 0.6932, and the bound is reached to that accuracy.",
-  t "T4" .time "Closed quantum systems lose no information: their evolution can be undone." "Spin echoes and reversed evolutions." "raw"
+  t "M7" .matter .S "Particles of one kind are identical: swapping two changes nothing measurable, and they share one mass."
+    "Two identical photons at a beam splitter never leave by different ports; Bose–Einstein condensates and Fermi gases."
+    "raw: Hong, Ou and Mandel 1987; Anderson et al. 1995; DeMarco and Jin 1999"
+    "Swapping a pair exchanges the two particles; for two of one kind no observable tells the two orders apart; a state's rest mass is its kind's mass; two different states of one kind can coexist; and observables are not all constant.",
+  t "M8" .matter .W "Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light."
+    "The antiproton's and proton's charge-to-mass ratios agree to 16 parts in 10¹²."
+    "raw: BASE 2022"
+    "Every kind has an antikind (whose antikind is itself) with opposite charge and baryon number and the same spin; for kinds that exist alone the masses agree to 1 part in 10⁸ (a loose round figure), and for charged baryon-carrying ones to 32 parts in 10¹² (the measured window); the photon is neutral; and some massive charged particle and its antiparticle can turn into two photons.",
+  t "M9" .matter .S "Matter comes in three copies that differ only in mass; no fourth has been found below 100 GeV."
+    "The electron, muon and tau at 0.51099895, 105.6583755 and 1776.93 MeV; equal weak couplings (W → τν over W → μν = 0.992 ± 0.013); no further charged lepton below 100.8 GeV (95% confidence); the electron shows no size down to 2.8 × 10⁻¹⁹ m (that last through a form-factor model)."
+    "raw: Particle Data Group; LEP"
+    "Three charged kinds that are not made of others differ only in mass: same nonzero charge, spin ½, baryon number 0, colourless, the same weak strength to 13 parts in 1000, three different masses; and every such kind lighter than 56 tau masses is one of them.",
+  t "M10" .matter .S "Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge."
+    "No free fractional charge (below 1.17 × 10⁻²² per nucleon); collisions make jets. \"Three colours, charges in thirds\" is read through the quark model."
+    "raw: Particle Data Group searches"
+    "Some kind exists alone, every kind that does is colourless, quark kinds exist and none is colourless, and quark charges come in thirds of a unit e, some of them not a whole multiple.",
+  t "M11" .matter .D "The proton has a size: its charge radius is 0.841 fm."
+    "0.84075 ± 0.00064 fm. Raw data to refit: the muonic hydrogen 2S–2P frequencies."
+    "inferred through QED bound-state theory: muonic hydrogen Lamb shift (CREMA 2010, 2013), CODATA 2022"
+    "Derive the proton's charge radius, in units of 10⁻⁴ fm, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁴ fm" 8394 8421)
+    (own := ["r_p", "muonic_H_Lamb_shift"]),
+  t "M12" .matter .D "The universe holds far more matter than antimatter."
+    "6.12 ± 0.04 (CMB through ΛCDM) and 6.040 ± 0.118 (deuterium through nucleosynthesis) baryons per 10¹⁰ photons; the window covers both. Raw data to refit: D/H = (25.08 ± 0.29) × 10⁻⁶ and the CMB peak heights."
+    "inferred through ΛCDM and through Big Bang nucleosynthesis: Planck 2018; Cooke et al. 2018"
+    "Derive the number of baryons per 10¹² photons from declared inputs, inside the measured window."
+    (goal := .interval "baryons per 10¹² photons" 580 628)
+    (own := ["eta", "eta_CMB", "eta_BBN", "Omega_b"]),
+  t "F1" .forces .W "Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants."
+    "The exponent is 2 to within (2.7 ± 3.1) × 10⁻¹⁶ (Williams, Faller and Hill 1971, not re-opened); the photon's mass is below 10⁻¹⁸ eV; the ratio of the electric and magnetic units equals light's speed (Weber and Kohlrausch 1856; Rosa and Dorsey 1907)."
+    "raw: Williams, Faller and Hill 1971; Particle Data Group"
+    "With c > 0: for charges up to some size and distances over a band of at least a factor 10, the electric force is ke·q₁q₂/r² to 3 parts in 10¹⁵; the magnetic force per length between two currents is 2·km·i₁i₂/r; light waves exist, and their speed squared times km is ke to 1 part in 10⁴ and equals c to 1 part in 10⁸."
+    (provisional := "The 3 × 10⁻¹⁵ and the 10⁻⁴ come from sources not re-opened (Williams, Faller and Hill 1971; Rosa and Dorsey 1907)."),
+  t "F2" .forces .S "The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only."
+    "Electrons from polarized cobalt-60 come out against the spin; the shape of muon decay gives ρ = 0.74979 ± 0.00026 and δ = 0.75047 ± 0.00034 against 3/4 for pure left-handed coupling."
+    "raw: Wu et al. 1957; TWIST"
+    "A kind's antikind has the left and right weak strengths exchanged, no kind feels the charged weak force in both handednesses, and some massive kind feels it left-handed only.",
+  t "F3" .forces .W "The strong force weakens at short range: its strength falls as the energy rises, over every range measured."
+    "The hadronic-to-electronic rate of τ decays is 3.6343 ± 0.0082 and of Z decays 20.77 ± 0.03; read through QCD these give a strength of about 0.31 at 1.78 GeV and 0.1180 ± 0.0009 at 91 GeV."
+    "raw: the two rate ratios (Particle Data Group); the strengths are inferred through QCD"
+    "Over a range of energies of a factor 1000 the strong coupling is positive and falls as the energy rises, and it at least halves over a factor 51.",
+  t "F4" .forces .S "Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons."
+    "The W at 80.3692 ± 0.0133 GeV and the Z at 91.1880 ± 0.0020 GeV, spin 1 from decay angles; gluons with spin 1."
+    "raw: Particle Data Group"
+    "The photon is a spin-1 force carrier; there are two more spin-1 carriers, a charged one and a heavier neutral one; every carrier has whole spin; and not every kind is a carrier.",
+  t "F5" .forces .S "There is a spin-0 boson that couples to other particles in proportion to their mass."
+    "Spin 0; couplings as mass/v to within 5% for fermions together (κ_F = 0.94 ± 0.05) and 2.6% for the W and Z (κ_V = 1.023 ± 0.026); seen for the W, Z, top, bottom, tau and (3σ) the muon. Its mass is 125.2 GeV. Raw data: event rates per channel."
+    "inferred through the Standard Model's rate formulas: ATLAS and CMS 2022"
+    "A neutral spin-0 kind that is not made of others exists, with a mass; there is a value v > 0 such that every charged spin-½ kind that is not made of others has mass equal to its coupling times v within 16%; and a charged carrier's mass is half the weak strength times v.",
+  t "G1" .gravity .W "Everything falls the same way, whatever it is made of."
+    "Titanium and platinum fall toward Earth alike to (−1.5 ± 2.3 ± 1.5) × 10⁻¹⁵."
+    "raw: MICROSCOPE 2022"
+    "Bodies of different makeup exist, something does fall, and from the same start any two bodies' accelerations agree to 7 parts in 10¹⁵.",
+  t "G2" .gravity .W "Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system."
+    "No departure from 1/r² down to 52 µm; planetary and lunar ranging bound departures between 10⁸ and 10¹² m (through ephemeris fits). The far limit is not measured, and the target doesn't ask for it."
+    "raw: Lee et al. 2020; ranging bounds are inferred through ephemeris fits"
+    "Over a band of distances of a factor 10¹⁵ and a range of accelerations of a factor 1000, both chosen by the theory, the pull is G·m₁m₂/r² to 1 part in 100."
+    (provisional := "The 1 part in 100 across the band is deliberately loose; the band tolerances (Adelberger et al. 2003) have not been re-opened."),
+  t "G3" .gravity .D "Light passing the Sun bends, by twice what Newton's gravity would give a particle."
+    "γ = 0.99984, known to 2 × 10⁻⁴: 1.75″ for a ray at the nominal solar radius, 695,700 km, which is given as data. Raw data: VLBI group delays."
+    "inferred through the PPN delay model: VLBI of radio sources (Lambert and Le Poncin-Lafitte)"
+    "Derive the bending of a ray grazing the Sun at the nominal solar radius, in microarcseconds, from declared inputs (the Sun's GM, c, the nominal radius), inside the measured window."
+    (goal := .interval "microarcseconds" 1750750 1751450)
+    (own := ["gamma_PPN", "light_deflection"]),
+  t "G4" .gravity .D "Mercury's orbit turns faster than Newton's pull from the other planets explains."
+    "Ephemeris fits give 42.98 arcseconds per century; MESSENGER bounds the PPN β to 4 × 10⁻⁵. Givens: Mercury's semi-major axis, eccentricity and period, and the Sun's GM. Raw data: MESSENGER and radar ranges."
+    "inferred through the PPN ephemeris fit: planetary ephemerides; MESSENGER"
+    "Derive Mercury's extra turn, in hundredths of an arcsecond per century, from declared inputs, inside the window."
+    (goal := .interval "hundredths of an arcsecond per century" 4290 4306)
+    (own := ["perihelion_Mercury", "beta_PPN"])
+    (provisional := "The window 42.90 to 43.06 is an inherited round figure with no traced source for its width."),
+  t "G5" .gravity .W "Clocks run slower lower down in a gravitational field."
+    "Galileo satellites 5 and 6: the shift is (1 + α)·ΔU/c² with α = (0.19 ± 2.48) × 10⁻⁵."
+    "raw: Delva et al. 2018"
+    "With c > 0, clock rates at two places differ by the potential difference over c², to 52 parts in 10⁶ of that difference plus an allowance of second order in the potentials; some place has potential 0 and there are places with a potential as weak as you like but not 0.",
+  t "G6" .gravity .W "Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave."
+    "GW170817 and its gamma-ray burst arrived 1.74 ± 0.05 s apart after 130 million years: the speeds are equal within −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ (an emission delay is assumed). Pure vector and pure scalar patterns are disfavoured, a bound and not a measurement of \"exactly two\". The binary pulsar PSR B1913+16 loses orbital energy at the rate such waves carry off: −(2.398 ± 0.004) × 10⁻¹² s/s."
+    "raw: LIGO, Virgo, Fermi and INTEGRAL 2017"
+    "Gravitational waves move at c to within −3 parts in 10¹⁵ and +7 parts in 10¹⁶; for a direction of travel there are exactly two modes; and a turn about that direction turns them by twice its angle (spin 2).",
+  t "G7" .gravity .D "There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size."
+    "Sgr A*'s shadow is (1 + δ) × 6√3·GM/(c²D) across, with δ = −0.08 ± 0.09 using the VLTI mass and distance and −0.04 +0.09/−0.10 using Keck's; the ring is 51.3 ± 2.0 µas. Black-hole mergers obeying the area theorem are a consistency check of general relativity, not counted."
+    "inferred through general-relativistic simulations (the ring-to-shadow step): Event Horizon Telescope 2022, Paper VI"
+    "Not yet a goal, so nobody can meet it: the window (the shadow's diameter in microarcseconds, from the mass and distance given by stellar orbits) waits until those two givens are confirmed against their sources."
+    (own := ["shadow_SgrA", "ring_SgrA"])
+    (provisional := "No window is set: Sgr A*'s mass and distance (GRAVITY) have not been re-opened. Until they are, this target has no Lean goal and can't be met by anyone."),
+  t "G8" .gravity .D "A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin."
+    "Gravity Probe B: 37.2 ± 7.2 milliarcseconds per year. Givens: the satellite's orbit, Earth's mass and spin."
+    "raw: Everitt et al. 2011"
+    "Derive Gravity Probe B's frame-dragging rate, in tenths of a milliarcsecond per year, from declared inputs, inside the measured window."
+    (goal := .interval "tenths of a milliarcsecond per year" 228 516)
+    (own := ["frame_dragging_GPB"]),
+  t "G9" .gravity .D "The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open."
+    "NGC 3198's gas turns at 151.9 ± 7.7 km/s at 48 kpc (at a distance of 13.8 Mpc), far past its light. The visible mass given as data uses a fitted mass-to-light ratio."
+    "raw: 21 cm Doppler shifts and an inclination (Karukes et al. 2015)"
+    "Derive NGC 3198's rotation speed at 48 kpc, in km/s, from declared inputs, inside the measured window. A halo or any parameter fitted to this galaxy can't be an input; a universal constant fixed from other galaxies can."
+    (goal := .interval "km/s" 137 167)
+    (own := ["v_NGC3198", "halo_NGC3198"]),
+  t "L1" .light .W "Light's speed is the same whatever the motion of its source, and slower speeds do not simply add."
+    "Gamma rays from pions moving at 0.99975c travel at c to (−3 ± 13) × 10⁻⁵. Light in moving water is dragged by 0.434 ± 0.02 of the water's speed (Michelson and Morley 1886, not re-opened)."
+    "raw: Alväger et al. 1964"
+    "There is a speed c > 0 that some velocity has; adding a slower velocity to it gives c again; adding two slower velocities stays slower; slower nonzero speeds exist; and some two slower velocities compose to one faster than either. Speeds are compared through their squares."
+    (provisional := "The measured window on how speeds compose (the drag fraction 0.41 to 0.46 near 0.75c) is not in the goal yet: its source has not been re-opened, and a number that is not confirmed may not decide a score."),
+  t "L2" .light .S "No experiment can tell a moving laboratory from one at rest."
+    "No change in the beat of two crossed resonators as the apparatus turns and the Earth moves: 9.2 ± 10.7 × 10⁻¹⁹; Michelson and Morley 1887."
+    "raw: Nagel et al. 2015"
+    "With c > 0 and the interval being distance² − c²·time²: every boost below light keeps the interval, some boost changes a time, and every boost is undone by another, on displacements and on histories; boosting an allowed history gives an allowed history, made of the boosted displacements; the rules rule something out; and some boost changes some allowed history.",
+  t "L3" .light .S "Space has three directions and time one, and boosts in different directions don't commute."
+    "Inverse-square laws (F1, G2) for three directions; the leftover rotation of two boosts shows up as the factor ½ in atomic spin–orbit splitting, read through atomic theory."
+    "raw: the inverse-square measurements of F1 and G2; the rotation is inferred through atomic theory (Thomas 1926)"
+    "Four displacements give every displacement exactly one way; the first is the time direction and the other three carry the distance; the interval is −a₀² + a₁² + a₂² + a₃², and boosts below light keep it and change times; two boosts make a boost (with the speed the composition rule gives) after a rotation; and for some pair the rotation can't be left out.",
+  t "L4" .light .W "Nothing outruns light, and causes come before their effects for every observer."
+    "Neutrinos from supernova 1987A kept pace with light to 2 × 10⁻⁹ over 160,000 years; so did the gravitational waves of GW170817 (G6)."
+    "raw: Kamiokande-II and IMB 1987"
+    "With c > 0: every influence goes forward in time and no farther than light goes in that time, to 1 part in 10⁸; light itself is an influence; and what one observer sees as an influence, every slower-than-light observer does.",
+  t "L5" .light .W "Moving clocks run slow."
+    "Lithium ions at 0.338c: the relativistic Doppler relation holds to ±2.3 × 10⁻⁹. Muons in a storage ring live 64.378 ± 0.026 µs against 2.197 µs at rest. Length contraction has not been measured directly, so rulers are not in the words."
+    "raw: Botermann et al. 2014; Bailey et al. 1977"
+    "With c > 0: a velocity between 0.32c and 0.35c exists; a clock moving below c runs at a positive rate r; for speeds between 0.33c and 0.35c, r²c² is c² − v² to 5 parts in 10⁹ of c²; and for a displacement with no space part, the boosted time times r is the time.",
+  (t "L6" .light .S "Two boosts in different directions leave a rotation behind (Thomas precession)."
+    "Atomic fine structure; the factor ½ in spin–orbit coupling."
+    "raw: atomic spectra"
+    "(Merged.)").retire
+    "Merged into L3: it follows from the restated L2 and L3, no experiment isolates it (its evidence goes through atomic theory), and as written special relativity could not meet it over the rationals. Its non-commuting clause is now part of L3.",
+  t "Q1" .quantum .S "Some measurements disturb each other: measure A, then B, then A again, and the second A need not repeat the first, though A straight after A always does."
+    "Sequential Stern–Gerlach and polarizer experiments; neutron-spin error and disturbance. No single number."
+    "raw: Erhart et al. 2012"
+    "An outcome r of a measurement A that can occur repeats for certain straight away, but after an outcome of another measurement B in between, r is no longer certain.",
+  t "Q2" .quantum .S "Single particles interfere with themselves, even sent one at a time: a dark fringe appears where either path alone gives clicks, and the rest of the pattern still gets clicks."
+    "Single-electron build-up of fringes."
+    "raw: Tonomura et al. 1989; Bach et al. 2013"
+    "For some detector outcome each path alone gives clicks but both together give none (a dark fringe), while another outcome still gets clicks.",
+  t "Q3" .quantum .W "Paths interfere in pairs and no further: with three paths open, the pattern is fully accounted for by the one-path and two-path patterns."
+    "The third-order term is κ = (0.0 ± 1.8) × 10⁻³ with single photons."
+    "raw: Kauten et al. 2017"
+    "The three-path term is zero to within 36 parts in 10⁴ of the sizes of the three two-path terms added up, and pairs do interfere (Q2's clause).",
+  (t "Q4" .quantum .S "Quantum amplitudes need complex numbers; real ones are not enough."
+    "Network Bell tests scored 8.09 ± 0.01 and 7.83 ± 0.03; real-amplitude quantum theory with the usual composition rule tops out at 7.66."
+    "raw: Chen et al. 2022; Li et al. 2022"
+    "(Merged.)").retire
+    "Merged into Q5: the reading \"amplitudes need complex numbers\" is disputed and depends on how a theory is written (Hoffreumon and Woods 2025), and without it what is left is a second Bell-type score. The measured scores are recorded here.",
+  t "Q5" .quantum .W "Entangled pairs beat Bell's limit of 2 and still send no signal."
+    "S = 2.82759 ± 0.00051 (fair sampling assumed); loophole-free: 2.42 ± 0.20 and the 2015 photon tests. 2√2 has never been seen exceeded."
+    "raw: Poh et al. 2015; Hensen et al. 2015; Giustina et al. 2015; Shalm et al. 2015"
+    "The table of joint chances is a table of chances; neither side's own odds depend on the other's setting; the CHSH sum's square is never above 8; and some settings reach at least 2.8266.",
+  t "Q6" .quantum .S "An ideal measurement, repeated at once, gives the same result; before the first, the result was a matter of chance."
+    "Repeated non-demolition readout: 99.94% repeatability."
+    "raw: Hume et al. 2007; Guerlin et al. 2007"
+    "An outcome that can occur has chance 1 in the state it leaves, and some outcome is a real chance, neither certain nor impossible, before the first measurement.",
+  t "Q7" .quantum .W "Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n²."
+    "The 1S–2S line is 2 466 061 413 187 035 ± 10 Hz. That absolute frequency is an input for every established theory (the Rydberg constant is fitted to it), so the goal tests the series, which has no free parameter."
+    "raw: Parthey et al. 2011"
+    "Hydrogen's bound levels rise in steps, are all below zero and crowd up to it, and are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 1 part in 10⁴ for the first five lines."
+    (provisional := "The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure."),
+  t "Q8" .quantum .D "The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13)."
+    "Measured in a Penning trap."
+    "raw: Fan et al. 2023"
+    "Derive the electron's g/2, in units of 10⁻¹⁴, from declared inputs (the fine-structure constant from atom recoil given as data), inside the measured window."
+    (goal := .interval "units of 10⁻¹⁴" 100115965218033 100115965218085)
+    (own := ["g_e", "a_e", "alpha_from_g2"]),
+  t "Q9" .quantum .S "Position and momentum can't both be sharp: the product of their spreads is at least ħ/2."
+    "Molecules of 70 carbon atoms behind a slit spread as the relation requires; neutron single-slit diffraction."
+    "raw: Nairz et al. 2002; Shull 1969"
+    "ħ > 0, in every unit state the spreads of position and momentum multiply to at least ħ/2, and position alone can be made as sharp as you like. (The spreads are declared pieces for now.)",
+  (t "T1" .time .S "Time has a direction: we remember the past and not the future."
+    "Everyday records; no experiment isolates it."
+    "raw: none"
+    "(Merged.)").retire
+    "Merged into T2: no measurement and no neutral definition of a record (it passed with \"record := earlier\"), and its explanation is T2's.",
+  t "T2" .time .S "From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are."
+    "No fall in any large system; in small ones entropy-consuming paths occur at the rate the fluctuation theorem gives. No number taken."
+    "raw: Wang et al. 2002; Collin et al. 2005"
+    "Starting from every listed state of one coarse cell, the states are never more bunched into cells than at the start, and at some step they are less (coarse entropy never below its start, and rising), under the same evolution T4 asks to be undoable.",
+  t "T3" .time .W "Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached."
+    "0.71 ± 0.03 kT against ln 2 = 0.693 (the work is computed from the bead's path)."
+    "raw: Jun et al. 2014; Bérut et al. 2012"
+    "Boltzmann's constant is positive, and erasing a bit at temperature T > 0 releases between 0.65 and 0.77 kT of heat.",
+  t "T4" .time .S "No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits."
+    "Spin echoes; interference of molecules above 25,000 Da; entangled kaons give a loss parameter γ = (0.13 ± 0.94 ± 0.42) × 10⁻²¹ GeV, consistent with zero. A theory with a built-in loss inside −1.93 to +2.19 × 10⁻²¹ GeV may answer \"does not apply (refit)\" with its own rate."
+    "inferred through a decoherence model (the kaon bound): KLOE-2 2022; raw: spin echoes"
     "The evolution can be undone exactly, and some state changes in a step.",
-  -- What is conserved
-  t "C1" .conservation "Energy is conserved." "In every closed process measured." "raw"
-    "Evolving for no time changes nothing, the total energy stays the same under evolution and isn't the same for every state, and some evolution moves energy between the two parts.",
-  t "C2" .conservation "Momentum is conserved." "In every collision measured." "raw"
-    "Evolving for no time changes nothing, the total momentum stays the same under evolution and isn't the same for every state, and some evolution moves momentum between the two parts.",
-  t "C3" .conservation "Angular momentum is conserved." "In every closed process measured." "raw"
-    "Evolving for no time changes nothing, the total angular momentum stays the same under evolution and isn't the same for every state, and some evolution moves angular momentum between the two parts.",
-  t "C4" .conservation "Electric charge is conserved." "The electron's stability (M1) is its sharpest test." "raw: Borexino 2015"
-    "Evolving for no time changes nothing, the total charge stays the same under evolution and isn't the same for every state, and some evolution moves charge between the two parts.",
-  -- The universe as a whole
-  t "K1" .cosmos "The universe expands: farther galaxies recede faster." "Hubble's constant 67 to 73 km/s/Mpc, two methods in tension." "fitted: distance ladder, or CMB through ΛCDM"
-    "The scale factor is positive and growing now, and nearby galaxies recede at H times their distance for some H > 0.",
-  t "K2" .cosmos "The expansion is speeding up." "Distant supernovae fainter than a slowing universe allows." "fitted: Riess et al. 1998; Perlmutter et al. 1999, through Friedmann models"
-    "The expansion is speeding up now: near now the scale factor bends upward.",
-  t "K3" .cosmos "Space is filled with light from a hot, even early universe, the same in every direction to 1 part in 10⁵." "The CMB's temperature is 2.72548 ± 0.00057 K." "raw: COBE FIRAS, Fixsen 2009"
-    "The afterglow is a blackbody (photons per mode n(ν) positive, never rising with frequency, with 1 + 1/n multiplying when a frequency step ν₀ is added, which is n = 1/(e^(hν/kT) − 1) read every ν₀), even in every direction to 2 parts in 10⁴, and not perfectly even. Its temperature is data, not a goal.",
-  t "K4" .cosmos "The light elements formed in the first minutes: about a quarter of ordinary matter is helium." "Helium-4 about 24.5% by mass." "fitted: through Big Bang nucleosynthesis"
-    "Given the baryon density as data, predict the helium-4 mass fraction in the measured range." (.interval "parts in 10⁴ by mass" 2390 2510),
-  t "K5" .cosmos "Galaxies and clusters grew from small early ripples." "Galaxy surveys and the CMB's spots." "fitted: through ΛCDM"
-    "In the matter era a small positive ripple keeps growing.",
-  t "K6" .cosmos "Space is close to flat on the largest scales." "Ω_k = 0.0007 ± 0.0019." "fitted: CMB and galaxy clustering, through ΛCDM"
-    "Predict the spatial curvature Ω_k in the measured range." (.interval "parts in 10⁴" (-40) 45),
-  -- The numbers nature picked
-  t "N1" .numbers "Electromagnetism's strength, the fine-structure constant α." "1/α = 137.035999 to nine figures; the caesium and rubidium measurements disagree in the tenth." "fitted: atom recoil with QED"
-    "Predict 1/α in the measured range." (.interval "units of 10⁻⁹ in 1/α" 137035999000 137035999300),
-  t "N2" .numbers "The proton is 1836.15267343 times as heavy as the electron." "CODATA 2018 and 2022." "fitted: Penning traps with bound-state QED"
-    "Predict the proton-to-electron mass ratio in the measured range." (.interval "units of 10⁻⁸" 183615267321 183615267365),
-  t "N3" .numbers "The muon is 206.7682830 times as heavy as the electron." "CODATA 2018 and 2022." "fitted: muonium spectroscopy with QED"
-    "Predict the muon-to-electron mass ratio in the measured range." (.interval "units of 10⁻⁷" 2067682738 2067682922),
-  t "N4" .numbers "Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push." "About 8.09 × 10⁻³⁷, from G, the proton's mass and its charge." "raw"
-    "Predict the ratio of gravity's pull to the electric push between two protons in the measured range." (.interval "units of 10⁻⁴⁰" 8090 8096),
-  t "N5" .numbers "The vacuum's energy (the cosmological constant) is tiny, about 10⁻¹²² in Planck units." "About 2.9 × 10⁻¹²² in Planck units, from the speeding-up expansion (K2)." "fitted: through ΛCDM"
-    "Predict the cosmological constant in Planck units (Λ times the Planck length squared) in the measured range." (.interval "units of 10⁻¹²⁴" 200 400)
+  t "C1" .conservation .S "Energy is conserved."
+    "In every closed process measured, event by event in Compton scattering; mass and energy balance to 4 parts in 10⁷."
+    "raw: Bothe and Geiger 1925; Compton and Simon 1925; Rainville et al. 2005"
+    "The evolution is a flow (no time changes nothing; evolving for t then s is evolving for s + t), the total energy stays the same under it and isn't the same for every state, and some evolution moves energy between the two parts.",
+  t "C2" .conservation .S "Momentum is conserved."
+    "In every collision measured, event by event in Compton scattering."
+    "raw: Compton and Simon 1925"
+    "The evolution is a flow, the total momentum stays the same under it and isn't the same for every state, and some evolution moves momentum between the two parts.",
+  t "C3" .conservation .S "Angular momentum is conserved."
+    "Magnetizing a rod makes it turn; circularly polarized light turns a plate."
+    "raw: Einstein and de Haas 1915; Beth 1936"
+    "The evolution is a flow, the total angular momentum stays the same under it and isn't the same for every state, and some evolution moves angular momentum between the two parts.",
+  t "C4" .conservation .S "Electric charge is never made or lost: whatever turns into whatever, the total charge stays."
+    "No electron decay to neutral particles: lifetime above 6.6 × 10²⁸ years."
+    "bound: Borexino 2015"
+    "Whatever turns into whatever keeps the total charge; every decay is such a turning; something charged does turn into something else; and some charged kind that exists alone has no decay at all.",
+  t "K1" .cosmos .W "The universe expands: farther galaxies recede faster, and distant events are seen slowed by the same factor that stretches their light."
+    "Redshift is proportional to distance; supernova light curves are slowed as (1 + z)^b with b = 1.003 ± 0.005 ± 0.010. No value of the Hubble constant is asked: 73.04 ± 1.04 locally against 67.4 ± 0.5 from the CMB through ΛCDM is an open dispute."
+    "raw: Hubble 1929; the distance ladder (Riess et al. 2022); DES 2024"
+    "The scale factor is positive and growing now at a rate H > 0, the same H at which nearby galaxies recede in proportion to distance; and an event seen from when the universe was up to 2.2 times smaller is seen slowed by the factor the universe has grown since, to 2%.",
+  t "K2" .cosmos .S "Over the last few billion years the expansion has been speeding up."
+    "Distant supernovae are fainter than a coasting universe allows; a kinematic fit gives q₀ = −0.51 ± 0.024. Raw data to refit: the Pantheon+ distance table."
+    "inferred through a kinematic fit that assumes an even universe: Riess et al. 1998; Perlmutter et al. 1999; Pantheon+"
+    "The scale factor grows now at a rate H > 0, and near now it bends upward.",
+  t "K3" .cosmos .W "Space is filled with heat radiation with a blackbody spectrum, the same in every direction to better than 1 part in 1000 once our own motion is removed."
+    "Planck's curve; T = 2.72548 ± 0.00057 K (an input, not a goal); ripples of a few parts in 10⁵."
+    "raw: COBE FIRAS; Fixsen 2009"
+    "Heat radiation is a blackbody at every temperature (photons per mode positive, never rising with frequency, 1 + 1/n multiplying when a frequency step is added, and depending on frequency over temperature only); the afterglow's temperature is positive, even in every direction to 1 part in 10³, and not perfectly even."
+    (provisional := "The evenness bound of 1 part in 10³ is safe on an estimate of the sky's extremes that has not been checked against the Planck map."),
+  t "K4" .cosmos .D "The light elements formed in the first minutes: about a quarter of ordinary matter is helium."
+    "Helium-4 is 0.245 ± 0.003 by mass. The given input is the baryon-to-photon ratio from the CMB."
+    "inferred through emission-line physics and an extrapolation to zero metals (nucleosynthesis is the prediction, not the measurement): Particle Data Group"
+    "Given the baryon density from the CMB as data, derive the helium-4 mass fraction, in parts in 10⁴, inside the measured window."
+    (goal := .interval "parts in 10⁴ by mass" 2390 2510)
+    (own := ["Y_p", "eta_BBN"]),
+  t "K5" .cosmos .W "Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion."
+    "CMB ripples against order-one clumping today; growth rates from galaxy surveys. Raw data to refit: redshift-space galaxy correlations and lensing shear."
+    "inferred through ΛCDM: Planck 2018; galaxy surveys"
+    "In the matter era a small positive ripple keeps growing, in step with the scale factor to 10%."
+    (provisional := "The 10% is from growth-rate figures not re-opened."),
+  t "K6" .cosmos .W "Space is flat on the largest scales, to within 1%."
+    "The curvature fraction is below 0.01 in size once distances are added to the CMB. Raw data to refit: the acoustic scale 100θ* = 1.0411 ± 0.0003 and BAO distances."
+    "inferred through Friedmann models: Planck 2018 with BAO"
+    "With H > 0 the Hubble rate, a triangle of side L up to c/H has angles adding to 180° within 0.0044·(H·L/c)² radians (1% of its area in units of (c/H)²).",
+  t "N1" .numbers .D "The fine-structure constant at low energy: 1/α."
+    "137.035999206(11) from rubidium recoil and 137.035999046(27) from caesium recoil, which disagree by 5σ: the window covers both."
+    "raw: Morel et al. 2020; Parker et al. 2018 (atom recoil, with a little QED)"
+    "Derive 1/α, in units of 10⁻⁹, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁹" 137035998992 137035999228)
+    (own := ["alpha", "alpha_inv", "alpha_Rb", "alpha_Cs", "alpha_from_g2"]),
+  t "N2" .numbers .D "The proton is 1836.152673426 times as heavy as the electron."
+    "CODATA 2022: 1836.152 673 426(32)."
+    "raw: Penning traps, lightly inferred through bound-state QED (CODATA 2022)"
+    "Derive the proton-to-electron mass ratio, in units of 10⁻⁹, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁹" 1836152673362 1836152673490)
+    (own := ["m_p/m_e", "m_e", "m_p"]),
+  t "N3" .numbers .D "The muon is 206.7682827 times as heavy as the electron. It stands for the whole unexplained list of masses (with M9)."
+    "CODATA 2022: 206.768 2827(46)."
+    "inferred through QED: muonium spectroscopy (CODATA 2022)"
+    "Derive the muon-to-electron mass ratio, in units of 10⁻⁷, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁷" 2067682735 2067682919)
+    (own := ["m_mu/m_e", "m_mu"]),
+  t "N4" .numbers .D "Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push."
+    "About 8.09 × 10⁻³⁷, from G, the proton's mass and its charge. Laboratory measurements of G scatter by 5 parts in 10⁴; the window covers them."
+    "raw: laboratory measurements of G (CODATA 2022)"
+    "Derive the ratio of gravity's pull to the electric push between two protons, in units of 10⁻⁴⁰, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁴⁰" 8090 8096)
+    (own := ["G"]),
+  t "N5" .numbers .D "The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation."
+    "About 2.9 × 10⁻¹²²."
+    "inferred through Friedmann models: Planck 2018; supernovae"
+    "Derive Λ times the Planck length squared, in units of 10⁻¹²⁴, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹²⁴" 200 400)
+    (own := ["Lambda", "Omega_Lambda"])
 ]
+
+/-- The targets that count: every target not merged or retired. -/
+def liveTargets : List Target := targets.filter (fun tg => tg.retired.isEmpty)
+
+/-- The merged and retired targets: listed, never deleted, never counted. -/
+def retiredTargets : List Target := targets.filter (fun tg => !tg.retired.isEmpty)
 
 end RealityCheck

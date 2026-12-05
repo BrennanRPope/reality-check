@@ -24,26 +24,55 @@ import urllib.parse
 FITS = [
     {"key": "derived", "label": "Derived",
      "means": "fully proved in Lean from the theory's own starting points; the only label that counts"},
+    {"key": "notInLean", "label": "Not yet in Lean",
+     "means": "true of the theory: derived in the published literature (the answer says where), not yet proved "
+              "in Lean here"},
     {"key": "partlyDerived", "label": "Partly derived",
      "means": "some steps are the theory's own (in Lean, or checked by a script); the rest is open"},
+    {"key": "input", "label": "Input",
+     "means": "a measured constant the theory takes as given, not claimed as a prediction"},
     {"key": "adapted", "label": "Adapted",
      "means": "made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match"},
     {"key": "unproven", "label": "Unproven",
      "means": "leaned on without proof here: another theory's result, data processed through another theory, "
               "or an unproved guess"},
-    {"key": "ruledOut", "label": "Ruled out", "means": "the theory as it stands predicts something else"},
+    {"key": "doesNotApply", "label": "Does not apply (refit)",
+     "means": "the theory has no such quantity: the number is inferred through another theory's model, and the "
+              "answer names the raw data it would refit"},
+    {"key": "ruledOut", "label": "Ruled out",
+     "means": "the theory gets it wrong: it predicts something outside what was measured"},
     {"key": "notYet", "label": "Not yet", "means": "nothing yet"},
 ]
 COLOURS = {
-    "derived": "#0072B2", "partlyDerived": "#56B4E9", "adapted": "#F0E442", "unproven": "#E69F00",
-    "ruledOut": "#D55E00", "notYet": "#D4D4D4", None: "#F2F2F2",
+    "derived": "#0072B2", "notInLean": "#009E73", "partlyDerived": "#56B4E9", "input": "#CC79A7", "adapted": "#F0E442", "unproven": "#E69F00",
+    "doesNotApply": "#999999", "ruledOut": "#D55E00", "notYet": "#D4D4D4", None: "#F2F2F2",
 }
-TEXT_ON = {"derived": "#ffffff"}
+TEXT_ON = {"derived": "#ffffff", "notInLean": "#ffffff"}
 # For run JSON written before fit labels existed: each kind of evidence's label.
 EVIDENCE_FIT = {
-    "proved": "derived", "checked": "partlyDerived", "partly": "partlyDerived", "adapted": "adapted",
-    "forcedFit": "adapted", "borrowed": "unproven", "unproven": "unproven", "notYet": "notYet", "ruledOut": "ruledOut",
+    "proved": "derived", "established": "notInLean", "input": "input", "checked": "partlyDerived", "partly": "partlyDerived", "adapted": "adapted",
+    "forcedFit": "adapted", "borrowed": "unproven", "unproven": "unproven", "notYet": "notYet", "ruledOut": "ruledOut", "notApplicable": "doesNotApply",
 }
+FORMS = {"S": "structure", "W": "window", "D": "derived number"}
+
+
+def headline(data):
+    """The four figures, in order. Only the first is the score."""
+    h = data.get("headline")
+    if not h:
+        met = sum(t["met"] for t in data["targets"])
+        return f"Met {met} of {len(data['targets'])}"
+    return (f"Met {h['met']} of {h['of']} · true but not yet in Lean {h['notInLean']} · "
+            f"inputs needed {h['inputs']} · ruled out {h['ruledOut']}")
+
+
+def input_value(i):
+    v = str(i["num"]) if i.get("den", 1) == 1 else f"{i['num']}/{i['den']}"
+    if i.get("sigma"):
+        v += f" ± {i['sigma']}" if i.get("den", 1) == 1 else f" ± {i['sigma']}/{i['den']}"
+    return (v + " " + i.get("unit", "")).strip()
+
+
 TARGETS_URL = "https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md"
 
 
@@ -164,10 +193,13 @@ def page(data, labels):
     lines = [
         f"# Reality Check: {data['theory']}",
         "",
-        f"**{met} of {len(targets)} targets met (derived).** A target counts only when the theory proves it in Lean "
-        f"from its own starting points (and any number it predicts lands in the measured range). The targets and "
-        f"their sources are in [TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow on "
-        f"every run.",
+        f"**{headline(data)}.** Only the first figure is the score: a target is met only when the theory proves "
+        f"its goal in Lean from its own starting points (for a derived number: a formula in declared measured "
+        f"inputs, proved to land in the measured range). \"True but not yet in Lean\" counts answers the "
+        f"published literature derives and nobody has formalized here; \"inputs needed\" counts the measured "
+        f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. The targets "
+        f"and their sources are in [TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow "
+        f"on every run.",
         "",
     ]
     if data.get("about"):
@@ -192,11 +224,22 @@ def page(data, labels):
         lines.append(f"| {swatch_md(f['key'])} | **{f['label']}** | {n} | {f['means']} | {detail} |")
     if count.get(None):
         lines.append(f"| {swatch_md(None)} | no answer | {count[None]} | | |")
+    if data.get("inputs"):
+        lines += ["", "## Declared inputs", "",
+                  "Measured constants this theory takes as given. A derived number may use them; it may not use the "
+                  "target's own measurement.", "",
+                  "| Name | Value | Source | Used by |", "|---|---|---|---|"]
+        for i in data["inputs"]:
+            lines.append(f"| `{i['name']}` | {cell_text(input_value(i))} | {cell_text(i.get('source', ''))} | "
+                         f"{', '.join(i.get('usedBy', []))} |")
     for area in data["areas"]:
         ts = [t for t in targets if t["area"] == area["key"]]
         if not ts:
             continue
-        lines += ["", f"## {area['title']}", "", "| Id | What reality shows | Label | Where it stands |", "|---|---|---|---|"]
+        lines += ["", f"## {area['title']}", ""]
+        if area["key"] == "numbers":
+            lines += ["Numbers no theory yet predicts; taking one as an input is not a failure.", ""]
+        lines += ["| Id | What reality shows | Label | Where it stands |", "|---|---|---|---|"]
         for t in ts:
             a = t["answer"]
             note = a["note"] if a else ""
@@ -207,6 +250,10 @@ def page(data, labels):
             if a and a["value"] is not None and t["goal"]["kind"] == "interval":
                 g = t["goal"]
                 note += f" Predicts {a['value']} {g['unit']} (measured range {g['lo']} to {g['hi']})."
+            for dv in t.get("derivation") or []:
+                note += f" Formula: `{dv['formula']}`" + (f" ({dv['note']})." if dv.get("note") else ".")
+            if t.get("provisional"):
+                note += f" *Provisional target: {t['provisional']}*"
             fk = fit_of(t)
             word = flabel.get(fk, "no answer")
             if t["met"]:
@@ -216,6 +263,11 @@ def page(data, labels):
                 if ev_word.lower() != word.lower():
                     word = f"{word} ({ev_word})"
             lines.append(f"| {t['id']} | {cell_text(t['observed'])} | {swatch_md(fk)} {word} | {cell_text(note.strip())} |")
+    if data.get("retired"):
+        lines += ["", "## Merged targets (not counted)", "", "| Id | What was observed | What happened |",
+                  "|---|---|---|"]
+        for r in data["retired"]:
+            lines.append(f"| {r['id']} | {cell_text(r['observed'])} | {cell_text(r['why'])} |")
     return "\n".join(lines) + "\n"
 
 
@@ -260,7 +312,7 @@ def main():
     if args.summary:
         count = fit_counts(data)
         split = ", ".join(f"{f['label']} {count.get(f['key'], 0)}" for f in fits_of(data))
-        lines = [f"## Reality Check: {data['theory']}", "", f"**{met} of {total} targets met (derived).** {split}.", ""]
+        lines = [f"## Reality Check: {data['theory']}", "", f"**{headline(data)}.** {split}.", ""]
         if args.repo:
             raw = f"https://raw.githubusercontent.com/{args.repo}/{args.branch}/badge.json"
             img = "https://img.shields.io/endpoint?url=" + urllib.parse.quote(raw, safe="")

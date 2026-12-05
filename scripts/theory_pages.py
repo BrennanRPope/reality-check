@@ -49,19 +49,20 @@ def main():
         "# Theories run against Reality Check",
         "",
         "How far each theory gets on the targets in [TARGETS.md](../TARGETS.md), under one rule for all: a target "
-        "counts as met only when the theory proves it in Lean from its own starting points (Derived). Every answer "
-        "also carries a coloured label for how much of it is the theory's own: Partly derived (some steps its own, "
-        "in Lean or worked out by hand or script), Adapted (an outside idea reworked to fit, or a piece chosen to "
-        "match), Unproven (leaned on without proof: another theory's result or data processed through it, or an "
-        "unproved guess), Not yet, or Ruled out (it predicts something "
-        "else).",
+        "counts as met only when the theory proves its goal in Lean from its own starting points (Derived). Every "
+        "answer also carries a label. **Not yet in Lean** means the theory is known to give this, derived in the "
+        "published literature the answer names, and nobody has formalized it here: that is different from "
+        "**Ruled out**, where the theory gets it wrong. **Input** is a measured constant the theory takes as given. "
+        "The others are Partly derived, Adapted (made to fit), Unproven (leaned on without proof), Does not apply "
+        "(the number is inferred through another theory's model) and Not yet.",
         "",
-        "These answer sheets are a first pass with sources named in each, written Dec 3 to 5, 2026. Corrections "
-        "from people who know these theories are welcome. Only a target proved in Lean counts, so most meet none "
-        "yet; quantum mechanics, special relativity and Newton meet a few with small models built on their own "
-        "sheets, and the theories whose results need differential geometry or quantum field theory (general "
-        "relativity, the Standard Model, ΛCDM, string theory, loop quantum gravity) meet none, because core Lean "
-        "without Mathlib can't state those derivations yet. The bars show how much each gets right beyond that.",
+        "These answer sheets are a first pass with sources named in each, written Dec 3 to 5, 2026, and re-scored "
+        "on Dec 5 against the audited targets ([docs/TARGET-AUDIT.md](../docs/TARGET-AUDIT.md)). Corrections from "
+        "people who know these theories are welcome. Only a target proved in Lean counts, so most meet few: quantum "
+        "mechanics, special relativity and Newton meet some with small models built on their own sheets, and general "
+        "relativity meets one derived number (light bending, from declared inputs). The Standard Model, ΛCDM, string "
+        "theory and loop quantum gravity meet none yet; where their results are established in the literature the "
+        "page says \"Not yet in Lean\", which is a statement about the formalizing, not about the theory.",
         "",
         "![Progress by label for each theory](compare.svg)",
         "",

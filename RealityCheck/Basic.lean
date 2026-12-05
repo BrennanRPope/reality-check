@@ -1,4 +1,5 @@
 import RealityCheck.Goals
+import RealityCheck.Derive
 
 /-!
 # Reality Check: the pieces
@@ -54,6 +55,18 @@ inductive Goal where
   | interval (unit : String) (lo hi : Int)
   deriving Repr, Inhabited
 
+/-- The form of a target's goal: a statement about the theory's pieces (S), a windowed statement (W: the
+theory's own function, at the experiment's setting, inside the measured window), or a derived number (D: a
+formula in declared inputs inside the measured window). -/
+inductive Form where
+  | S | W | D
+  deriving BEq, Repr, Inhabited
+
+def Form.label : Form → String
+  | .S => "statement"
+  | .W => "windowed statement"
+  | .D => "derived number"
+
 /-- One thing we know about reality. `via` says how the measured value was obtained, so a theory can
 tell a raw observation from a number already fitted through another theory. -/
 structure Target where
@@ -65,11 +78,31 @@ structure Target where
   /-- What a theory must prove to meet it, in words. The Lean statement is `Statement` in Goals.lean. -/
   test : String
   goal : Goal := .words
+  /-- The quantities that are this target's own measurement (keys as in `Input.quantity`). A number derived for
+  this target may not use an input with one of these keys, or with the target's id as its key. -/
+  own : List String := []
+  /-- Empty for a live target. For a retired one: why it was retired and, for a merge, which id absorbed it. A
+  retired target keeps its id, is listed in TARGETS.md, and no longer counts toward the total. -/
+  retired : String := ""
+  /-- The form of the goal. -/
+  form : Form := .S
+  /-- Whether a window or tolerance in the goal is provisional (its source is not yet re-opened), and why. -/
+  provisional : String := ""
   deriving Repr, Inhabited
 
+/-- Whether the measured value was inferred through another theory's model (`via` starts "inferred"). Only such
+a target can be answered "does not apply (refit)". -/
+def Target.inferred (tg : Target) : Bool := tg.via.startsWith "inferred"
+
+
 /-- Shorthand for writing the target list one target per entry. -/
-def t (id : String) (area : Area) (observed measured via test : String) (goal : Goal := .words) : Target :=
-  { id := id, area := area, observed := observed, measured := measured, via := via, test := test, goal := goal }
+def t (id : String) (area : Area) (form : Form) (observed measured via test : String) (goal : Goal := .words)
+    (own : List String := []) (provisional : String := "") : Target :=
+  { id := id, area := area, observed := observed, measured := measured, via := via, test := test, goal := goal,
+    own := own, form := form, provisional := provisional }
+
+/-- Mark a target retired, with the reason (and the id that absorbed it, for a merge). -/
+def Target.retire (tg : Target) (why : String) : Target := { tg with retired := why }
 
 /-- How far a theory gets on one target, in its own judgement. Only `proved` can meet a target. Each kind of
 evidence also has a coloured **fit** label (`Fit`, below) that says how much of the answer is the theory's own. -/
@@ -95,10 +128,23 @@ inductive Evidence where
   the theory's own unproved guess. Credit where it came from with `origin`. (`.borrowed` is the older word, and
   counts the same.) -/
   | unproven
+  /-- True of the theory but not yet in Lean: the theory is known to give this, derived in the published
+  literature, and `origin` must say where. It is the label that separates "not formalized yet" from "the theory
+  gets it wrong" (`ruledOut`). Without an `origin` it is shown as partly derived. -/
+  | established
+  /-- A measured constant the theory takes as given and does not claim to predict (the fine-structure constant in
+  the Standard Model, say). Not a failure and not a prediction; how many of these a theory needs is its own
+  honest measure. -/
+  | input
+  /-- The theory has no such quantity: the target's number was inferred through another theory's model. The
+  answer's note must name the raw data the theory would refit, and may give its own number for it. Allowed only
+  on targets whose `via` starts "inferred"; elsewhere it is shown as Not yet. -/
+  | notApplicable
   deriving BEq, Repr, Inhabited
 
 def Evidence.all : List Evidence :=
-  [.proved, .checked, .partly, .adapted, .forcedFit, .unproven, .borrowed, .notYet, .ruledOut]
+  [.proved, .established, .checked, .partly, .input, .adapted, .forcedFit, .unproven, .borrowed, .notApplicable,
+   .notYet, .ruledOut]
 
 def Evidence.label : Evidence → String
   | .proved => "proved in Lean"
@@ -110,6 +156,9 @@ def Evidence.label : Evidence → String
   | .ruledOut => "ruled out as it stands"
   | .adapted => "adapted"
   | .unproven => "unproven"
+  | .established => "in the literature, not yet in Lean"
+  | .input => "a measured input"
+  | .notApplicable => "does not apply (the number is inferred through another theory)"
 
 /-- The coloured label each answer gets on the score page: how much of it is the theory's own, from unproven to
 derived. Only `derived` counts towards the score, and an answer is shown as derived only when the target is met
@@ -117,46 +166,62 @@ derived. Only `derived` counts towards the score, and an answer is shown as deri
 inductive Fit where
   /-- Fully proved in Lean from the theory's own starting points: the target is met. The only one that counts. -/
   | derived
+  /-- True of the theory, not yet in Lean: derived in the published literature (the answer says where), but the
+  proof isn't formalized here. Doesn't count, and is not a failure of the theory. -/
+  | notInLean
   /-- Some steps are the theory's own (proved in Lean, or derived but only checked by a script); the rest is open. -/
   | partlyDerived
+  /-- A measured constant the theory takes as given, not claimed as a prediction. -/
+  | input
   /-- Made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match. Not derived. -/
   | adapted
   /-- Leaned on without proof here: another theory's result, data processed through another theory, or an unproved
   guess. The credit note (`origin`) says where it came from. -/
   | unproven
+  /-- The theory has no such quantity, because the target's number is inferred through another theory's model. -/
+  | doesNotApply
   /-- Nothing yet. -/
   | notYet
   /-- The theory, as it stands, predicts something else. -/
   | ruledOut
   deriving BEq, Repr, Inhabited
 
-def Fit.all : List Fit := [.derived, .partlyDerived, .adapted, .unproven, .ruledOut, .notYet]
+def Fit.all : List Fit := [.derived, .notInLean, .partlyDerived, .input, .adapted, .unproven, .doesNotApply, .ruledOut, .notYet]
 
 def Fit.label : Fit → String
   | .derived => "Derived"
+  | .notInLean => "Not yet in Lean"
+  | .input => "Input"
   | .partlyDerived => "Partly derived"
   | .adapted => "Adapted"
   | .unproven => "Unproven"
+  | .doesNotApply => "Does not apply (refit)"
   | .notYet => "Not yet"
   | .ruledOut => "Ruled out"
 
 def Fit.means : Fit → String
   | .derived => "fully proved in Lean from the theory's own starting points; the only label that counts"
+  | .notInLean => "true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here"
+  | .input => "a measured constant the theory takes as given, not claimed as a prediction"
   | .partlyDerived => "some steps are the theory's own (in Lean, or checked by a script); the rest is open"
   | .adapted => "made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match"
   | .unproven => "leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess"
+  | .doesNotApply => "the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit"
   | .notYet => "nothing yet"
-  | .ruledOut => "the theory as it stands predicts something else"
+  | .ruledOut => "the theory gets it wrong: it predicts something outside what was measured"
 
 /-- The fit label of each kind of evidence (before checking that a `proved` answer really meets its target). -/
 def Evidence.fit : Evidence → Fit
   | .proved => .derived
+  | .established => .notInLean
+  | .input => .input
   | .checked => .partlyDerived
   | .partly => .partlyDerived
   | .adapted => .adapted
   | .forcedFit => .adapted
   | .borrowed => .unproven
   | .unproven => .unproven
+  | .notApplicable => .doesNotApply
   | .notYet => .notYet
   | .ruledOut => .ruledOut
 
@@ -178,7 +243,9 @@ structure Answer where
   deriving Inhabited
 
 /-- A theory plugged into the check: its answers, the pieces it hands over, and a typed proof for each target it
-meets, written `⟨.L1, my_theorem⟩` where `my_theorem : Statement .L1 model`. -/
+meets, written `⟨.L1, my_theorem⟩` where `my_theorem : Statement .L1 model`. For a number goal it also declares
+its `inputs` (the measured constants it takes as given) and gives the number as a `Derived` formula in them
+(`RealityCheck/Derive.lean`). -/
 structure Theory where
   name : String
   answers : List Answer
@@ -186,6 +253,10 @@ structure Theory where
   about : String := ""
   model : Model := {}
   met : List (Meets model) := []
+  /-- The measured constants the theory takes as given, stated up front with where each was measured. -/
+  inputs : List Input := []
+  /-- Numbers derived from the inputs, each with a Lean proof that it lands in the measured range. -/
+  derived : List (Derived model.sc inputs) := []
   deriving Inhabited
 
 end RealityCheck

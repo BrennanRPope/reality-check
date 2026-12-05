@@ -20,7 +20,7 @@ Every other answer below is a trap that must stay open:
   now only a typed proof of the target's own goal counts.
 - G4: marked proved, and the model predicts 4000 (outside the range), so no proof of G4's goal can exist.
 - Q5: a theorem named, but checked by a script, not proved.
-- M1 borrowed, M2 forced fit, M3 partly, T1 ruled out, each naming a theorem: none counts.
+- M1 borrowed, M2 forced fit, M4 partly, T2 ruled out, each naming a theorem: none counts.
 
 T4 also shows the limit: one toy piece can pass one goal. What stops a toy from passing many is that every goal is
 about the same model, and that a model's pieces are there for readers to judge.
@@ -34,19 +34,19 @@ open RealityCheck
 
 /-- A one-bit system that flips each step. -/
 def bit : Thermo ratScalars :=
-  { Hist := Unit, fromStart := fun _ => False, entropy := fun _ _ => 0, record := fun _ _ _ => False,
-    eraseHeat := fun _ => 0, Micro := Bool, step := not }
+  { Micro := Bool, step := not, micros := [true, false], cell := fun _ => 0, startCell := 0,
+    eraseHeat := fun _ => 0 }
 
 def model : Model :=
   { thermo := some bit,
     predict := fun k => if k = "G3" then some 1751000 else if k = "G4" then some 4000
-      else if k = "M11.electron" then some 1 else if k = "M11.proton" then some 8409 else none }
+      else if k = "M11" then some 8409 else none }
 
 theorem g3_met : Statement .G3 model := by
   simp [Statement, NumGoal, Predicts, TId.name, range, model]
 
 theorem m11_met : Statement .M11 model := by
-  simp [Statement, Predicts, model, electronSizeRange, protonRadiusRange, range]
+  simp [Statement, NumGoal, Predicts, TId.name, model, range]
 
 theorem t4_met : Statement .T4 model := by
   simp only [Statement, model, Goals.T4]
@@ -67,8 +67,8 @@ def theory : Theory := {
   { id := "Q5", evidence := .checked, proofs := [``unrelated], note := "Should stay open: checked, not proved." },
   { id := "M1", evidence := .borrowed, proofs := [``unrelated], note := "Should stay open: borrowed." },
   { id := "M2", evidence := .forcedFit, proofs := [``unrelated], note := "Should stay open: forced fit." },
-  { id := "M3", evidence := .partly, proofs := [``unrelated], note := "Should stay open: partly." },
-  { id := "T1", evidence := .ruledOut, proofs := [``unrelated], note := "Should stay open: ruled out." }
+  { id := "M4", evidence := .partly, proofs := [``unrelated], note := "Should stay open: partly." },
+  { id := "T2", evidence := .ruledOut, proofs := [``unrelated], note := "Should stay open: ruled out." }
 ] }
 
 end RealityCheckToy

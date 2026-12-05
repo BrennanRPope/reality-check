@@ -1,5 +1,6 @@
 import RealityCheck.Model
 import RealityCheck.Goals
+import RealityCheck.Derive
 import RealityCheck.Basic
 import RealityCheck.Bell
 import RealityCheck.Reversible

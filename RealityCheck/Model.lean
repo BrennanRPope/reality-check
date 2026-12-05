@@ -47,26 +47,29 @@ def Near (x y tol : sc.S) : Prop := x - y ≤ tol ∧ y - x ≤ tol
 
 end Helpers
 
-/-- The constants the goals refer to, in the theory's own units: the speed of light, Planck's reduced constant and
-Boltzmann's constant. -/
+/-- The constants the goals refer to, in the theory's own units: the speed of light, Planck's reduced constant,
+Boltzmann's constant, and the length of a year in the theory's unit of time (M1's lifetime bound is in years). -/
 structure Constants (sc : Scalars) where
   c : sc.S
   hbar : sc.S
   kB : sc.S
+  year : sc.S
 
-/-- Motion, the speed limit and spacetime (L1 to L6). -/
+/-- Motion, the speed limit and spacetime (L1 to L5). Speeds and distances are handed over **squared**: in three
+space directions a speed is a square root, and the default numbers are the rationals. -/
 structure Kinematics (sc : Scalars) where
-  /-- Velocities, how two compose (the velocity of a body seen from a frame moving with the first), and speed. -/
+  /-- Velocities, how two compose (the velocity of a body seen from a frame moving with the first), and the
+  square of a velocity's speed. -/
   Vel : Type
   add : Vel → Vel → Vel
-  speed : Vel → sc.S
-  /-- Displacements between events, with vector operations, the time and space parts in a chosen frame, and the
-  spacetime interval. -/
+  speedSq : Vel → sc.S
+  /-- Displacements between events, with vector operations, the time part and the squared space part in a
+  chosen frame, and the spacetime interval. -/
   Disp : Type
   dadd : Disp → Disp → Disp
   smul : sc.S → Disp → Disp
   time : Disp → sc.S
-  dist : Disp → sc.S
+  distSq : Disp → sc.S
   interval : Disp → sc.S
   /-- An event can influence another this displacement away. -/
   influences : Disp → Prop
@@ -74,18 +77,19 @@ structure Kinematics (sc : Scalars) where
   boost : Vel → Disp → Disp
   /-- The rate of a clock moving with this velocity, against a resting one. -/
   clockRate : Vel → sc.S
-  /-- The theory's histories, which ones its laws allow, and how a boost acts on a history. -/
+  /-- The theory's histories, the displacements a history is made of, which histories its rules allow, and how
+  a boost acts on a history. -/
   History : Type
+  steps : History → List Disp
   allowed : History → Prop
   boostHistory : Vel → History → History
 
-/-- Gravity (G1, G2, G5 to G7). -/
+/-- Gravity (G1, G2, G5, G6). Bodies are small, uncharged and not spinning. -/
 structure Gravity (sc : Scalars) where
-  /-- Test bodies (of different makeups), starting conditions, paths, and the path a body falls along. -/
+  /-- Test bodies (of different makeups), starting conditions, and a body's acceleration from a start. -/
   Body : Type
   Start : Type
-  Path : Type
-  fall : Body → Start → Path
+  accel : Body → Start → sc.S
   /-- The attraction between masses `m₁`, `m₂` a distance `r` apart. -/
   pull : sc.S → sc.S → sc.S → sc.S
   /-- Places, their gravitational potential, and the rate of a clock resting there (against one far away). -/
@@ -99,13 +103,11 @@ structure Gravity (sc : Scalars) where
   madd : Mode → Mode → Mode
   msmul : sc.S → Mode → Mode
   turnMode : sc.S → sc.S → Mode → Mode
-  /-- Solutions, which have a horizon, the horizon's area, and which pairs merge into which. -/
-  Solution : Type
-  horizon : Solution → Prop
-  area : Solution → sc.S
-  merges : Solution → Solution → Solution → Prop
 
-/-- Particles, forces and quantum behaviour (M1 to M10, F1 to F5, Q1 to Q7, Q9), sharing one set of states. -/
+/-- Particles, forces and quantum behaviour (M1 to M10, F1 to F5, Q1 to Q7, Q9, C4), sharing one set of states.
+A **kind** is a whole particle (both handednesses together); `prob` is a rate, defined on unnormalized states
+too; only ideal, discrete measurements are handed over; the full turn is declared, not built from a family of
+rotations. -/
 structure Quanta (sc : Scalars) where
   /-- Amplitudes: a commutative ring with the theory's numbers inside (`real`), a squared size and a unit `i`. -/
   Amp : Type
@@ -119,19 +121,13 @@ structure Quanta (sc : Scalars) where
   sadd : State → State → State
   ssmul : Amp → State → State
   inner : State → State → Amp
-  /-- Measurements: outcomes, the probability of each, the state each outcome leaves, and its eigenstate. -/
+  /-- Measurements: outcomes, the rate of each, and the state each outcome leaves. -/
   Obs : Type
   Outcome : Type
   prob : Obs → Outcome → State → sc.S
   after : Obs → Outcome → State → State
-  eigen : Obs → Outcome → State
-  /-- Operators, with position and momentum, and the spreads of position and momentum in a state. -/
-  Op : Type
-  omul : Op → Op → Op
-  osub : Op → Op → Op
-  ofAmp : Amp → Op
-  position : Op
-  momentum : Op
+  /-- The spreads of position and momentum in a state. (Declared for now; a later kit will compute them from
+  `prob`, so today Q9 can be passed by spreads written to fit.) -/
   spreadX : State → sc.S
   spreadP : State → sc.S
   /-- A full turn (rotation by 360°) acting on states. -/
@@ -144,7 +140,7 @@ structure Quanta (sc : Scalars) where
   PairObs : Type
   expect : PairObs → Pair → sc.S
   /-- Particle kinds: each state's kind and rest mass; each kind's mass, charge, baryon number, twice its spin,
-  antiparticle, and so on. -/
+  antiparticle, whether it is made of other kinds, and so on. -/
   Kind : Type
   kindOf : State → Kind
   restMass : State → sc.S
@@ -155,54 +151,58 @@ structure Quanta (sc : Scalars) where
   anti : Kind → Kind
   photon : Kind
   free : Kind → Prop
+  composite : Kind → Prop
   colourless : Kind → Prop
   quark : Kind → Prop
   carrier : Kind → Prop
-  leftHanded : Kind → Prop
-  rightHanded : Kind → Prop
   /-- Each kind's allowed decays (lists of products), its chance to survive a time, and which groups of
   particles can turn into which. -/
   decays : Kind → List (List Kind)
   survival : Kind → sc.S → sc.S
   becomes : List Kind → List Kind → Prop
-  /-- Forces: the electric force between charges `q₁`, `q₂` a distance `r` apart, light waves and their speed,
-  each kind's weak charge, the strong coupling at an energy, the energy to pull a quark pair a distance apart, and
-  each kind's coupling to the mass-giving field. -/
+  /-- Forces: the electric force between charges `q₁`, `q₂` a distance `r` apart; the magnetic force per length
+  between currents `i₁`, `i₂` a distance `r` apart; light waves and their speed; how strongly the charged weak
+  force acts on each kind's left-handed and right-handed part, and its overall strength; the strong coupling at
+  an energy; and each kind's coupling to the mass-giving field. -/
   coulomb : sc.S → sc.S → sc.S → sc.S
+  ampere : sc.S → sc.S → sc.S → sc.S
   Wave : Type
   waveSpeed : Wave → sc.S
-  weakCharge : Kind → sc.S
+  weakL : Kind → sc.S
+  weakR : Kind → sc.S
+  weakStrength : sc.S
   strongCoupling : sc.S → sc.S
-  separationEnergy : sc.S → sc.S
   yukawa : Kind → sc.S
   /-- Hydrogen: its bound levels in order from the ground state, and which energies are bound levels. -/
   hydrogenLevel : Nat → sc.S
   boundEnergy : sc.S → Prop
-  /-- A Bell test: Alice's and Bob's settings, the correlation for each pair, and Alice's chance of +1. -/
+  /-- A Bell test: Alice's and Bob's settings, and for each pair of settings the chance of each pair of results
+  (`true` is +1). Correlations and each side's own odds are computed from this one table in the goals. -/
   SetA : Type
   SetB : Type
-  corr : SetA → SetB → sc.S
-  aliceProb : SetA → SetB → sc.S
+  joint : SetA → SetB → Bool → Bool → sc.S
 
 attribute [instance] Quanta.ampRing
 
-/-- Time, heat and information (T1 to T4). -/
+/-- Time, heat and information (T2 to T4). -/
 structure Thermo (sc : Scalars) where
-  /-- Histories, which start from the theory's starting condition, entropy at each step, and records: at step
-  `t` the history holds a record of what happened at step `s`. -/
-  Hist : Type
-  fromStart : Hist → Prop
-  entropy : Hist → Nat → sc.S
-  record : Hist → Nat → Nat → Prop
-  /-- The least heat released in erasing one bit at temperature `T`. -/
-  eraseHeat : sc.S → sc.S
-  /-- A closed system's states and one step of its evolution. -/
+  /-- A closed system's states and one step of its evolution. (A theory that also fills `Quanta` should use the
+  same states and the same evolution here.) -/
   Micro : Type
   step : Micro → Micro
+  /-- A finite list of the states, the coarse cell each sits in (what a coarse observer can tell apart), and the
+  cell the system starts in. Coarse entropy is computed from these in the goals; it is not handed over. -/
+  micros : List Micro
+  cell : Micro → Nat
+  startCell : Nat
+  /-- The least heat released in erasing one bit at temperature `T`. (A declared function: a theory can write
+  ln 2 in.) -/
+  eraseHeat : sc.S → sc.S
 
-/-- What is conserved (C1 to C4): a closed system's states, its evolution over a time, and its energy, momentum,
-angular momentum and charge, each as the sum of what two parts of the system carry (say two bodies, or two regions),
-so that a goal can ask for the amount to pass between the parts while the total stays. -/
+/-- What is conserved (C1 to C3): a closed system's states, its evolution over a time, and its energy, momentum
+and angular momentum, each as the sum of what two parts of the system carry (say two bodies, or two regions),
+so that a goal can ask for the amount to pass between the parts while the total stays. Charge is on the
+particle kinds (C4). -/
 structure Conserved (sc : Scalars) where
   Sys : Type
   evolve : sc.S → Sys → Sys
@@ -210,7 +210,6 @@ structure Conserved (sc : Scalars) where
   energyOf : Fin 2 → Sys → sc.S
   momentumOf : Fin 2 → Sys → Fin 3 → sc.S
   angMomOf : Fin 2 → Sys → Fin 3 → sc.S
-  chargeOf : Fin 2 → Sys → sc.S
 
 namespace Conserved
 variable {sc : Scalars} (k : Conserved sc)
@@ -218,25 +217,28 @@ variable {sc : Scalars} (k : Conserved sc)
 def energy (x : k.Sys) : sc.S := k.energyOf 0 x + k.energyOf 1 x
 def momentum (x : k.Sys) (i : Fin 3) : sc.S := k.momentumOf 0 x i + k.momentumOf 1 x i
 def angMom (x : k.Sys) (i : Fin 3) : sc.S := k.angMomOf 0 x i + k.angMomOf 1 x i
-def charge (x : k.Sys) : sc.S := k.chargeOf 0 x + k.chargeOf 1 x
 end Conserved
 
-/-- The universe as a whole (K1, K2, K3, K5). -/
+/-- The universe as a whole (K1, K2, K3, K5, K6). -/
 structure Cosmos (sc : Scalars) where
   /-- The scale factor over time, and now. -/
   scale : sc.S → sc.S
   now : sc.S
   /-- Recession speed of a galaxy at a distance, today. -/
   recession : sc.S → sc.S
-  /-- The afterglow: photons per mode at a frequency (in its rest frame), and its temperature in each direction
-  with the motion of the Sun taken out. -/
-  occupancy : sc.S → sc.S
+  /-- How much slower an event that happened at time `t` is seen to run today. -/
+  stretch : sc.S → sc.S
+  /-- Heat radiation: photons per mode at a temperature and a frequency; and the afterglow's temperature in
+  each direction with the motion of the Sun taken out. -/
+  occupancyT : sc.S → sc.S → sc.S
   Dir : Type
   afterglowTemp : Dir → sc.S
   /-- A small early ripple's density contrast over time, and the span when matter dominates. -/
   contrast : sc.S → sc.S
   matterStart : sc.S
   matterEnd : sc.S
+  /-- How far the angles of a triangle of side `L` (drawn today) miss 180°, in radians. -/
+  angleExcess : sc.S → sc.S
 
 /-- Everything a theory hands over. Leave out what it doesn't have. -/
 structure Model where

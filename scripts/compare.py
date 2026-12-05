@@ -26,16 +26,18 @@ def tally(runs):
         count = {k: 0 for k in keys}
         for t in d["targets"]:
             count[fit_of(t)] += 1
-        rows.append((d["theory"], sum(t["met"] for t in d["targets"]), len(d["targets"]), count))
+        rows.append((d["theory"], sum(t["met"] for t in d["targets"]), len(d["targets"]), count,
+                     (d.get("headline") or {}).get("inputs", 0)))
     shown = [k for k in keys if any(r[3][k] for r in rows)]
     return rows, shown, labels
 
 
 def table(rows, shown, labels, links=None):
-    md = ["| Theory | Met (derived) | " + " | ".join(labels[k] for k in shown) + " |", "|---|---|" + "---|" * len(shown)]
-    for i, (name, met, total, count) in enumerate(rows):
+    md = ["| Theory | Met (derived) | Inputs needed | " + " | ".join(labels[k] for k in shown) + " |",
+          "|---|---|---|" + "---|" * len(shown)]
+    for i, (name, met, total, count, inputs) in enumerate(rows):
         cell = f"[{name}]({links[i]})" if links else name
-        md.append(f"| {cell} | **{met} of {total}** | " + " | ".join(str(count[k]) for k in shown) + " |")
+        md.append(f"| {cell} | **{met} of {total}** | {inputs} | " + " | ".join(str(count[k]) for k in shown) + " |")
     return "\n".join(md) + "\n"
 
 
@@ -48,7 +50,7 @@ def chart(rows, shown, labels):
          f'font-family="Helvetica, Arial, sans-serif"><rect width="{w}" height="{h}" fill="#fff"/>',
          '<text x="20" y="30" font-size="17" font-weight="bold" fill="#222">Reality Check: progress by label, per theory'
          '</text>']
-    for i, (name, met, total, count) in enumerate(rows):
+    for i, (name, met, total, count, _) in enumerate(rows):
         y = top + i * rowh
         s.append(f'<text x="20" y="{y + 22}" font-size="14" fill="#222">{html.escape(name)} ({met} met)</text>')
         x = left

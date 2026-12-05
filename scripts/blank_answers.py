@@ -11,7 +11,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ID = re.compile(r'^\s*t "(\w+)" \.(\w+) "((?:[^"\\]|\\.)*)"', re.M)
+ID = re.compile(r'^  t "(\w+)" \.(\w+) \.[SWD] "((?:[^"\\]|\\.)*)"', re.M)  # live targets only: merged ones start with `(t`
 
 
 def main():
@@ -34,13 +34,15 @@ def main():
         "",
         "    { id := \"L1\", evidence := .proved, proofs := [``MyTheory.top_speed], note := \"velocity addition caps at c\" }",
         "",
-        "Evidence: .proved (in Lean), .checked (by a script), .partly, .adapted, .forcedFit, .unproven, .notYet, .ruledOut.",
-        "Each shows as a coloured label: Derived (.proved and met), Partly derived (.checked, .partly), Adapted",
-        "(.adapted, .forcedFit), Unproven (.unproven, or the older .borrowed), Not yet, Ruled out. Add `origin := \"...\"` to credit where an idea came from.",
+        "Evidence: .proved (in Lean), .established (true of the theory in the published literature, not yet in Lean;",
+        "give `origin`), .checked (by a script), .partly, .input (a measured constant the theory takes as given),",
+        ".adapted, .forcedFit, .unproven, .notApplicable (only where the target's number is inferred through another",
+        "theory's model), .notYet, .ruledOut. Each shows as a coloured label: Derived (.proved and met), Not yet in Lean,",
+        "Partly derived, Input, Adapted, Unproven, Does not apply (refit), Not yet, Ruled out.",
         "A target counts as met only when it is .proved and `met` holds a proof of its goal for your `model`",
         "(see RealityCheck/Goals.lean and examples/ToyTheory.lean in the Reality Check repo). A target whose goal is a",
-        "predicted number caps at Adapted for now, and the last line audits every proof here: nothing may rest on",
-        "sorry, native_decide or an axiom of your own.",
+        "derived number also needs declared `inputs` and a `Derived` formula with its proof (examples/DerivedNumber.lean).",
+        "The last line audits every proof here: nothing may rest on sorry, native_decide or an axiom of your own.",
         "-/",
         "",
         "namespace RealityCheckAnswers",
