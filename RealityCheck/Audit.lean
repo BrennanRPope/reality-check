@@ -37,4 +37,24 @@ syntax (name := auditCmd) "#reality_check_audit" : command
     throwError m!"Reality Check audit failed: a sheet may rest only on propext, Classical.choice and Quot.sound \
       (no sorry, no native_decide, no axiom of its own).\n{MessageData.joinSep bad.toList "\n"}"
 
+/-- Check Reality Check's own declarations (the goals, the runner and every shared kit) against the standard
+axioms. CI runs it, so a kit a theory cites can't itself lean on `sorry`, `native_decide` or an added axiom. -/
+syntax (name := auditKitsCmd) "#reality_check_audit_kits" : command
+
+@[command_elab auditKitsCmd] def elabAuditKits : CommandElab := fun _ => do
+  let env ← getEnv
+  let mut bad : Array MessageData := #[]
+  let mut n : Nat := 0
+  let names : Array Name := env.constants.fold (init := #[]) fun acc c _ =>
+    if c.isInternal || !(`RealityCheck).isPrefixOf c then acc else acc.push c
+  for c in names do
+    n := n + 1
+    let axs ← liftCoreM (collectAxioms c)
+    let extra := axs.toList.filter (fun a => !standardAxioms.contains a)
+    if !extra.isEmpty then bad := bad.push m!"{c} uses {extra}"
+  if bad.isEmpty then
+    logInfo m!"Reality Check kit audit: {n} declarations, all resting only on the standard axioms."
+  else
+    throwError m!"Reality Check kit audit failed:\n{MessageData.joinSep bad.toList "\n"}"
+
 end RealityCheck

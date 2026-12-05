@@ -17,7 +17,7 @@ def bit : Thermo ratScalars :=
 
 def model : Model := { thermo := some bit }
 
-theorem t4 : Statement .T4 model := ⟨not, fun x => by cases x <;> exact ⟨rfl, rfl⟩⟩
+theorem t4 : Statement .T4 model := ⟨⟨true, by show (!true) ≠ true; decide⟩, not, fun x => by cases x <;> exact ⟨rfl, rfl⟩⟩
 
 def theory : Theory := { name := "Wrong proof", model := model, met := [⟨.L1, t4⟩], answers := [] }
 

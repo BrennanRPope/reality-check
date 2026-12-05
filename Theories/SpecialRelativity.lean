@@ -36,55 +36,39 @@ structure Vel where
   D : Rat
   nonneg : 0 ≤ D
 
-/-- A displacement in light-cone coordinates: u = t + x, w = t − x. -/
-structure Disp where
-  u : Rat
-  w : Rat
-
-/-- Boost a displacement by a velocity's Doppler factor: (u, w) ↦ (D·u, w/D). -/
-def boostD (v : Vel) (d : Disp) : Disp := ⟨v.D * d.u, d.w / v.D⟩
-
-/-- Inside or on the forward light cone. -/
-def forward (d : Disp) : Prop := 0 ≤ d.u ∧ 0 ≤ d.w
-
-def smulD (r : Rat) (d : Disp) : Disp := ⟨r * d.u, r * d.w⟩
-def timeOf (d : Disp) : Rat := (d.u + d.w) / 2
-def distOf (d : Disp) : Rat := mag (d.u - d.w) / 2
-def intervalOf (d : Disp) : Rat := -(d.u * d.w)
-
 def consts : Constants ratScalars := { c := 1, hbar := 1, kB := 1 }
 
+/-- Displacements are the kit's light-cone pairs (u, w) = (t + x, t − x); a boost by D sends them to (D·u, w/D). -/
 def kin : Kinematics ratScalars where
   Vel := Vel
   add u v := ⟨u.D * v.D, Rat.mul_nonneg u.nonneg v.nonneg⟩
   speed v := speed v.D
   clockRate v := rate v.D
-  Disp := Disp
-  dadd a b := ⟨a.u + b.u, a.w + b.w⟩
-  smul := smulD
-  time := timeOf
-  dist := distOf
-  interval := intervalOf
-  influences := forward
-  boost := boostD
-  History := Disp
-  allowed := forward
-  boostHistory := boostD
+  Disp := LC
+  dadd := LC.add
+  smul := LC.smul
+  time := LC.time
+  dist := LC.dist
+  interval := LC.interval
+  influences := LC.forward
+  boost v := LC.boost v.D
+  History := LC
+  allowed := LC.forward
+  boostHistory v := LC.boost v.D
 
 def model : Model := { consts := some consts, kin := some kin }
 
 /-- A boost keeps the interval. -/
-theorem boost_keeps_interval (v : Vel) (h : 0 < v.D) (d : Disp) :
-    kin.interval (boostD v d) = kin.interval d := by
-  show intervalOf (boostD v d) = intervalOf d
-  unfold intervalOf boostD; simp only
-  have : d.w / v.D * v.D = d.w := Rat.div_mul_cancel (by grind)
-  grind
+theorem boost_keeps_interval (v : Vel) (h : 0 < v.D) (d : LC) :
+    kin.interval (kin.boost v d) = kin.interval d :=
+  LC.boost_interval v.D (by grind) d
 
-/-- L1: light has one speed, slower speeds exist, and composing keeps light at light and slow below it. -/
+/-- L1: light has one speed, slower speeds exist, composing keeps light at light and slow below it, and two
+boosts by D = 2 compose to D = 4, faster than either (3/5 and 3/5 make 15/17). -/
 theorem l1 : Statement .L1 model := by
   show Goals.L1 consts kin
-  refine ⟨show (0:Rat) < 1 by grind, ⟨⟨0, by grind⟩, ?_⟩, ⟨⟨2, by grind⟩, ?_⟩, ?_, ?_⟩
+  refine ⟨show (0:Rat) < 1 by grind, ⟨⟨0, by grind⟩, ?_⟩, ⟨⟨2, by grind⟩, ?_⟩, ?_, ?_,
+    ⟨⟨2, by grind⟩, ⟨2, by grind⟩, ?_, ?_, ?_, ?_⟩⟩
   · exact (light_iff_zero 0 (by grind)).mpr rfl
   · exact ⟨speed_pos 2 (by grind), (below_iff 2 (by grind)).mpr (by grind)⟩
   · intro u v _ hv
@@ -96,40 +80,49 @@ theorem l1 : Statement .L1 model := by
     have hu0 := (below_iff u.D u.nonneg).mp hu
     have hv0 := (below_iff v.D v.nonneg).mp hv
     exact (below_iff (u.D * v.D) (Rat.mul_nonneg u.nonneg v.nonneg)).mpr (Rat.mul_pos hu0 hv0)
+  · exact (below_iff 2 (by grind)).mpr (by grind)
+  · exact (below_iff 2 (by grind)).mpr (by grind)
+  · exact speed_lt_speed 2 (2 * 2) (by grind) (by grind)
+  · exact speed_lt_speed 2 (2 * 2) (by grind) (by grind)
 
-/-- L2: a boost below light keeps the forward light cone, and a boost by D = 2 moves (1, 1) to (2, 1/2). -/
+/-- L2: a boost below light keeps the forward light cone; the boost by 1/D undoes the boost by D; (−1, −1), one
+tick backward, is not allowed; and a boost by D = 2 moves (1, 1) to (2, 1/2). -/
 theorem l2 : Statement .L2 model := by
   show Goals.L2 consts kin
-  refine ⟨?_, ⟨⟨2, by grind⟩, ⟨1, 1⟩, ?_, ?_, ?_⟩⟩
+  refine ⟨?_, ?_, ⟨⟨-1, -1⟩, ?_⟩, ⟨⟨2, by grind⟩, ⟨1, 1⟩, ?_, ?_, ?_⟩⟩
   · intro v h hv hh
+    exact LC.boost_forward v.D ((below_iff v.D v.nonneg).mp hv) h hh
+  · intro v hv
     have hD := (below_iff v.D v.nonneg).mp hv
-    exact ⟨Rat.mul_nonneg v.nonneg hh.1, div_nonneg' _ _ hh.2 hD⟩
+    have hi := inv_pos' v.D hD
+    refine ⟨⟨1 / v.D, Rat.le_of_lt hi⟩, (below_iff _ (Rat.le_of_lt hi)).mpr hi, fun h => ?_⟩
+    exact LC.boost_inv v.D (by grind) h
+  · intro hf
+    have : (0:Rat) ≤ -1 := hf.1
+    grind
   · exact (below_iff 2 (by grind)).mpr (by grind)
   · exact ⟨by grind, by grind⟩
   · intro e
-    have := congrArg Disp.u e
-    simp [kin, boostD] at this
+    have := congrArg LC.u e
+    simp [kin, LC.boost] at this
 
-/-- L4: every influence goes forward in time and no farther than light goes, and (1, 1), one tick at rest, is one. -/
+/-- L4: every influence goes forward in time and no farther than light goes, and (1, 0), a flash of light, is an
+influence that takes time 1/2 and covers distance 1/2. -/
 theorem l4 : Statement .L4 model := by
   show Goals.L4 consts kin
-  refine ⟨?_, ⟨⟨1, 1⟩, ⟨by grind, by grind⟩, ?_⟩⟩
-  · intro d hd
-    have h1 := hd.1; have h2 := hd.2
-    show 0 ≤ timeOf d ∧ distOf d ≤ 1 * timeOf d
-    unfold timeOf distOf
-    have e1 : (d.u + d.w) / 2 * 2 = d.u + d.w := Rat.div_mul_cancel (by grind)
-    have e2 : mag (d.u - d.w) / 2 * 2 = mag (d.u - d.w) := Rat.div_mul_cancel (by grind)
-    have hm : mag (d.u - d.w) ≤ d.u + d.w := by unfold mag; split <;> grind
-    constructor <;> grind
-  · show (0:Rat) < timeOf ⟨1, 1⟩
-    unfold timeOf; simp only
-    have : ((1:Rat) + 1) / 2 * 2 = 1 + 1 := Rat.div_mul_cancel (by grind)
-    grind
+  refine ⟨show (0:Rat) < 1 by grind, fun d hd => LC.forward_causal d hd, ⟨⟨1, 0⟩, ⟨by grind, by grind⟩, ?_, ?_⟩⟩
+  · show (0:Rat) < LC.time ⟨1, 0⟩
+    have := LC.two_time ⟨1, 0⟩; simp only at this; grind
+  · show (0:Rat) < LC.dist ⟨1, 0⟩
+    have := LC.two_dist ⟨1, 0⟩; simp only at this
+    have hm : mag ((1:Rat) - 0) = 1 := by unfold mag; split <;> grind
+    rw [hm] at this; grind
 
-/-- L5: a clock moving below light ticks at a positive rate r with r²c² = c² − v². -/
+/-- L5: a clock moving below light ticks at a positive rate r with r²c² = c² − v², and D = 2 is such a clock. -/
 theorem l5 : Statement .L5 model := by
   show Goals.L5 consts kin
+  refine ⟨show (0:Rat) < 1 by grind,
+    ⟨⟨2, by grind⟩, speed_pos 2 (by grind), (below_iff 2 (by grind)).mpr (by grind)⟩, ?_⟩
   intro v hv
   have hv0 := (below_iff v.D v.nonneg).mp hv
   refine ⟨rate_pos v.D hv0, ?_⟩

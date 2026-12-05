@@ -10,7 +10,8 @@ passing it is a way to tell people a theory has made it.
 
 The full list is [TARGETS.md](TARGETS.md): 60 targets in nine areas (matter and particles, forces, gravity,
 light and moving frames, quantum behaviour, time and information, what is conserved, the universe as a
-whole, and the numbers nature picked).
+whole, and the numbers nature picked). When a goal's statement changes, [CHANGELOG.md](CHANGELOG.md) says what
+changed and why; ids never change.
 
 ## Start here: bringing your own theory
 
@@ -175,9 +176,11 @@ model, so citing them scores nothing: [Theories/SpecialRelativity.lean](Theories
 - **It can't tell a derived number from one written in.** A number goal checks the prediction lands in the range,
   and any theory can write a number into `predict`. So a proved answer to a number goal shows as Adapted and doesn't
   count, until the check can see the number come out of the theory's own pieces.
-- **Some goals are easy to pass with thin pieces.** L1 passes with a model that has only rest and light; L4 and L5
-  hold almost by how the special relativity sheet defines time, distance and clock rate; the collision sheet leaves
-  positions out. Each sheet says so, and readers judge the pieces.
+- **Some goals are easy to pass with thin pieces.** L4 and L5 hold almost by how the special relativity sheet
+  defines time, distance and clock rate; the collision sheet leaves positions out; T3 passes for a theory that
+  writes ln 2 into its erasing heat. Each sheet says so, and readers judge the pieces. What a goal does rule out
+  is a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed
+  model meets no statement goal, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed so far.
 - **Some goals are only as strong as the piece they're about.** Gravitational waves (G6) are now stated through how a
   turn acts on the wave's modes, mergers (G7) through the horizon area that a merger can't shrink, generations
   (M9) through the particle kinds themselves, and conservation (C1 to C4) as an amount passing between two parts

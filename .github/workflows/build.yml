@@ -45,7 +45,7 @@ jobs:
           python3 scripts/report.py "$RUNNER_TEMP/results.json" --out "$RUNNER_TEMP/out" --summary "$GITHUB_STEP_SUMMARY"
           grep -q '"message": "0 of' "$RUNNER_TEMP/out/badge.json"
 
-      - name: Scorer sanity check (a toy theory meets exactly T4; every trap stays open, the number target G3 included)
+      - name: Scorer sanity check (a toy theory meets exactly T4; every trap stays open, the number targets G3 and M11 included)
         run: |
           set +e
           REALITY_CHECK_JSON="$RUNNER_TEMP/toy.json" lake env lean --run examples/ToyTheory.lean | tee "$RUNNER_TEMP/toy.txt"
@@ -60,7 +60,9 @@ jobs:
           assert met == ["T4"], f"expected only T4 met, got {met}"
           g3 = next(t for t in d["targets"] if t["id"] == "G3")
           assert g3["fit"] == "adapted", f"a proved number target should show as adapted, got {g3['fit']}"
-          traps = ["G3", "G4", "L1", "Q5", "M1", "M2", "M3", "T1"]
+          m11 = next(t for t in d["targets"] if t["id"] == "M11")
+          assert m11["fit"] == "adapted", f"M11 is a number target and should show as adapted, got {m11['fit']}"
+          traps = ["G3", "G4", "L1", "Q5", "M1", "M2", "M3", "M11", "T1"]
           answered = {t["id"]: t for t in d["targets"] if t["answer"]}
           assert sorted(answered) == sorted(traps + ["T4"]), sorted(answered)
           print("ok: T4 met; traps open:", ", ".join(traps))
@@ -78,6 +80,16 @@ jobs:
           [ "$code" != 0 ] || { echo "expected examples/SorryProof.lean to fail the audit"; exit 1; }
           grep -q "Reality Check audit failed" "$RUNNER_TEMP/sorry.txt"
           grep -q "sorryAx" "$RUNNER_TEMP/sorry.txt"
+
+      - name: An empty-handed model meets no statement goal (the goals' own fairness check)
+        run: |
+          lake env lean examples/Degenerate.lean | tee "$RUNNER_TEMP/degenerate.txt"
+          grep -q "Reality Check audit:" "$RUNNER_TEMP/degenerate.txt"
+
+      - name: The shared kits rest only on the standard axioms
+        run: |
+          printf 'import RealityCheck\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits.lean"
+          lake env lean "$RUNNER_TEMP/Kits.lean"
 
       - name: A proof offered for the wrong target doesn't compile
         run: |

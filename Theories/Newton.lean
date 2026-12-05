@@ -113,15 +113,15 @@ theorem differs_energy : kit.energy sample ≠ kit.energy rest := by
 theorem differs_momentum : kit.momentum sample 0 ≠ kit.momentum rest 0 := by
   rw [momentum_eq, momentum_eq]; simp [sample, rest]; grind
 
-/-- C1: the total kinetic energy stays, it differs between states, and the first body's energy changes in the
+/-- C1: no time, no change; the total kinetic energy stays, it differs between states, and the first body's energy changes in the
 bounce. -/
 theorem c1 : Statement .C1 model :=
-  ⟨fun t x => keeps_energy t x, ⟨sample, rest, differs_energy⟩, ⟨(1:Rat), sample, trades_energy⟩⟩
+  ⟨fun x => evolve_nonpos 0 (by grind) x, fun t x => keeps_energy t x, ⟨sample, rest, differs_energy⟩, ⟨(1:Rat), sample, trades_energy⟩⟩
 
-/-- C2: the total momentum stays, it differs between states, and the first body's momentum changes in the
+/-- C2: no time, no change; the total momentum stays, it differs between states, and the first body's momentum changes in the
 bounce. -/
 theorem c2 : Statement .C2 model :=
-  ⟨fun t x j => keeps_momentum t x j, ⟨sample, rest, 0, differs_momentum⟩, ⟨(1:Rat), sample, 0, trades_momentum⟩⟩
+  ⟨fun x => evolve_nonpos 0 (by grind) x, fun t x j => keeps_momentum t x j, ⟨sample, rest, 0, differs_momentum⟩, ⟨(1:Rat), sample, 0, trades_momentum⟩⟩
 
 end NewtonPieces
 

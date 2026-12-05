@@ -27,7 +27,11 @@ def numberText (g : Goal) (v : Option Int) : String :=
 def shownValue (th : Theory) (tg : Target) (a? : Option Answer) : Option Int :=
   match th.model.predict tg.id with
   | some x => some x
-  | none => a?.bind (·.value)
+  | none =>
+    -- M11's ranged number is the proton's radius, predicted under "M11.proton".
+    match th.model.predict (tg.id ++ ".proton") with
+    | some x => some x
+    | none => a?.bind (·.value)
 
 /-- The theory's `met` list holds a typed proof of this target's goal. -/
 def hasProof (th : Theory) (tg : Target) : Bool := th.met.any (fun p => p.id.name == tg.id)

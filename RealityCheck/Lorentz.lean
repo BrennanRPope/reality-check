@@ -181,4 +181,142 @@ theorem div_nonneg' (a b : Rat) (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤ a / b := by
       have : a ≤ 0 := by grind
       exact absurd (by grind : a = 0) ha0
 
+/-! ## More of the algebra: the signed velocity, Einstein's addition rule, and boosts in light-cone coordinates
+
+Added Dec 5, 2026, for the tightened L1 (speeds add up), L2 (every boost is undone by another) and L6 (boosts keep
+the interval). Still no model: a theory builds its own velocities and displacements and cites these. -/
+
+/-- The signed velocity of Doppler factor D, in units of light: (D² − 1)/(D² + 1). Its size is `speed D`. -/
+def vel (D : Rat) : Rat := (D * D - 1) / (D * D + 1)
+
+theorem speed_eq_mag_vel (D : Rat) : speed D = mag (vel D) := rfl
+
+theorem vel_mul_den (D : Rat) : vel D * (D * D + 1) = D * D - 1 := frac_mul D
+
+/-- Einstein's velocity addition, written without division: composing Doppler factors D and E gives the velocity
+w with w·(1 + u·v) = u + v. -/
+theorem vel_add (D E : Rat) : vel (D * E) * (1 + vel D * vel E) = vel D + vel E := by
+  have hD := vel_mul_den D; have hE := vel_mul_den E; have hDE := vel_mul_den (D * E)
+  have pD := den_pos D; have pE := den_pos E; have pDE := den_pos (D * E)
+  generalize vel D = u at *; generalize vel E = v at *; generalize vel (D * E) = w at *
+  have hne : (D * D + 1) * (E * E + 1) * (D * E * (D * E) + 1) ≠ 0 := by
+    have := Rat.mul_pos (Rat.mul_pos pD pE) pDE; grind
+  apply cancel _ _ _ hne
+  grind
+
+/-- From rest upward the speed is the signed velocity. -/
+theorem speed_of_one_le (D : Rat) (h : 1 ≤ D) : speed D = vel D := by
+  have hp := den_pos D
+  have hm := vel_mul_den D
+  have h1 : 1 ≤ D * D := by have := Rat.mul_le_mul_of_nonneg_left h (show (0:Rat) ≤ D by grind); grind
+  have hv : 0 ≤ vel D := div_nonneg' _ _ (by grind) hp
+  rw [speed_eq_mag_vel]; unfold mag; split <;> grind
+
+/-- Speeds add up: from rest upward, a larger Doppler factor is a larger speed. -/
+theorem speed_lt_speed (D E : Rat) (hD : 1 ≤ D) (hDE : D < E) : speed D < speed E := by
+  rw [speed_of_one_le D hD, speed_of_one_le E (by grind)]
+  have pD := den_pos D; have pE := den_pos E
+  have hD' := vel_mul_den D; have hE' := vel_mul_den E
+  have hsq : D * D < E * E := by
+    have a := Rat.mul_lt_mul_of_pos_left hDE (show (0:Rat) < D by grind)
+    have b := Rat.mul_lt_mul_of_pos_right hDE (show (0:Rat) < E by grind)
+    grind
+  generalize vel D = u at *; generalize vel E = v at *
+  rcases (@Rat.le_total v u) with h | h
+  · exfalso
+    have a := Rat.mul_le_mul_of_nonneg_right h (Rat.le_of_lt (Rat.mul_pos pD pE))
+    have e1 : v * ((D * D + 1) * (E * E + 1)) = (E * E - 1) * (D * D + 1) := by rw [← hE']; grind
+    have e2 : u * ((D * D + 1) * (E * E + 1)) = (D * D - 1) * (E * E + 1) := by rw [← hD']; grind
+    rw [e1, e2] at a
+    grind
+  · by_cases e : u = v
+    · subst e; exfalso; grind
+    · grind
+
+/-- A displacement in light-cone coordinates: u = t + x, w = t − x (with c = 1). -/
+structure LC where
+  u : Rat
+  w : Rat
+
+namespace LC
+
+/-- Boost by Doppler factor D: (u, w) ↦ (D·u, w/D). -/
+def boost (D : Rat) (d : LC) : LC := ⟨D * d.u, d.w / D⟩
+/-- Inside or on the forward light cone. -/
+def forward (d : LC) : Prop := 0 ≤ d.u ∧ 0 ≤ d.w
+def add (a b : LC) : LC := ⟨a.u + b.u, a.w + b.w⟩
+def smul (r : Rat) (d : LC) : LC := ⟨r * d.u, r * d.w⟩
+def time (d : LC) : Rat := (d.u + d.w) / 2
+def dist (d : LC) : Rat := mag (d.u - d.w) / 2
+/-- The interval x² − t² = −u·w. -/
+def interval (d : LC) : Rat := -(d.u * d.w)
+
+theorem two_time (d : LC) : time d * 2 = d.u + d.w := Rat.div_mul_cancel (by grind)
+theorem two_dist (d : LC) : dist d * 2 = mag (d.u - d.w) := Rat.div_mul_cancel (by grind)
+
+/-- The interval is distance² − time². -/
+theorem interval_eq (d : LC) : interval d = dist d * dist d - 1 * 1 * (time d * time d) := by
+  have a := two_time d; have b := two_dist d; have c := mag_sq (d.u - d.w)
+  unfold interval
+  generalize time d = t at *; generalize dist d = x at *; generalize mag (d.u - d.w) = m at *
+  subst b
+  grind
+
+/-- A boost keeps the interval. -/
+theorem boost_interval (D : Rat) (h : D ≠ 0) (d : LC) : interval (boost D d) = interval d := by
+  unfold interval boost; simp only
+  have : d.w / D * D = d.w := Rat.div_mul_cancel h
+  grind
+
+/-- A boost below light keeps the forward light cone. -/
+theorem boost_forward (D : Rat) (h : 0 < D) (d : LC) (hd : forward d) : forward (boost D d) :=
+  ⟨Rat.mul_nonneg (Rat.le_of_lt h) hd.1, div_nonneg' _ _ hd.2 h⟩
+
+/-- Two boosts make the boost of the product: Doppler factors multiply. -/
+theorem boost_boost (D E : Rat) (hD : D ≠ 0) (hE : E ≠ 0) (d : LC) : boost D (boost E d) = boost (D * E) d := by
+  unfold boost; simp only
+  have h1 : d.w / E * E = d.w := Rat.div_mul_cancel hE
+  have h2 : d.w / E / D * D = d.w / E := Rat.div_mul_cancel hD
+  have hDE : D * E ≠ 0 := by
+    intro e; cases Rat.mul_eq_zero.mp e with
+    | inl a => exact hD a
+    | inr a => exact hE a
+  have h3 : d.w / (D * E) * (D * E) = d.w := Rat.div_mul_cancel hDE
+  have : d.w / E / D = d.w / (D * E) := by
+    apply cancel _ _ _ hDE
+    generalize d.w / E / D = a at *; generalize d.w / (D * E) = b at *; generalize d.w / E = c at *
+    grind
+  rw [this, Rat.mul_assoc]
+
+/-- The boost by 1 does nothing. -/
+theorem boost_one (d : LC) : boost 1 d = d := by
+  unfold boost
+  have : d.w / 1 * 1 = d.w := Rat.div_mul_cancel (by grind)
+  have e : d.w / 1 = d.w := by grind
+  cases d; simp only at e ⊢; rw [e, Rat.one_mul]
+
+/-- Every boost is undone by the boost with the inverse factor. -/
+theorem boost_inv (D : Rat) (h : D ≠ 0) (d : LC) : boost (1 / D) (boost D d) = d := by
+  have hi : 1 / D * D = 1 := Rat.div_mul_cancel h
+  have hne : 1 / D ≠ 0 := by intro e; rw [e] at hi; grind
+  rw [boost_boost _ _ hne h, hi, boost_one]
+
+/-- Influences inside the forward cone go forward in time and no farther than light. -/
+theorem forward_causal (d : LC) (hd : forward d) : 0 ≤ time d ∧ dist d ≤ 1 * time d := by
+  have h1 := hd.1; have h2 := hd.2
+  have e1 := two_time d; have e2 := two_dist d
+  have hm : mag (d.u - d.w) ≤ d.u + d.w := by unfold mag; split <;> grind
+  constructor <;> grind
+
+end LC
+
+/-- The inverse of a positive Doppler factor is positive: the return boost is below light too. -/
+theorem inv_pos' (D : Rat) (h : 0 < D) : 0 < 1 / D := by
+  have hm : 1 / D * D = 1 := Rat.div_mul_cancel (by grind)
+  rcases (@Rat.le_total (1 / D) 0) with h1 | h1
+  · have := Rat.mul_le_mul_of_nonneg_right h1 (Rat.le_of_lt h); grind
+  · by_cases hz : 1 / D = 0
+    · rw [hz] at hm; grind
+    · grind
+
 end RealityCheck.Lorentz
