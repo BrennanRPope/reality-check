@@ -4,6 +4,8 @@ Written by `scripts/targets_md.py` from [RealityCheck/Targets.lean](RealityCheck
 
 56 targets count. Each has a goal a theory can prove in Lean: **To pass** says it in words, and [RealityCheck/Goals.lean](RealityCheck/Goals.lean) states it exactly, about the pieces a theory hands over ([RealityCheck/Model.lean](RealityCheck/Model.lean)). A target counts as met only with a proof of that goal, which Lean checks. Every target was audited in December 2026: see [docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md).
 
+Which results a theory predicted before they were measured, and which were measured first: [docs/PREDICTIONS.md](docs/PREDICTIONS.md).
+
 **Form** says what kind of goal it is. A **structure** goal is an exact statement about the theory's pieces. A **window** goal holds a measured tolerance or bound inside the statement. A **derived number** is a number the theory must work out from measured inputs it declares, by a formula, with a Lean proof that it lands in the range; the target's own measurement can't be one of the inputs.
 
 **How it was got** opens with `raw:` (read off the experiment), `bound:` (a limit, nothing seen) or `inferred through …:` (the number passed through another theory's model on the way, so a different theory may refit the raw data and answer "does not apply"). A note marked **Provisional** says which part of the target still waits on a source being re-opened.
@@ -128,7 +130,7 @@ Not targets. None of these counts, and no id is taken until the owner says yes. 
 |---|---|---|
 | G10 | Split from G6 | The orbit of the Hulse–Taylor pulsar shrinks at the rate gravitational waves would carry its energy away, as a number worked out from declared inputs. Until approved, G6 stays one target. |
 | N6 | Split from F5 | The Higgs boson's mass as a multiple of the Z's (137057 to 137541, in units of 10⁻⁵), as a number no theory yet predicts. Until approved, F5 stays one target. |
-| L7 | New; the owner wants it as a measurement (Dec 5, 2026) | Mass lost against energy given off: when a silicon or sulfur nucleus gives off gamma rays after taking in a neutron, the mass it loses (weighed in a Penning trap) times c² matches the gamma rays' energy (measured by crystal diffraction): 1 − Δmc²/E = (−1.4 ± 4.4) × 10⁻⁷ (Rainville et al., Nature 438, 1096, 2005). |
+| L7 | New; the audit says add | Rest energy, E = mc²: 1 − Δmc²/E = (−1.4 ± 4.4) × 10⁻⁷ (Rainville et al. 2005). |
 | G11 | New; the audit says add | The Cassini radar delay past the Sun: γ − 1 = (2.1 ± 2.3) × 10⁻⁵. |
 | Q10 | New; the audit says add, lower priority | Contextuality: 5.46 ± 0.04 against a bound of 4 for pre-existing values (Kirchmair et al. 2009). |
 | Q11 | New; the audit says add, with a note | The muon's magnetic anomaly, measured value only: 1 165 920 715 (145) × 10⁻¹². |

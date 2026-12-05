@@ -4,6 +4,16 @@ Target ids are permanent. When a goal's statement changes, it is recorded here w
 A goal is only ever reworked, never deleted.
 
 
+## Dec 5, 2026: a record of which came first, prediction or measurement
+
+The owner asked to "show where experimental results were predicted before, like where theory predicted experimental
+results and which theory predicted it." [docs/PREDICTIONS.md](docs/PREDICTIONS.md) is that record: one row for each of
+the 56 counted targets and each of the 8 proposals, with the theory and year, the first measurement and year, and the
+sources read. Of the counted targets, 22 were predicted first, 22 were measured first and 12 are mixed. A timeline
+figure, docs/predictions-timeline.svg, sits at the top of the page. Both files are written by `scripts/predictions.py`.
+Dates that could not be checked against a source are marked unconfirmed. Documentation only: no target's wording,
+goal, score or Lean file changed.
+
 ## Dec 5, 2026: proposed L7 reworded as a measurement
 
 The owner said a formula is not an experimental result: "what I want is the experimental result ... of that 2005 study."

@@ -13,6 +13,7 @@ light and moving frames, quantum behaviour, time and information, what is conser
 whole, and the numbers nature picked). When a goal's statement changes, [CHANGELOG.md](CHANGELOG.md) says what
 changed and why; ids never change. Every target was audited against its sources in December 2026:
 [docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md) says what was kept, restated and merged, and what is still provisional.
+[docs/PREDICTIONS.md](docs/PREDICTIONS.md) records, for each target, whether a theory predicted the result before it was measured, and which theory.
 
 ## Start here: bringing your own theory
 
