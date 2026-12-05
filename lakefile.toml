@@ -1,11 +1,36 @@
 name = "RealityCheck"
-defaultTargets = ["RealityCheck", "Theories", "reality-check"]
+defaultTargets = ["RealityCheck", "RealityCheckCalculus", "RealityCheckPhyslib", "Theories", "reality-check"]
 
-# Core Lean only, no dependencies, so any theory can build it in a minute,
-# with lake or with plain `lean` (see README, "Plug in your theory").
+# Three layers.
+#  - `RealityCheck` is core Lean only: the targets, the goals, the runner, the audit and the core kits. It imports
+#    nothing from Mathlib, so a core-only answer sheet compiles it with plain `lean` in about a minute and never
+#    needs the packages below (that is what the reusable workflow does; see README, "Plug in your theory").
+#  - `RealityCheckCalculus` is the calculus layer: the real numbers as a theory's numbers, and kits about
+#    derivatives and integrals. It needs Mathlib.
+#  - `RealityCheckPhyslib` holds kits that restate results proved in PhysLean (Physlib), with credit. It needs
+#    Mathlib and Physlib.
+#  - `Theories` holds the sample answer sheets; some use the calculus layer.
+# Mathlib and Physlib are pinned to one release each, both on the Lean version in `lean-toolchain`.
+# Fetch Mathlib's prebuilt files with `lake exe cache get` before `lake build`.
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[require]]
+name = "Physlib"
+git = "https://github.com/HEPLean/PhysLean"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "RealityCheck"
+
+[[lean_lib]]
+name = "RealityCheckCalculus"
+
+[[lean_lib]]
+name = "RealityCheckPhyslib"
 
 [[lean_lib]]
 name = "Theories"

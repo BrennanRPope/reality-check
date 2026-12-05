@@ -16,17 +16,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install Lean (version from lean-toolchain)
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Build the targets, the runner and the template theory
-        run: lake build
+      - name: Install Lean, check the core layer alone, fetch Mathlib's cache, build
+        uses: ./.github/actions/lean-setup
 
       - name: TARGETS.md matches RealityCheck/Targets.lean
         run: python3 scripts/targets_md.py --check
@@ -62,13 +57,32 @@ jobs:
           assert g3["fit"] == "adapted", f"a proved number target should show as adapted, got {g3['fit']}"
           m11 = next(t for t in d["targets"] if t["id"] == "M11")
           assert m11["fit"] == "adapted", f"M11 is a number target and should show as adapted, got {m11['fit']}"
-          traps = ["G3", "G4", "L1", "Q5", "M1", "M2", "M3", "M11", "T1"]
+          traps = ["G3", "G4", "L1", "Q5", "M1", "M2", "M4", "M11", "T2"]
           answered = {t["id"]: t for t in d["targets"] if t["answer"]}
           assert sorted(answered) == sorted(traps + ["T4"]), sorted(answered)
           print("ok: T4 met; traps open:", ", ".join(traps))
           PY
           python3 scripts/report.py "$RUNNER_TEMP/toy.json" --out "$RUNNER_TEMP/toy-out"
           grep -q '"message": "1 of' "$RUNNER_TEMP/toy-out/badge.json"
+
+      - name: A number worked out from declared inputs is met (exactly G3); a literal, the target's own measurement and a bare number stay open
+        run: |
+          set +e
+          REALITY_CHECK_JSON="$RUNNER_TEMP/derived.json" lake env lean --run examples/DerivedNumber.lean | tee "$RUNNER_TEMP/derived.txt"
+          code=${PIPESTATUS[0]}
+          set -e
+          [ "$code" = 1 ] || { echo "expected exit 1 (targets open), got $code"; exit 1; }
+          python3 - "$RUNNER_TEMP/derived.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          met = [t["id"] for t in d["targets"] if t["met"]]
+          assert met == ["G3"], f"expected only G3 met, got {met}"
+          for tid in ("G4", "G8", "N1"):
+              t = next(t for t in d["targets"] if t["id"] == tid)
+              assert t["fit"] == "adapted", f"{tid} should show as adapted, got {t['fit']}"
+          assert d["headline"]["met"] == 1 and d["headline"]["inputs"] == 5, d["headline"]
+          print("ok: G3 met from declared inputs; G4, G8, N1 stay adapted")
+          PY
 
       - name: A proof that leans on sorry or native_decide fails the axiom audit
         run: |
@@ -90,6 +104,11 @@ jobs:
         run: |
           printf 'import RealityCheck\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits.lean"
           lake env lean "$RUNNER_TEMP/Kits.lean"
+
+      - name: The calculus kits (Mathlib) and the kits that restate PhysLean results rest only on the standard axioms
+        run: |
+          printf 'import RealityCheck\nimport RealityCheckCalculus\nimport RealityCheckPhyslib\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits2.lean"
+          lake env lean "$RUNNER_TEMP/Kits2.lean"
 
       - name: A proof offered for the wrong target doesn't compile
         run: |

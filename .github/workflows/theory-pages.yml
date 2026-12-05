@@ -10,6 +10,9 @@ on:
       - "Theories/**"
       - "Theories.lean"
       - "RealityCheck/**"
+      - "RealityCheckCalculus/**"
+      - "RealityCheckPhyslib/**"
+      - "lake-manifest.json"
       - "scripts/**"
       - "theory-pages/theories.tsv"
       - ".github/workflows/theory-pages.yml"
@@ -25,17 +28,12 @@ concurrency:
 jobs:
   pages:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install Lean (version from lean-toolchain)
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Build
-        run: lake build
+      - name: Install Lean, check the core layer alone, fetch Mathlib's cache, build
+        uses: ./.github/actions/lean-setup
 
       - name: Run every sample theory
         run: |

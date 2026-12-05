@@ -1,0 +1,44 @@
+# Installs Lean (the version in lean-toolchain), checks that the core layer builds with plain `lean` and no
+# packages, then fetches Mathlib's prebuilt files and builds everything. Mathlib is never built from source here:
+# `lake exe cache get` downloads it. PhysLean (Physlib) has no prebuilt files, so the part of it the kits use is
+# built once and kept in the Actions cache, keyed on the pinned versions.
+name: Lean setup
+description: Install Lean, check the core layer alone, fetch Mathlib's cache, build.
+runs:
+  using: composite
+  steps:
+    - name: Install Lean (version from lean-toolchain)
+      shell: bash
+      run: |
+        curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+    - name: The core layer builds with plain lean, no Mathlib (the path a core-only sheet takes)
+      shell: bash
+      run: |
+        rc="$RUNNER_TEMP/core-only"
+        mkdir -p "$rc/RealityCheck"
+        for m in $(sed -n 's/^import RealityCheck\.\([A-Za-z0-9_]*\)$/\1/p' RealityCheck.lean); do
+          LEAN_PATH="$rc" lean -o "$rc/RealityCheck/$m.olean" "RealityCheck/$m.lean"
+        done
+        LEAN_PATH="$rc" lean -o "$rc/RealityCheck.olean" RealityCheck.lean
+        if grep -lE '^import (Mathlib|Physlib|RealityCheckCalculus|RealityCheckPhyslib)' RealityCheck.lean RealityCheck/*.lean; then
+          echo "::error::The core layer must not import Mathlib, Physlib or the calculus layer."; exit 1
+        fi
+
+    - name: Restore built packages (PhysLean has no download cache)
+      uses: actions/cache@v4
+      with:
+        path: |
+          .lake/packages/Physlib/.lake/build
+        key: physlib-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'RealityCheckPhyslib/**', 'RealityCheckPhyslib.lean') }}
+        restore-keys: |
+          physlib-${{ runner.os }}-
+
+    - name: Fetch Mathlib's prebuilt files (never built from source)
+      shell: bash
+      run: lake exe cache get
+
+    - name: Build the calculus layer and the sample theories
+      shell: bash
+      run: lake build
