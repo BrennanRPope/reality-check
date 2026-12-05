@@ -1,6 +1,6 @@
 # Reality Check: Special relativity with Maxwell's electromagnetism (1905)
 
-**0 of 60 targets met (derived).** A target counts only when the theory proves it in Lean from its own starting points (and any number it predicts lands in the measured range). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/SpecialRelativity.lean).
+**4 of 60 targets met (derived).** A target counts only when the theory proves it in Lean from its own starting points (and any number it predicts lands in the measured range). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/SpecialRelativity.lean).
 
 Einstein's special relativity with Maxwell's electromagnetism, as in On the Electrodynamics of Moving Bodies (1905): one top speed, no preferred frame, slowed clocks and shortened rulers. It has no gravity and no quanta. Sources: Einstein (1905); Thomas (1926); Bailey et al. (1977) on muon time dilation; Jackson, Classical Electrodynamics.
 
@@ -10,8 +10,8 @@ Einstein's special relativity with Maxwell's electromagnetism, as in On the Elec
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
-| ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
-| ![](fit-partlyDerived.svg) | **Partly derived** | 12 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 11 checked, not in Lean, 1 partly shown |
+| ![](fit-derived.svg) | **Derived** | 4 | fully proved in Lean from the theory's own starting points; the only label that counts | 4 proved in Lean |
+| ![](fit-partlyDerived.svg) | **Partly derived** | 8 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 7 checked, not in Lean, 1 partly shown |
 | ![](fit-adapted.svg) | **Adapted** | 2 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 2 forced fit |
 | ![](fit-unproven.svg) | **Unproven** | 0 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 1 | the theory as it stands predicts something else | 1 ruled out as it stands |
@@ -62,11 +62,11 @@ Einstein's special relativity with Maxwell's electromagnetism, as in On the Elec
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| L1 | There is one top speed, the same for every observer. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | A starting postulate. |
-| L2 | The laws are the same in every moving frame: there is no preferred frame. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | A starting postulate. |
+| L1 | There is one top speed, the same for every observer. | ![](fit-derived.svg) **Derived** (met) | A starting postulate; on a line it follows in Lean from composing Doppler factors (Bondi's k-calculus). Lean: `RealityCheck.Lorentz.l1`. |
+| L2 | The laws are the same in every moving frame: there is no preferred frame. | ![](fit-derived.svg) **Derived** (met) | A starting postulate. Proved on a line for histories that are forward displacements: a boost keeps the light cone and the interval. Fields and particles with richer histories would need their own proof. Lean: `RealityCheck.Lorentz.l2`, `RealityCheck.Lorentz.boost_keeps_interval`. |
 | L3 | Space has three directions and time has one. | ![](fit-adapted.svg) Adapted (forced fit) | Three space directions and one time are assumed. |
-| L4 | Nothing outruns light, and causes come before their effects. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Nothing travels faster than light, so causes come first in every frame. |
-| L5 | Moving clocks run slow and moving rulers shorten. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Time dilation and length contraction, matched by muon lifetimes (Bailey et al. 1977). |
+| L4 | Nothing outruns light, and causes come before their effects. | ![](fit-derived.svg) **Derived** (met) | Nothing travels faster than light, so causes come first in every frame; an influence is a displacement inside or on the forward light cone (proved on a line). Lean: `RealityCheck.Lorentz.l4`. |
+| L5 | Moving clocks run slow and moving rulers shorten. | ![](fit-derived.svg) **Derived** (met) | Time dilation, proved on a line (rate 2D/(D² + 1)); matched by muon lifetimes (Bailey et al. 1977). Lean: `RealityCheck.Lorentz.l5`. |
 | L6 | Two boosts in different directions leave a rotation (Thomas precession). | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Thomas precession (1926) follows from composing boosts. |
 
 ## Quantum behaviour
