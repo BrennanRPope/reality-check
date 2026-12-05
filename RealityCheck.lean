@@ -6,6 +6,11 @@ import RealityCheck.Reversible
 import RealityCheck.Lorentz
 import RealityCheck.Collision
 import RealityCheck.Cone
+import RealityCheck.Complex
+import RealityCheck.Exchange
+import RealityCheck.Mixing
+import RealityCheck.Decay
+import RealityCheck.Undo
 import RealityCheck.Audit
 import RealityCheck.Targets
 import RealityCheck.Run

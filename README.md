@@ -151,21 +151,27 @@ lake exe reality-check
 
 ## Shared kits
 
-Some targets come with theory-neutral Lean facts any theory can cite or copy, so it only has to supply its own
-step. [RealityCheck/Bell.lean](RealityCheck/Bell.lean), for Q5: fixed answers give a CHSH sum of exactly ±2
-(Bell's limit), and correlations that are dot products of unit directions satisfy 8 − S² = a sum of squares
-(Tsirelson's bound, never past 2√2), reached exactly at the usual settings. A kit is known mathematics; citing it
-doesn't meet a target, since the theory still has to derive that its pairs behave that way.
-[RealityCheck/Reversible.lean](RealityCheck/Reversible.lean), for T4 and L4: a two-step update next = cur +
-μ·(cur − prev) + F(cur) undoes exactly for any F when μ is invertible, so the last two states fix the whole history;
-undoing is the same kind of step with 1/μ, so the update picks no arrow; one step's determinant is μ.
-[RealityCheck/Lorentz.lean](RealityCheck/Lorentz.lean), for L1, L2, L4 and L5: the algebra of a velocity named by
-its Doppler factor (Bondi's k-calculus): its speed, its clock rate, and when it is below or at light.
-[RealityCheck/Collision.lean](RealityCheck/Collision.lean), for C1 and C2: two bodies bouncing elastically on a line
-(Newton), with kinetic energy and momentum proved the same after for any positive masses. [RealityCheck/Cone.lean](RealityCheck/Cone.lean), for L4:
-in any grid written row by row by a local rule, a change spreads at most one cell per row (`cone`, `inside`). None hands over a
-model, so citing them scores nothing: [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) and
-[Theories/Newton.lean](Theories/Newton.lean) build their own pieces on the sheet and prove the goals for those.
+Theory-neutral Lean facts any theory can cite or copy, so it only has to supply its own step. Each is known
+mathematics in core Lean, and **none hands over a model**: citing a kit meets no target, because the theory still
+has to build its own pieces and prove the goal for them. CI audits the kits too (`#reality_check_audit_kits`), so
+a kit can't lean on `sorry`, `native_decide` or an added axiom.
+
+| Kit | For | What it proves |
+|---|---|---|
+| [Lorentz](RealityCheck/Lorentz.lean) | L1, L2, L4, L5, L6 | A velocity named by its Doppler factor (Bondi's k-calculus): its speed, its clock rate, when it is below or at light, that speeds add up (`speed_lt_speed`) by Einstein's rule w·(1 + u·v) = u + v (`vel_add`); and boosts in light-cone coordinates: they keep the interval and the forward cone, compose by multiplying factors, and are undone by the inverse factor. |
+| [Cone](RealityCheck/Cone.lean) | L4 | In any grid written row by row by a local rule, a change spreads at most one cell per row (`cone`, `inside`). |
+| [Collision](RealityCheck/Collision.lean) | C1, C2 | Two bodies bouncing elastically on a line (Newton): kinetic energy and momentum are the same after, for any masses that don't add to zero. |
+| [Exchange](RealityCheck/Exchange.lean) | C1 to C4 | If every change is a trade, the total stays: one hand-over between two parts (`transfer_total`, `transfer_moves`), pairwise trades among n parts with f i j + f j i = 0 (`pairwise_total`, Newton's third law), and a quantity one step keeps is kept by any number of steps and by the step's undoing (`iter_keeps`, `flow_keeps`). |
+| [Undo](RealityCheck/Undo.lean) | T4 | A step with an undoing never merges states, reaches every state, has only one undoing, composes with other such steps, and fixes the past from the present (`past_from_present`). |
+| [Reversible](RealityCheck/Reversible.lean) | T4, L4 | A two-step update next = cur + μ·(cur − prev) + F(cur) undoes exactly for any F when μ is invertible; undoing is the same kind of step with 1/μ; one step's determinant is μ. |
+| [Mixing](RealityCheck/Mixing.lean) | T2, T4 | Mixing two cells keeps the total and lowers p² + q² by exactly 2λ(1 − λ)(p − q)², so spread (linear entropy) never falls and rises when there is something to even out (`spread_never_falls`); and an undoable step keeps the count of distinct states (`count_kept`), which is why rising entropy needs a coarser description. |
+| [Decay](RealityCheck/Decay.lean) | M2, K3 | The memoryless curve read once per step: rⁿ⁺ᵐ = rⁿ·rᵐ, positive, never rising, below 1 after a step; `stepSurvival_m2` is M2's whole survival clause for the staircase r^⌊t⌋; `planck` and `planck_mul` give 1 + 1/n = xᵏ for n = 1/(xᵏ − 1), K3's blackbody rule per frequency step. |
+| [Complex](RealityCheck/Complex.lean) | Q1 to Q6 | Complex numbers with rational parts as a ring `grind` understands, usable as a theory's amplitudes: i² = −1, a squared size that multiplies and vanishes only at zero, the interference term (`normSq_add`), a dark fringe (`dark`), a two-state step that keeps total probability (`mix_unitary`), and probabilities of a unit pair adding to 1 (`born_total`). |
+| [Bell](RealityCheck/Bell.lean) | Q5 | Fixed answers give a CHSH sum of exactly ±2, and any weighted mix of them stays within 2 (`chsh_mix`), so no local model meets Q5 (`local_misses_q5`); correlations that are dot products of unit directions lie in [−1, 1], have S² ≤ 8 (Tsirelson, as a sum of squares and as an inequality), reach 2√2 where √2 exists, and reach 2.8 with rational settings from the 3-4-5 triangle (`chsh_345`). |
+
+[Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) and [Theories/Newton.lean](Theories/Newton.lean)
+build their own pieces on the sheet and prove the goals for those, citing the Lorentz and Collision kits for the
+algebra.
 
 ## What it can't do yet
 
