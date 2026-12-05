@@ -4,6 +4,13 @@ Target ids are permanent. When a goal's statement changes, it is recorded here w
 A goal is only ever reworked, never deleted.
 
 
+## Dec 5, 2026: proposed L7 reworded as a measurement
+
+The owner said a formula is not an experimental result: "what I want is the experimental result ... of that 2005 study."
+Proposed L7 is now worded as the measurement only, the mass a nucleus loses when it gives off gamma rays set against
+the gamma rays' energy (Rainville et al., Nature 438, 1096, 2005), with no formula in its name. It is still a proposal
+and does not count.
+
 ## Dec 5, 2026: every target audited; calculus added; the list is now 56
 
 Two things landed together.
@@ -73,7 +80,7 @@ The audit proposes two splits. Both wait for the owner's yes, so no new id exist
 - **F5** would keep the spin-0 boson and its couplings, and its mass would become a new number (proposed id N6).
   Until then F5 is one restated target.
 
-Six candidate new targets are also proposed and none is added: rest energy E = mc² (L7), the Cassini radar delay
+Six candidate new targets are also proposed and none is added: the 2005 comparison of mass lost with gamma-ray energy given off (L7), the Cassini radar delay
 (G11), contextuality (Q10), the muon's magnetic anomaly as measured (Q11), the light neutrino count (M13) and
 Gravity Probe B's geodetic drift (G12). All eight are listed under "Proposed, awaiting approval" in
 [TARGETS.md](TARGETS.md).
