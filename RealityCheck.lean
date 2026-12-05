@@ -5,6 +5,7 @@ import RealityCheck.Bell
 import RealityCheck.Reversible
 import RealityCheck.Lorentz
 import RealityCheck.Collision
+import RealityCheck.Cone
 import RealityCheck.Audit
 import RealityCheck.Targets
 import RealityCheck.Run

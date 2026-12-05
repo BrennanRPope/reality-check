@@ -161,7 +161,8 @@ undoing is the same kind of step with 1/μ, so the update picks no arrow; one st
 [RealityCheck/Lorentz.lean](RealityCheck/Lorentz.lean), for L1, L2, L4 and L5: the algebra of a velocity named by
 its Doppler factor (Bondi's k-calculus): its speed, its clock rate, and when it is below or at light.
 [RealityCheck/Collision.lean](RealityCheck/Collision.lean), for C1 and C2: two bodies bouncing elastically on a line
-(Newton), with kinetic energy and momentum proved the same after for any positive masses. Neither hands over a
+(Newton), with kinetic energy and momentum proved the same after for any positive masses. [RealityCheck/Cone.lean](RealityCheck/Cone.lean), for L4:
+in any grid written row by row by a local rule, a change spreads at most one cell per row (`cone`, `inside`). None hands over a
 model, so citing them scores nothing: [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) and
 [Theories/Newton.lean](Theories/Newton.lean) build their own pieces on the sheet and prove the goals for those.
 
