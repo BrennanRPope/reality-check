@@ -3,6 +3,39 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 5, 2026: the checks on a regime grid
+
+The owner said yes, on a call, to: "map the checks onto a regime grid so you can see the gaps." He had also pointed
+out that special relativity is a theory and not a domain, and asked what the domains really are.
+
+No target, goal, window, score or Lean file changed. This is a page and a picture.
+
+- **[docs/REGIMES.md](docs/REGIMES.md)** places each of the 62 targets, and O1 to O3, by the regime of the experiment
+  that measured it. The axes are the three questions of the cube of theories: does the speed of light matter (c),
+  do quanta matter (ħ), is gravity what is measured (G). That makes eight cells. Two boxes sit beside the cube,
+  because the list measures them and the cube has no place for them: many bodies (heat and number) and the whole
+  universe (cosmic size). The cube is credited through L. B. Okun's note "Cube or hypercube of natural units"
+  (arXiv hep-ph/0112339), which was checked; the earlier papers it names were not re-opened.
+- **What it shows.** Of the ten boxes, four have targets some sample theory has met in Lean (c, c G, ħ, c ħ), four
+  have measured checks that no sheet has met (the everyday cell, slow gravity, heat, the cosmic box), one holds
+  only consistency requirements (c ħ G, with O1 to O3 and no measurement), and one is empty: ħ G, slow quantum
+  matter in gravity.
+- **Domains and regimes.** A domain is a subject and a regime is a place in nature. The page counts each domain's
+  targets by cell, and says plainly that special relativity, quantum mechanics and the rest are theories that
+  claim cells, not domains.
+- **Proposed, awaiting approval.** The page lists measured results that would fill the empty and thin cells
+  (neutron interferometry in Earth's gravity, neutrons bouncing in gravity, atom interferometers, clocks compared
+  across centimetres and a millimetre, and two older ones for the everyday and heat boxes), each marked checked or
+  unconfirmed. They are proposals on that page only: none is a target, none has an id, a goal or a window, and none
+  is in TARGETS.md or the Lean.
+- **A first target for Root Composition.** The page ends with advice, read from that theory's own sheet: nothing
+  is close; the least far is the c cell (L1, then L5), with T4 the nearest single target by steps left.
+- **How it is made.** `scripts/regimes.py` (standard library only) writes the page and
+  [docs/regimes-grid.svg](docs/regimes-grid.svg) from the Lean lists, the sample sheets and its own table of
+  placements, and fails if a target has no cell. CI runs it with `--check`. The placements are a first pass by one
+  reader; 31 of the 62 carry a reason. README.md and TARGETS.md each gained one line linking to the page, the
+  second through `scripts/targets_md.py`.
+
 ## Dec 5, 2026: six targets added, and the list is 62
 
 The owner, on the six proposals the audit recommended: "Add all six". They are counted targets now, with ids G10,

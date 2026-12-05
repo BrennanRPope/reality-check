@@ -14,6 +14,7 @@ whole, and the numbers nature picked). When a goal's statement changes, [CHANGEL
 changed and why; ids never change. Every target was audited against its sources in December 2026:
 [docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md) says what was kept, restated and merged, and what is still provisional.
 [docs/PREDICTIONS.md](docs/PREDICTIONS.md) records, for each target, whether a theory predicted the result before it was measured, and which theory.
+[docs/REGIMES.md](docs/REGIMES.md) places every target on a grid of regimes of nature (slow or fast, classical or quantum, with or without gravity) and shows the gaps.
 
 **A theory is graded on what it claims to cover.** Every target is tagged with one or more of seven domains
 (gravity, light and electromagnetism, quantum and atomic, particles and nuclei, heat and information, cosmology,

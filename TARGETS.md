@@ -6,6 +6,8 @@ Written by `scripts/targets_md.py` from [RealityCheck/Targets.lean](RealityCheck
 
 Which results a theory predicted before they were measured, and which were measured first: [docs/PREDICTIONS.md](docs/PREDICTIONS.md).
 
+Every target placed on a grid of regimes of nature (slow or fast, classical or quantum, with or without gravity), to show where the list has measurements and where it has gaps: [docs/REGIMES.md](docs/REGIMES.md).
+
 **Form** says what kind of goal it is. A **structure** goal is an exact statement about the theory's pieces. A **window** goal holds a measured tolerance or bound inside the statement. A **derived number** is a number the theory must work out from measured inputs it declares, by a formula, with a Lean proof that it lands in the range; the target's own measurement can't be one of the inputs.
 
 **How it was got** opens with `raw:` (read off the experiment), `bound:` (a limit, nothing seen) or `inferred through …:` (the number passed through another theory's model on the way, so a different theory may refit the raw data and answer "does not apply"). A note marked **Provisional** says which part of the target still waits on a source being re-opened.

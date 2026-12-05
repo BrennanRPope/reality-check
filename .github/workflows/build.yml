@@ -26,6 +26,9 @@ jobs:
       - name: TARGETS.md matches the Lean lists; every target's domains and every sheet's declared domains are real tags
         run: python3 scripts/targets_md.py --check
 
+      - name: docs/REGIMES.md and its picture match the Lean lists and the sheets; every target has a cell
+        run: python3 scripts/regimes.py --check
+
       - name: lake-manifest.json is current (Reservoir needs it at the top level)
         run: git diff --exit-code lake-manifest.json
 

@@ -213,6 +213,9 @@ def render(rows):
         "Which results a theory predicted before they were measured, and which were measured first: "
         "[docs/PREDICTIONS.md](docs/PREDICTIONS.md).",
         "",
+        "Every target placed on a grid of regimes of nature (slow or fast, classical or quantum, with or without "
+        "gravity), to show where the list has measurements and where it has gaps: [docs/REGIMES.md](docs/REGIMES.md).",
+        "",
         "**Form** says what kind of goal it is. A **structure** goal is an exact statement about the theory's "
         "pieces. A **window** goal holds a measured tolerance or bound inside the statement. A **derived number** "
         "is a number the theory must work out from measured inputs it declares, by a formula, with a Lean proof "
