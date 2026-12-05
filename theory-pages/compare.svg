@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1124" height="390" viewBox="0 0 1124 390" font-family="Helvetica, Arial, sans-serif"><rect width="1124" height="390" fill="#fff"/>
 <text x="20" y="30" font-size="17" font-weight="bold" fill="#222">Reality Check: progress by label, per theory</text>
-<text x="20" y="72" font-size="14" fill="#222">Newton&#x27;s mechanics and gravity (1687) (0 met)</text>
-<rect x="534.0" y="56" width="93.3" height="24" fill="#56B4E9"><title>Partly derived: 10</title></rect>
-<text x="580.7" y="73" font-size="12" text-anchor="middle" fill="#111">10</text>
+<text x="20" y="72" font-size="14" fill="#222">Newton&#x27;s mechanics and gravity (1687) (2 met)</text>
+<rect x="534.0" y="56" width="18.7" height="24" fill="#0072B2"><title>Derived: 2</title></rect>
+<rect x="552.7" y="56" width="74.7" height="24" fill="#56B4E9"><title>Partly derived: 8</title></rect>
+<text x="590.0" y="73" font-size="12" text-anchor="middle" fill="#111">8</text>
 <rect x="627.3" y="56" width="9.3" height="24" fill="#F0E442"><title>Adapted: 1</title></rect>
 <rect x="636.7" y="56" width="140.0" height="24" fill="#D55E00"><title>Ruled out: 15</title></rect>
 <text x="706.7" y="73" font-size="12" text-anchor="middle" fill="#111">15</text>

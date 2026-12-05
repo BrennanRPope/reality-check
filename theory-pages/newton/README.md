@@ -1,6 +1,6 @@
 # Reality Check: Newton's mechanics and gravity (1687)
 
-**0 of 60 targets met (derived).** A target counts only when the theory proves it in Lean from its own starting points (and any number it predicts lands in the measured range). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/Newton.lean).
+**2 of 60 targets met (derived).** A target counts only when the theory proves it in Lean from its own starting points (and any number it predicts lands in the measured range). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/Newton.lean).
 
 Newton's three laws of motion and universal gravitation, in absolute space and time, as in the Principia (1687). It gets falling, orbits and the conservation laws right, and predicts something else for light bending, Mercury, clocks, top speed and anything quantum. Sources: Newton, Principia (1687); Soldner (1801) on light bending; Le Verrier (1859) on Mercury; Will, Living Reviews in Relativity (2014).
 
@@ -10,8 +10,8 @@ Newton's three laws of motion and universal gravitation, in absolute space and t
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
-| ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
-| ![](fit-partlyDerived.svg) | **Partly derived** | 10 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 7 checked, not in Lean, 3 partly shown |
+| ![](fit-derived.svg) | **Derived** | 2 | fully proved in Lean from the theory's own starting points; the only label that counts | 2 proved in Lean |
+| ![](fit-partlyDerived.svg) | **Partly derived** | 8 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 5 checked, not in Lean, 3 partly shown |
 | ![](fit-adapted.svg) | **Adapted** | 1 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 1 forced fit |
 | ![](fit-unproven.svg) | **Unproven** | 0 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 15 | the theory as it stands predicts something else | 15 ruled out as it stands |
@@ -96,8 +96,8 @@ Newton's three laws of motion and universal gravitation, in absolute space and t
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| C1 | Energy is conserved. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | Energy is conserved for conservative forces (stated later, from Newton's laws). |
-| C2 | Momentum is conserved. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | From the third law. |
+| C1 | Energy is conserved. | ![](fit-derived.svg) **Derived** (met) | Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for an elastic collision on a line, where energy passes between the two bodies. Lean: `RealityCheck.Collision.collide_energy`, `RealityCheck.Collision.c1`. |
+| C2 | Momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | From the third law. Proved for an elastic collision on a line, where momentum passes between the two bodies. Lean: `RealityCheck.Collision.collide_momentum`, `RealityCheck.Collision.c2`. |
 | C3 | Angular momentum is conserved. | ![](fit-partlyDerived.svg) Partly derived (checked, not in Lean) | From central forces. |
 | C4 | Electric charge is conserved. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 

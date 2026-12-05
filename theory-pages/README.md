@@ -10,7 +10,7 @@ These answer sheets are a first pass with sources named in each, written Dec 3, 
 
 | Theory | Met (derived) | Derived | Partly derived | Adapted | Unproven | Ruled out | Not yet |
 |---|---|---|---|---|---|---|---|
-| [Newton's mechanics and gravity (1687)](newton/) | **0 of 60** | 0 | 10 | 1 | 0 | 15 | 34 |
+| [Newton's mechanics and gravity (1687)](newton/) | **2 of 60** | 2 | 8 | 1 | 0 | 15 | 34 |
 | [Maxwell's electromagnetism (1865)](maxwell/) | **0 of 60** | 0 | 10 | 2 | 0 | 1 | 47 |
 | [Special relativity with Maxwell's electromagnetism (1905)](special-relativity/) | **4 of 60** | 4 | 8 | 2 | 0 | 1 | 45 |
 | [Bohr's atom (1913)](bohr-atom/) | **0 of 60** | 0 | 1 | 1 | 6 | 1 | 51 |

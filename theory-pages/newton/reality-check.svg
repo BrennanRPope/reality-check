@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="894" height="668" viewBox="0 0 894 668" font-family="Helvetica, Arial, sans-serif">
 <rect width="894" height="668" fill="#ffffff"/>
-<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">Newton&#x27;s mechanics and gravity (1687): 0 of 60 targets met (derived)</text>
+<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">Newton&#x27;s mechanics and gravity (1687): 2 of 60 targets met (derived)</text>
 <text x="20" y="62.0" font-size="14" fill="#222">Progress, by label</text>
 <rect x="250" y="44" width="624" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
-<rect x="250.0" y="44" width="104.0" height="26" fill="#56B4E9"><title>Partly derived: 10 of 60</title></rect>
-<text x="302.0" y="62.0" font-size="13" text-anchor="middle" fill="#111">10</text>
+<rect x="250.0" y="44" width="20.8" height="26" fill="#0072B2"><title>Derived: 2 of 60</title></rect>
+<rect x="270.8" y="44" width="83.2" height="26" fill="#56B4E9"><title>Partly derived: 8 of 60</title></rect>
+<text x="312.4" y="62.0" font-size="13" text-anchor="middle" fill="#111">8</text>
 <rect x="354.0" y="44" width="10.4" height="26" fill="#F0E442"><title>Adapted: 1 of 60</title></rect>
 <rect x="364.4" y="44" width="156.0" height="26" fill="#D55E00"><title>Ruled out: 15 of 60</title></rect>
 <text x="442.4" y="62.0" font-size="13" text-anchor="middle" fill="#111">15</text>
@@ -63,8 +64,8 @@
 <g><title>T3 (Not yet): Erasing a bit of information costs at least kT ln 2 of heat.</title><rect x="354" y="364" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="377.0" y="392.0" font-size="13" text-anchor="middle" fill="#111">T3</text></g>
 <g><title>T4 (Partly derived): Closed quantum systems lose no information: their evolution can be undone.</title><rect x="406" y="364" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="429.0" y="392.0" font-size="13" text-anchor="middle" fill="#111">T4</text></g>
 <text x="20" y="444.0" font-size="14" fill="#222">What is conserved</text>
-<g><title>C1 (Partly derived): Energy is conserved.</title><rect x="250" y="416" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="273.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C1</text></g>
-<g><title>C2 (Partly derived): Momentum is conserved.</title><rect x="302" y="416" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="325.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C2</text></g>
+<g><title>C1 (Derived): Energy is conserved.</title><rect x="250" y="416" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="273.0" y="444.0" font-size="13" text-anchor="middle" fill="#ffffff">C1</text></g>
+<g><title>C2 (Derived): Momentum is conserved.</title><rect x="302" y="416" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="325.0" y="444.0" font-size="13" text-anchor="middle" fill="#ffffff">C2</text></g>
 <g><title>C3 (Partly derived): Angular momentum is conserved.</title><rect x="354" y="416" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="377.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C3</text></g>
 <g><title>C4 (Not yet): Electric charge is conserved.</title><rect x="406" y="416" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="429.0" y="444.0" font-size="13" text-anchor="middle" fill="#111">C4</text></g>
 <text x="20" y="496.0" font-size="14" fill="#222">The universe as a whole</text>
@@ -80,12 +81,12 @@
 <g><title>N3 (Not yet): The muon is 206.7682830 times as heavy as the electron.</title><rect x="354" y="520" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="377.0" y="548.0" font-size="13" text-anchor="middle" fill="#111">N3</text></g>
 <g><title>N4 (Not yet): Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push.</title><rect x="406" y="520" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="429.0" y="548.0" font-size="13" text-anchor="middle" fill="#111">N4</text></g>
 <g><title>N5 (Not yet): The vacuum&#x27;s energy (the cosmological constant) is tiny, about 10⁻¹²² in Planck units.</title><rect x="458" y="520" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="481.0" y="548.0" font-size="13" text-anchor="middle" fill="#111">N5</text></g>
-<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (0)</text>
-<rect x="133.2" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Partly derived (10)</text>
-<rect x="304.0" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="324.0" y="596" font-size="13" fill="#222">Adapted (1)</text>
-<rect x="417.2" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="437.2" y="596" font-size="13" fill="#222">Unproven (0)</text>
-<rect x="537.6" y="584" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="557.6" y="596" font-size="13" fill="#222">Ruled out (15)</text>
-<rect x="672.4000000000001" y="584" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="692.4000000000001" y="596" font-size="13" fill="#222">Not yet (34)</text>
+<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (2)</text>
+<rect x="133.2" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Partly derived (8)</text>
+<rect x="296.79999999999995" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="316.79999999999995" y="596" font-size="13" fill="#222">Adapted (1)</text>
+<rect x="409.99999999999994" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="429.99999999999994" y="596" font-size="13" fill="#222">Unproven (0)</text>
+<rect x="530.4" y="584" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="550.4" y="596" font-size="13" fill="#222">Ruled out (15)</text>
+<rect x="665.2" y="584" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="685.2" y="596" font-size="13" fill="#222">Not yet (34)</text>
 <text x="20" y="624" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points. Blues are the theory's own; warm colours come from outside.</text>
 <text x="20" y="644" font-size="12" fill="#555">Targets: github.com/BrennanRPope/reality-check</text>
 </svg>
