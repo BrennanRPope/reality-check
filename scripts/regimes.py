@@ -154,12 +154,17 @@ PROPOSED = [
      "checked (authors, title, journal, pages); the lowest height, about 15 micrometres, is unconfirmed"),
     ("hG", "Atoms in an interferometer fall as g says",
      "Cold atoms split and rejoined by light pulses measure g to parts in a billion, in agreement with a falling "
-     "corner cube.",
+     "corner cube. By rule 2 this is a borderline case for the cell: the phase read out is k·g·T² (the light's "
+     "wave number, g and the time between pulses), with no ħ and no mass in it, so the atoms measure the same g "
+     "a falling mirror does. The two neutron results above do hold ħ in the number measured.",
      "Kasevich and Chu, Phys. Rev. Lett. 67, 181 (1991); Peters, Chung and Chu, Nature 400, 849 (1999)",
-     "unconfirmed: cited from memory, not re-opened"),
+     "checked: Kasevich and Chu against a publisher index (journal, volume, pages 181 to 184, year); Peters, "
+     "Chung and Chu against Physics World's report (Nature 400, 849, and about three parts in a billion). The "
+     "agreement with a falling corner cube is unconfirmed"),
     ("hG", "Two kinds of atom, each in a superposition of heights, fall alike",
      "Rubidium-85 and rubidium-87 in a dual atom interferometer: the Eötvös parameter is "
-     "[1.6 ± 1.8 (stat) ± 3.4 (sys)] × 10⁻¹². It is G1's question asked of quantum matter.",
+     "[1.6 ± 1.8 (stat) ± 3.4 (sys)] × 10⁻¹². It is G1's question asked of quantum matter. The same caution "
+     "applies as in the row above: the number holds no ħ, and what is quantum is the state of the falling atoms.",
      "Asenbaum, Overstreet, Kim, Curti and Kasevich, Phys. Rev. Lett. 125, 191101 (2020)",
      "checked against the arXiv abstract (2005.11624): authors, isotopes and the number"),
     ("cG", "Clocks 33 centimetres apart in height tick at different rates",
@@ -178,7 +183,7 @@ PROPOSED = [
      "A falling weight stirs water and warms it by a fixed amount per unit of work: energy conservation (C1) "
      "measured in the everyday cell, where the list has only C3 today.",
      "Joule, Philosophical Transactions 140, 61 (1850)",
-     "unconfirmed: cited from memory, not re-opened"),
+     "checked against a scan of the paper (title, journal, volume, year, pages 61 to 82)"),
     ("N", "Grains in water jiggle as molecules of a definite number require",
      "The spread of Brownian grains with height and time gives Avogadro's number, in agreement with other routes: "
      "heat is the motion of countable parts.",
@@ -472,8 +477,14 @@ def page(doms, live, overlap, ths, cells):
         "- **The whole universe: cosmic size.** Cosmology is a regime of size, with no constant of its own: the "
         "same laws, asked about everything at once, where only the sky can be the experiment.",
         "",
-        "Energy was tried as a fourth view and left out. For particles, high energy is the same as c mattering and "
-        "small size together (the c ħ cell), so it would repeat two axes that are already there.",
+        "**What the grid does not show: energy.** Energy is not an axis here, and c and ħ together do not stand in "
+        "for it. The c ħ cell runs from one cold electron in a trap (Q8) to the Higgs boson at 125 GeV (N6), and "
+        "the grid draws all of that as one box. Inside it the forces change with energy: the strong force is weak "
+        "at high energy (F3) and strong at low energy, where it binds quarks (M10), and no laboratory collision has "
+        "been made above about 14,000 GeV. So the count for c ħ does not say the cell is evenly covered. The same "
+        "holds for gravity: the c G cell holds weak fields (the Sun, the Earth) and strong ones (merging neutron "
+        "stars, a black hole's shadow) in one box. A ladder of energy inside c ħ, and of field strength inside c G, "
+        "would show this. Neither is drawn.",
         "",
         "## The rule for placing a target",
         "",
@@ -546,7 +557,11 @@ def page(doms, live, overlap, ths, cells):
           "- **A theory can meet a target in a cell far from home.** Newton's two met targets, energy and momentum "
           "conservation (C1, C2), are placed in c ħ, because the cited tests are event by event in Compton "
           "scattering. The proofs are about Newton's own collisions. The statement holds in every cell; the "
-          "placement only says where it was measured.",
+          "placement only says where it was measured."
+          + (" All the targets met in c ħ (C1, C2 and T4) are statements of that kind, true in every cell. No sheet "
+             "has yet met a target about particles being made or destroyed, so that cell's green says less than the "
+             "green of c, c G or ħ." if sorted({i for _, m in cells["ch"]["met"] for i in m}) == ["C1", "C2", "T4"]
+             else ""),
           "- **No sheet has met anything in slow gravity, in the everyday cell, in heat, or in cosmology.** Those "
           "four boxes hold measured checks and no Lean proof from any sample theory yet.",
           "",
@@ -624,8 +639,13 @@ def page(doms, live, overlap, ths, cells):
           "- **ħ G is empty.** Slow quantum matter in gravity: no target and no consistency requirement. It is the "
           "one corner of the cube where good laboratory measurements exist and the list has none. It is also the "
           "only place where a quantum theory and a theory of gravity can be asked the same measured question today.",
-          "- **c ħ G has no measurement, and none exists.** It holds only O1 to O3. No experiment reaches it: the "
-          "Planck energy is some fifteen powers of ten above any accelerator. This gap can't be filled from the "
+          "- **c ħ G has no detection, only bounds.** It holds only O1 to O3. No experiment reaches it directly: the "
+          "Planck energy is some fifteen powers of ten above any accelerator. What the literature has is searches "
+          "that saw nothing. One example: gamma rays of very different energies from a distant burst arrived "
+          "together, which puts the scale of any first-order change of light's speed with energy above 1.2 Planck "
+          "energies (Abdo et al., the Fermi telescope, Nature 462, 331 (2009); the bound was checked against the "
+          "abstract, the page number was not). A bound like that tests one kind of proposal, not the corner as a "
+          "whole, and none is proposed as a target here. So this gap can't be filled with a detection from the "
           "literature. The proposed overlap requirements O4 to O6 in [TARGETS.md](../TARGETS.md) would also sit "
           "here; O5 (the gravity of a mass in two places at once) would sit in ħ G and would become a measurement if "
           "the experiment is ever done.",
