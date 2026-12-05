@@ -95,8 +95,8 @@ Newton's three laws of motion and universal gravitation, in absolute space and t
 
 | Id | What reality shows | Label | Where it stands |
 |---|---|---|---|
-| C1 | Energy is conserved. | ![](fit-derived.svg) **Derived** (met) | Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for an elastic collision on a line, where energy passes between the two bodies. Lean: `Theories.NewtonPieces.c1`. |
-| C2 | Momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | From the third law. Proved for an elastic collision on a line, where momentum passes between the two bodies. Lean: `Theories.NewtonPieces.c2`. |
+| C1 | Energy is conserved. | ![](fit-derived.svg) **Derived** (met) | Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for two bodies on a line pushed apart by a constant force: the evolution is a real flow, kinetic plus potential energy stays the same, and the first body's kinetic energy changes. Lean: `Theories.NewtonPieces.c1`. |
+| C2 | Momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | From the third law. Proved for two bodies on a line pushed apart by a constant force, equal and opposite on the two: the total momentum stays the same while each body's changes. Lean: `Theories.NewtonPieces.c2`. |
 | C3 | Angular momentum is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From central forces. Originally from Newton, Principia (1687); Goldstein, Classical Mechanics (1980). |
 | C4 | Electric charge is never made or lost: whatever turns into whatever, the total charge stays. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 
