@@ -4,6 +4,175 @@ Target ids are permanent. When a goal's statement changes, it is recorded here w
 A goal is only ever reworked, never deleted.
 
 
+## Dec 5, 2026: every target audited; calculus added; the list is now 56
+
+Two things landed together.
+
+**Calculus.** Reality Check now has three layers. The core layer is unchanged in kind: core Lean only, compiled
+with plain `lean`, so a core-only answer sheet builds exactly as before. The new calculus layer
+(`RealityCheckCalculus`) depends on Mathlib, pinned to release v4.36.0, and gives a theory the real numbers,
+derivatives, exponentials and square roots. A third layer (`RealityCheckPhyslib`) restates results proved in
+[PhysLean](https://github.com/HEPLean/PhysLean) (the `Physlib` package, pinned to v4.36.0, which itself pins
+the same Mathlib release) under plain names, with credit on each. CI fetches Mathlib's prebuilt files and never
+builds it from source, and the kits audit covers all three layers.
+
+**The audit.** Five reviewers went through all 60 targets, one family each, and a sixth cross-checked them and
+re-opened the sources. Three questions were asked of each target: is it a real, settled observation; does the
+Lean goal say what was observed, no more and no less; and could the established theory that explains it meet the
+goal once formalized? The summary is [docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md) and the full notes are in
+[docs/audit/](docs/audit/) ([FINAL.md](docs/audit/FINAL.md) is the cross-check the changes follow). This entry
+lists what happened to every target.
+
+Counts: **17 kept, 39 restated, 4 merged, none retired outright. 56 targets count** (the 60, less M3, L6, Q4 and
+T1). Scores before and after are not comparable. Every id is still listed; a merged id never counts and is never
+reused.
+
+### How measured results are now scored
+
+- A goal is one of three forms: a **statement** about the theory's pieces; a **windowed statement** (the
+  theory's own function, evaluated at the experiment's setting, lies in the measured window); or a **derived
+  number** (a formula in declared inputs lands in the measured window, RealityCheck/Derive.lean). No goal mixes
+  a derived number with anything else.
+- Windows are the published value ± 2 standard deviations, rounded outward; a published bound for one-sided
+  results; the hull of both where two routes disagree. A disputed value (the Hubble constant) gets no window.
+- A derived number may not use the target's own measurement as an input, directly or through another theory.
+  Inputs carry their uncertainty, and a prediction matches if it lands in the window for input values within
+  2 standard deviations.
+- New labels: **Input** (a measured constant the theory takes as given: not a prediction, not a fit),
+  **Not yet in Lean** (true of the theory, derived in the literature) kept apart from **Ruled out** (the theory
+  gets it wrong), and **Does not apply (refit)** for a theory that has no such quantity because the number was
+  inferred through another theory's model.
+- Unchanged: a target is met only by a typed Lean proof, and the audit allows only propext, Classical.choice
+  and Quot.sound.
+
+### Kit changes
+
+- Kinds are whole particles. New: `composite`, `weakL`, `weakR`. Removed: `leftHanded`, `rightHanded`,
+  `separationEnergy`, the free `entropy` and `record`, and the Conserved kit's charge.
+- Kinematics hands over squared speeds and distances, so a 3 + 1 model fits in the rationals.
+- The pieces of each kit are now tied to each other inside the goals (clock rate to boosts, the Hubble law to
+  the scale factor, the wave speed to the force constants, coarse entropy to the evolution T4 undoes, and so
+  on), so a piece written to pass one goal has to agree with the others.
+
+### What happened to each target
+
+**Merged (the id stays and no longer counts)**
+
+- **M3** (each kind has one mass) into **M7**: its main clause was true by definition; the masses are N2, N3.
+- **L6** (two boosts leave a rotation) into **L3**: a consequence of L2 and L3 that no experiment isolates.
+- **Q4** (complex numbers are needed) into **Q5**: the reading is disputed and depends on how a theory is
+  written; the measured scores are recorded under Q5.
+- **T1** (records point one way) into **T2**: no measurement and no neutral definition; same explanation.
+
+**Split: proposed, not done**
+
+The audit proposes two splits. Both wait for the owner's yes, so no new id exists and nothing new counts:
+
+- **G6** would keep the speed and shape of gravitational waves, and the binary pulsar's orbit decay would become
+  a new derived number (proposed id G10). Until then G6 is one restated target.
+- **F5** would keep the spin-0 boson and its couplings, and its mass would become a new number (proposed id N6).
+  Until then F5 is one restated target.
+
+Six candidate new targets are also proposed and none is added: rest energy E = mc² (L7), the Cassini radar delay
+(G11), contextuality (Q10), the muon's magnetic anomaly as measured (Q11), the light neutrino count (M13) and
+Gravity Probe B's geodetic drift (G12). All eight are listed under "Proposed, awaiting approval" in
+[TARGETS.md](TARGETS.md).
+
+**Reworded because the established theory could not meet the old goal**
+
+- **M2**: exact exponential decay for every kind is not what quantum theory predicts. Now: exponential within
+  tolerance over 40 half-lives, for some kind. The neutron-lifetime dispute was the wrong backing and is gone.
+- **M10**: "the energy to separate quarks passes any bound" is not observed and not true in QCD. Deleted. Every
+  quark kind is coloured; quark charges come in thirds (moved from M4).
+- **M9** and **F2**: one Standard Model could not meet both. M9 now counts elementary kinds below 56 tau masses;
+  F2 is about the charged weak force and treats antiparticles correctly.
+- **T2**: "entropy never falls at any step" can't be proved for a theory whose steps can be undone, and is false
+  for small systems. Now: coarse-grained entropy is never below its starting value, and rises, for the same
+  evolution T4 asks to be undoable.
+- **G2**: the far limit, uniform in the masses, is unmeasured and false of general relativity. Now a band, from
+  the lab to the solar system.
+- **F1**, **F3**, **F4**, **F5**: no longer ask for all charges, all energies, spin 1 for every carrier, or a
+  Higgs coupling for the proton.
+- **K3**: the evenness bound of 2 parts in 10⁴ would have failed the real sky. Now 1 part in 10³.
+
+**Reworded to say what was measured (exact claims became windows or bounds; sources fixed)**
+
+- **M1**: a proton lifetime bound in place of exact baryon conservation. Charge conservation moved to C4.
+- **M4**: free charges are whole multiples of e to 10⁻²¹.
+- **M7**: swapping is tied to exchanging the two particles; takes M3's clause.
+- **M8**: equal masses within the measured tolerance; the photon-mass and charge clauses moved to F1 and C4.
+- **M11**: the proton's radius only, window 0.83947 to 0.84203 fm (CODATA 2022). The electron's size bound is
+  cited under M9.
+- **G1**: accelerations agree to 7 × 10⁻¹⁵, and something must actually fall.
+- **G3**: stated at the nominal solar radius, given as data; window 1.75075″ to 1.75145″.
+- **G7**: the shadow of Sgr A* against its mass and distance. The area-theorem clause is no longer counted (it
+  was general relativity checking itself). Provisional until the mass and distance are confirmed.
+- **G9**: NGC 3198 at the right distance (13.8 Mpc); window 137 to 167 km/s at 48 kpc; open to either
+  explanation.
+- **L1**: stated on squared speeds, sources corrected. The audit's Fizeau clause (how speeds compose, as a
+  window) is **left out for now**: its number was not confirmed against the source, and an unconfirmed number
+  may not set a window that scores a target. **L2**: boosts keep the interval, so Galileo no
+  longer passes. **L3**: the four directions are tied to time, distance and boosts; takes L6's clause.
+  **L4**: light itself is an influence, and the cone holds for every observer. **L5**: clocks only, to
+  5 × 10⁻⁹ at 0.338c.
+- **Q1**: order dependence of measurements, in odds; the commutator is now a note under Q9. **Q2**: a dark
+  fringe with clicks elsewhere. **Q3**: no third-order interference, to 3.6 × 10⁻³. **Q6**: words say
+  "repeatable", which is what the goal always tested. **Q7**: the series 1 − 1/n² on the handed-over levels;
+  the absolute frequency is an input for every theory.
+- **T3**: 0.65 to 0.77 kT, the measurement, in place of ln 2 to four figures. **T4**: words say "no loss
+  seen"; a theory with loss below the bound may answer "does not apply (refit)".
+- **C4**: the one home of charge conservation, stated on particle kinds.
+- **K1**: one H for the scale factor and the Hubble law, plus the slowing of distant supernovae; no value of
+  H0 is asked. **K2**: "over the recent past". **K5**: growth in step with the scale factor. **K6**: a bound
+  of 1%. **N5**: words say what the number is.
+
+**Kept** (statement unchanged, or only a tolerance, tie, window or source updated)
+
+- **M5**, **M6** (better sources), **M12** (window widened to cover both routes: 580 to 628), **G4** (the
+  untraced "± 0.04" removed), **G5** (measured tolerance added), **G8**, **Q5** (threshold raised to the
+  measured value; one table for correlations and odds), **Q8** ("given α"), **Q9** (spreads tied to the odds),
+  **C1**, **C2**, **C3** (evolution must be a real flow), **K4** (label corrected: measured through emission
+  lines), **N1** (window covers both α measurements), **N2**, **N3** (windows to CODATA 2022), **N4**.
+
+**Retired outright**: none.
+
+### Provisional
+
+Where a tolerance or a source was not re-opened, the target carries a note saying which part (M2, F1, G2, G4,
+G7, L1, Q7, K3, K5). No unconfirmed number sets a window that scores a target. **G7 can't be met by anyone
+yet**: its window waits until the mass and distance of the black hole at our galaxy's centre are confirmed.
+
+### The sample sheets, re-scored
+
+Each sheet's headline is now four figures. Only the first is the score.
+
+| Theory | Met | True but not yet in Lean | Inputs needed | Ruled out |
+|---|---|---|---|---|
+| Newton's mechanics and gravity | 2 of 56 (C1, C2) | 4 | 0 | 16 |
+| Maxwell's electromagnetism | 0 of 56 | 7 | 0 | 1 |
+| Special relativity | 4 of 56 (L1, L2, L4, L5) | 6 | 0 | 1 |
+| Bohr's atom | 0 of 56 | 1 | 0 | 1 |
+| General relativity | 1 of 56 (G3) | 10 | 5 | 1 |
+| Quantum mechanics | 6 of 56 (M5, Q2, Q3, Q5, Q6, T4) | 8 | 0 | 5 |
+| The Standard Model | 0 of 56 | 28 | 3 | 1 |
+| ΛCDM | 0 of 56 | 4 | 3 | 0 |
+| Standard Model + general relativity | 0 of 56 | 37 | 4 | 2 |
+| String theory | 0 of 56 | 30 | 0 | 0 |
+| Loop quantum gravity | 0 of 56 | 7 | 0 | 0 |
+
+- Every met target was proved again against its restated goal. Newton's model now has positions in its state
+  (two bodies pushed apart by a constant force), so its evolution is a real flow. Special relativity's proofs are
+  on squared speeds and distances. Quantum mechanics' Q5 is now a table of joint chances for the singlet, with no
+  signal either way proved, Tsirelson's bound, and rational settings that reach 82/29 ≈ 2.8276; its Q3 proves the
+  three-path term is exactly zero.
+- General relativity's G3 is new: light bending as 4GM/(c²R), worked out from the Sun's GM and radius, c and π,
+  and proved to lie in the measured window. The formula is the theory's weak-field result and is written on the
+  sheet, not derived in Lean from the field equations.
+- Answers that said "checked" for a derivation in the literature now say "Not yet in Lean" and name a source.
+  Measured constants a theory takes as given (the fine-structure constant, Newton's G, the cosmological
+  constant) now say "Input".
+
+
 ## Dec 5, 2026: answer sheets for more leading theories
 
 Four sheets added under [Theories/](Theories), each with a page under [theory-pages/](theory-pages/README.md), a

@@ -8,14 +8,15 @@ Reality Check lists those facts in one place, states each one about **observatio
 and gives any theory a way to plug in and see how far it gets. The run fails until every target is met, so
 passing it is a way to tell people a theory has made it.
 
-The full list is [TARGETS.md](TARGETS.md): 60 targets in nine areas (matter and particles, forces, gravity,
+The full list is [TARGETS.md](TARGETS.md): 56 targets in nine areas (matter and particles, forces, gravity,
 light and moving frames, quantum behaviour, time and information, what is conserved, the universe as a
 whole, and the numbers nature picked). When a goal's statement changes, [CHANGELOG.md](CHANGELOG.md) says what
-changed and why; ids never change.
+changed and why; ids never change. Every target was audited against its sources in December 2026:
+[docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md) says what was kept, restated and merged, and what is still provisional.
 
 ## Start here: bringing your own theory
 
-You don't need to answer all 60 targets, or any of them, to start. A first run scores 0 and that is fine.
+You don't need to answer all 56 targets, or any of them, to start. A first run scores 0 and that is fine.
 
 1. **Read [TARGETS.md](TARGETS.md)** and pick the targets your theory actually speaks to. Each says what is observed,
    how the number was got (raw, or fitted through another theory) and the Lean goal.
@@ -38,11 +39,19 @@ about the world should say where.
 
 ## The rule
 
-Every target has a goal a theory can prove in Lean ([RealityCheck/Goals.lean](RealityCheck/Goals.lean)). The
-goal is either a statement about the pieces the theory hands over (its numbers, its rule for adding speeds, its
-particle kinds, its states and probabilities, its entropy, its expansion: [RealityCheck/Model.lean](RealityCheck/Model.lean)),
-or a number it must predict inside the measured range. Every goal is about the same model, so pieces chosen to pass
-one goal have to pass the rest too.
+Every target has a goal a theory can prove in Lean ([RealityCheck/Goals.lean](RealityCheck/Goals.lean)), about
+the pieces the theory hands over (its numbers, its rule for adding speeds, its particle kinds, its states and
+probabilities, its evolution, its expansion: [RealityCheck/Model.lean](RealityCheck/Model.lean)). Every goal is
+about the same model, so pieces chosen to pass one goal have to pass the rest too. A goal takes one of three forms:
+
+- a **structure** goal: an exact statement about the theory's pieces;
+- a **window** goal: a statement that holds a measured tolerance or bound (the published value ± 2 standard
+  deviations, rounded outward, or the published bound);
+- a **derived number**: the theory declares the measured constants it takes as given (`inputs`), writes the number
+  as a formula in them, and proves in Lean that the formula's value lies in the measured range
+  ([RealityCheck/Derive.lean](RealityCheck/Derive.lean)). The target's own measurement can't be one of the inputs,
+  a formula with no input in it doesn't count, and a number only written into `predict` doesn't count
+  ([examples/DerivedNumber.lean](examples/DerivedNumber.lean) tests all three).
 
 A target is **met** only when a theory:
 
@@ -56,11 +65,18 @@ is the theory's own, and the score page shows a progress bar split by these labe
 | Label | Colour | Means | Evidence it covers |
 |---|---|---|---|
 | **Derived** | blue | fully proved in Lean from the theory's own starting points; the only label that counts | `.proved`, with a typed proof in `met` |
+| **Not yet in Lean** | green | true of the theory: derived in the published literature (the answer's `origin` says where), not formalized here. This is a statement about the formalizing, not about the theory | `.established` with an `origin` |
 | **Partly derived** | sky blue | some steps are the theory's own (in Lean, or checked by a script); the rest is open | `.checked`, `.partly` (and `.proved` without its typed proof) |
-| **Adapted** | yellow | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | `.adapted`, `.forcedFit` |
-| **Unproven** | orange | leaned on without proof here: another theory's result, data already processed through another theory (LIGO's GR-template fits, say), or the theory's own unproved guess | `.unproven` (or the older `.borrowed`) |
-| **Ruled out** | vermillion | the theory as it stands predicts something else | `.ruledOut` |
+| **Input** | pink | a measured constant the theory takes as given and does not claim to predict; not a failure and not a prediction | `.input` |
+| **Adapted** | yellow | made to fit: a parameter or form chosen to match this target's own measurement, or a number written in | `.adapted`, `.forcedFit` |
+| **Unproven** | orange | leaned on without proof here: another theory's result, data already processed through another theory, or the theory's own unproved guess | `.unproven` (or the older `.borrowed`) |
+| **Does not apply (refit)** | dark grey | the theory has no such quantity because the target's number is inferred through another theory's model; the answer names the raw data it would refit. Allowed only on targets whose source line starts "inferred" | `.notApplicable` |
+| **Ruled out** | vermillion | the theory gets it wrong: it predicts something outside what was measured | `.ruledOut` |
 | **Not yet** | grey | nothing yet | `.notYet` |
+
+A score page opens with four figures: `Met m of 56 · true but not yet in Lean t · inputs needed k · ruled out r`.
+Only **m** is the score. **t** keeps "nobody has formalized it" apart from "the theory fails"; **k** counts the
+measured constants a theory needs handed to it, which is its own honest measure.
 
 The colours are the Okabe–Ito palette, chosen to stay distinct with colour blindness, and the words are always shown
 beside them. Blues are the theory's own work; warm colours come from outside. An idea that came from another theory
@@ -74,8 +90,10 @@ to its label as in the table.
 Many famous numbers were already passed through a theory before anyone wrote them down: light bending is
 reported as general relativity's PPN parameter γ, the matter–antimatter ratio comes through the standard
 cosmological model, the fine-structure constant through QED. Each target says how its number was got.
-**Raw** means read off the experiment; **fitted** means it went through another theory's model, so a theory
-that isn't that one should refit the raw data before claiming a match.
+Each target's source line opens with `raw:` (read off the experiment), `bound:` (a limit; nothing was seen) or
+`inferred through …:` (it went through another theory's model, so a theory that isn't that one may refit the raw
+data, and may answer "does not apply"). A note marked **Provisional** on a target says which part still waits on a
+source being re-opened; no unconfirmed number sets a window that scores a target.
 
 ## Plug in your theory
 
@@ -135,7 +153,21 @@ Optional settings under `with:`:
 | `toolchain` | `lean-toolchain` | your Lean version file lives somewhere else |
 | `strict` | `false` | you want the check red until every target is met |
 
-Reality Check is core Lean with no dependencies, so it compiles next to any library on any recent Lean 4. It is
+Reality Check comes in layers, so nobody is locked out:
+
+| Layer | Needs | What is in it |
+|---|---|---|
+| `RealityCheck` (core) | core Lean only | the targets, the goals, the runner, the audit and the core kits. The workflow above compiles this layer with plain `lean`, in about a minute, next to any library on any recent Lean 4. A core-only sheet never touches the packages below |
+| `RealityCheckCalculus` | [Mathlib](https://github.com/leanprover-community/mathlib4) | the real numbers as a theory's numbers, and kits about derivatives, exponentials and square roots |
+| `RealityCheckPhyslib` | Mathlib and [PhysLean](https://github.com/HEPLean/PhysLean) | results proved in PhysLean (the `Physlib` package), restated under plain names with credit |
+
+Mathlib and PhysLean are pinned to one release each (`v4.36.0` of both, on Lean 4.36.0; PhysLean's own pin of
+Mathlib is the same release). CI fetches Mathlib's prebuilt files with `lake exe cache get` and never builds it
+from source. To use a layer from your own repo, pass `layers: calculus` (or `calculus physlib`) to the workflow
+and have your `setup` build the packages. The goals are the same for every layer: a sheet on the calculus layer
+sets its model's numbers to the reals (`RealityCheck.realScalars`) and proves the same statements.
+
+The core layer is
 also a Lake package (`require RealityCheck from git "https://github.com/BrennanRPope/reality-check" @ "main"`), if you
 would rather run it locally with `lake env lean --run RealityCheckAnswers.lean`; the workflow above doesn't need that.
 
@@ -167,11 +199,33 @@ a kit can't lean on `sorry`, `native_decide` or an added axiom.
 | [Mixing](RealityCheck/Mixing.lean) | T2, T4 | Mixing two cells keeps the total and lowers p² + q² by exactly 2λ(1 − λ)(p − q)², so spread (linear entropy) never falls and rises when there is something to even out (`spread_never_falls`); and an undoable step keeps the count of distinct states (`count_kept`), which is why rising entropy needs a coarser description. |
 | [Decay](RealityCheck/Decay.lean) | M2, K3 | The memoryless curve read once per step: rⁿ⁺ᵐ = rⁿ·rᵐ, positive, never rising, below 1 after a step; `stepSurvival_m2` is M2's whole survival clause for the staircase r^⌊t⌋; `planck` and `planck_mul` give 1 + 1/n = xᵏ for n = 1/(xᵏ − 1), K3's blackbody rule per frequency step. |
 | [Complex](RealityCheck/Complex.lean) | Q1 to Q6 | Complex numbers with rational parts as a ring `grind` understands, usable as a theory's amplitudes: i² = −1, a squared size that multiplies and vanishes only at zero, the interference term (`normSq_add`), a dark fringe (`dark`), a two-state step that keeps total probability (`mix_unitary`), and probabilities of a unit pair adding to 1 (`born_total`). |
+| [Derive](RealityCheck/Derive.lean) | every derived-number target | Formulas in declared inputs (`Formula`, with sums, products, quotients, powers and roots), what it means for one to take a value (`Eval`), and the proof a derived number needs (`Derived`): for input values within two standard deviations of the declared ones, the formula lands in the measured range. |
 | [Bell](RealityCheck/Bell.lean) | Q5 | Fixed answers give a CHSH sum of exactly ±2, and any weighted mix of them stays within 2 (`chsh_mix`), so no local model meets Q5 (`local_misses_q5`); correlations that are dot products of unit directions lie in [−1, 1], have S² ≤ 8 (Tsirelson, as a sum of squares and as an inequality), reach 2√2 where √2 exists, and reach 2.8 with rational settings from the 3-4-5 triangle (`chsh_345`). |
+
+The calculus layer's kits (Mathlib; `import RealityCheckCalculus`):
+
+| Kit | For | What it proves |
+|---|---|---|
+| [Reals](RealityCheckCalculus/Reals.lean) | every target | `realScalars`: the real numbers as a theory's numbers, so a goal can be proved with square roots, exponentials and limits. |
+| [Growth](RealityCheckCalculus/Growth.lean) | K1, K2, K5 | A function with a positive derivative is growing there, and one with a positive second derivative bends upward (it speeds up), stated the way the goals ask. |
+| [Decay](RealityCheckCalculus/Decay.lean) | M2 | The exponential survival curve over the reals: starts at 1, falls, is memoryless, and has the derivative −λ·S. |
+| [Planck](RealityCheckCalculus/Planck.lean) | K3 | The blackbody occupancy 1/(e^x − 1) and its rule 1 + 1/n = e^x. |
+| [Schwarzschild](RealityCheckCalculus/Schwarzschild.lean) | G5 | A clock's rate √(1 + 2φ) in a weak potential: its derivative, its first-order form, and how far the difference of two clocks' rates is from the difference of their potentials. |
+
+The kits that restate PhysLean results (`import RealityCheckPhyslib`). **Credit: PhysLean** (HEPLean/PhysLean,
+Apache 2.0); these files prove nothing new, and each names the PhysLean theorem it restates:
+
+| Kit | For | What it restates |
+|---|---|---|
+| [Commutator](RealityCheckPhyslib/Commutator.lean) | Q1, Q9 | Position and momentum don't commute: x·(pψ) − p(xψ) = iℏψ on smooth fast-falling wavefunctions (PhysLean's `position_commutation_momentum_apply`). |
+| [DeSitter](RealityCheckPhyslib/DeSitter.lean) | K1, K2 | The exponentially expanding universe has a constant Hubble rate σ·√(Λ/3)·c (PhysLean's `hubbleConstant_deSitterScaleFactor`). |
+
+No kit scores anything, and CI audits all three layers.
 
 [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean), [Theories/Newton.lean](Theories/Newton.lean)
 and [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) build their own pieces on the sheet and prove
-the goals for those, citing the Lorentz, Collision, Complex and Bell kits for the algebra.
+the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
+[Theories/GeneralRelativity.lean](Theories/GeneralRelativity.lean) meets one derived number (light bending).
 
 ## What it can't do yet
 
@@ -179,25 +233,24 @@ the goals for those, citing the Lorentz, Collision, Complex and Bell kits for th
   and a toy piece can pass one goal ([examples/ToyTheory.lean](examples/ToyTheory.lean) passes T4 with a one-bit
   system). What limits that is that every goal is about one model, and that the pieces are there for readers to
   judge, as with any formal statement of a physical theory.
-- **It can't tell a derived number from one written in.** A number goal checks the prediction lands in the range,
-  and any theory can write a number into `predict`. So a proved answer to a number goal shows as Adapted and doesn't
-  count, until the check can see the number come out of the theory's own pieces.
-- **Some goals are easy to pass with thin pieces.** L4 and L5 hold almost by how the special relativity sheet
-  defines time, distance and clock rate; the collision sheet leaves positions out; T3 passes for a theory that
-  writes ln 2 into its erasing heat. Each sheet says so, and readers judge the pieces. What a goal does rule out
-  is a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed
-  model meets no statement goal, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed so far.
-- **Some goals are only as strong as the piece they're about.** Gravitational waves (G6) are now stated through how a
-  turn acts on the wave's modes, mergers (G7) through the horizon area that a merger can't shrink, generations
-  (M9) through the particle kinds themselves, and conservation (C1 to C4) as an amount passing between two parts
-  while the total stays, so a free particle that exchanges nothing can't meet it. One weak goal is left: which steps
-  hold a record of which (T1) is still a piece the theory declares. A record is a coarse-grained thing, and under exactly reversible laws the present fixes
-  the future as fully as the past, so a theory-neutral definition of "a record" is an open problem, not a missing
-  piece of Lean. Mergers still rest on which solutions the theory says merge. A richer shared language for fields,
-  states and time evolution would let these be stated from more basic pieces.
-  [PhysLean](https://github.com/HEPLean/PhysLean) (now Physlib) formalizes much of that language for standard physics
-  and is the natural place to take sharper statements from; it is not a dependency yet, so this stays a one-minute
-  build.
+- **It can't check a derived number's formula.** A derived number must come from declared inputs by a formula
+  proved to land in the range, the target's own measurement is barred, and a bare literal doesn't count. But the
+  formula itself, and the whole numbers inside it, are the theory's word: general relativity's sheet writes
+  4GM/(c²R) for light bending and does not derive it in Lean from the field equations. Readers judge the formula.
+- **Some goals are easy to pass with thin pieces.** These are known and kept in view:
+  F3 (the strong coupling over a window of scales: `1/μ` passes); T3 and F5 (a declared function or coupling
+  can be written to fit); Q5 (a table of chances passes; what carries the content is the proved classical bound
+  in the Bell kit); Q9 (the spreads are declared, so they can be written to fit). What a goal does rule out is
+  a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed model
+  meets none of the structure and window goals, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed.
+- **G7 can't be met by anyone yet.** Its window (the shadow of the black hole at our galaxy's centre, from its
+  mass and distance) waits until those two givens are confirmed against their source. The target says so.
+- **Some targets are provisional.** Where a tolerance or a source has not been re-opened, the target carries a
+  note saying which part, and no unconfirmed number sets a window that scores a target. One planned clause was
+  left out for that reason: L1 does not yet hold the Fizeau window for how speeds compose.
+- **Few sheets use the calculus layer yet.** The layer and its kits are there; the sample sheets' proofs are
+  still over the rationals. A richer shared language for fields, states and time evolution is in
+  [PhysLean](https://github.com/HEPLean/PhysLean), which the third layer now leans on.
 - **The list is not finished.** Propose a target with its measurement and source; ids are permanent and a
   retired target keeps its id.
 
@@ -211,10 +264,9 @@ the goals for those, citing the Lorentz, Collision, Complex and Bell kits for th
   theories today (general relativity, quantum mechanics, the Standard Model, ΛCDM cosmology, the Standard Model
   with general relativity, string theory, loop quantum gravity). The answer sheets are in [Theories/](Theories),
   a first pass with sources named in each, scored by the same rule as any theory. Quantum mechanics meets six
-  targets, special relativity four and Newton two, each with a small model built on its own sheet from the
-  theory's starting rules; the rest meet none, because their results need differential geometry or quantum field
-  theory, which core Lean without Mathlib can't state yet. The pages show how much each gets right without that.
-  Corrections from people who work on these theories are welcome.
+  targets, special relativity four, Newton two and general relativity one, each with a small model or a derived
+  number built on its own sheet. Where a theory's result is established in the literature and not formalized
+  here, its page says "Not yet in Lean", kept apart from "Ruled out".
 
 ## Licence
 
