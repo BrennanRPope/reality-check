@@ -30,7 +30,8 @@ You don't need to answer all 60 targets, or any of them, to start. A first run s
 A worked example: [Root Composition](https://github.com/BrennanRPope/root-composition/blob/main/lean-library/RootCompositionRealityCheck.lean)
 hands over c and a velocity kit (a velocity named by its Doppler factor, composed by multiplying) and proves light's
 speed limit (L1) and moving clocks (L5) for it, about sixty lines. [examples/ToyTheory.lean](examples/ToyTheory.lean)
-is a smaller complete sheet. If a goal says something your theory denies, mark it ruled out; a theory that is wrong
+is a smaller complete sheet, and [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) meets four
+targets with the shared Lorentz kit. If a goal says something your theory denies, mark it ruled out; a theory that is wrong
 about the world should say where.
 
 ## The rule
@@ -156,6 +157,11 @@ doesn't meet a target, since the theory still has to derive that its pairs behav
 [RealityCheck/Reversible.lean](RealityCheck/Reversible.lean), for T4 and L4: a two-step update next = cur +
 μ·(cur − prev) + F(cur) undoes exactly for any F when μ is invertible, so the last two states fix the whole history;
 undoing is the same kind of step with 1/μ, so the update picks no arrow; one step's determinant is μ.
+[RealityCheck/Lorentz.lean](RealityCheck/Lorentz.lean), for L1, L2, L4 and L5: special relativity on a line in
+rationals, velocities named by their Doppler factor (Bondi's k-calculus) and displacements in light-cone coordinates,
+handed over as a ready model (`Lorentz.model`) with all four goals proved for it. A theory whose pieces are these can
+use the model and proofs as they stand ([Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean) does, and
+meets four targets); a theory that builds the same pieces its own way can copy the proofs, about a hundred lines.
 
 ## What it can't do yet
 

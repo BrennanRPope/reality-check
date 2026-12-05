@@ -1,4 +1,5 @@
 import RealityCheck.Basic
+import RealityCheck.Lorentz
 
 /-!
 # Special relativity with Maxwell's electromagnetism (1905): a first-pass answer sheet
@@ -8,7 +9,9 @@ Körper" (1905); Thomas (1926); Bailey et al. (1977); Jackson, Classical Electro
 
 A first pass, written Dec 3, 2026, to show how far a past theory got under the same rule as any other
 (Brennan: "theories from the past. And how much they passed"). Corrections welcome.
-Only a target proved in Lean counts as met, so this sheet meets none.
+Only a target proved in Lean counts as met. On a line, with velocities named by their Doppler factor, the shared
+kit RealityCheck.Lorentz proves L1, L2, L4 and L5 for special relativity's own pieces (Dec 5, 2026); the rest stay
+checked, which doesn't count.
 -/
 
 namespace Theories
@@ -18,6 +21,8 @@ open RealityCheck
 def specialRelativity : Theory := {
   name := "Special relativity with Maxwell's electromagnetism (1905)",
   about := "Einstein's special relativity with Maxwell's electromagnetism, as in On the Electrodynamics of Moving Bodies (1905): one top speed, no preferred frame, slowed clocks and shortened rulers. It has no gravity and no quanta. Sources: Einstein (1905); Thomas (1926); Bailey et al. (1977) on muon time dilation; Jackson, Classical Electrodynamics.",
+  model := Lorentz.model,
+  met := [⟨.L1, Lorentz.l1⟩, ⟨.L2, Lorentz.l2⟩, ⟨.L4, Lorentz.l4⟩, ⟨.L5, Lorentz.l5⟩],
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
@@ -71,16 +76,16 @@ def specialRelativity : Theory := {
     note := "Says nothing about this." },
   { id := "G9", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "L1", evidence := .checked,
-    note := "A starting postulate." },
-  { id := "L2", evidence := .checked,
-    note := "A starting postulate." },
+  { id := "L1", evidence := .proved, proofs := [``Lorentz.l1],
+    note := "A starting postulate; on a line it follows in Lean from composing Doppler factors (Bondi's k-calculus)." },
+  { id := "L2", evidence := .proved, proofs := [``Lorentz.l2, ``Lorentz.boost_keeps_interval],
+    note := "A starting postulate. Proved on a line for histories that are forward displacements: a boost keeps the light cone and the interval. Fields and particles with richer histories would need their own proof." },
   { id := "L3", evidence := .forcedFit,
     note := "Three space directions and one time are assumed." },
-  { id := "L4", evidence := .checked,
-    note := "Nothing travels faster than light, so causes come first in every frame." },
-  { id := "L5", evidence := .checked,
-    note := "Time dilation and length contraction, matched by muon lifetimes (Bailey et al. 1977)." },
+  { id := "L4", evidence := .proved, proofs := [``Lorentz.l4],
+    note := "Nothing travels faster than light, so causes come first in every frame; an influence is a displacement inside or on the forward light cone (proved on a line)." },
+  { id := "L5", evidence := .proved, proofs := [``Lorentz.l5],
+    note := "Time dilation, proved on a line (rate 2D/(D² + 1)); matched by muon lifetimes (Bailey et al. 1977)." },
   { id := "L6", evidence := .checked,
     note := "Thomas precession (1926) follows from composing boosts." },
   { id := "Q1", evidence := .notYet,
