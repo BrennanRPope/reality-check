@@ -1,5 +1,4 @@
 import RealityCheck.Basic
-import RealityCheck.Collision
 
 /-!
 # Newton's mechanics and gravity (1687): a first-pass answer sheet
@@ -21,107 +20,95 @@ namespace Theories
 
 open RealityCheck
 
-/-! ## Newton's own pieces: two bodies bouncing on a line
+/-! ## Newton's own pieces: two bodies on a line, pushed apart by a constant force
 
-Handed over here, not in the shared kit RealityCheck.Collision (which holds only the algebra of the bounce), so
-citing the kit gives no theory a score. Positions are left out: over any positive time the bodies have met and
-bounced, which is all C1 and C2 ask about. -/
+Two bodies of mass 2 on a line with a constant force of 4 between them (equal and opposite, Newton's third law),
+so the first speeds up at 2 and the second at −2, and the pair has potential energy 4·(x₂ − x₁). Positions are in
+the state, so the evolution is a real flow: evolving for t and then s is evolving for s + t. Everything is a
+polynomial in the time, so the rationals are enough. Handed over here, not in a shared kit. -/
 
 namespace NewtonPieces
 
-open RealityCheck.Collision
-
-/-- The state: a pair of bodies with positive masses. Over any positive time the bodies have met and bounced. -/
+/-- The state: the two positions and the two velocities. -/
 structure Sys where
-  p : Pair
-  pos1 : 0 < p.m1
-  pos2 : 0 < p.m2
+  x1 : Rat
+  x2 : Rat
+  v1 : Rat
+  v2 : Rat
 
-theorem sum_ne (x : Sys) : x.p.m1 + x.p.m2 ≠ 0 := by have := x.pos1; have := x.pos2; grind
+/-- Newton's second law, solved: constant accelerations 2 and −2. -/
+def evolve (t : Rat) (s : Sys) : Sys :=
+  ⟨s.x1 + s.v1 * t + t * t, s.x2 + s.v2 * t - t * t, s.v1 + 2 * t, s.v2 - 2 * t⟩
 
-def evolve (t : Rat) (x : Sys) : Sys :=
-  if 0 < t then ⟨collide x.p, x.pos1, x.pos2⟩ else x
+/-- The first part is the first body (its kinetic energy and momentum); the second part is the second body
+together with the pair's potential energy. -/
+def energyOf (i : Fin 2) (s : Sys) : Rat := if i = 0 then s.v1 * s.v1 else s.v2 * s.v2 + 4 * (s.x2 - s.x1)
+def momentumOf (i : Fin 2) (s : Sys) (j : Fin 3) : Rat :=
+  if j = 0 then (if i = 0 then 2 * s.v1 else 2 * s.v2) else 0
 
 def kit : Conserved ratScalars where
   Sys := Sys
   evolve := evolve
-  energyOf i x := if i = 0 then ke x.p.m1 x.p.v1 else ke x.p.m2 x.p.v2
-  momentumOf i x j := if j = 0 then (if i = 0 then x.p.m1 * x.p.v1 else x.p.m2 * x.p.v2) else 0
-  angMomOf _ _ _ := 0
-  chargeOf _ _ := 0
+  energyOf := energyOf
+  momentumOf := momentumOf
+  angMomOf _ _ _ := (0 : Rat)
 
 def model : Model := { conserved := some kit }
 
-/-- Both bodies at rest: no energy, no momentum. -/
-def rest : Sys := ⟨⟨1, 1, 0, 0⟩, by grind, by grind⟩
+/-- Both bodies at rest at the same place: no energy, no momentum. -/
+def rest : Sys := ⟨0, 0, 0, 0⟩
 
-/-- Equal masses, the first moving at 1 and the second at rest: after the bounce they trade velocities. -/
-def sample : Sys := ⟨⟨1, 1, 1, 0⟩, by grind, by grind⟩
+/-- The first moving at 1 and the second at rest. -/
+def sample : Sys := ⟨0, 0, 1, 0⟩
 
-theorem energy_eq (x : Sys) : kit.energy x = ke x.p.m1 x.p.v1 + ke x.p.m2 x.p.v2 := rfl
-theorem energy0 (x : Sys) : kit.energyOf 0 x = ke x.p.m1 x.p.v1 := rfl
-theorem momentum_eq (x : Sys) : kit.momentum x 0 = x.p.m1 * x.p.v1 + x.p.m2 * x.p.v2 := rfl
-theorem momentum0 (x : Sys) : kit.momentumOf 0 x 0 = x.p.m1 * x.p.v1 := rfl
-theorem momentum_side (x : Sys) (j : Fin 3) (hj : j ≠ 0) : kit.momentum x j = 0 := by
-  show (if j = 0 then _ else 0) + (if j = 0 then _ else 0) = (0:Rat)
-  simp [hj]; grind
+theorem energy_eq (s : Sys) : kit.energy s = (s.v1 * s.v1 + (s.v2 * s.v2 + 4 * (s.x2 - s.x1)) : Rat) := rfl
+theorem energy0 (s : Sys) : kit.energyOf 0 s = (s.v1 * s.v1 : Rat) := rfl
+theorem momentum_eq (s : Sys) : kit.momentum s 0 = (2 * s.v1 + 2 * s.v2 : Rat) := rfl
+theorem momentum0 (s : Sys) : kit.momentumOf 0 s 0 = (2 * s.v1 : Rat) := rfl
+theorem momentum_side (s : Sys) (j : Fin 3) (hj : j ≠ 0) : kit.momentum s j = (0 : Rat) := by
+  show momentumOf 0 s j + momentumOf 1 s j = (0:Rat)
+  simp only [momentumOf, hj, ite_false]; decide +kernel
 
-theorem evolve_pos (t : Rat) (ht : 0 < t) (x : Sys) : (evolve t x).p = collide x.p := by simp [evolve, ht]
-theorem evolve_nonpos (t : Rat) (ht : ¬ 0 < t) (x : Sys) : evolve t x = x := by simp [evolve, ht]
+theorem evolve_zero (s : Sys) : evolve 0 s = s := by
+  cases s; simp only [evolve]; congr 1 <;> grind
 
-theorem half_zero : ((1:Rat) - 1 + 0) / (1 + 1) = 0 := by
-  rw [show (1:Rat) - 1 + 0 = 0 by grind, Rat.div_def, Rat.zero_mul]
+/-- The evolution is a flow. -/
+theorem evolve_add (a b : Rat) (s : Sys) : evolve (a + b) s = evolve a (evolve b s) := by
+  cases s; simp only [evolve]; congr 1 <;> grind
 
-theorem keeps_energy (t : Rat) (x : Sys) : kit.energy (evolve t x) = kit.energy x := by
-  by_cases ht : (0:Rat) < t
-  · rw [energy_eq, energy_eq, evolve_pos t ht]; exact collide_energy x.p (sum_ne x)
-  · rw [evolve_nonpos t ht]
+theorem flow : kit.flow := ⟨evolve_zero, fun a b s _ _ => evolve_add a b s⟩
 
-theorem keeps_momentum (t : Rat) (x : Sys) (j : Fin 3) : kit.momentum (evolve t x) j = kit.momentum x j := by
+theorem keeps_energy (t : Rat) (s : Sys) : kit.energy (evolve t s) = kit.energy s := by
+  rw [energy_eq, energy_eq]; simp only [evolve]; grind
+
+theorem keeps_momentum (t : Rat) (s : Sys) (j : Fin 3) : kit.momentum (evolve t s) j = kit.momentum s j := by
   by_cases hj : j = 0
-  · subst hj
-    by_cases ht : (0:Rat) < t
-    · rw [momentum_eq, momentum_eq, evolve_pos t ht]; exact collide_momentum x.p (sum_ne x)
-    · rw [evolve_nonpos t ht]
+  · subst hj; rw [momentum_eq, momentum_eq]; simp only [evolve]; grind
   · rw [momentum_side _ j hj, momentum_side _ j hj]
 
 theorem trades_energy : kit.energyOf 0 (evolve 1 sample) ≠ kit.energyOf 0 sample := by
-  rw [energy0, energy0, evolve_pos 1 (by grind)]
-  simp [sample, collide, ke]
-  rw [half_zero, Rat.zero_mul, Rat.div_def (0:Rat), Rat.zero_mul]
-  intro e
-  have h : (1:Rat) / 2 * 2 = 1 := Rat.div_mul_cancel (by grind)
-  rw [← e] at h; grind
+  rw [energy0, energy0]; simp only [evolve, sample]; grind
 
 theorem trades_momentum : kit.momentumOf 0 (evolve 1 sample) 0 ≠ kit.momentumOf 0 sample 0 := by
-  rw [momentum0, momentum0, evolve_pos 1 (by grind)]
-  simp [sample, collide]
-  rw [half_zero]; grind
+  rw [momentum0, momentum0]; simp only [evolve, sample]; grind
 
 /-- The moving pair carries energy; the pair at rest carries none. -/
 theorem differs_energy : kit.energy sample ≠ kit.energy rest := by
-  rw [energy_eq, energy_eq]
-  simp [sample, rest, ke]
-  have z : (0:Rat) / 2 = 0 := by rw [Rat.div_def, Rat.zero_mul]
-  rw [z]
-  intro e
-  have h : (1:Rat) / 2 * 2 = 1 := Rat.div_mul_cancel (by grind)
-  have e' : (1:Rat) / 2 = 0 := by grind
-  rw [e'] at h; grind
+  rw [energy_eq, energy_eq]; simp only [sample, rest]; grind
 
 /-- The moving pair carries momentum; the pair at rest carries none. -/
 theorem differs_momentum : kit.momentum sample 0 ≠ kit.momentum rest 0 := by
-  rw [momentum_eq, momentum_eq]; simp [sample, rest]; grind
+  rw [momentum_eq, momentum_eq]; simp only [sample, rest]; grind
 
-/-- C1: no time, no change; the total kinetic energy stays, it differs between states, and the first body's energy changes in the
-bounce. -/
+/-- C1: the evolution is a flow; the total energy (kinetic plus potential) stays, it differs between states,
+and the first body's kinetic energy changes as the force acts. -/
 theorem c1 : Statement .C1 model :=
-  ⟨fun x => evolve_nonpos 0 (by grind) x, fun t x => keeps_energy t x, ⟨sample, rest, differs_energy⟩, ⟨(1:Rat), sample, trades_energy⟩⟩
+  ⟨flow, fun t s => keeps_energy t s, ⟨sample, rest, differs_energy⟩, ⟨(1:Rat), sample, trades_energy⟩⟩
 
-/-- C2: no time, no change; the total momentum stays, it differs between states, and the first body's momentum changes in the
-bounce. -/
+/-- C2: the evolution is a flow; the total momentum stays (the two forces are equal and opposite), it differs
+between states, and the first body's momentum changes. -/
 theorem c2 : Statement .C2 model :=
-  ⟨fun x => evolve_nonpos 0 (by grind) x, fun t x j => keeps_momentum t x j, ⟨sample, rest, 0, differs_momentum⟩, ⟨(1:Rat), sample, 0, trades_momentum⟩⟩
+  ⟨flow, fun t s j => keeps_momentum t s j, ⟨sample, rest, 0, differs_momentum⟩, ⟨(1:Rat), sample, 0, trades_momentum⟩⟩
 
 end NewtonPieces
 
@@ -134,8 +121,6 @@ def newton : Theory := {
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "M2", evidence := .notYet,
-    note := "Says nothing about this." },
-  { id := "M3", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "M4", evidence := .notYet,
     note := "Says nothing about this." },
@@ -165,10 +150,12 @@ def newton : Theory := {
     note := "Says nothing about this." },
   { id := "F5", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "G1", evidence := .checked,
-    note := "Gravitational and inertial mass are equal, so everything falls alike; Newton tested it with pendulums." },
-  { id := "G2", evidence := .checked,
-    note := "The law of universal gravitation: always attractive, proportional to the masses, 1/r²." },
+  { id := "G1", evidence := .established,
+    note := "Gravitational and inertial mass are equal, so everything falls alike; Newton tested it with pendulums.",
+    origin := "Newton, Principia (1687); Goldstein, Classical Mechanics (1980)" },
+  { id := "G2", evidence := .established,
+    note := "The law of universal gravitation: always attractive, proportional to the masses, 1/r².",
+    origin := "Newton, Principia (1687); Goldstein, Classical Mechanics (1980)" },
   { id := "G3", evidence := .ruledOut, value := some 875000,
     note := "Treating light as particles gives 0.875 arcseconds, half the measured value (Soldner 1801)." },
   { id := "G4", evidence := .ruledOut, value := some 0,
@@ -177,15 +164,15 @@ def newton : Theory := {
     note := "Time is absolute, so clocks run alike at every height." },
   { id := "G6", evidence := .ruledOut,
     note := "Gravity acts instantly; there are no waves and orbits don't decay." },
-  { id := "G7", evidence := .partly,
-    note := "Michell (1783) and Laplace saw that a dense enough star could trap light; nothing on mergers, ringing or horizons." },
+  { id := "G7", evidence := .ruledOut,
+    note := "No ringing black holes: gravity acts instantly and nothing rings." },
   { id := "G8", evidence := .ruledOut,
     note := "A spinning mass pulls exactly like a still one; no dragging." },
   { id := "G9", evidence := .ruledOut,
     note := "Visible matter gives orbital speeds that fall with distance." },
   { id := "L1", evidence := .ruledOut,
     note := "Speeds add without limit." },
-  { id := "L2", evidence := .partly,
+  { id := "L2", evidence := .ruledOut,
     note := "Mechanics is the same in every uniformly moving frame (Galilean relativity), but light's speed changes from frame to frame." },
   { id := "L3", evidence := .forcedFit,
     note := "Three space directions and absolute time are assumed." },
@@ -193,40 +180,36 @@ def newton : Theory := {
     note := "Gravity acts instantly at any distance." },
   { id := "L5", evidence := .ruledOut,
     note := "Time and length are absolute." },
-  { id := "L6", evidence := .ruledOut,
-    note := "Galilean boosts combine into a boost with no rotation." },
   { id := "Q1", evidence := .ruledOut,
     note := "Measurements don't disturb each other, so order doesn't matter." },
   { id := "Q2", evidence := .ruledOut,
     note := "Particles follow single paths and don't interfere." },
   { id := "Q3", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "Q4", evidence := .notYet,
-    note := "Says nothing about this." },
   { id := "Q5", evidence := .ruledOut,
     note := "A local classical theory stays within Bell's 2." },
-  { id := "Q6", evidence := .checked,
-    note := "Every measurement has a definite result by construction." },
+  { id := "Q6", evidence := .notYet,
+    note := "Says nothing about quantum measurement." },
   { id := "Q7", evidence := .ruledOut,
     note := "Energy varies continuously." },
   { id := "Q8", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "Q9", evidence := .ruledOut,
     note := "Position and momentum can both be exact." },
-  { id := "T1", evidence := .notYet,
-    note := "The laws run the same backwards; no arrow." },
   { id := "T2", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "T3", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "T4", evidence := .checked,
-    note := "Motion is deterministic and can be run backwards exactly." },
-  { id := "C1", evidence := .proved, proofs := [``Collision.collide_energy, ``NewtonPieces.c1],
-    note := "Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for an elastic collision on a line, where energy passes between the two bodies." },
-  { id := "C2", evidence := .proved, proofs := [``Collision.collide_momentum, ``NewtonPieces.c2],
-    note := "From the third law. Proved for an elastic collision on a line, where momentum passes between the two bodies." },
-  { id := "C3", evidence := .checked,
-    note := "From central forces." },
+  { id := "T4", evidence := .established,
+    note := "Motion is deterministic and can be run backwards exactly.",
+    origin := "Newton, Principia (1687); Goldstein, Classical Mechanics (1980)" },
+  { id := "C1", evidence := .proved, proofs := [``NewtonPieces.c1],
+    note := "Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for two bodies on a line pushed apart by a constant force: the evolution is a real flow, kinetic plus potential energy stays the same, and the first body's kinetic energy changes." },
+  { id := "C2", evidence := .proved, proofs := [``NewtonPieces.c2],
+    note := "From the third law. Proved for two bodies on a line pushed apart by a constant force, equal and opposite on the two: the total momentum stays the same while each body's changes." },
+  { id := "C3", evidence := .established,
+    note := "From central forces.",
+    origin := "Newton, Principia (1687); Goldstein, Classical Mechanics (1980)" },
   { id := "C4", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "K1", evidence := .notYet,

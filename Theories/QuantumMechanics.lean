@@ -17,8 +17,9 @@ Only a target proved in Lean counts as met. The pieces below are the smallest qu
 complex amplitudes with rational parts, from the shared kit RealityCheck.Complex) and a pair of them, and they meet
 M5, Q2, Q3, Q5, Q6 and T4. Each proof rests on one of the theory's own starting rules (superposition, the Born
 rule, the projection postulate, unitary evolution, the half-angle rule for spin ½), and the answer's note says
-which; none of those rules is derived from anything deeper here. Q1 and Q9 need infinite-dimensional states and Q7
-needs differential equations, which core Lean without Mathlib doesn't supply, so they stay partly derived.
+which; none of those rules is derived from anything deeper here. Q1 is meetable with a second
+measurement axis on this model and is not proved yet; Q9 needs infinite-dimensional states and Q7 differential
+equations, which belong on the calculus layer. All three are marked "in the literature, not yet in Lean".
 The fields the two-level model doesn't use (kinds' masses, charges, decays, forces) are left empty or zero.
 -/
 
@@ -168,28 +169,31 @@ projectors (1 + α·σ_a)/2 and (1 + β·σ_b)/2, multiplied out. -/
 def joint (a b : Dir) (α β : Bool) : Rat :=
   (avg (fun t => t) + sgn α * avg (onA a) + sgn β * avg (onB b) + sgn α * sgn β * corr a b) / 4
 
-/-- Alice's chance of +1, whatever Bob gets. -/
-def aliceProb (a b : Dir) : Rat := joint a b true true + joint a b true false
+theorem joint4 (a b : Dir) (α β : Bool) : joint a b α β * 4 = 1 + sgn α * sgn β * corr a b := by
+  unfold joint; rw [avg_one, avg_A, avg_B, Rat.div_mul_cancel (by grind)]; grind
 
-/-- It is one half, whatever Bob measures: no signal. -/
-theorem aliceProb_half (a b : Dir) : aliceProb a b * 2 = 1 := by
-  unfold aliceProb joint
-  rw [avg_one, avg_A, avg_B]
-  generalize corr a b = c
-  have e1 : ∀ x : Rat, x / 4 * 4 = x := fun x => Rat.div_mul_cancel (by grind)
-  have h1 := e1 (1 + sgn true * 0 + sgn true * 0 + sgn true * sgn true * c)
-  have h2 := e1 (1 + sgn true * 0 + sgn false * 0 + sgn true * sgn false * c)
-  generalize (1 + sgn true * 0 + sgn true * 0 + sgn true * sgn true * c) / 4 = u at *
-  generalize (1 + sgn true * 0 + sgn false * 0 + sgn true * sgn false * c) / 4 = v at *
-  have s1 : sgn true = 1 := rfl
-  have s2 : sgn false = -1 := rfl
-  rw [s1] at h1 h2; rw [s2] at h2
-  grind
+theorem j_tt (a b : Dir) : joint a b true true * 4 = 1 + corr a b := by
+  have := joint4 a b true true; have s1 : sgn true = 1 := rfl; rw [s1] at this; grind
+theorem j_ff (a b : Dir) : joint a b false false * 4 = 1 + corr a b := by
+  have := joint4 a b false false; have s1 : sgn false = -1 := rfl; rw [s1] at this; grind
+theorem j_tf (a b : Dir) : joint a b true false * 4 = 1 - corr a b := by
+  have := joint4 a b true false; have s1 : sgn true = 1 := rfl; have s2 : sgn false = -1 := rfl
+  rw [s1, s2] at this; grind
+theorem j_ft (a b : Dir) : joint a b false true * 4 = 1 - corr a b := by
+  have := joint4 a b false true; have s1 : sgn true = 1 := rfl; have s2 : sgn false = -1 := rfl
+  rw [s1, s2] at this; grind
+
+/-- A second right triangle, 20-21-29, whose two directions bring the CHSH sum to 82/29 ≈ 2.8276. -/
+def pb : Rat := 20 / 29
+def qb : Rat := 21 / 29
+theorem hp2 : 29 * pb = 20 := by have : (20:Rat) / 29 * 29 = 20 := Rat.div_mul_cancel (by grind); unfold pb; grind
+theorem hq2 : 29 * qb = 21 := by have : (21:Rat) / 29 * 29 = 21 := Rat.div_mul_cancel (by grind); unfold qb; grind
+theorem pq2 : pb * pb + qb * qb = 1 := by have := hp2; have := hq2; grind
 
 def xdir : Dir := ⟨1, 0, 0, by unfold Bell.dot; grind⟩
 def ydir : Dir := ⟨0, 1, 0, by unfold Bell.dot; grind⟩
-def bdir : Dir := ⟨-p, -q, 0, by have := pq; unfold Bell.dot; grind⟩
-def ddir : Dir := ⟨-q, p, 0, by have := pq; unfold Bell.dot; grind⟩
+def bdir : Dir := ⟨-pb, -qb, 0, by have := pq2; unfold Bell.dot; grind⟩
+def ddir : Dir := ⟨-qb, pb, 0, by have := pq2; unfold Bell.dot; grind⟩
 
 /-! ### One step of evolution -/
 
@@ -215,8 +219,6 @@ theorem step_keeps (s : Spinor) : normSq (step s).up + normSq (step s).down = no
 
 /-! ### The pieces handed over -/
 
-def consts : Constants ratScalars := { c := 1, hbar := 1, kB := 1 }
-
 def quanta : Quanta ratScalars where
   Amp := Cx
   real := ofRat
@@ -231,15 +233,8 @@ def quanta : Quanta ratScalars where
   Outcome := Bool
   prob := fun _ r s => prob r s
   after := fun _ r _ => eigen r
-  eigen := fun _ r => eigen r
-  Op := Unit
-  omul := fun _ _ => ()
-  osub := fun _ _ => ()
-  ofAmp := fun _ => ()
-  position := ()
-  momentum := ()
-  spreadX := fun _ => 0
-  spreadP := fun _ => 0
+  spreadX := fun _ => (0 : Rat)
+  spreadP := fun _ => (0 : Rat)
   fullTurn := fullTurn
   Pair := Pair
   pzero := ⟨0, 0, 0, 0⟩
@@ -249,62 +244,87 @@ def quanta : Quanta ratScalars where
   expect := fun o _ => nomatch o
   Kind := Unit
   kindOf := fun _ => ()
-  restMass := fun _ => 0
-  mass := fun _ => 0
-  charge := fun _ => 0
+  restMass := fun _ => (0 : Rat)
+  mass := fun _ => (0 : Rat)
+  charge := fun _ => (0 : Rat)
   baryon := fun _ => 0
   spin2 := fun _ => 1
   anti := fun k => k
   photon := ()
   free := fun _ => False
+  composite := fun _ => False
   colourless := fun _ => False
   quark := fun _ => False
   carrier := fun _ => False
-  leftHanded := fun _ => False
-  rightHanded := fun _ => False
   decays := fun _ => []
-  survival := fun _ _ => 0
+  survival := fun _ _ => (0 : Rat)
   becomes := fun _ _ => False
-  coulomb := fun _ _ _ => 0
+  coulomb := fun _ _ _ => (0 : Rat)
+  ampere := fun _ _ _ => (0 : Rat)
   Wave := Empty
   waveSpeed := fun w => nomatch w
-  weakCharge := fun _ => 0
-  strongCoupling := fun _ => 0
-  separationEnergy := fun _ => 0
-  yukawa := fun _ => 0
-  hydrogenLevel := fun _ => 0
+  weakL := fun _ => (0 : Rat)
+  weakR := fun _ => (0 : Rat)
+  weakStrength := (0 : Rat)
+  strongCoupling := fun _ => (0 : Rat)
+  yukawa := fun _ => (0 : Rat)
+  hydrogenLevel := fun _ => (0 : Rat)
   boundEnergy := fun _ => False
   SetA := Dir
   SetB := Dir
-  corr := corr
-  aliceProb := aliceProb
+  joint := joint
 
+/-- Only the evolution step is handed over (for T4). The spinors are not a finite list, so no coarse cells are
+given and T2 is not claimed. -/
 def thermo : Thermo ratScalars where
-  Hist := Empty
-  fromStart := fun _ => False
-  entropy := fun _ _ => 0
-  record := fun _ _ _ => False
-  eraseHeat := fun _ => 0
   Micro := Spinor
   step := step
+  micros := []
+  cell := fun _ => 0
+  startCell := 0
+  eraseHeat := fun _ => (0 : Rat)
 
-def model : Model := { consts := some consts, quanta := some quanta, thermo := some thermo }
+def model : Model := { quanta := some quanta, thermo := some thermo }
 
-/-- Q2: amplitudes add, and the paths up and −up each reach the "up" detector but together give a dark fringe. -/
+def pathA : Spinor := ⟨1, 1⟩
+def pathB : Spinor := ⟨-1, 1⟩
+
+/-- Q2: the paths (1, 1) and (−1, 1) each reach the "up" detector, together they give it a dark fringe, and the
+"down" detector still clicks. -/
 theorem q2 : Statement .Q2 model := by
   show Goals.Q2 quanta
-  have d := Cx.dark 1 (by intro e; have := congrArg Cx.re e; rw [one_re, zero_re] at this; grind)
-  refine ⟨inner_add, eigen true, ⟨1, 0⟩, ⟨-1, 0⟩, ?_, ?_, ?_⟩
-  · show 0 < normSq (inner (eigen true) ⟨1, 0⟩); rw [inner_up]; exact d.1
-  · show 0 < normSq (inner (eigen true) ⟨-1, 0⟩); rw [inner_up]; exact d.2.1
-  · show normSq (inner (eigen true) (sadd ⟨1, 0⟩ ⟨-1, 0⟩)) = 0; rw [inner_up]; exact d.2.2
+  refine ⟨(), true, false, pathA, pathB, ?_, ?_, ?_, ?_⟩
+  · show (0:Rat) < normSq (inner (eigen true) pathA); rw [inner_up]; decide +kernel
+  · show (0:Rat) < normSq (inner (eigen true) pathB); rw [inner_up]; decide +kernel
+  · show normSq (inner (eigen true) (sadd pathA pathB)) = (0:Rat); rw [inner_up]; decide +kernel
+  · show (0:Rat) < normSq (inner (eigen false) (sadd pathA pathB)); rw [inner_down]; decide +kernel
 
-/-- Q3: the Born rule, and the unit state (3/5)·up + (4/5)·down gives "up" with chance 9/25. -/
+/-- A squared size is a quadratic form, so it has no three-way term. -/
+theorem third_zero (u v w : Cx) :
+    normSq (u + v + w) - normSq (u + v) - normSq (u + w) - normSq (v + w) + normSq u + normSq v + normSq w = 0 := by
+  have h : ∀ z w : Cx, normSq (z + w) = (z.re + w.re) * (z.re + w.re) + (z.im + w.im) * (z.im + w.im) :=
+    fun _ _ => rfl
+  have h3 : normSq (u + v + w)
+      = (u.re + v.re + w.re) * (u.re + v.re + w.re) + (u.im + v.im + w.im) * (u.im + v.im + w.im) := rfl
+  rw [h3, h u v, h u w, h v w]; unfold normSq; grind
+
+theorem tol_ok (t x y z : Rat) (ht : t = 0) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+    t - 0 ≤ 36 * (x + y + z) / 10000 ∧ 0 - t ≤ 36 * (x + y + z) / 10000 := by
+  have e : 36 * (x + y + z) / 10000 * 10000 = 36 * (x + y + z) := Rat.div_mul_cancel (by grind)
+  generalize 36 * (x + y + z) / 10000 = d at *
+  subst ht; constructor <;> grind
+
+/-- Q3: chances are squared sizes of amplitudes that add (the Born rule), so the three-path term is exactly
+zero, inside any window; and pairs do interfere (Q2). -/
 theorem q3 : Statement .Q3 model := by
   show Goals.Q3 quanta
-  refine ⟨fun _ _ _ _ => rfl, (), true, tilted, tilted_unit, ?_, ?_⟩
-  · show 0 < prob true tilted; rw [prob_tilted]; exact pp_between.1
-  · show prob true tilted < 1; rw [prob_tilted]; exact pp_between.2
+  refine ⟨fun _ (r : Bool) (a b c : Spinor) x y z hx _ hy _ hz _ => ?_, q2⟩
+  refine tol_ok _ x y z ?_ hx hy hz
+  show normSq (inner (eigen r) (sadd (sadd a b) c)) - normSq (inner (eigen r) (sadd a b))
+      - normSq (inner (eigen r) (sadd a c)) - normSq (inner (eigen r) (sadd b c))
+      + normSq (inner (eigen r) a) + normSq (inner (eigen r) b) + normSq (inner (eigen r) c) = (0:Rat)
+  simp only [inner_add]
+  exact third_zero _ _ _
 
 /-- Q6: after a result the state is that result's own state, so the same measurement gives it again for sure. -/
 theorem q6 : Statement .Q6 model := by
@@ -334,20 +354,41 @@ theorem m5 : Statement .M5 model := by
     rw [fullTurn_eq, fullTurn_eq]; unfold ssmul
     apply Spinor.ext' <;> simp only <;> grind
 
+/-- The correlation worked out from the table of joint chances is the singlet's correlation. -/
+theorem gcorr (a b : Dir) : quanta.corr a b = corr a b := by
+  show joint a b true true + joint a b false false - joint a b true false - joint a b false true = corr a b
+  have := j_tt a b; have := j_ff a b; have := j_tf a b; have := j_ft a b; grind
+
+theorem sum4 (w x y z w' x' y' z' : Rat) (h1 : w = w') (h2 : x = x') (h3 : y = y') (h4 : z = z') :
+    w + x + y - z = w' + x' + y' - z' := by subst h1 h2 h3 h4; rfl
+
 theorem chsh_eq (a c b d : Dir) :
     quanta.chsh a c b d = -Bell.chshDot a.x a.y a.z c.x c.y c.z b.x b.y b.z d.x d.y d.z := by
-  show corr a b + corr a d + corr c b - corr c d = _
+  refine (sum4 _ _ _ _ _ _ _ _ (gcorr a b) (gcorr a d) (gcorr c b) (gcorr c d)).trans ?_
   rw [corr_eq, corr_eq, corr_eq, corr_eq]; unfold Bell.chshDot Bell.dot; grind
 
-/-- Q5: the singlet's correlations are minus dot products of unit directions, so each lies in [−1, 1] and the CHSH
-sum squares to at most 8 (Tsirelson, from the Bell kit); the settings x, y against two directions of the 3-4-5
-triangle give 2.8; and Alice's chance of +1 is one half whatever Bob measures. -/
+theorem reach (w : Rat) (h : w = 2 * pb + 2 * qb) : 28266 ≤ 10000 * w := by
+  have := hp2; have := hq2; grind
+
+/-- Q5: the singlet's table of joint chances. Each chance is (1 ± correlation)/4, so none is negative and the
+four add to 1; each side's own odds are one half whatever the other measures; the correlations are minus dot
+products of unit directions, so the CHSH sum squares to at most 8 (Tsirelson, from the Bell kit); and the settings
+x, y against two directions of the 20-21-29 triangle give 82/29 ≈ 2.8276. -/
 theorem q5 : Statement .Q5 model := by
   show Goals.Q5 quanta
-  refine ⟨fun (a b : Dir) => ?_, fun (a c b d : Dir) => ?_, ⟨xdir, ydir, bdir, ddir, ?_⟩, fun (a b b' : Dir) => ?_⟩
-  · show -1 ≤ corr a b ∧ corr a b ≤ 1
-    have := Bell.dot_within_one a.x a.y a.z b.x b.y b.z a.unit b.unit
-    rw [corr_eq]; constructor <;> grind
+  refine ⟨fun (a b : Dir) x y => ?_, fun (a b : Dir) => ?_, fun (a b b' : Dir) => ?_, fun (a a' b : Dir) => ?_,
+    fun (a c b d : Dir) => ?_, ⟨xdir, ydir, bdir, ddir, ?_⟩⟩
+  · show 0 ≤ joint a b x y
+    have h := Bell.dot_within_one a.x a.y a.z b.x b.y b.z a.unit b.unit
+    have e := corr_eq a b
+    have := j_tt a b; have := j_ff a b; have := j_tf a b; have := j_ft a b
+    cases x <;> cases y <;> grind
+  · show joint a b true true + joint a b true false + joint a b false true + joint a b false false = 1
+    have := j_tt a b; have := j_ff a b; have := j_tf a b; have := j_ft a b; grind
+  · show joint a b true true + joint a b true false = joint a b' true true + joint a b' true false
+    have := j_tt a b; have := j_tf a b; have := j_tt a b'; have := j_tf a b'; grind
+  · show joint a b true true + joint a b false true = joint a' b true true + joint a' b false true
+    have := j_tt a b; have := j_ft a b; have := j_tt a' b; have := j_ft a' b; grind
   · show quanta.chsh a c b d * quanta.chsh a c b d ≤ 8
     rw [chsh_eq]
     have := Bell.tsirelson_le a.x a.y a.z c.x c.y c.z b.x b.y b.z d.x d.y d.z a.unit c.unit b.unit d.unit
@@ -355,20 +396,10 @@ theorem q5 : Statement .Q5 model := by
     have e : -w * -w = w * w := by grind
     have key : (-w * -w : Rat) ≤ 8 := by rw [e]; exact this
     exact key
-  · show 14 ≤ 5 * quanta.chsh xdir ydir bdir ddir
+  · refine reach _ ?_
     rw [chsh_eq]
-    have := hp; have := hq
-    have e : Bell.chshDot xdir.x xdir.y xdir.z ydir.x ydir.y ydir.z bdir.x bdir.y bdir.z ddir.x ddir.y ddir.z
-        = -(p + q) - (p + q) := by
-      show Bell.chshDot 1 0 0 0 1 0 (-p) (-q) 0 (-q) p 0 = _
-      unfold Bell.chshDot Bell.dot; grind
-    rw [e]; have := hp; have := hq
-    have e2 : 5 * -(-(p + q) - (p + q)) = 2 * (5 * p) + 2 * (5 * q) := by grind
-    have key : (14 : Rat) ≤ 5 * -(-(p + q) - (p + q)) := by rw [e2, hp, hq]; decide +kernel
-    exact key
-  · have h := aliceProb_half a b; have h' := aliceProb_half a b'
-    show 0 ≤ aliceProb a b ∧ aliceProb a b ≤ 1 ∧ aliceProb a b = aliceProb a b'
-    refine ⟨by grind, by grind, by grind⟩
+    show -Bell.chshDot 1 0 0 0 1 0 (-pb) (-qb) 0 (-qb) pb 0 = 2 * pb + 2 * qb
+    unfold Bell.chshDot Bell.dot; grind
 
 /-- T4: the evolution step is undone exactly by its inverse rotation, and it moves "up" somewhere else. -/
 theorem t4 : Statement .T4 model := by
@@ -391,12 +422,9 @@ def quantumMechanics : Theory := {
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "M2", evidence := .checked,
+  { id := "M2", evidence := .established,
     note := "Tunnelling gives alpha decay (Gamow) and a state coupled to a continuum decays exponentially to a good approximation (Weisskopf and Wigner); not in Lean, which needs analysis core Lean lacks.",
     origin := "Gamow (1928); Weisskopf and Wigner (1930)" },
-  { id := "M3", evidence := .forcedFit,
-    note := "Each kind's mass is a number put into its Schrödinger equation.",
-    origin := "Schrödinger (1926)" },
   { id := "M4", evidence := .forcedFit,
     note := "Charges are put in by hand; nothing here makes them whole steps.",
     origin := "Dirac, The Principles of Quantum Mechanics (1930)" },
@@ -406,7 +434,7 @@ def quantumMechanics : Theory := {
   { id := "M6", evidence := .forcedFit,
     note := "Antisymmetric states for electrons are a rule added to match the periodic table; why spin ½ goes with it needs relativistic field theory.",
     origin := "Pauli (1925); Heisenberg (1926); Dirac (1926)" },
-  { id := "M7", evidence := .checked,
+  { id := "M7", evidence := .established,
     note := "Identical particles are handled by the symmetrization postulate: only symmetric or antisymmetric states are allowed. A starting rule, not proved here.",
     origin := "Dirac (1926); Sakurai, ch. 7" },
   { id := "M8", evidence := .notYet,
@@ -419,7 +447,7 @@ def quantumMechanics : Theory := {
     note := "Says nothing about this." },
   { id := "M12", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "F1", evidence := .borrowed,
+  { id := "F1", evidence := .unproven,
     note := "The Coulomb potential is taken over from classical electromagnetism and put into the Schrödinger equation.",
     origin := "Schrödinger (1926)" },
   { id := "F2", evidence := .notYet,
@@ -432,7 +460,7 @@ def quantumMechanics : Theory := {
     note := "Says nothing about this." },
   { id := "G1", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "G2", evidence := .borrowed,
+  { id := "G2", evidence := .unproven,
     note := "Newton's potential can be put into the Schrödinger equation, and neutron interference in Earth's field agrees, but gravity itself is not explained.",
     origin := "Colella, Overhauser and Werner (1975)" },
   { id := "G3", evidence := .notYet,
@@ -462,54 +490,46 @@ def quantumMechanics : Theory := {
     origin := "Hegerfeldt (1974)" },
   { id := "L5", evidence := .ruledOut,
     note := "Time is absolute here: moving clocks don't run slow." },
-  { id := "L6", evidence := .ruledOut,
-    note := "Galilean boosts commute up to a shift; no rotation is left over. The Thomas factor in fine structure has to be added by hand.",
-    origin := "Thomas (1926)" },
-  { id := "Q1", evidence := .checked,
-    note := "Position and momentum obey xp − px = iħ, a starting rule. No finite matrices can satisfy it (the trace of a commutator is zero), so it needs infinite-dimensional states, which this sheet's two-level pieces and core Lean don't supply.",
+  { id := "Q1", evidence := .established,
+    note := "The order of two measurements matters: spin along z, then along x, then along z again no longer gives the first result for sure. Not proved here yet: this sheet's model hands over one measurement axis only. The fact behind it for position and momentum, xp − px = iħ, is proved in PhysLean and restated in RealityCheckPhyslib/Commutator.lean.",
     origin := "Born and Jordan (1925); Dirac (1930)" },
   { id := "Q2", evidence := .proved, proofs := [``QM.q2, ``QM.inner_add],
-    note := "Proved for the two-level states: amplitudes add, and two paths that each reach a detector cancel to a dark fringe. Superposition is the theory's starting rule.",
+    note := "Proved for the two-level states: the paths (1, 1) and (−1, 1) each reach the \"up\" detector, together they give it a dark fringe, and the \"down\" detector still clicks. Superposition is the theory's starting rule.",
     origin := "Dirac (1930), ch. 1" },
-  { id := "Q3", evidence := .proved, proofs := [``QM.q3, ``QM.prob_tilted],
-    note := "The Born rule is a starting postulate, used here as the definition of the odds; the state (3/5)·up + (4/5)·down gives up with chance 9/25. Deriving the rule from less (Gleason) is not attempted.",
+  { id := "Q3", evidence := .proved, proofs := [``QM.q3, ``QM.third_zero],
+    note := "The Born rule is a starting postulate, used here as the definition of the odds: a chance is the squared size of an amplitude, and amplitudes add. A squared size has no three-way term, so the three-path term is exactly zero, inside any window; pairs do interfere (Q2). Deriving the rule from less (Gleason) is not attempted.",
     origin := "Born (1926); Gleason (1957)" },
-  { id := "Q4", evidence := .checked,
-    note := "Amplitudes are complex by construction, and the quantum score 6√2 in the network game is computed in the paper; the game is not modelled here.",
-    origin := "Renou et al., Nature 600 (2021)" },
-  { id := "Q5", evidence := .proved, proofs := [``QM.q5, ``QM.corr_eq, ``QM.aliceProb_half],
-    note := "Proved for two spin-½ particles in the singlet state: the correlation of spins along unit directions a and b is −a·b, so CHSH squared is at most 8 (Tsirelson) and rational settings from the 3-4-5 triangle reach 2.8; Alice's odds are one half whatever Bob measures. Alice's odds use the expanded form of the projector average.",
+  { id := "Q5", evidence := .proved, proofs := [``QM.q5, ``QM.corr_eq],
+    note := "Proved for two spin-½ particles in the singlet state: the correlation of spins along unit directions a and b is −a·b, so each joint chance is (1 ± a·b)/4: none is negative, the four add to 1, and each side's own odds are one half whatever the other measures. CHSH squared is at most 8 (Tsirelson), and rational settings from the 20-21-29 triangle reach 82/29 ≈ 2.8276, above the measured 2.8266. The joint chances use the expanded form of the projector average.",
     origin := "Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980)" },
   { id := "Q6", evidence := .proved, proofs := [``QM.q6],
     note := "Proved from the projection postulate: after a result the state is that result's own state, so repeating gives it again. How one result comes about (the measurement problem) is not explained; the postulate is assumed.",
     origin := "von Neumann, Mathematical Foundations of Quantum Mechanics (1932)" },
-  { id := "Q7", evidence := .checked, value := some 13598,
+  { id := "Q7", evidence := .established, value := some 13598,
     note := "The Schrödinger equation gives hydrogen's levels −13.6 eV/n²: 13.5983 eV to ionize with the reduced mass, inside the range at this precision; finer digits need relativistic and QED corrections. Needs differential equations, not in core Lean.",
     origin := "Schrödinger (1926); Pauli (1926)" },
   { id := "Q8", evidence := .ruledOut, value := some 100000000000000,
     note := "Pauli's spin theory puts g = 2 in by hand, so g/2 = 1 exactly; the measured excess needs QED.",
     origin := "Pauli (1927); Schwinger (1948)" },
-  { id := "Q9", evidence := .checked,
+  { id := "Q9", evidence := .established,
     note := "Follows from the commutator by the Cauchy–Schwarz inequality; needs the infinite-dimensional states of Q1, so not in Lean here.",
     origin := "Kennard (1927); Robertson (1929)" },
-  { id := "T1", evidence := .notYet,
-    note := "Says nothing about this." },
   { id := "T2", evidence := .partly,
     note := "Unitary evolution keeps von Neumann's entropy fixed; a rise needs coarse-graining and a low-entropy start, both added from outside.",
     origin := "von Neumann (1932)" },
-  { id := "T3", evidence := .borrowed,
+  { id := "T3", evidence := .unproven,
     note := "Landauer's bound comes from statistical mechanics with quantum states counted; not derived here.",
     origin := "Landauer (1961)" },
   { id := "T4", evidence := .proved, proofs := [``QM.t4, ``QM.back_step, ``QM.step_keeps],
     note := "Proved for a one-step evolution of the two-level states: a rotation with p² + q² = 1 is undone exactly by its inverse and keeps total probability. Unitary evolution is the theory's starting rule; measurement (Q6) is the exception it doesn't explain.",
     origin := "Schrödinger (1926); Wigner (1931)" },
-  { id := "C1", evidence := .checked,
+  { id := "C1", evidence := .established,
     note := "Evolution commutes with the Hamiltonian, so energy's average and spread stay fixed (a textbook step, not in Lean here).",
     origin := "Ehrenfest (1927); Sakurai, ch. 2" },
-  { id := "C2", evidence := .checked,
+  { id := "C2", evidence := .established,
     note := "Follows from translation symmetry of the Hamiltonian; not in Lean here.",
     origin := "Wigner (1931)" },
-  { id := "C3", evidence := .checked,
+  { id := "C3", evidence := .established,
     note := "Follows from rotation symmetry of the Hamiltonian; not in Lean here.",
     origin := "Wigner (1931)" },
   { id := "C4", evidence := .partly,
