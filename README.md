@@ -325,21 +325,23 @@ same sheet against all 69 targets, so nothing is hidden. The overlap tier is sho
 
 | Theory | Domains it declares | Met in its own domains | True but not yet in Lean | Inputs needed | Ruled out | Whole list (met, ruled out) | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|
-| [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **2 of 24** | 4 | 0 | 16 | 2 of 69, 22 | not asked |
-| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 2 | 0 | 1 | 0 of 69, 2 | not asked |
-| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **4 of 14** | 7 | 0 | 1 | 4 of 69, 2 | not asked |
-| [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **0 of 20** | 1 | 0 | 1 | 0 of 69, 1 | not asked |
-| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **2 of 24** | 11 | 5 | 1 | 2 of 69, 1 | not asked |
-| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **7 of 20** | 9 | 0 | 1 | 7 of 69, 7 | not asked |
-| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **0 of 49** | 32 | 6 | 1 | 0 of 69, 1 | not asked |
-| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **1 of 10** | 4 | 5 | 0 | 1 of 69, 0 | not asked |
+| [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **6 of 24** | 0 | 0 | 16 | 6 of 69, 22 | not asked |
+| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **1 of 5** | 1 | 0 | 1 | 4 of 69, 2 | not asked |
+| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **10 of 14** | 1 | 0 | 1 | 10 of 69, 2 | not asked |
+| [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **1 of 20** | 0 | 0 | 1 | 1 of 69, 1 | not asked |
+| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **13 of 24** | 0 | 18 | 1 | 13 of 69, 1 | not asked |
+| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **13 of 20** | 3 | 9 | 1 | 13 of 69, 7 | not asked |
+| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **25 of 49** | 7 | 18 | 1 | 25 of 69, 1 | not asked |
+| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **2 of 10** | 3 | 5 | 0 | 2 of 69, 0 | not asked |
 | [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **0 of 69** | 47 | 7 | 2 | 0 of 69, 2 | not asked |
 | [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 69** | 38 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 unproven, O3 partly derived |
 | [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 69** | 8 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 partly derived, O3 adapted |
 
-Reading it: only a target proved in Lean counts, so most meet few. Quantum mechanics meets seven of its twenty,
-special relativity four of fourteen, Newton two of twenty-four, general relativity two of twenty-four and ΛCDM one
-of ten, each with a small model or a derived number built on its own sheet. Where a theory's result is established in the literature
+Reading it: only a target proved in Lean counts. On Dec 6, 2026 most of the results the theories are known to give
+were proved here (the owner: "Can we work on proving the things we know are true in Lean"): the Standard Model now
+meets twenty-five of its forty-nine, general relativity and quantum mechanics thirteen each, special relativity ten
+of fourteen, Newton six of twenty-four and ΛCDM two of ten, each with a model or a derived number built on its own
+sheet. Where a formula is written in rather than derived, or a sheet's model is thin, its note says so. Where a theory's result is established in the literature
 and not formalized here, its page says "Not yet in Lean", kept apart from "Ruled out". Newton's sixteen ruled-out
 answers are all inside his own domains (light bending, Mercury, clocks, gravitational waves, the radar delay, the
 speed limit, mass lost against energy given off, and since Dec 6, 2026 the two neutron results in Earth's gravity, which carry the gravity tag); his six on quantum targets are now outside his domain and count neither way. Maxwell's domain is small (five
