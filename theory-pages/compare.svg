@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1139" height="584" viewBox="0 0 1139 584" font-family="Helvetica, Arial, sans-serif"><rect width="1139" height="584" fill="#fff"/>
 <text x="20" y="30" font-size="17" font-weight="bold" fill="#222">Reality Check: progress by label, per theory</text>
 <text x="20" y="50" font-size="12" fill="#555">Beside each name: targets met, out of the targets in the domains the theory declares. The bar is the whole list.</text>
-<text x="20" y="84" font-size="14" fill="#222">Newton&#x27;s mechanics and gravity (1687) (2 of 24)</text>
-<rect x="549.0" y="68" width="16.2" height="24" fill="#0072B2"><title>Derived: 2</title></rect>
-<rect x="565.2" y="68" width="32.5" height="24" fill="#009E73"><title>Not yet in Lean: 4</title></rect>
-<text x="581.5" y="85" font-size="12" text-anchor="middle" fill="#ffffff">4</text>
+<text x="20" y="84" font-size="14" fill="#222">Newton&#x27;s mechanics and gravity (1687) (6 of 24)</text>
+<rect x="549.0" y="68" width="48.7" height="24" fill="#0072B2"><title>Derived: 6</title></rect>
+<text x="573.3" y="85" font-size="12" text-anchor="middle" fill="#ffffff">6</text>
 <rect x="597.7" y="68" width="8.1" height="24" fill="#F0E442"><title>Adapted: 1</title></rect>
 <rect x="605.8" y="68" width="129.9" height="24" fill="#D55E00"><title>Ruled out: 16</title></rect>
 <text x="670.7" y="85" font-size="12" text-anchor="middle" fill="#111">16</text>

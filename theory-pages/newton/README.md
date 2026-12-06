@@ -1,9 +1,9 @@
 # Reality Check: Newton's mechanics and gravity (1687)
 
-**Met 2 of 24 in its own domains · true but not yet in Lean 4 · inputs needed 0 · ruled out 16.**
+**Met 6 of 24 in its own domains · true but not yet in Lean 0 · inputs needed 0 · ruled out 16.**
 
 - **Its domains:** Gravity; spacetime and motion (2 of 7 domains). 24 of the 69 targets are in them; the other 45 are shown as "outside its domain" and count neither for nor against it.
-- **Whole list: met 2 of 69 · true but not yet in Lean 4 · inputs needed 0 · ruled out 22.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Whole list: met 6 of 69 · true but not yet in Lean 0 · inputs needed 0 · ruled out 22.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier: not asked (it does not claim to unify everything).**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/Newton.lean).
@@ -16,8 +16,8 @@ Newton's three laws of motion and universal gravitation, in absolute space and t
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
-| ![](fit-derived.svg) | **Derived** | 2 | fully proved in Lean from the theory's own starting points; the only label that counts | 2 proved in Lean |
-| ![](fit-notInLean.svg) | **Not yet in Lean** | 4 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 4 in the literature, not yet in Lean |
+| ![](fit-derived.svg) | **Derived** | 6 | fully proved in Lean from the theory's own starting points; the only label that counts | 6 proved in Lean |
+| ![](fit-notInLean.svg) | **Not yet in Lean** | 0 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here |  |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 0 | some steps are the theory's own (in Lean, or checked by a script); the rest is open |  |
 | ![](fit-input.svg) | **Input** | 0 | a measured constant the theory takes as given, not claimed as a prediction |  |
 | ![](fit-adapted.svg) | **Adapted** | 1 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 1 forced fit |
@@ -33,13 +33,13 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
 |---|---|---|---|---|---|
-| Gravity | 14 | **yes** | 0 | 2 | 11 |
+| Gravity | 14 | **yes** | 2 | 0 | 11 |
 | Light and electromagnetism | 5 | no | outside | outside | outside |
 | Quantum and atomic | 20 | no | outside | outside | outside |
 | Particles and nuclei | 25 | no | outside | outside | outside |
 | Heat and information | 5 | no | outside | outside | outside |
 | Cosmology | 10 | no | outside | outside | outside |
-| Spacetime and motion | 10 | **yes** | 2 | 2 | 5 |
+| Spacetime and motion | 10 | **yes** | 4 | 0 | 5 |
 
 ## Matter and particles
 
@@ -73,8 +73,8 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Id | Domains | What reality shows | Label | Where it stands |
 |---|---|---|---|---|
-| G1 | Gravity | Everything falls the same way, whatever it is made of. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Gravitational and inertial mass are equal, so everything falls alike; Newton tested it with pendulums. Originally from Newton, Principia (1687); Goldstein, Classical Mechanics (1980). |
-| G2 | Gravity | Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The law of universal gravitation: always attractive, proportional to the masses, 1/r². Originally from Newton, Principia (1687); Goldstein, Classical Mechanics (1980). *Provisional target: The 1 part in 100 across the band is deliberately loose; the band tolerances (Adelberger et al. 2003) have not been re-opened.* |
+| G1 | Gravity | Everything falls the same way, whatever it is made of. | ![](fit-derived.svg) **Derived** (met) | A body's acceleration is the pull G·M·m/r² on it divided by its mass (the second law), and one mass serves as both weight and inertia, so the mass cancels and every body falls at G·M/r² whatever it is made of; proved in Lean, exactly. That one mass does both jobs is Newton's postulate, which he tested with pendulums of nine materials (Principia, Book III, Prop. 6); the theory does not explain it. Originally from Newton, Principia (1687), Book III, Prop. 6. Lean: `Theories.NewtonPieces.g1`, `Theories.NewtonPieces.accel_eq`. |
+| G2 | Gravity | Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system. | ![](fit-derived.svg) **Derived** (met) | The law of universal gravitation, G·m₁m₂/r² with G = 6.67430 × 10⁻¹¹ m³/(kg·s²) in SI units: the pull times r² is exactly G·m₁m₂ at every distance, so it holds over the band the goal asks (1 m to 10¹⁵ m here). The inverse square is Newton's law itself, not derived from anything deeper; Newton got it from Kepler's third law and the Moon's fall. Originally from Newton, Principia (1687), Book III; CODATA 2018 for G. Lean: `Theories.NewtonPieces.g2`. *Provisional target: The 1 part in 100 across the band is deliberately loose; the band tolerances (Adelberger et al. 2003) have not been re-opened.* |
 | G3 | Gravity | Light passing the Sun bends, by twice what Newton's gravity would give a particle. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Treating light as particles gives 0.875 arcseconds, half the measured value (Soldner 1801). Predicts 875000 microarcseconds (measured range 1750750 to 1751450). |
 | G4 | Gravity | Mercury's orbit turns faster than Newton's pull from the other planets explains. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Newton's pull from the other planets leaves about 43 arcseconds a century unexplained (Le Verrier 1859). Predicts 0 hundredths of an arcsecond per century (measured range 4290 to 4306). *Provisional target: The window 42.90 to 43.06 is an inherited round figure with no traced source for its width.* |
 | G5 | Gravity | Clocks run slower lower down in a gravitational field. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Time is absolute, so clocks run alike at every height. |
@@ -120,16 +120,16 @@ A theory is graded on the targets in the domains it declares. The count beside e
 |---|---|---|---|---|
 | T2 | Heat and information | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | T3 | Heat and information | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
-| T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Motion is deterministic and can be run backwards exactly. Originally from Newton, Principia (1687); Goldstein, Classical Mechanics (1980). |
+| T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-derived.svg) **Derived** (met) | Motion under Newton's laws is a flow for every time, forward or back, so a step of one unit of time is undone exactly by a step of −1, and the step moves a body. Proved for the same two bodies as C1 to C3. Originally from Newton, Principia (1687); Goldstein, Classical Mechanics (1980). Lean: `Theories.NewtonPieces.t4`, `Theories.NewtonPieces.evolve_add`. |
 | T5 | Heat and information, Quantum and atomic | A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms' vibrations freeze out. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about heat. Classical statistical mechanics built on it gives 3R = 24.94 J/(mol·K), four times too much. *Provisional target: The window is the spread of the samples the NIST Chemistry WebBook lists near room temperature, rounded outward. The original papers and their uncertainties have not been opened.* |
 
 ## What is conserved
 
 | Id | Domains | What reality shows | Label | Where it stands |
 |---|---|---|---|---|
-| C1 | Spacetime and motion | Energy is conserved. | ![](fit-derived.svg) **Derived** (met) | Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for two bodies on a line pushed apart by a constant force: the evolution is a real flow, kinetic plus potential energy stays the same, and the first body's kinetic energy changes. Lean: `Theories.NewtonPieces.c1`. |
-| C2 | Spacetime and motion | Momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | From the third law. Proved for two bodies on a line pushed apart by a constant force, equal and opposite on the two: the total momentum stays the same while each body's changes. Lean: `Theories.NewtonPieces.c2`. |
-| C3 | Spacetime and motion | Angular momentum is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From central forces. Originally from Newton, Principia (1687); Goldstein, Classical Mechanics (1980). |
+| C1 | Spacetime and motion | Energy is conserved. | ![](fit-derived.svg) **Derived** (met) | Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for two bodies pushed apart by a constant force along the line joining them, drifting sideways together: the evolution is a real flow, kinetic plus potential energy stays the same, and the first body's kinetic energy changes. Lean: `Theories.NewtonPieces.c1`. |
+| C2 | Spacetime and motion | Momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | From the third law. Proved for the same two bodies, with the force equal and opposite on the two: the total momentum stays the same in all three directions while each body's changes. Lean: `Theories.NewtonPieces.c2`. |
+| C3 | Spacetime and motion | Angular momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | From central forces: the third law in its strong form (equal, opposite and along the line joining the bodies). Proved for the same two bodies, a unit off the axis: each body's angular momentum r × p about the origin changes as the force acts, the total does not. The bodies are kept on one line along x (they share their sideways motion), so the force's direction never turns; a general orbit, such as Kepler's, needs functions the rationals lack. Originally from Newton, Principia (1687), Book I, Prop. 1; Euler (1775) for the general law; Goldstein, Classical Mechanics (1980). Lean: `Theories.NewtonPieces.c3`, `Theories.NewtonPieces.keeps_angMom`. |
 | C4 | Particles and nuclei, Light and electromagnetism | Electric charge is never made or lost: whatever turns into whatever, the total charge stays. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 
 ## The universe as a whole

@@ -12,7 +12,7 @@ These answer sheets are a first pass with sources named in each, written Dec 3 t
 
 | Theory | Domains it declares | Met in its own domains | Whole list | Inputs needed | Derived | Not yet in Lean | Partly derived | Input | Adapted | Unproven | Ruled out | Not yet | Outside its domain | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Newton's mechanics and gravity (1687)](newton/) | 2 of 7: gravity; spacetime and motion | **2 of 24** | 2 of 69 | 0 | 2 | 4 | 0 | 0 | 1 | 0 | 16 | 1 | 45 | not asked |
+| [Newton's mechanics and gravity (1687)](newton/) | 2 of 7: gravity; spacetime and motion | **6 of 24** | 6 of 69 | 0 | 6 | 0 | 0 | 0 | 1 | 0 | 16 | 1 | 45 | not asked |
 | [Maxwell's electromagnetism (1865)](maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 0 of 69 | 0 | 0 | 2 | 1 | 0 | 1 | 0 | 1 | 0 | 64 | not asked |
 | [Special relativity with Maxwell's electromagnetism (1905)](special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **4 of 14** | 4 of 69 | 0 | 4 | 7 | 0 | 0 | 2 | 0 | 1 | 0 | 55 | not asked |
 | [Bohr's atom (1913)](bohr-atom/) | 1 of 7: quantum and atomic | **0 of 20** | 0 of 69 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 1 | 17 | 49 | not asked |
