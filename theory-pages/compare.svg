@@ -55,9 +55,11 @@
 <rect x="710.2" y="268" width="8.1" height="24" fill="#D4D4D4"><title>Not yet: 1</title></rect>
 <rect x="718.3" y="268" width="397.7" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 49</title></rect>
 <text x="917.2" y="285" font-size="12" text-anchor="middle" fill="#999">49</text>
-<text x="20" y="324" font-size="14" fill="#222">The Standard Model (quantum field theory) (0 of 49)</text>
-<rect x="556.0" y="308" width="259.7" height="24" fill="#009E73"><title>Not yet in Lean: 32</title></rect>
-<text x="685.9" y="325" font-size="12" text-anchor="middle" fill="#ffffff">32</text>
+<text x="20" y="324" font-size="14" fill="#222">The Standard Model (quantum field theory) (25 of 49)</text>
+<rect x="556.0" y="308" width="202.9" height="24" fill="#0072B2"><title>Derived: 25</title></rect>
+<text x="657.4" y="325" font-size="12" text-anchor="middle" fill="#ffffff">25</text>
+<rect x="758.9" y="308" width="56.8" height="24" fill="#009E73"><title>Not yet in Lean: 7</title></rect>
+<text x="787.3" y="325" font-size="12" text-anchor="middle" fill="#ffffff">7</text>
 <rect x="815.7" y="308" width="16.2" height="24" fill="#56B4E9"><title>Partly derived: 2</title></rect>
 <rect x="831.9" y="308" width="48.7" height="24" fill="#CC79A7"><title>Input: 6</title></rect>
 <text x="856.3" y="325" font-size="12" text-anchor="middle" fill="#111">6</text>
