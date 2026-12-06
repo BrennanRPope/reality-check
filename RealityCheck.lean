@@ -6,6 +6,8 @@ import RealityCheck.Bell
 import RealityCheck.Contextual
 import RealityCheck.Reversible
 import RealityCheck.Lorentz
+import RealityCheck.FourMomentum
+import RealityCheck.Light
 import RealityCheck.Collision
 import RealityCheck.Cone
 import RealityCheck.Complex
