@@ -405,6 +405,8 @@ def box(x, y, w, key, ths, cell):
     nmet = len({i for _, m in cell["met"] for i in m})
     line1 = f"{count}; {nmet} met" if nt else count
     line2 = ("met: " + ", ".join(f"{t['code']} {len(m)}" for t, m in cell["met"])) if cell["met"] else name
+    if cell["met"] and width(line2, 11) > room:  # many sheets met targets here: drop the separators
+        line2 = "met: " + " ".join(f"{t['code']}{len(m)}" for t, m in cell["met"])
     fits(line1, 11, room, key)
     fits(line2, 11, room, key)
     out.append(text(x + PAD, y + 124, line1, 11))
