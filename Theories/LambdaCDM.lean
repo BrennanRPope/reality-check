@@ -1,4 +1,5 @@
 import RealityCheck.Basic
+import RealityCheckCalculus.Ripples
 
 /-!
 # ΛCDM, the standard model of cosmology: a first-pass answer sheet
@@ -9,13 +10,16 @@ Collaboration, 2018 results VI (2020); Peebles, Principles of Physical Cosmology
 Cosmology (2003); Weinberg, Cosmology (2008).
 
 A first pass, written Dec 5, 2026. Corrections welcome.
-Only a target proved in Lean counts as met, and this sheet meets one: the afterglow's temperature at redshift 0.89
-(K7), worked out in Lean as today's temperature times 1 + z from declared inputs. That formula is the model's
-own result for light in an expanding universe, written in and not derived in Lean. ΛCDM is a model built on two other
+Only a target proved in Lean counts as met, and this sheet meets two: the afterglow's temperature at redshift 0.89
+(K7), worked out in Lean as today's temperature times 1 + z from declared inputs (that formula is the model's own
+result for light in an expanding universe, written in and not derived in Lean); and the growth of ripples in step
+with the scale factor in the matter era (K5), from the matter-only solution of Friedmann's equation and the linear
+growth equation, checked with Mathlib's derivatives in `RealityCheckCalculus.Ripples` (added Dec 6, 2026). ΛCDM is a model built on two other
 theories, so most of what it leans on is marked unproven here (taken as given from general relativity or the
 Standard Model), and its own six numbers are forced fits. What it derives itself, the expansion history, the
-afterglow, the light elements and the growth of structure, is worked out with differential equations and
-simulations, not in core Lean, so those are marked checked. Dark matter and the cosmological constant are named
+afterglow and the light elements, is worked out with differential equations and simulations, not in Lean, so
+those are marked checked; the expansion today and the afterglow's spectrum need the exponential and its
+relatives, which the rationals lack. Dark matter and the cosmological constant are named
 but not explained.
 
 Domain: cosmology. It claims the universe as a whole and leans on general relativity and the Standard Model
@@ -37,8 +41,69 @@ def inputs : List Input := [
   { name := "z", quantity := "z_PKS1830_absorber", num := 89, den := 100,
     source := "Redshift of the galaxy in front of PKS 1830−211, 0.89 as Muller et al. (2013) give it" } ]
 
+/-- The universe in the matter era, between the time radiation stops mattering and the time the cosmological
+constant starts to, with time read as conformal time `η` (`a = 1` at `η = 1`, today). There ΛCDM's expansion is
+matter's alone (Einstein and de Sitter 1932): `a(η) = η²`, which `RealityCheckCalculus.Ripples.friedmann` checks
+against Friedmann's equation, and a ripple grows in step with it, `δ = δ₀·a`, which
+`RealityCheckCalculus.Ripples.growing_mode` checks against the growth equation. The era is taken from `η = 1/10`
+to `η = 1/2`, so `a` from 1/100 to 1/4 (redshift 99 to 3), where radiation (about 3% of matter at the start) and
+the cosmological constant (about 3% at the end) are left out. `δ₀ = 10⁻⁵`, the ripples' size, is one of the model's
+fitted numbers.
+
+Only K5 is claimed from this kit. The scale factor is matter's alone at every time, so it is not ΛCDM's today, when
+the cosmological constant dominates: its rate today (`recession`, with `H = 2` in these units) is
+Einstein–de Sitter's, and K1 and K2 are not claimed from it. The slowing of distant events is `a₀/a`, true in any
+even expanding universe. Planck's spectrum needs the exponential, which the rationals lack, so the occupancy is
+left at 0 and K3 is not claimed; the afterglow is set to one even temperature, 2.725 K. Space is flat, the
+model's assumption (K6). -/
+def matterEra : Cosmos ratScalars :=
+  { scale := fun η => η * η, now := 1,
+    recession := fun d => 2 * d,
+    stretch := fun t => 1 / (t * t),
+    occupancyT := fun _ _ => 0,
+    Dir := Unit, afterglowTemp := fun _ => 2725 / 1000,
+    contrast := fun η => η * η / 100000,
+    matterStart := 1 / 10, matterEnd := 1 / 2,
+    angleExcess := fun _ => 0 }
+
 def model : Model :=
-  { predict := fun k => if k = "K7" then some 5151 else none }
+  { cosmos := some matterEra,
+    predict := fun k => if k = "K7" then some 5151 else none }
+
+/-- The sheet's scale factor is the calculus kit's `a(η) = η²`, at every rational time. -/
+theorem scale_from_friedmann (q : Rat) :
+    ((q * q : Rat) : ℝ) = Ripples.scale q ∧ deriv Ripples.scale q ^ 2 = 4 * Ripples.scale q := by
+  refine ⟨?_, Ripples.friedmann q⟩
+  push_cast; simp [Ripples.scale]; ring
+
+/-- The sheet's ripple is the calculus kit's `δ₀·a(η)`, and solves the growth equation at every rational time
+but 0. -/
+theorem contrast_from_growth (q : Rat) (hq : q ≠ 0) :
+    ((q * q / 100000 : Rat) : ℝ) = (1 / 100000 : ℝ) * Ripples.scale q ∧
+      Ripples.growthOp (fun η => (1 / 100000 : ℝ) * Ripples.scale η) q = 0 := by
+  refine ⟨?_, Ripples.growing_mode _ _ (by exact_mod_cast hq)⟩
+  push_cast; simp [Ripples.scale]; ring
+
+/-- K5: from redshift 99 to 3 the ripple keeps growing, in step with the scale factor. -/
+theorem k5 : Statement .K5 model := by
+  show Goals.K5 matterEra
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · show (1 / 10 : Rat) < 1 / 2; norm_num
+  · show (0 : Rat) < 1 / 10 * (1 / 10) / 100000; norm_num
+  · show (0 : Rat) < 1 / 10 * (1 / 10); norm_num
+  · intro (t : Rat) (t' : Rat) h1 h2 h3
+    show t * t / 100000 < t' * t' / 100000
+    have h1' : (1 / 10 : Rat) ≤ t := h1
+    have h2' : t < t' := h2
+    have : t * t < t' * t' := by nlinarith
+    linarith
+  · intro (t : Rat) h1 _
+    have h1' : (1 / 10 : Rat) ≤ t := h1
+    show t * t / 100000 * (1 / 10 * (1 / 10)) - 1 / 10 * (1 / 10) / 100000 * (t * t) ≤
+        1 / 10 * (1 / 10) / 100000 * (t * t) / 10 ∧
+      1 / 10 * (1 / 10) / 100000 * (t * t) - t * t / 100000 * (1 / 10 * (1 / 10)) ≤
+        1 / 10 * (1 / 10) / 100000 * (t * t) / 10
+    constructor <;> nlinarith [sq_nonneg t]
 
 open Formula in
 /-- T₀·(1 + z), in millikelvin: radiation in an expanding universe cools in step with the stretch of its
@@ -59,10 +124,10 @@ def lambdaCDM : Theory := {
   name := "ΛCDM, the standard model of cosmology",
   domains := [.cosmology],
   model := LCDM.model, inputs := LCDM.inputs,
-  met := [⟨.K7, LCDM.k7_number⟩],
+  met := [⟨.K5, LCDM.k5⟩, ⟨.K7, LCDM.k7_number⟩],
   derived := [
     { key := "K7", formula := LCDM.earlierTemp, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared LCDM.k7_value } ],
-  about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, not in Lean, but for one number: the afterglow's temperature at an earlier time, worked out in Lean from declared inputs. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
+  about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, not in Lean, but for two: the afterglow's temperature at an earlier time, worked out in Lean from declared inputs, and ripples growing in step with the scale factor in the matter era, from the matter-only expansion and the growth equation checked with Mathlib's calculus. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
   answers := [
   { id := "M1", evidence := .unproven,
     note := "Takes the Standard Model's particle physics as given." },
@@ -196,19 +261,19 @@ def lambdaCDM : Theory := {
   { id := "C4", evidence := .unproven,
     note := "Takes the Standard Model's particle physics as given." },
   { id := "K1", evidence := .established,
-    note := "Friedmann's equations with its contents give the expansion; the rate today is fitted, and the two ways of measuring it disagree.",
+    note := "Friedmann's equations with its contents give the expansion; the rate today is fitted, and the two ways of measuring it disagree. Not in Lean here: with matter and the cosmological constant the scale factor is a(t) ∝ sinh^(2/3)(3√Ω_Λ·H₀t/2), and the slowing of distant events needs it from today back to a universe 2.2 times smaller, where the cosmological constant matters. The rationals lack that function, and a model built on Mathlib's reals can't yet go through the runner (Lean can't compile it). The matter-era scale factor this sheet uses for K5 is not ΛCDM's today.",
     origin := "Friedmann (1922); Planck Collaboration, 2018 results VI: cosmological parameters (2020); Riess et al. (2022)" },
   { id := "K2", evidence := .input,
     note := "The cosmological constant is fitted to make it so.",
     origin := "Riess et al. (1998); Perlmutter et al. (1999)" },
   { id := "K3", evidence := .established,
-    note := "A hot early universe leaves blackbody light, even to a part in 10⁵; its temperature today is measured, not predicted.",
+    note := "A hot early universe leaves blackbody light, even to a part in 10⁵; its temperature today is measured, not predicted. Not in Lean here: Planck's occupancy 1/(e^(hν/kT) − 1) needs the exponential, which the rationals lack. The calculus layer has it over Mathlib's reals (RealityCheckCalculus.Planck), but a model built on the reals can't yet go through the runner. The afterglow's unevenness would also need the fitted starting ripples carried to the last scattering.",
     origin := "Alpher and Herman (1948); Fixsen (2009)" },
   { id := "K4", evidence := .established, value := some 2470,
-    note := "Given the baryon density, standard nucleosynthesis gives 24.7% helium by mass.",
+    note := "Given the baryon density, standard nucleosynthesis gives 24.7% helium by mass. Not in Lean here: the share comes from a network of nuclear reaction rates followed numerically through the first minutes (the neutrons' freeze-out, their decay, the wait for deuterium). A one-line freeze-out estimate needs the exponential, which the formula language lacks, and a fitted freeze-out temperature, and is too rough for a window 5% wide.",
     origin := "Cyburt, Fields, Olive and Yeh (2016)" },
-  { id := "K5", evidence := .established,
-    note := "In the matter era ripples grow in step with the scale factor (linear theory, then simulations); the starting ripples' size and tilt are fitted.",
+  { id := "K5", evidence := .proved, proofs := [``LCDM.k5, ``LCDM.contrast_from_growth, ``LCDM.scale_from_friedmann, ``RealityCheck.Ripples.growing_mode, ``RealityCheck.Ripples.friedmann],
+    note := "In the matter era a ripple grows in step with the scale factor: proved in Lean for redshift 99 to 3, in conformal time, with a = η² and δ = 10⁻⁵·a. The calculus layer checks with Mathlib's derivatives that a = η² solves Friedmann's equation for matter alone and that δ ∝ a solves the linear growth equation; the sheet proves its rational pieces are those, then the goal. Taken as given: Friedmann's equation and the growth equation (general relativity's results), and leaving out radiation and the cosmological constant inside the era (each about 3% at its ends). The starting ripples' size is fitted, and the later, non-linear growth into galaxies is simulations', not Lean's.",
     origin := "Peebles (1980); Dodelson, Modern Cosmology (2003)" },
   { id := "K6", evidence := .forcedFit, value := some 0,
     note := "Flat space is assumed in the six-parameter model; inflation, outside it, is the usual reason given.",

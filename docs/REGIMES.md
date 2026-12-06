@@ -57,13 +57,13 @@ Ten boxes: the eight cells of the cube and the two beside it.
 | **none** | Slow, classical, no gravity: everyday motion; none of c, ħ, G | 1: C3 | none | has met targets | Newton's mechanics and gravity; Special relativity with Maxwell's electromagnetism; General relativity; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Newton's mechanics and gravity (1687): C3; Special relativity with Maxwell's electromagnetism (1905): C3 |
 | **c** | c matters, classical, no gravity: near light speed; fields and light | 6: F1, L1, L2, L3, L4, L5 | none | has met targets | Newton's mechanics and gravity; Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; General relativity; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Maxwell's electromagnetism (1865): F1; Special relativity with Maxwell's electromagnetism (1905): F1, L1, L2, L4, L5; General relativity (1915): L1, L2, L5 |
 | **G** | Slow, classical, gravity: falling, orbits, weak gravity | 4: G1, G2, G9, N4 | none | has met targets | Newton's mechanics and gravity; General relativity; The Standard Model; ΛCDM, the standard model of cosmology; Standard Model + general relativity; String theory; Loop quantum gravity | Newton's mechanics and gravity (1687): G1, G2; General relativity (1915): G1, G2 |
-| **c G** | c matters, classical, gravity: light and clocks in gravity; waves | 8: G3, G4, G5, G6, G7, G8, G10, G11 | none | has met targets | Newton's mechanics and gravity; General relativity; Standard Model + general relativity; String theory; Loop quantum gravity | General relativity (1915): G3, G4, G5, G6, G8, G11 |
+| **c G** | c matters, classical, gravity: light and clocks in gravity; waves | 8: G3, G4, G5, G6, G7, G8, G10, G11 | none | has met targets | Newton's mechanics and gravity; General relativity; Standard Model + general relativity; String theory; Loop quantum gravity | General relativity (1915): G3, G4, G5, G6, G8, G10, G11 |
 | **ħ** | Slow, quantum, no gravity: atoms, single quanta, interference | 17: M4, M5, M6, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, Q10, Q12, T4, T5, N1, N2 | none | has met targets | Newton's mechanics and gravity; Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; Bohr's atom; General relativity; Quantum mechanics; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Newton's mechanics and gravity (1687): T4; Maxwell's electromagnetism (1865): T4; Special relativity with Maxwell's electromagnetism (1905): T4; Bohr's atom (1913): Q7; Quantum mechanics (1925–1932): M5, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q10, Q12, T4 |
 | **c ħ** | c matters, quantum, no gravity: particles made, destroyed, decaying | 22: M1, M2, M8, M9, M10, M11, M14, F2, F3, F4, F5, F6, L3, L7, Q8, Q11, T4, C1, C2, C4, N3, N6 | none | has met targets | Newton's mechanics and gravity; Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; Bohr's atom; General relativity; Quantum mechanics; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Newton's mechanics and gravity (1687): T4, C1, C2; Maxwell's electromagnetism (1865): T4, C1, C2; Special relativity with Maxwell's electromagnetism (1905): L7, T4, C1, C2; General relativity (1915): L7; Quantum mechanics (1925–1932): T4 |
 | **ħ G** | Slow, quantum, gravity: quantum matter falling in gravity | 2: G13, G14 | none | has met targets | Newton's mechanics and gravity; Bohr's atom; General relativity; Quantum mechanics; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Quantum mechanics (1925–1932): G13, G14 |
 | **c ħ G** | c matters, quantum, gravity: black hole insides; first instant | 0: none | O1, O2, O3 | consistency requirements only | String theory; Loop quantum gravity | none |
 | **many** | Many bodies: heat and number: entropy, heat, statistics (Boltzmann's k) | 5: Q12, T2, T3, T5, K3 | O3 | has met targets | Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; Bohr's atom; Quantum mechanics; The Standard Model; ΛCDM, the standard model of cosmology; Standard Model + general relativity; String theory; Loop quantum gravity | Quantum mechanics (1925–1932): Q12 |
-| **cosmos** | The whole universe: cosmic size: the sky as a whole; the horizon scale | 9: M12, K1, K2, K3, K4, K5, K6, K7, N5 | O2 | has met targets | Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; The Standard Model; ΛCDM, the standard model of cosmology; Standard Model + general relativity; String theory; Loop quantum gravity | ΛCDM, the standard model of cosmology: K7 |
+| **cosmos** | The whole universe: cosmic size: the sky as a whole; the horizon scale | 9: M12, K1, K2, K3, K4, K5, K6, K7, N5 | O2 | has met targets | Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; The Standard Model; ΛCDM, the standard model of cosmology; Standard Model + general relativity; String theory; Loop quantum gravity | ΛCDM, the standard model of cosmology: K5, K7 |
 
 Met counts per theory per cell (blank where a theory has met nothing there):
 
@@ -73,10 +73,10 @@ Met counts per theory per cell (blank where a theory has met nothing there):
 | Maxwell's electromagnetism (1865) |  | 1 |  |  | 1 | 3 |  |  | · | · | 4 |
 | Special relativity with Maxwell's electromagnetism (1905) | 1 | 5 |  |  | 1 | 4 |  |  | · | · | 10 |
 | Bohr's atom (1913) |  |  |  |  | 1 | · | · |  | · |  | 1 |
-| General relativity (1915) | · | 3 | 2 | 6 | · | 1 | · |  |  |  | 12 |
+| General relativity (1915) | · | 3 | 2 | 7 | · | 1 | · |  |  |  | 13 |
 | Quantum mechanics (1925–1932) |  |  |  |  | 11 | 1 | 2 |  | 1 |  | 13 |
 | The Standard Model (quantum field theory) | · | · | · |  | · | · | · |  | · | · | 0 |
-| ΛCDM, the standard model of cosmology |  |  | · |  |  |  |  |  | · | 1 | 1 |
+| ΛCDM, the standard model of cosmology |  |  | · |  |  |  |  |  | · | 2 | 2 |
 | Standard Model + general relativity | · | · | · | · | · | · | · |  | · | · | 0 |
 | String theory | · | · | · | · | · | · | · | · | · | · | 0 |
 | Loop quantum gravity | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -89,7 +89,7 @@ Three things stand out:
 
 - **Claiming by subject reaches cells a theory was never built for.** Newton's sheet declares gravity and motion, so it is graded on light bending past the Sun (c G) and on Compton scattering (c ħ). That is how the scoring is meant to work: Newton's laws do speak about gravity and motion everywhere, and they are wrong there. But it shows that a domain is not a regime.
 - **A theory can meet a target in a cell far from home.** Newton's two met targets, energy and momentum conservation (C1, C2), are placed in c ħ, because the cited tests are event by event in Compton scattering. The proofs are about Newton's own collisions. The statement holds in every cell; the placement only says where it was measured.
-- **No sheet has met anything in .** Those boxes hold measured checks and no Lean proof from any sample theory yet. The cosmic box turned green on Dec 6, 2026 through one thin pass: ΛCDM's number for K7 is one multiplication.
+- **No sheet has met anything in .** Those boxes hold measured checks and no Lean proof from any sample theory yet.
 
 ## Every target and its cell
 

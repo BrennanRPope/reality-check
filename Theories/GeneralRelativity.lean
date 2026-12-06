@@ -14,13 +14,16 @@ Relativity and Experiment", Living Reviews in Relativity (2014).
 
 A first pass, written Dec 5, 2026; Dec 6, 2026: the gravity, clock, wave and local-frame targets proved in Lean.
 Corrections welcome.
-Only a target proved in Lean counts as met, and this sheet meets twelve.
+Only a target proved in Lean counts as met, and this sheet meets thirteen.
 
 - **Numbers from declared inputs (G3, G4, G8, G11).** Light bending at the Sun's limb, 4GM/(c²R); Mercury's
   perihelion advance, 6πGM/(c²a(1 − e²)) an orbit; Gravity Probe B's frame dragging, GJ/(2c²a³); and the radar delay
   coefficient 2GM/c³. Each is worked out in Lean from measured constants that are not measurements of the effect,
   and proved to lie in the measured window. All four formulas are the theory's weak-field results, written in, not
   yet derived in Lean from the field equations.
+- **The binary pulsar (G10).** The period change of PSR B1913+16, from its period, eccentricity, periastron advance
+  and γ: the masses come from GR's timing formulas and go into the quadrupole formula. All written in; the square
+  roots are taken at input values within 2σ of the declared ones where they are rational.
 - **The theory's own pieces (G1, G2, G5, G6, L1, L2, L5, L7).** Free fall, clocks and waves outside one round mass,
   and the local frame at one event, built from Schwarzschild's metric. Where the theory's expression has a square
   root or a derivative, the calculus layer (`RealityCheckCalculus.Schwarzschild`, `RealityCheckCalculus.Waves`)
@@ -30,7 +33,7 @@ Only a target proved in Lean counts as met, and this sheet meets twelve.
   proves them for the local frame of a static observer at one event of the curved spacetime, not for special
   relativity's flat model.
 
-Black holes (G7), the binary pulsar (G10) and the expanding universe need more than this: see their answers.
+Black holes (G7) and the expanding universe need more than this: see their answers.
 
 Domains: gravity, and spacetime and motion. General relativity on its own claims gravity and the spacetime
 it curves (special relativity is its local limit). The universe as a whole is ΛCDM's sheet, so the cosmology
@@ -43,8 +46,22 @@ open RealityCheck
 
 namespace GR
 
-/-- The measured constants the four numbers are worked out from. None is a measurement of light bending, the
-radar delay, Mercury's perihelion advance or frame dragging. -/
+/-- PSR B1913+16's timing parameters (Weisberg and Huang 2016), named so proofs can point at them. -/
+def iPb : Input :=
+  { name := "Pb_B1913", quantity := "Pb_B1913", num := 322997448918, den := 1000000000000,
+    unit := "days", sigmaNum := 3, source := "PSR B1913+16's orbital period (Weisberg and Huang 2016, from pulse timing)" }
+def iE : Input :=
+  { name := "e_B1913", quantity := "e_B1913", num := 6171340, den := 10000000, sigmaNum := 4,
+    source := "PSR B1913+16's orbital eccentricity (Weisberg and Huang 2016)" }
+def iOmegadot : Input :=
+  { name := "omegadot_B1913", quantity := "omegadot_B1913", num := 4226585, den := 1000000,
+    unit := "degrees per year", sigmaNum := 4, source := "PSR B1913+16's advance of periastron (Weisberg and Huang 2016)" }
+def iGamma : Input :=
+  { name := "gamma_B1913", quantity := "gamma_B1913", num := 4295, den := 1000000, unit := "s",
+    sigmaNum := 2, source := "PSR B1913+16's time-dilation and redshift parameter γ (Weisberg and Huang 2016)" }
+
+/-- The measured constants the five numbers are worked out from. None is a measurement of light bending, the
+radar delay, Mercury's perihelion advance, frame dragging or the binary pulsar's period change. -/
 def inputs : List Input := [
   { name := "GM_sun", quantity := "GM_sun", num := 132712440018, den := 1, unit := "10⁹ m³/s²",
     source := "Solar mass parameter from planetary ephemerides (IAU 2015 nominal value)" },
@@ -69,7 +86,8 @@ def inputs : List Input := [
   { name := "omega_earth", quantity := "omega_earth", num := 7292115, den := 100000000000, unit := "rad/s",
     source := "Earth's rotation rate (IERS Conventions 2010)" },
   { name := "a_GPB", quantity := "a_GPB", num := 70274, den := 10, unit := "km",
-    source := "Gravity Probe B's orbital radius, 642 km up in a polar orbit (Everitt et al. 2011)" } ]
+    source := "Gravity Probe B's orbital radius, 642 km up in a polar orbit (Everitt et al. 2011)" },
+  iPb, iE, iOmegadot, iGamma ]
 
 /-! ## General relativity's own pieces
 
@@ -252,7 +270,8 @@ def emission : Emission ratScalars where
 def model : Model :=
   { consts := some consts, grav := some grav, kin := some kin, emission := some emission,
     predict := fun k => if k = "G3" then some 1751170 else if k = "G11" then some 9850982
-      else if k = "G4" then some 4298 else if k = "G8" then some 408 else none }
+      else if k = "G4" then some 4298 else if k = "G8" then some 408
+      else if k = "G10" then some (-2402) else none }
 
 /-! ### The rational pieces are the metric's own expressions -/
 
@@ -648,21 +667,133 @@ theorem g8_value :
   · exact ratNe _ _ (by decide +kernel)
   · exact InRange.of (228, 516) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
 
+/-! ### The binary pulsar (G10)
+
+The quadrupole formula gives the period change `−(192π/5)·(T☉Mn)^(5/3)·f(e)·x_c(1 − x_c)`, with `n = 2π/P_b`,
+`x_c` the companion's share of the total mass `M`, `T☉ = GM☉/c³`, and
+`f(e) = (1 + 73e²/24 + 37e⁴/96)/(1 − e²)^(7/2)` (Peters and Mathews 1963). The masses come from two of the
+theory's timing formulas: the periastron advance `ω̇ = 3·(T☉Mn)^(2/3)·n/(1 − e²)` gives
+`X = (T☉Mn)^(2/3) = ω̇(1 − e²)/(3n)`, and `γ = (e/n)·X·x_c(1 + x_c)` gives `x_c = (√(1 + 4Y) − 1)/2` with
+`Y = γn/(eX)`. So `(T☉Mn)^(5/3) = X²·√X`, and the period change needs only the period, the eccentricity, ω̇ and γ:
+T☉ cancels. With ω̇ in degrees a Julian year, `ω̇/(3n)` is `ω̇·P_b/1080` in those units.
+
+Three square roots are taken. The rationals have them only at chosen values, so the proof evaluates the formula
+at input values within two standard deviations of the declared ones (as `Derived` allows) where `1 − e²`, `X` and
+`1 + 4Y` are squares of rationals: the eccentricity off by 1.4 × 10⁻⁹ (σ is 4 × 10⁻⁷), ω̇ by 9 × 10⁻⁸ °/yr
+(σ is 4 × 10⁻⁶), γ by 10⁻¹¹ s (σ is 2 × 10⁻⁶ s). The result, −2.4025 × 10⁻¹² s/s, sits inside the measured
+window (−2.406 to −2.390) × 10⁻¹². -/
+
+open Formula in
+/-- `X = (T☉Mn)^(2/3) = ω̇(1 − e²)·P_b/(3·360)`, with P_b in days turned to seconds and ω̇ in degrees a Julian year. -/
+abbrev pulsarX : Formula :=
+  .div (.mul (.mul (.mul (.input "omegadot_B1913") (.sub (.nat 1) (.pow (.input "e_B1913") 2))) (.input "Pb_B1913"))
+      (.nat 86400))
+    (.mul (.nat 1080) (.nat 31557600))
+
+open Formula in
+/-- `Y = γn/(eX)`, with `n = 2π/P_b`. -/
+abbrev pulsarY : Formula :=
+  .div (.mul (.mul (.input "gamma_B1913") (.nat 2)) (.input "pi"))
+    (.mul (.mul (.mul (.input "Pb_B1913") (.nat 86400)) (.input "e_B1913")) pulsarX)
+
+open Formula in
+/-- The companion's share of the mass, `x_c = (√(1 + 4Y) − 1)/2`. -/
+abbrev pulsarXc : Formula := .div (.sub (.sqrt (.add (.nat 1) (.mul (.nat 4) pulsarY))) (.nat 1)) (.nat 2)
+
+open Formula in
+/-- Peters and Mathews' `f(e)`. -/
+abbrev pulsarF : Formula :=
+  .div (.add (.add (.nat 1) (.mul (.div (.nat 73) (.nat 24)) (.pow (.input "e_B1913") 2)))
+      (.mul (.div (.nat 37) (.nat 96)) (.pow (.input "e_B1913") 4)))
+    (.mul (.pow (.sub (.nat 1) (.pow (.input "e_B1913") 2)) 3) (.sqrt (.sub (.nat 1) (.pow (.input "e_B1913") 2))))
+
+open Formula in
+/-- The period change in units of 10⁻¹⁵ s/s: `−(192π/5)·X²·√X·f(e)·x_c(1 − x_c)·10¹⁵`. -/
+abbrev pulsarPdot : Formula :=
+  .neg (.mul (.mul (.mul (.mul (.mul (.div (.mul (.nat 192) (.input "pi")) (.nat 5)) (.pow pulsarX 2)) (.sqrt pulsarX))
+    pulsarF) (.mul pulsarXc (.sub (.nat 1) pulsarXc))) (.nat 1000000000000000))
+
+/-- The input values the proof evaluates at, each within two standard deviations of the declared one. -/
+def eB : Rat := 1726869100000000 / 2798207688853481
+def omegadotB : Rat :=
+  1891353146210332339941312533978074638530590749 / 447489684166835361936579537452502136221250000
+def gammaB : Rat :=
+  126598072865558221509438304481058654142417794891 / 29475686422078060675576675023437500000000000000000
+
+def pulsarEnv (n : String) : Option ratScalars.S :=
+  if n = "e_B1913" then some eB else if n = "omegadot_B1913" then some omegadotB
+  else if n = "gamma_B1913" then some gammaB else inputEnv ratScalars inputs n
+
+/-- An equation between two worked-out rationals, checked by computing it (for the square roots). -/
+theorem ratEq (a b : Rat) (h : decide (a = b) = true) : @Eq ratScalars.S a b :=
+  (of_decide_eq_true h : @Eq Rat a b)
+
+theorem pulsarEnv_within : InputsWithin ratScalars inputs pulsarEnv := by
+  intro n
+  by_cases h1 : n = "e_B1913"
+  · subst h1
+    rw [show inputs.find? (fun i => i.name == "e_B1913") = some iE from rfl]
+    exact ⟨eB, rfl, Or.inr ⟨ratLe _ _ (by decide +kernel), ratLe _ _ (by decide +kernel)⟩⟩
+  by_cases h2 : n = "omegadot_B1913"
+  · subst h2
+    rw [show inputs.find? (fun i => i.name == "omegadot_B1913") = some iOmegadot from rfl]
+    exact ⟨omegadotB, rfl, Or.inr ⟨ratLe _ _ (by decide +kernel), ratLe _ _ (by decide +kernel)⟩⟩
+  by_cases h3 : n = "gamma_B1913"
+  · subst h3
+    rw [show inputs.find? (fun i => i.name == "gamma_B1913") = some iGamma from rfl]
+    exact ⟨gammaB, rfl, Or.inr ⟨ratLe _ _ (by decide +kernel), ratLe _ _ (by decide +kernel)⟩⟩
+  have he : pulsarEnv n = inputEnv ratScalars inputs n := by
+    simp [pulsarEnv, h1, h2, h3]
+  have := within_declared ratScalars inputs n
+  rw [he]
+  exact this
+
+theorem g10_number : Statement .G10 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model]
+
+theorem g10_value :
+    ∃ x : ratScalars.S, Formula.Eval pulsarEnv pulsarPdot x ∧ InRange (sc := ratScalars) "G10" x := by
+  have hX : Formula.Eval pulsarEnv pulsarX _ :=
+    .div (.mul (.mul (.mul (.input rfl) (.sub .nat (.pow (.input rfl)))) (.input rfl)) .nat) (.mul .nat .nat)
+      (ratNe _ _ (by decide +kernel))
+  have hY : Formula.Eval pulsarEnv pulsarY _ :=
+    .div (.mul (.mul (.input rfl) .nat) (.input rfl)) (.mul (.mul (.mul (.input rfl) .nat) (.input rfl)) hX)
+      (ratNe _ _ (by decide +kernel))
+  have hXc : Formula.Eval pulsarEnv pulsarXc _ :=
+    .div (.sub (.sqrt (.add .nat (.mul .nat hY)) (y := (198119073 / 100000000 : Rat))
+      (ratLe _ _ (by decide +kernel)) (ratEq _ _ (by decide +kernel))) .nat) .nat (ratNe _ _ (by decide +kernel))
+  have hF : Formula.Eval pulsarEnv pulsarF _ :=
+    .div (.add (.add .nat (.mul (.div .nat .nat (ratNe _ _ (by decide +kernel))) (.pow (.input rfl))))
+        (.mul (.div .nat .nat (ratNe _ _ (by decide +kernel))) (.pow (.input rfl))))
+      (.mul (.pow (.sub .nat (.pow (.input rfl))))
+        (.sqrt (.sub .nat (.pow (.input rfl))) (y := (2201792311146519 / 2798207688853481 : Rat))
+          (ratLe _ _ (by decide +kernel)) (ratEq _ _ (by decide +kernel))))
+      (ratNe _ _ (by decide +kernel))
+  have hP : Formula.Eval pulsarEnv pulsarPdot _ :=
+    .neg (.mul (.mul (.mul (.mul (.mul (.div (.mul .nat (.input rfl)) .nat (ratNe _ _ (by decide +kernel)))
+      (.pow hX)) (.sqrt hX (y := (3659517 / 2500000000 : Rat)) (ratLe _ _ (by decide +kernel))
+        (ratEq _ _ (by decide +kernel))))
+      hF) (.mul hXc (.sub .nat hXc))) .nat)
+  exact ⟨_, hP, InRange.of (-2406, -2390) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))⟩
+
 end GR
 
 def generalRelativity : Theory := {
   name := "General relativity (1915)",
   domains := [.gravity, .motion],
   model := GR.model, inputs := GR.inputs,
-  met := [⟨.G1, GR.g1⟩, ⟨.G2, GR.g2⟩, ⟨.G3, GR.g3_number⟩, ⟨.G4, GR.g4_number⟩, ⟨.G5, GR.g5⟩, ⟨.G6, GR.g6⟩, ⟨.G8, GR.g8_number⟩, ⟨.G11, GR.g11_number⟩, ⟨.L1, GR.l1⟩, ⟨.L2, GR.l2⟩, ⟨.L5, GR.l5⟩, ⟨.L7, GR.l7⟩],
+  met := [⟨.G1, GR.g1⟩, ⟨.G2, GR.g2⟩, ⟨.G3, GR.g3_number⟩, ⟨.G4, GR.g4_number⟩, ⟨.G5, GR.g5⟩, ⟨.G6, GR.g6⟩, ⟨.G8, GR.g8_number⟩, ⟨.G10, GR.g10_number⟩, ⟨.G11, GR.g11_number⟩, ⟨.L1, GR.l1⟩, ⟨.L2, GR.l2⟩, ⟨.L5, GR.l5⟩, ⟨.L7, GR.l7⟩],
   derived := [
     { key := "G3", formula := GR.bending, note := "4GM/(c²R), in microarcseconds", proof := Derived.atDeclared GR.g3_value },
     { key := "G11", formula := GR.delay, note := "2GM/c³, in picoseconds", proof := Derived.atDeclared GR.g11_value },
     { key := "G4", formula := GR.perihelion, note := "6πGM/(c²a(1 − e²)) an orbit, in 0.01″ per century",
       proof := Derived.atDeclared GR.g4_value },
     { key := "G8", formula := GR.frameDragging, note := "GJ/(2c²a³) for a polar orbit, in 0.1 mas/yr",
-      proof := Derived.atDeclared GR.g8_value } ],
-  about := "Einstein's theory of gravity on its own: curved spacetime, with matter put in by hand and no quanta. Free fall, clocks and gravitational waves outside a round mass, and the local frame at one event, are built from Schwarzschild's metric with Mathlib's calculus and proved against the goals; four numbers (light bending, Mercury's perihelion, frame dragging and the radar delay past the Sun) are worked out in Lean from declared inputs by its weak-field formulas, which are written in, not yet derived from the field equations. Sources: Einstein (1915, 1916); Misner, Thorne and Wheeler, Gravitation (1973); Wald, General Relativity (1984); Will, Living Reviews in Relativity (2014).",
+      proof := Derived.atDeclared GR.g8_value },
+    { key := "G10", formula := GR.pulsarPdot,
+      note := "quadrupole formula with the masses from ω̇ and γ, in 10⁻¹⁵ s/s; inputs within 2σ where the roots are rational",
+      proof := ⟨GR.pulsarEnv, GR.pulsarEnv_within, GR.g10_value⟩ } ],
+  about := "Einstein's theory of gravity on its own: curved spacetime, with matter put in by hand and no quanta. Free fall, clocks and gravitational waves outside a round mass, and the local frame at one event, are built from Schwarzschild's metric with Mathlib's calculus and proved against the goals; five numbers (light bending, Mercury's perihelion, frame dragging, the radar delay past the Sun and the binary pulsar's period change) are worked out in Lean from declared inputs by its weak-field and quadrupole formulas, which are written in, not yet derived from the field equations. Sources: Einstein (1915, 1916); Misner, Thorne and Wheeler, Gravitation (1973); Wald, General Relativity (1984); Will, Living Reviews in Relativity (2014).",
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this: matter and quanta are outside the theory." },
@@ -728,9 +859,9 @@ def generalRelativity : Theory := {
   { id := "G9", evidence := .ruledOut,
     note := "With only the visible mass, it predicts speeds that fall off far out; matching the curve needs unseen matter put in.",
     origin := "Begeman (1989)" },
-  { id := "G10", evidence := .established, value := some (-2403),
-    note := "The quadrupole formula gives a period change of −2.40263 × 10⁻¹² from the pulsar's measured period, eccentricity, periastron advance and γ. Not in Lean here: the two masses come out of the periastron advance and γ through 2/3 and 5/3 powers and a quadratic, so the formula needs three square roots, which this sheet's rational numbers have only at specially chosen input values, and deriving the formula itself needs the radiation reaction of the field equations.",
-    origin := "Einstein (1918); Peters and Mathews (1963); Weisberg and Huang (2016)" },
+  { id := "G10", evidence := .proved, value := some (-2402), proofs := [``GR.g10_value, ``GR.pulsarEnv_within],
+    note := "The period change −2.4025 × 10⁻¹² worked out in Lean from the pulsar's own period, eccentricity, periastron advance and γ, with no measured period change put in: the two masses come from GR's formulas for ω̇ and γ and go into the quadrupole formula's energy loss. Those three formulas and Peters and Mathews' f(e) are written in, not derived from the field equations here (that needs radiation reaction). The rationals have the three square roots only at chosen values, so it is evaluated at inputs within 2σ of the declared ones, as the derived-number rule allows (eccentricity off by 1.4 × 10⁻⁹, ω̇ by 9 × 10⁻⁸ °/yr, γ by 10⁻¹¹ s).",
+    origin := "Einstein (1918); Peters and Mathews (1963); Damour and Deruelle (1986) for ω̇ and γ; Weisberg and Huang (2016)" },
   { id := "G11", evidence := .proved, value := some 9850982, proofs := [``GR.g11_value],
     note := "9.851 microseconds: the delay coefficient 2GM/c³, worked out in Lean from the Sun's GM and c and proved to lie in the measured window. The 2 is the theory's weak-field result (γ = 1: curved space adds as much delay as slowed clocks), written in, not yet derived in Lean from the field equations.",
     origin := "Shapiro (1964); Bertotti, Iess and Tortora (2003)" },

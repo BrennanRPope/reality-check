@@ -260,6 +260,7 @@ The calculus layer's kits (Mathlib; `import RealityCheckCalculus`):
 | [Airy](RealityCheckCalculus/Airy.lean) | G14 | If f solves Airy's equation f'' = x·f, then f(z/ℓ − a) has the derivatives that make it solve Schrödinger's equation in the potential m·g·z with energy m·g·ℓ·a, when 2m²gℓ³ = ħ². Which solution (Ai) and where its zeros lie are not proved. |
 | [Schwarzschild](RealityCheckCalculus/Schwarzschild.lean) | G1, G2, G5 | A clock's rate √(1 + 2φ) in a weak potential: its derivative, its first-order form, and how far the difference of two clocks' rates is from the difference of their potentials; the Christoffel symbols of g_tt = −f and g_rr = 1/f from Mathlib derivatives, and free fall along a radius at −r_s/(2r²) whatever the body (`radialAccel_eq`); the radii r_s/(1 − s²) where a static clock's rate √f is exactly s (`sqrt_f_place`). |
 | [Waves](RealityCheckCalculus/Waves.lean) | G6 | A plane wave F(t − z/v) under the wave operator with speed c gives (1/c² − 1/v²)·F''; so it solves the wave equation exactly when v² = c² (`plane_solves_iff`). |
+| [Ripples](RealityCheckCalculus/Ripples.lean) | K5 | In the matter era in conformal time, a = η² solves Friedmann's equation for matter alone (`friedmann`), and a ripple δ = c·a solves the linear growth equation δ'' + ℋδ' = (3/2)ℋ²δ (`growing_mode`). |
 
 The kits that restate PhysLean results (`import RealityCheckPhyslib`). **Credit: PhysLean** (HEPLean/PhysLean,
 Apache 2.0); these files prove nothing new, and each names the PhysLean theorem it restates:
