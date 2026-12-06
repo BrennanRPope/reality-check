@@ -110,4 +110,90 @@ theorem hold_newton_limit {c rs : ℝ} (hrs : 0 < rs) {ε : ℝ} (hε : 0 < ε) 
   rw [e, abs_of_nonneg (mul_nonneg hGM (by linarith))]
   nlinarith
 
+
+/-! ## Free fall and static clocks, from the metric's components
+
+In units with c = 1 the metric outside the mass is `ds² = −f dt² + dr²/f + r² dΩ²`, so `g_tt = −f` and
+`g_rr = 1/f`. For motion along a radius in this static, diagonal metric the geodesic equation's radial part is
+`r̈ = −Γ^r_tt ṫ² − Γ^r_rr ṙ²` (dots are derivatives in the body's own time τ), with the Christoffel symbols
+`Γ^r_tt = −½ g^{rr} ∂_r g_tt` and `Γ^r_rr = ½ g^{rr} ∂_r g_rr`. Below, the symbols are computed from the metric's
+components with Mathlib's derivatives, and the radial acceleration of any body moving along a radius comes out as
+`−r_s/(2r²)`: Newton's `−GM/r²` in this time and this radius, with no trace of what the body is made of
+(`radialAccel_eq`). Taken as given: the metric, and the geodesic equation with the standard formula for its
+symbols specialised to a static diagonal metric. The algebra and the derivatives are proved.
+
+A clock held at radius `r` runs at `√f(r)` against coordinate time (from `dτ² = f dt²` on its worldline). At the
+radii `r = r_s/(1 − s²)`, for `0 ≤ s < 1`, that rate is the rational number `s` (`sqrt_f_place`), and the
+Newtonian potential there, `−GM/r = −(r_s/2)/r`, is `−(1 − s²)/2` (`potential_place`). These radii come as close as
+you like to any radius outside the horizon, so a sheet whose numbers are the rationals can use them as its places.
+-/
+
+/-- The metric's time-time component, `g_tt = −f` (c = 1). -/
+noncomputable def gtt (rs r : ℝ) : ℝ := -f rs r
+
+/-- The metric's radius-radius component, `g_rr = 1/f`. -/
+noncomputable def grr (rs r : ℝ) : ℝ := 1 / f rs r
+
+/-- `Γ^r_tt = −½ g^{rr} ∂_r g_tt`, with `g^{rr} = 1/g_rr`. -/
+noncomputable def christoffel_r_tt (rs r : ℝ) : ℝ := -(1 / 2) * (1 / grr rs r) * deriv (gtt rs) r
+
+/-- `Γ^r_rr = ½ g^{rr} ∂_r g_rr`. -/
+noncomputable def christoffel_r_rr (rs r : ℝ) : ℝ := (1 / 2) * (1 / grr rs r) * deriv (grr rs) r
+
+/-- The geodesic equation's radial acceleration for motion along a radius, at radius `r` with `ṫ = tdot` and
+`ṙ = rdot`. -/
+noncomputable def radialAccel (rs r tdot rdot : ℝ) : ℝ :=
+  -(christoffel_r_tt rs r * tdot ^ 2) - christoffel_r_rr rs r * rdot ^ 2
+
+theorem gtt_hasDerivAt (rs : ℝ) {r : ℝ} (hr : r ≠ 0) : HasDerivAt (gtt rs) (-(rs / r ^ 2)) r := by
+  have e : gtt rs = fun y => -f rs y := rfl
+  rw [e]; exact (f_hasDerivAt rs hr).neg
+
+theorem grr_hasDerivAt (rs : ℝ) {r : ℝ} (hr : r ≠ 0) (hf : f rs r ≠ 0) :
+    HasDerivAt (grr rs) (-(rs / r ^ 2) / f rs r ^ 2) r := by
+  have e : grr rs = fun y => (f rs y)⁻¹ := by funext y; simp [grr]
+  rw [e]
+  exact ((f_hasDerivAt rs hr).inv hf).congr_deriv (by ring)
+
+/-- Free fall along a radius: for any body whose four-velocity has unit length (`−f ṫ² + ṙ²/f = −1`), the
+geodesic equation gives `r̈ = −r_s/(2r²)`, whatever the body and however fast it moves. -/
+theorem radialAccel_eq {rs r tdot rdot : ℝ} (hr : 0 < r) (hf : 0 < f rs r)
+    (hnorm : -(f rs r) * tdot ^ 2 + rdot ^ 2 / f rs r = -1) :
+    radialAccel rs r tdot rdot = -(rs / (2 * r ^ 2)) := by
+  have hr0 : r ≠ 0 := hr.ne'
+  have hf0 : f rs r ≠ 0 := hf.ne'
+  unfold radialAccel christoffel_r_tt christoffel_r_rr
+  rw [(gtt_hasDerivAt rs hr0).deriv, (grr_hasDerivAt rs hr0 hf0).deriv]
+  have hg : 1 / grr rs r = f rs r := by simp [grr]
+  rw [hg]
+  have key : -(-(1 / 2) * f rs r * -(rs / r ^ 2) * tdot ^ 2) - 1 / 2 * f rs r * (-(rs / r ^ 2) / f rs r ^ 2) * rdot ^ 2
+      = (rs / (2 * r ^ 2)) * (-(f rs r) * tdot ^ 2 + rdot ^ 2 / f rs r) := by
+    field_simp
+    ring
+  rw [key, hnorm]
+  ring
+
+/-- At `r = r_s/(1 − s²)` the metric's time part is `s²`. -/
+theorem f_place {rs s : ℝ} (hrs : 0 < rs) (hs : s ^ 2 < 1) : f rs (rs / (1 - s ^ 2)) = s ^ 2 := by
+  unfold f
+  have h1 : (1 - s ^ 2) ≠ 0 := by linarith
+  field_simp
+  ring
+
+/-- So a clock held there runs at `s` against coordinate time. -/
+theorem sqrt_f_place {rs s : ℝ} (hrs : 0 < rs) (hs0 : 0 ≤ s) (hs1 : s < 1) :
+    sqrt (f rs (rs / (1 - s ^ 2))) = s := by
+  rw [f_place hrs (by nlinarith), sqrt_sq hs0]
+
+/-- That radius lies outside the horizon. -/
+theorem place_outside {rs s : ℝ} (hrs : 0 < rs) (hs : s ^ 2 < 1) : rs ≤ rs / (1 - s ^ 2) := by
+  rw [le_div_iff₀ (by linarith)]
+  nlinarith [sq_nonneg s]
+
+/-- And the Newtonian potential there, `−GM/r` with `GM = r_s/2`, is `−(1 − s²)/2`. -/
+theorem potential_place {rs s : ℝ} (hrs : 0 < rs) (hs : s ^ 2 < 1) :
+    -(rs / 2) / (rs / (1 - s ^ 2)) = -(1 - s ^ 2) / 2 := by
+  have h1 : (1 - s ^ 2) ≠ 0 := by linarith
+  field_simp
+
 end RealityCheck.Schwarzschild

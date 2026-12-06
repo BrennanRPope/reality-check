@@ -42,7 +42,7 @@
 <text x="430" y="155" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#333" text-anchor="start">near light speed; fields and light</text>
 <text x="430" y="178" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">F1 L1 L2 L3 L4 L5</text>
 <text x="430" y="242" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#111" text-anchor="start">6 measured; 5 met</text>
-<text x="430" y="258" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Mx 1, SR 5</text>
+<text x="430" y="258" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Mx 1, SR 5, GR 3</text>
 <text x="430" y="282" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="start">claimed by</text>
 <rect x="430" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
 <text x="440" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">Ne</text>
@@ -50,8 +50,8 @@
 <text x="462" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Mx</text>
 <rect x="474" y="290" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
 <text x="484" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">SR</text>
-<rect x="518" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
-<text x="528" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">GR</text>
+<rect x="518" y="290" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
+<text x="528" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">GR</text>
 <rect x="562" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
 <text x="572" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">SM</text>
 <rect x="606" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
@@ -65,12 +65,12 @@
 <text x="700" y="155" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#333" text-anchor="start">falling, orbits, weak gravity</text>
 <text x="700" y="178" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">G1 G2 G9 N4</text>
 <text x="700" y="242" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#111" text-anchor="start">4 measured; 2 met</text>
-<text x="700" y="258" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Ne 2</text>
+<text x="700" y="258" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Ne 2, GR 2</text>
 <text x="700" y="282" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="start">claimed by</text>
 <rect x="700" y="290" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
 <text x="710" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Ne</text>
-<rect x="788" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
-<text x="798" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">GR</text>
+<rect x="788" y="290" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
+<text x="798" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">GR</text>
 <rect x="832" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
 <text x="842" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">SM</text>
 <rect x="854" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
@@ -85,8 +85,8 @@
 <text x="970" y="139" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#111" text-anchor="start">c matters, classical, gravity</text>
 <text x="970" y="155" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#333" text-anchor="start">light and clocks in gravity; waves</text>
 <text x="970" y="178" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">G3 G4 G5 G6 G7 G8 G10 G11</text>
-<text x="970" y="242" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#111" text-anchor="start">8 measured; 2 met</text>
-<text x="970" y="258" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: GR 2</text>
+<text x="970" y="242" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#111" text-anchor="start">8 measured; 6 met</text>
+<text x="970" y="258" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: GR 6</text>
 <text x="970" y="282" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="start">claimed by</text>
 <rect x="970" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
 <text x="980" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">Ne</text>
@@ -133,7 +133,7 @@
 <text x="430" y="404" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">F5 F6 L3 L7 Q8 Q11 T4 C1 C2 C4</text>
 <text x="430" y="420" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">N3 N6</text>
 <text x="430" y="452" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#111" text-anchor="start">22 measured; 4 met</text>
-<text x="430" y="468" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Ne 3, Mx 3, SR 4, QM 1</text>
+<text x="430" y="468" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Ne 3, Mx 3, SR 4, GR 1, QM 1</text>
 <text x="430" y="492" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="start">claimed by</text>
 <rect x="430" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
 <text x="440" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Ne</text>
@@ -143,8 +143,8 @@
 <text x="484" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">SR</text>
 <rect x="496" y="500" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
 <text x="506" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">Bo</text>
-<rect x="518" y="500" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
-<text x="528" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">GR</text>
+<rect x="518" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
+<text x="528" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">GR</text>
 <rect x="540" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
 <text x="550" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">QM</text>
 <rect x="562" y="500" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>

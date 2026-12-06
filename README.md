@@ -255,7 +255,8 @@ The calculus layer's kits (Mathlib; `import RealityCheckCalculus`):
 | [Growth](RealityCheckCalculus/Growth.lean) | K1, K2, K5 | A function with a positive derivative is growing there, and one with a positive second derivative bends upward (it speeds up), stated the way the goals ask. |
 | [Decay](RealityCheckCalculus/Decay.lean) | M2 | The exponential survival curve over the reals: starts at 1, falls, is memoryless, and has the derivative −λ·S. |
 | [Planck](RealityCheckCalculus/Planck.lean) | K3 | The blackbody occupancy 1/(e^x − 1) and its rule 1 + 1/n = e^x. |
-| [Schwarzschild](RealityCheckCalculus/Schwarzschild.lean) | G5 | A clock's rate √(1 + 2φ) in a weak potential: its derivative, its first-order form, and how far the difference of two clocks' rates is from the difference of their potentials. |
+| [Schwarzschild](RealityCheckCalculus/Schwarzschild.lean) | G1, G2, G5 | A clock's rate √(1 + 2φ) in a weak potential: its derivative, its first-order form, and how far the difference of two clocks' rates is from the difference of their potentials; the Christoffel symbols of g_tt = −f and g_rr = 1/f from Mathlib derivatives, and free fall along a radius at −r_s/(2r²) whatever the body (`radialAccel_eq`); the radii r_s/(1 − s²) where a static clock's rate √f is exactly s (`sqrt_f_place`). |
+| [Waves](RealityCheckCalculus/Waves.lean) | G6 | A plane wave F(t − z/v) under the wave operator with speed c gives (1/c² − 1/v²)·F''; so it solves the wave equation exactly when v² = c² (`plane_solves_iff`). |
 
 The kits that restate PhysLean results (`import RealityCheckPhyslib`). **Credit: PhysLean** (HEPLean/PhysLean,
 Apache 2.0); these files prove nothing new, and each names the PhysLean theorem it restates:
