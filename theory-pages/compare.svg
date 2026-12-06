@@ -10,8 +10,9 @@
 <rect x="742.7" y="68" width="8.1" height="24" fill="#D4D4D4"><title>Not yet: 1</title></rect>
 <rect x="750.8" y="68" width="365.2" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 45</title></rect>
 <text x="933.4" y="85" font-size="12" text-anchor="middle" fill="#999">45</text>
-<text x="20" y="124" font-size="14" fill="#222">Maxwell&#x27;s electromagnetism (1865) (0 of 5)</text>
-<rect x="556.0" y="108" width="16.2" height="24" fill="#009E73"><title>Not yet in Lean: 2</title></rect>
+<text x="20" y="124" font-size="14" fill="#222">Maxwell&#x27;s electromagnetism (1865) (1 of 5)</text>
+<rect x="556.0" y="108" width="8.1" height="24" fill="#0072B2"><title>Derived: 1</title></rect>
+<rect x="564.1" y="108" width="8.1" height="24" fill="#009E73"><title>Not yet in Lean: 1</title></rect>
 <rect x="572.2" y="108" width="8.1" height="24" fill="#56B4E9"><title>Partly derived: 1</title></rect>
 <rect x="580.3" y="108" width="8.1" height="24" fill="#F0E442"><title>Adapted: 1</title></rect>
 <rect x="588.5" y="108" width="8.1" height="24" fill="#D55E00"><title>Ruled out: 1</title></rect>
