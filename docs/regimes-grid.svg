@@ -42,12 +42,12 @@
 <text x="430" y="155" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#333" text-anchor="start">near light speed; fields and light</text>
 <text x="430" y="178" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">F1 L1 L2 L3 L4 L5</text>
 <text x="430" y="242" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#111" text-anchor="start">6 measured; 5 met</text>
-<text x="430" y="258" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: SR 5</text>
+<text x="430" y="258" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Mx 1, SR 5</text>
 <text x="430" y="282" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="start">claimed by</text>
 <rect x="430" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
 <text x="440" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">Ne</text>
-<rect x="452" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
-<text x="462" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">Mx</text>
+<rect x="452" y="290" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
+<text x="462" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Mx</text>
 <rect x="474" y="290" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
 <text x="484" y="301" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">SR</text>
 <rect x="518" y="290" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
@@ -104,12 +104,12 @@
 <text x="160" y="388" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">M4 M5 M6 M7 Q1 Q2 Q3 Q5 Q6 Q7 Q9</text>
 <text x="160" y="404" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">Q10 Q12 T4 T5 N1 N2</text>
 <text x="160" y="452" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#111" text-anchor="start">17 measured; 10 met</text>
-<text x="160" y="468" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Ne 1, SR 1, Bo 1, QM 10</text>
+<text x="160" y="468" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Ne 1, Mx 1, SR 1, Bo 1, QM 10</text>
 <text x="160" y="492" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="start">claimed by</text>
 <rect x="160" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
 <text x="170" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Ne</text>
-<rect x="182" y="500" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
-<text x="192" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">Mx</text>
+<rect x="182" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
+<text x="192" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Mx</text>
 <rect x="204" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
 <text x="214" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">SR</text>
 <rect x="226" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
@@ -133,12 +133,12 @@
 <text x="430" y="404" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">F5 F6 L3 L7 Q8 Q11 T4 C1 C2 C4</text>
 <text x="430" y="420" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="12" font-weight="bold" fill="#111" text-anchor="start">N3 N6</text>
 <text x="430" y="452" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#111" text-anchor="start">22 measured; 4 met</text>
-<text x="430" y="468" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Ne 3, SR 4, QM 1</text>
+<text x="430" y="468" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2e7d32" text-anchor="start">met: Ne 3, Mx 3, SR 4, QM 1</text>
 <text x="430" y="492" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#444" text-anchor="start">claimed by</text>
 <rect x="430" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
 <text x="440" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Ne</text>
-<rect x="452" y="500" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
-<text x="462" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#1b3a57" text-anchor="middle">Mx</text>
+<rect x="452" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
+<text x="462" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Mx</text>
 <rect x="474" y="500" width="20" height="15" rx="3" fill="#1b3a57" stroke="#1b3a57" stroke-width="1"/>
 <text x="484" y="511" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">SR</text>
 <rect x="496" y="500" width="20" height="15" rx="3" fill="#ffffff" stroke="#1b3a57" stroke-width="1"/>
