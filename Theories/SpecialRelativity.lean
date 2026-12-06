@@ -14,8 +14,8 @@ Corrections welcome.
 Only a target proved in Lean counts as met. On a line, with velocities named by their Doppler factor, the pieces
 below meet L1, L2, L4 and L5 (Dec 5, 2026), using the shared kit RealityCheck.Lorentz's algebra. On Dec 6, 2026
 they also meet L7 (a body at rest giving off light, with the kit RealityCheck.FourMomentum), F1 (Maxwell's forces
-and light's speed from his equations, with the kit RealityCheck.Light), T4, and C1 to C3 (a free body crossing
-from one half of space to the other, a thin model: nothing interacts). C4 stays "in the literature, not yet in
+and light's speed from his equations, with the kit RealityCheck.Light), T4, and C1 to C3 (two bodies colliding
+head-on; until the targets were tightened later that day, a free body crossing from one half of space to the other). C4 stays "in the literature, not yet in
 Lean", which doesn't count. Speeds and distances are handed over squared. On one line a history is a forward displacement, so L2 says only that boosts keep
 the light cone, and L4 and L5 hold for these pieces almost by how they are defined; rotations are absent, so L3
 can't be met here.
@@ -73,11 +73,12 @@ total energy E < M. Energy and momentum are conserved, so what is left has the b
 light's (the kit RealityCheck.FourMomentum): it stays at rest, and its mass is M − E. That is Einstein's 1905
 argument; with c = 1 the mass lost times c² is the energy given off, exactly.
 
-**A free body crossing from one half of space to the other (C1 to C3, T4).** A body of mass m moving along x with
-Doppler factor D, a distance y off the axis. It carries energy m(D + 1/D)/2 (γmc²), momentum m(D − 1/D)/2 (γmv)
-and angular momentum r × p about the origin, and moves at (D² − 1)/(D² + 1) of light's speed. The two parts of the
-system are the two halves of space, x < 0 and x ≥ 0: as the body crosses, energy, momentum and angular momentum
-pass from one half to the other, and the totals stay. No interaction is modelled.
+**Two bodies that collide (C1 to C3, T4).** Two bodies of masses m₁, m₂ on a line a distance y off the axis, each
+with energy m(D + 1/D)/2 (γmc²), momentum m(D − 1/D)/2 (γmv) and angular momentum r × p about the origin; the
+first catches up with the second and they bounce. An elastic collision on a line is a reflection in the frame
+where the pair is at rest, and that the totals stay through it is proved, not put in. Each body alone keeps what
+it carries, and in the collision energy, momentum and angular momentum pass from one to the other. (Until Dec 6,
+2026 these were met by one free body crossing from one half of space to the other; the targets were tightened.)
 
 **Maxwell's forces and light (F1).** Gaussian units with the unit of time chosen so that c = 1: the electric force
 constant ke = 1 and the magnetic one km = 1/c² = 1 (kit RealityCheck.Light). Light waves are the plane waves that
@@ -104,39 +105,147 @@ def emission : Emission ratScalars where
   energyOut := energyOut
   massAfter := massAfter
 
-/-- A free body: where it is (x along the line, y off it), its Doppler factor and its mass. -/
-structure Body where
+/-! ### A collision: two bodies meet head-on and bounce (C1 to C3, T4)
+
+Two bodies of masses m₁, m₂ move along a line at height y, the first (on the left, Doppler factor D₁) catching up
+with the second (D₂ < D₁); they meet at time T. Their energies and momenta are light-cone pairs (u, w) = (m·D, m/D)
+(the kit RealityCheck.FourMomentum). An elastic collision on a line reverses each body's momentum in the frame
+where the two together are at rest, and in light-cone pairs that is (u, w) ↦ (w·U/W, u·W/U), where (U, W) is the
+pair's total (`out_is_reflection`). So the collision is the interaction; that the totals stay through it is proved
+below, not put in. The state is the incoming motion and the time now, so evolving is moving the time on. -/
+
+open RealityCheck.Lorentz
+
+structure Sys where
+  m1 : Rat
+  m2 : Rat
+  D1 : Rat
+  D2 : Rat
+  y : Rat
+  T : Rat
+  τ : Rat
+  m1_pos : 0 < m1
+  m2_pos : 0 < m2
+  D2_pos : 0 < D2
+  approach : D2 < D1
+
+def Sys.inMom (s : Sys) : Fin 2 → LC
+  | 0 => FourMomentum.body s.m1 s.D1
+  | 1 => FourMomentum.body s.m2 s.D2
+def Sys.U (s : Sys) : Rat := (s.inMom 0).u + (s.inMom 1).u
+def Sys.W (s : Sys) : Rat := (s.inMom 0).w + (s.inMom 1).w
+/-- After the collision. -/
+def Sys.outMom (s : Sys) (i : Fin 2) : LC := ⟨(s.inMom i).w * s.U / s.W, (s.inMom i).u * s.W / s.U⟩
+/-- Each body's energy and momentum now: the incoming ones before the meeting, the outgoing ones after. -/
+def Sys.mom (s : Sys) (i : Fin 2) : LC := if s.T ≤ s.τ then s.outMom i else s.inMom i
+
+def Sys.evolve (t : Rat) (s : Sys) : Sys := { s with τ := s.τ + t }
+
+theorem Sys.D1_pos (s : Sys) : 0 < s.D1 := by have := s.D2_pos; have := s.approach; grind
+
+theorem Sys.U_pos (s : Sys) : 0 < s.U := by
+  show 0 < s.m1 * s.D1 + s.m2 * s.D2
+  have := Rat.mul_pos s.m1_pos s.D1_pos; have := Rat.mul_pos s.m2_pos s.D2_pos; grind
+
+theorem pos_div {a b : Rat} (ha : 0 < a) (hb : 0 < b) : 0 < a / b := by
+  rw [Rat.div_def]; exact Rat.mul_pos ha (Rat.inv_pos.mpr hb)
+
+theorem Sys.W_pos (s : Sys) : 0 < s.W := by
+  show 0 < s.m1 / s.D1 + s.m2 / s.D2
+  have := pos_div s.m1_pos s.D1_pos; have := pos_div s.m2_pos s.D2_pos; grind
+
+/-- The outgoing pairs add up to the incoming total (U, W). -/
+theorem Sys.out_u (s : Sys) : (s.outMom 0).u + (s.outMom 1).u = s.U := by
+  have hW := s.W_pos
+  show (s.inMom 0).w * s.U / s.W + (s.inMom 1).w * s.U / s.W = s.U
+  have hw : (s.inMom 0).w + (s.inMom 1).w = s.W := rfl
+  have e : ((s.inMom 0).w * s.U / s.W + (s.inMom 1).w * s.U / s.W) * s.W = s.U * s.W := by
+    rw [Rat.add_mul, Rat.div_mul_cancel (by grind), Rat.div_mul_cancel (by grind)]; rw [← hw]; grind
+  exact cancelR e (by grind)
+where
+  cancelR {x y d : Rat} (h : x * d = y * d) (hd : d ≠ 0) : x = y := by
+    have := congrArg (fun z => z / d) h
+    simp only [Rat.mul_div_cancel hd] at this
+    exact this
+
+theorem Sys.out_w (s : Sys) : (s.outMom 0).w + (s.outMom 1).w = s.W := by
+  have hU := s.U_pos
+  show (s.inMom 0).u * s.W / s.U + (s.inMom 1).u * s.W / s.U = s.W
+  have hu : (s.inMom 0).u + (s.inMom 1).u = s.U := rfl
+  have e : ((s.inMom 0).u * s.W / s.U + (s.inMom 1).u * s.W / s.U) * s.U = s.W * s.U := by
+    rw [Rat.add_mul, Rat.div_mul_cancel (by grind), Rat.div_mul_cancel (by grind)]; rw [← hu]; grind
+  exact Sys.out_u.cancelR e (by grind)
+
+/-- Each body keeps its mass through the collision: (u·W/U)·(w·U/W) = u·w. -/
+theorem Sys.out_massSq (s : Sys) (i : Fin 2) : FourMomentum.massSq (s.outMom i) = FourMomentum.massSq (s.inMom i) := by
+  have hU := s.U_pos; have hW := s.W_pos
+  show (s.inMom i).w * s.U / s.W * ((s.inMom i).u * s.W / s.U) = (s.inMom i).u * (s.inMom i).w
+  generalize (s.inMom i).u = a; generalize (s.inMom i).w = b
+  rw [Rat.div_def, Rat.div_def]
+  have h1 : s.U * s.U⁻¹ = 1 := Rat.mul_inv_cancel _ (by grind)
+  have h2 : s.W * s.W⁻¹ = 1 := Rat.mul_inv_cancel _ (by grind)
+  grind
+
+/-- The collision is a reflection in the frame where the pair is at rest: boost by D (with D²·U = W, so that the
+total has u = w and no momentum), swap u and w, boost back. -/
+theorem out_is_reflection (s : Sys) (D : Rat) (hD : 0 < D) (hcm : D * D * s.U = s.W) (i : Fin 2) :
+    s.outMom i = LC.boost (1 / D) (let q := LC.boost D (s.inMom i); ⟨q.w, q.u⟩) := by
+  have hU := s.U_pos
+  show (⟨(s.inMom i).w * s.U / s.W, (s.inMom i).u * s.W / s.U⟩ : LC)
+    = ⟨1 / D * ((s.inMom i).w / D), D * (s.inMom i).u / (1 / D)⟩
+  generalize (s.inMom i).u = a; generalize (s.inMom i).w = b
+  rw [← hcm]
+  have hD0 : D ≠ 0 := by grind
+  have hU0 : s.U ≠ 0 := by grind
+  have h1 : D * D⁻¹ = 1 := Rat.mul_inv_cancel _ hD0
+  have h2 : s.U * s.U⁻¹ = 1 := Rat.mul_inv_cancel _ hU0
+  have h3 : (D * D * s.U)⁻¹ = s.U⁻¹ * (D⁻¹ * D⁻¹) := by rw [Rat.inv_mul_rev, Rat.inv_mul_rev]
+  have h4 : (1 / D)⁻¹ = D := by rw [Rat.div_def, Rat.one_mul, Rat.inv_inv]
+  congr 1
+  · rw [Rat.div_def, Rat.div_def, Rat.div_def, h3]; grind
+  · rw [Rat.div_def, Rat.div_def, h4]; grind
+
+/-- A body's velocity from its light-cone pair: momentum over energy. -/
+def LCvel (p : LC) : Rat := FourMomentum.momentum p / FourMomentum.energy p
+
+/-- One body on its own: its light-cone pair, where it is along the line, and its height off the line. -/
+structure Part where
+  mom : LC
   x : Rat
   y : Rat
-  D : Rat
-  m : Rat
-  D_pos : 0 < D
-  m_pos : 0 < m
 
-/-- Its energy and momentum along x. -/
-def Body.E (b : Body) : Rat := FourMomentum.energy (FourMomentum.body b.m b.D)
-def Body.p (b : Body) : Rat := FourMomentum.momentum (FourMomentum.body b.m b.D)
+/-- Each body now: they meet at x = 0 at time T, so a body is at its velocity times (τ − T). -/
+def Sys.part (i : Fin 2) (s : Sys) : Part := ⟨s.mom i, LCvel (s.mom i) * (s.τ - s.T), s.y⟩
 
-/-- Free motion: x grows at the velocity (D² − 1)/(D² + 1). -/
-def Body.evolve (t : Rat) (b : Body) : Body := ⟨b.x + vel b.D * t, b.y, b.D, b.m, b.D_pos, b.m_pos⟩
+/-- A body alone moves at its own velocity. -/
+def Part.alone (t : Rat) (p : Part) : Part := ⟨p.mom, p.x + LCvel p.mom * t, p.y⟩
 
-/-- What the body carries, counted in the half of space it is in: part 0 is x < 0, part 1 is x ≥ 0. -/
-def inPart (i : Fin 2) (b : Body) (a : Rat) : Rat := if (i = 0) = (b.x < 0) then a else 0
-
+/-- What each body carries: part 0 is the first body, part 1 the second. Nothing is held between them: the
+collision is a contact at one instant. -/
 def conserved : Conserved ratScalars where
-  Sys := Body
-  evolve := Body.evolve
-  energyOf i b := inPart i b b.E
-  momentumOf i b j := inPart i b (if j = 0 then b.p else 0)
+  Sys := Sys
+  evolve := Sys.evolve
+  Part := Part
+  part := Sys.part
+  alone := Part.alone
+  energyOf p := FourMomentum.energy p.mom
+  momentumOf p j := if j = 0 then FourMomentum.momentum p.mom else 0
   -- r × p with r = (x, y, 0) and p = (p, 0, 0): only the z part, −y·p, is not zero.
-  angMomOf i b j := inPart i b (if j = 2 then -(b.y * b.p) else 0)
+  angMomOf p j := if j = 2 then -(p.y * FourMomentum.momentum p.mom) else 0
 
-/-- The evolution step for T4: one unit of time of the same free motion. -/
+/-- A light body (mass 1, D = 2: three fifths of light's speed) catching up with a heavy one at rest (mass 2); they
+meet at time 1. And the same meeting at time 5. -/
+def sampleSys : Sys := ⟨1, 2, 2, 1, 1, 1, 0, by decide, by decide, by decide, by decide⟩
+def lateSys : Sys := ⟨1, 2, 2, 1, 1, 5, 0, by decide, by decide, by decide, by decide⟩
+
+/-- Time and information (T4): one unit of time of the same motion, collision included. The coarse cell is
+whether the bodies have met yet, and the start is two pairs that haven't: one meets within the step and one
+doesn't, so they end in different cells; running back undoes the step, collision included. -/
 def thermo : Thermo ratScalars where
-  Micro := Body
-  step := Body.evolve 1
-  micros := []
-  cell := fun _ => 0
+  Micro := Sys
+  step := Sys.evolve 1
+  micros := [sampleSys, lateSys]
+  cell := fun s => if s.T ≤ s.τ then 1 else 0
   startCell := 0
   eraseHeat := fun _ => (0 : Rat)
 
@@ -419,89 +528,147 @@ theorem f1 : Statement .F1 model := by
     rw [show (1 : Rat) * 1 * 1 = 1 by grind]
     exact ⟨near_self 1 (1 / ratOfInt (10^4)) (by decide +kernel), near_self 1 (1 / ratOfInt (10^8)) (by decide +kernel)⟩
 
-theorem body_flow0 (b : Body) : Body.evolve 0 b = b := by
-  cases b; simp only [Body.evolve, Body.mk.injEq]; grind
+theorem evolve_zero (s : Sys) : Sys.evolve 0 s = s := by
+  cases s; simp only [Sys.evolve, Sys.mk.injEq]; grind
 
-theorem body_flow (a c : Rat) (b : Body) : Body.evolve (a + c) b = Body.evolve a (Body.evolve c b) := by
-  cases b; simp only [Body.evolve, Body.mk.injEq]; grind
+theorem evolve_add (a b : Rat) (s : Sys) : Sys.evolve (a + b) s = Sys.evolve a (Sys.evolve b s) := by
+  cases s; simp only [Sys.evolve, Sys.mk.injEq]; grind
 
-theorem flow : conserved.flow := ⟨body_flow0, fun a c b _ _ => body_flow a c b⟩
 
-/-- Whatever the body carries, the two halves together hold all of it. -/
-theorem inPart_total (b : Body) (a : Rat) : inPart 0 b a + inPart 1 b a = a := by
-  unfold inPart
-  by_cases h : b.x < 0
-  · simp [h]; grind
-  · simp [h]; grind
+/-- The two bodies' light-cone pairs add up to (U, W) before and after the meeting. -/
+theorem mom_u (s : Sys) : (s.mom 0).u + (s.mom 1).u = s.U := by
+  unfold Sys.mom; split
+  · exact s.out_u
+  · rfl
 
-/-- A body two units left of the origin, a unit off the axis, moving right with D = 2 (3/5 of light's speed), and
-one at rest. -/
-def mover : Body := ⟨-1, 1, 2, 1, by decide, by decide⟩
-def still : Body := ⟨-1, 1, 1, 1, by decide, by decide⟩
+theorem mom_w (s : Sys) : (s.mom 0).w + (s.mom 1).w = s.W := by
+  unfold Sys.mom; split
+  · exact s.out_w
+  · rfl
 
-theorem mover_E : mover.E = 5 / 4 := by decide +kernel
-theorem mover_p : mover.p = 3 / 4 := by decide +kernel
-theorem still_E : still.E = 1 := by decide +kernel
-theorem still_p : still.p = 0 := by decide +kernel
-theorem mover_crosses : ¬ ((Body.evolve 2 mover).x < 0) := by decide +kernel
-theorem mover_left : mover.x < 0 := by decide +kernel
+theorem evolve_U (t : Rat) (s : Sys) : (Sys.evolve t s).U = s.U := rfl
+theorem evolve_W (t : Rat) (s : Sys) : (Sys.evolve t s).W = s.W := rfl
+
+theorem total_energy (s : Sys) : FourMomentum.energy (s.mom 0) + FourMomentum.energy (s.mom 1) = (s.U + s.W) / 2 := by
+  unfold FourMomentum.energy
+  rw [← mom_u, ← mom_w]
+  rw [Rat.div_def, Rat.div_def, Rat.div_def]; grind
+
+theorem total_momentum (s : Sys) :
+    FourMomentum.momentum (s.mom 0) + FourMomentum.momentum (s.mom 1) = (s.U - s.W) / 2 := by
+  unfold FourMomentum.momentum
+  rw [← mom_u, ← mom_w]
+  rw [Rat.div_def, Rat.div_def, Rat.div_def]; grind
+
+/-- A light body (mass 1, D = 2: three fifths of light's speed) catching up with a heavy one at rest (mass 2); they
+meet at time 1. And the same with the light one at rest too far behind to matter, for a different total. -/
+def sample : Sys := ⟨1, 2, 2, 1, 1, 1, 0, by decide, by decide, by decide, by decide⟩
+def sample' : Sys := ⟨1, 2, 3, 1, 1, 1, 0, by decide, by decide, by decide, by decide⟩
+
+theorem sample_energy_before : FourMomentum.energy (sample.mom 0) = 5 / 4 := by decide +kernel
+theorem sample_energy_after : FourMomentum.energy ((Sys.evolve 2 sample).mom 0) = 41 / 40 := by decide +kernel
+theorem sample_momentum_before : FourMomentum.momentum (sample.mom 0) = 3 / 4 := by decide +kernel
+theorem sample_momentum_after : FourMomentum.momentum ((Sys.evolve 2 sample).mom 0) = -9 / 40 := by decide +kernel
+
+/-- Run the collision backward: the outgoing pairs, reflected again in the rest frame of the pair, give back the
+incoming ones, so nothing about the past is lost in the collision. -/
+theorem collision_undone (s : Sys) (i : Fin 2) :
+    (⟨(s.outMom i).w * s.U / s.W, (s.outMom i).u * s.W / s.U⟩ : LC) = s.inMom i := by
+  have hU := s.U_pos; have hW := s.W_pos
+  show (⟨(s.inMom i).u * s.W / s.U * s.U / s.W, (s.inMom i).w * s.U / s.W * s.W / s.U⟩ : LC) = s.inMom i
+  have hU0 : s.U ≠ 0 := by grind
+  have hW0 : s.W ≠ 0 := by grind
+  rw [Rat.div_mul_cancel hU0, Rat.div_mul_cancel hW0, Rat.mul_div_cancel hW0, Rat.mul_div_cancel hU0]
+
+theorem flow : conserved.flow := ⟨evolve_zero, fun a b s _ _ => evolve_add a b s⟩
+
+theorem alone_zero (p : Part) : Part.alone 0 p = p := by
+  cases p; simp only [Part.alone, Part.mk.injEq]; grind
+
+theorem alone_add (a b : Rat) (p : Part) : Part.alone (a + b) p = Part.alone a (Part.alone b p) := by
+  cases p; simp only [Part.alone, Part.mk.injEq]; grind
+
+/-- Before they meet, each body moves as if alone, and the first one moves. -/
+theorem apart (i : Fin 2) : Sys.part i (Sys.evolve (1 / 2) sampleSys) = Part.alone (1 / 2) (Sys.part i sampleSys) := by
+  have hb : ¬ (sampleSys.T ≤ sampleSys.τ + 1 / 2) := by decide +kernel
+  have ha : ¬ (sampleSys.T ≤ sampleSys.τ) := by decide +kernel
+  show (⟨(Sys.evolve (1 / 2) sampleSys).mom i, LCvel ((Sys.evolve (1 / 2) sampleSys).mom i) * (sampleSys.τ + 1 / 2 - sampleSys.T), sampleSys.y⟩ : Part)
+    = ⟨sampleSys.mom i, LCvel (sampleSys.mom i) * (sampleSys.τ - sampleSys.T) + LCvel (sampleSys.mom i) * (1 / 2), sampleSys.y⟩
+  have hm : (Sys.evolve (1 / 2) sampleSys).mom i = sampleSys.mom i := by
+    show (if sampleSys.T ≤ sampleSys.τ + 1 / 2 then _ else _) = (if sampleSys.T ≤ sampleSys.τ then _ else _)
+    rw [if_neg hb, if_neg ha]; rfl
+  rw [hm]; simp only [Part.mk.injEq, and_true, true_and]; grind
+
+theorem first_moves : Part.alone (1 / 2) (Sys.part 0 sampleSys) ≠ Sys.part 0 sampleSys := by
+  intro e
+  have := congrArg Part.x e
+  revert this; decide +kernel
+
+theorem parts : conserved.parts :=
+  ⟨⟨alone_zero, fun a b p _ _ => alone_add a b p⟩, 1 / 2, sampleSys, show (0 : Rat) ≤ 1 / 2 by decide +kernel, apart, first_moves⟩
 
 theorem c1 : Statement .C1 model := by
   show Goals.C1 conserved
-  refine ⟨flow, fun (t : Rat) (b : Body) => ?_, ⟨mover, still, ?_⟩, ⟨2, mover, ?_⟩⟩
-  · show inPart 0 (Body.evolve t b) (Body.evolve t b).E + inPart 1 (Body.evolve t b) (Body.evolve t b).E
-      = inPart 0 b b.E + inPart 1 b b.E
-    rw [inPart_total, inPart_total]; rfl
-  · show inPart 0 mover mover.E + inPart 1 mover mover.E ≠ inPart 0 still still.E + inPart 1 still still.E
-    rw [inPart_total, inPart_total, mover_E, still_E]; decide +kernel
-  · show inPart 0 (Body.evolve 2 mover) (Body.evolve 2 mover).E ≠ inPart 0 mover mover.E
-    have : (Body.evolve 2 mover).E = mover.E := rfl
-    simp only [inPart, mover_crosses, mover_left, this, mover_E]; decide +kernel
+  refine ⟨flow, parts, fun _ _ => rfl, fun (t : Rat) (s : Sys) => ?_, ⟨sampleSys, sample', ?_⟩, ⟨2, sampleSys, rfl, rfl, ?_⟩⟩
+  · show FourMomentum.energy ((Sys.evolve t s).mom 0) + FourMomentum.energy ((Sys.evolve t s).mom 1) + 0
+      = FourMomentum.energy (s.mom 0) + FourMomentum.energy (s.mom 1) + 0
+    rw [total_energy, total_energy]; rfl
+  · show FourMomentum.energy (sampleSys.mom 0) + FourMomentum.energy (sampleSys.mom 1) + 0
+      ≠ FourMomentum.energy (sample'.mom 0) + FourMomentum.energy (sample'.mom 1) + 0
+    rw [total_energy, total_energy]; decide +kernel
+  · show FourMomentum.energy ((Sys.evolve 2 sampleSys).mom 0) ≠ FourMomentum.energy (sampleSys.mom 0)
+    decide +kernel
 
 theorem c2 : Statement .C2 model := by
   show Goals.C2 conserved
-  refine ⟨flow, fun (t : Rat) (b : Body) (j : Fin 3) => ?_, ⟨mover, still, 0, ?_⟩, ⟨2, mover, 0, ?_⟩⟩
-  · show inPart 0 (Body.evolve t b) (if j = 0 then (Body.evolve t b).p else 0) +
-      inPart 1 (Body.evolve t b) (if j = 0 then (Body.evolve t b).p else 0)
-      = inPart 0 b (if j = 0 then b.p else 0) + inPart 1 b (if j = 0 then b.p else 0)
-    rw [inPart_total, inPart_total]; rfl
-  · show inPart 0 mover (if (0 : Fin 3) = 0 then mover.p else 0) + inPart 1 mover (if (0 : Fin 3) = 0 then mover.p else 0)
-      ≠ inPart 0 still (if (0 : Fin 3) = 0 then still.p else 0) + inPart 1 still (if (0 : Fin 3) = 0 then still.p else 0)
-    rw [inPart_total, inPart_total]; simp only [ite_true, mover_p, still_p]; decide +kernel
-  · show inPart 0 (Body.evolve 2 mover) (if (0 : Fin 3) = 0 then (Body.evolve 2 mover).p else 0)
-      ≠ inPart 0 mover (if (0 : Fin 3) = 0 then mover.p else 0)
-    have : (Body.evolve 2 mover).p = mover.p := rfl
-    simp only [inPart, mover_crosses, mover_left, this, mover_p, ite_true]; decide +kernel
+  refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Rat) (s : Sys) (j : Fin 3) => ?_, ⟨sampleSys, sample', 0, ?_⟩,
+    ⟨2, sampleSys, 0, ?_⟩⟩
+  · show (if j = 0 then FourMomentum.momentum ((Sys.evolve t s).mom 0) else 0)
+        + (if j = 0 then FourMomentum.momentum ((Sys.evolve t s).mom 1) else 0)
+      = (if j = 0 then FourMomentum.momentum (s.mom 0) else 0) + (if j = 0 then FourMomentum.momentum (s.mom 1) else 0)
+    by_cases hj : j = 0
+    · simp only [hj, ite_true]; rw [total_momentum (Sys.evolve t s), total_momentum s]; rfl
+    · simp only [hj, ite_false]
+  · show FourMomentum.momentum (sampleSys.mom 0) + FourMomentum.momentum (sampleSys.mom 1)
+      ≠ FourMomentum.momentum (sample'.mom 0) + FourMomentum.momentum (sample'.mom 1)
+    rw [total_momentum, total_momentum]; decide +kernel
+  · show (if (0 : Fin 3) = 0 then FourMomentum.momentum ((Sys.evolve 2 sampleSys).mom 0) else 0)
+      ≠ (if (0 : Fin 3) = 0 then FourMomentum.momentum (sampleSys.mom 0) else 0)
+    decide +kernel
 
 theorem c3 : Statement .C3 model := by
   show Goals.C3 conserved
-  refine ⟨flow, fun (t : Rat) (b : Body) (j : Fin 3) => ?_, ⟨mover, still, 2, ?_⟩, ⟨2, mover, 2, ?_⟩⟩
-  · show inPart 0 (Body.evolve t b) (if j = 2 then -((Body.evolve t b).y * (Body.evolve t b).p) else 0) +
-      inPart 1 (Body.evolve t b) (if j = 2 then -((Body.evolve t b).y * (Body.evolve t b).p) else 0)
-      = inPart 0 b (if j = 2 then -(b.y * b.p) else 0) + inPart 1 b (if j = 2 then -(b.y * b.p) else 0)
-    rw [inPart_total, inPart_total]; rfl
-  · show inPart 0 mover (if (2 : Fin 3) = 2 then -(mover.y * mover.p) else 0) +
-      inPart 1 mover (if (2 : Fin 3) = 2 then -(mover.y * mover.p) else 0)
-      ≠ inPart 0 still (if (2 : Fin 3) = 2 then -(still.y * still.p) else 0) +
-      inPart 1 still (if (2 : Fin 3) = 2 then -(still.y * still.p) else 0)
-    rw [inPart_total, inPart_total]; simp only [ite_true, mover_p, still_p]; decide +kernel
-  · show inPart 0 (Body.evolve 2 mover) (if (2 : Fin 3) = 2 then -((Body.evolve 2 mover).y * (Body.evolve 2 mover).p) else 0)
-      ≠ inPart 0 mover (if (2 : Fin 3) = 2 then -(mover.y * mover.p) else 0)
-    have : (Body.evolve 2 mover).p = mover.p := rfl
-    have hy : (Body.evolve 2 mover).y = mover.y := rfl
-    simp only [inPart, mover_crosses, mover_left, this, hy, mover_p, ite_true]; decide +kernel
+  refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Rat) (s : Sys) (j : Fin 3) => ?_, ⟨sampleSys, sample', 2, ?_⟩,
+    ⟨2, sampleSys, 2, ?_⟩⟩
+  · show (if j = 2 then -((Sys.evolve t s).y * FourMomentum.momentum ((Sys.evolve t s).mom 0)) else 0)
+        + (if j = 2 then -((Sys.evolve t s).y * FourMomentum.momentum ((Sys.evolve t s).mom 1)) else 0)
+      = (if j = 2 then -(s.y * FourMomentum.momentum (s.mom 0)) else 0)
+        + (if j = 2 then -(s.y * FourMomentum.momentum (s.mom 1)) else 0)
+    by_cases hj : j = 2
+    · simp only [hj, ite_true]
+      have h1 := total_momentum (Sys.evolve t s)
+      have h2 := total_momentum s
+      have hy : (Sys.evolve t s).y = s.y := rfl
+      rw [hy]
+      rw [evolve_U, evolve_W] at h1
+      grind
+    · simp only [hj, ite_false]
+  · show -(sampleSys.y * FourMomentum.momentum (sampleSys.mom 0)) + -(sampleSys.y * FourMomentum.momentum (sampleSys.mom 1))
+      ≠ -(sample'.y * FourMomentum.momentum (sample'.mom 0)) + -(sample'.y * FourMomentum.momentum (sample'.mom 1))
+    decide +kernel
+  · show (if (2 : Fin 3) = 2 then -((Sys.evolve 2 sampleSys).y * FourMomentum.momentum ((Sys.evolve 2 sampleSys).mom 0)) else 0)
+      ≠ (if (2 : Fin 3) = 2 then -(sampleSys.y * FourMomentum.momentum (sampleSys.mom 0)) else 0)
+    decide +kernel
 
-/-- T4: a unit of free motion is undone by running it for −1, and it moves a body that is not at rest. -/
+/-- T4: two pairs that haven't met are sent by one step to different cells (one has bounced, one hasn't), and
+running the motion for −1 undoes a unit of it, collision included. -/
 theorem t4 : Statement .T4 model := by
   show Goals.T4 thermo
-  refine ⟨⟨mover, ?_⟩, Body.evolve (-1), fun (b : Body) => ⟨?_, ?_⟩⟩
-  · intro e
-    have := congrArg Body.x e
-    revert this; decide +kernel
-  · show Body.evolve (-1) (Body.evolve 1 b) = b
-    rw [← body_flow, show (-1 : Rat) + 1 = 0 by grind, body_flow0]
-  · show Body.evolve 1 (Body.evolve (-1) b) = b
-    rw [← body_flow, show (1 : Rat) + -1 = 0 by grind, body_flow0]
+  refine ⟨by decide +kernel, ⟨1, by decide +kernel⟩, Sys.evolve (-1), fun (s : Sys) => ⟨?_, ?_⟩⟩
+  · show Sys.evolve (-1) (Sys.evolve 1 s) = s
+    rw [← evolve_add, show (-1 : Rat) + 1 = 0 by grind, evolve_zero]
+  · show Sys.evolve 1 (Sys.evolve (-1) s) = s
+    rw [← evolve_add, show (1 : Rat) + -1 = 0 by grind, evolve_zero]
 
 end SR
 
@@ -615,19 +782,19 @@ def specialRelativity : Theory := {
     note := "Says nothing about this." },
   { id := "T3", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "T4", evidence := .proved, proofs := [``SR.t4, ``SR.body_flow],
-    note := "Proved for a free body: a unit of its motion at (D² − 1)/(D² + 1) of light's speed is undone exactly by running it for −1, and a moving body moves. The field equations run backwards too (d'Alembert's step in the kit RealityCheck.Light), but this sheet hands over the body.",
+  { id := "T4", evidence := .proved, proofs := [``SR.t4, ``SR.evolve_add, ``SR.collision_undone],
+    note := "Proved for two bodies that collide elastically, head-on: two pairs that haven't met yet end a unit of time later in different cells (one pair has bounced, one hasn't), and running the motion for −1 undoes a unit of it, collision included (reflecting the outgoing pair again in its rest frame gives back the incoming one). The field equations run backwards too (d'Alembert's step in the kit RealityCheck.Light).",
     origin := "Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006)" },
   { id := "T5", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "C1", evidence := .proved, proofs := [``SR.c1],
-    note := "Energy, including rest energy E = mc², is conserved. Proved for a free body, with the two halves of space as the two parts: the body carries energy m(D + 1/D)/2 (γmc²) from one half into the other as it crosses, and the total stays. A thin model: no interaction is modelled, so energy moves only by being carried. A relativistic interaction needs fields, and a charged body in Maxwell's field needs functions the rationals lack.",
+  { id := "C1", evidence := .proved, proofs := [``SR.c1, ``SR.total_energy, ``SR.Sys.out_massSq, ``SR.out_is_reflection],
+    note := "Energy, including rest energy E = mc², is conserved. Proved for two bodies that collide elastically, head-on (the collision is a reflection in the frame where the pair is at rest): each body alone keeps its energy m(D + 1/D)/2 (γmc²), the total stays through the collision, and the light body hands energy to the heavy one. Each keeps its mass. Until Dec 6, 2026 this was met by one free body crossing from one half of space to the other; the target was tightened so the parts must be things.",
     origin := "Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006)" },
-  { id := "C2", evidence := .proved, proofs := [``SR.c2],
-    note := "Relativistic momentum m(D − 1/D)/2 (γmv) is conserved. Proved for the same free body crossing from one half of space to the other; the same thinness as C1: nothing interacts.",
+  { id := "C2", evidence := .proved, proofs := [``SR.c2, ``SR.total_momentum],
+    note := "Relativistic momentum m(D − 1/D)/2 (γmv) is conserved. Proved for the same collision: momentum passes from the light body to the heavy one and the total stays.",
     origin := "Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006)" },
-  { id := "C3", evidence := .proved, proofs := [``SR.c3],
-    note := "Angular momentum is conserved. Proved for the same free body a unit off the axis: its angular momentum r × p about the origin passes from one half of space to the other as it crosses, and the total stays. The same thinness as C1: nothing interacts.",
+  { id := "C3", evidence := .proved, proofs := [``SR.c3, ``SR.total_momentum],
+    note := "Angular momentum is conserved. Proved for the same collision on a line a unit off the axis: each body's angular momentum r × p about the origin is −y·p, it passes from one body to the other in the collision, and the total stays.",
     origin := "Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006)" },
   { id := "C4", evidence := .established,
     note := "From Maxwell's equations: the divergence of the Ampère–Maxwell equation, with Gauss's law, gives the continuity equation, so charge is neither made nor lost. Not in Lean: the goal is about particle kinds and their decays, with a charged kind that never decays (the electron); the 1905 theory has a charge density, no list of kinds, and the electron's stability is not one of its results. Proving the continuity equation itself needs derivatives of fields, which core Lean lacks.",

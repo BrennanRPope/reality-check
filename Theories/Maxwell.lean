@@ -12,8 +12,8 @@ A first pass, written Dec 3, 2026, to show how far a past theory got under the s
 Corrections welcome.
 Only a target proved in Lean counts as met. On Dec 6, 2026 the pieces below meet F1 (Coulomb's and Ampère's
 forces, and light's speed derived from Faraday's and the Ampère–Maxwell equations), and, outside the sheet's own
-domain, T4 (d'Alembert's step, undone by stepping back) and C1 and C2 (light pulses carrying field energy and
-momentum from one half of space to the other), using the shared kit RealityCheck.Light.
+domain, T4 (d'Alembert's step, undone by stepping back), using the shared kit RealityCheck.Light. C1 and C2 were
+met with the two halves of space as the parts until the targets were tightened on Dec 6, 2026.
 
 Domain: light and electromagnetism, the only thing Maxwell's equations claim to describe. It is a small
 domain and the score page shows its size beside the score.
@@ -35,10 +35,9 @@ conservation statement. The pieces use the shared kit RealityCheck.Light.
   ke is proved from the two equations.
 - **The field's evolution (T4).** d'Alembert's solution: every field on a line is a right-moving and a left-moving
   part, each moving at c. One unit of time is a step on whole field profiles, undone by a step of −1.
-- **Energy and momentum on the move (C1, C2).** A light pulse moving right and one moving left, each of some height
-  on an interval. The two parts of the system are the two halves of space, x < 0 and x ≥ 0: field energy and
-  momentum flow from one half into the other as a pulse crosses (Poynting's theorem, in one dimension), and the
-  totals stay. Where the pulses overlap they don't trade energy (`Light.density_split`). -/
+- **Energy and momentum (C1, C2).** Not met: in empty space two light pulses pass through each other without
+  trading energy or momentum (`Light.density_split`), and the targets ask for something to pass between two
+  things. With charges and the Lorentz force it would. -/
 
 namespace MaxwellPieces
 
@@ -107,40 +106,25 @@ def quanta : Quanta ratScalars where
   SetB := Empty
   joint := fun a => nomatch a
 
-/-- The field's evolution over one unit of time, by d'Alembert's step. -/
+/-- A wave moving right: E = B = x. -/
+def ramp : Fields := ⟨fun x => x, fun x => x⟩
+
+/-- A wave moving left: E = x, B = −x. -/
+def rampBack : Fields := ⟨fun x => x, fun x => -x⟩
+
+/-- The field's evolution over one unit of time, by d'Alembert's step (T4). The coarse cell is whether the
+electric field at the origin is below zero, and the start is a right-moving and a left-moving ramp, both zero
+there. One step sends them to different cells, and a step of −1 undoes it. -/
 def thermo : Thermo ratScalars where
   Micro := Fields
   step := step 1 1
-  micros := []
-  cell := fun _ => 0
+  micros := [ramp, rampBack]
+  cell := fun F => if F.E 0 < 0 then 1 else 0
   startCell := 0
   eraseHeat := fun _ => (0 : Rat)
 
-/-- Two light pulses, one moving right and one moving left. -/
-structure Sys where
-  right : Pulse
-  left : Pulse
-
-/-- After a time t each has moved c·t = t its own way. -/
-def evolve (t : Rat) (s : Sys) : Sys := ⟨s.right.move t, s.left.move (-t)⟩
-
-/-- Field energy left of 0 (part 0) and right of it (part 1): each pulse's A²·ℓ, shared by where it lies. -/
-def energyOf (i : Fin 2) (s : Sys) : Rat :=
-  if i = 0 then s.right.left + s.left.left else s.right.right + s.left.right
-
-/-- Field momentum along x in each half: the right-moving pulse's counts forward, the left-moving one's back. -/
-def momentumOf (i : Fin 2) (s : Sys) (j : Fin 3) : Rat :=
-  if j = 0 then (if i = 0 then s.right.left - s.left.left else s.right.right - s.left.right) else 0
-
-def conserved : Conserved ratScalars where
-  Sys := Sys
-  evolve := evolve
-  energyOf := energyOf
-  momentumOf := momentumOf
-  angMomOf := fun _ _ _ => (0 : Rat)
-
 def model : Model :=
-  { consts := some consts, quanta := some quanta, thermo := some thermo, conserved := some conserved }
+  { consts := some consts, quanta := some quanta, thermo := some thermo }
 
 /-! ### The proofs -/
 
@@ -180,78 +164,13 @@ theorem f1 : Statement .F1 model := by
     rw [hs, show (1 : Rat) * 1 * 1 = 1 by grind]
     exact ⟨near_self 1 (1 / ratOfInt (10^4)) (by decide +kernel), near_self 1 (1 / ratOfInt (10^8)) (by decide +kernel)⟩
 
-/-- A wave moving right: E = B = x. -/
-def ramp : Fields := ⟨fun x => x, fun x => x⟩
-
-/-- T4: a unit of time of the field's evolution is undone by a step of −1, and the right-moving ramp moves. -/
+/-- T4: a right-moving and a left-moving ramp, both zero at the origin, are sent by one unit of time to
+different cells, and the step is undone by a step of −1. -/
 theorem t4 : Statement .T4 model := by
   show Goals.T4 thermo
-  refine ⟨⟨ramp, ?_⟩, step 1 (-1), fun (F : Fields) => ⟨step_back 1 1 F, ?_⟩⟩
-  · intro e
-    have := congrFun (congrArg Fields.E e) 0
-    revert this; decide +kernel
-  · show step 1 1 (step 1 (-1) F) = F
-    rw [step_add, show (1 : Rat) + -1 = 0 by grind, step_zero]
-
-theorem evolve_zero (s : Sys) : evolve 0 s = s := by
-  cases s; simp only [evolve, show -(0:Rat) = 0 by grind, Pulse.move_zero]
-
-theorem evolve_add (a b : Rat) (s : Sys) : evolve (a + b) s = evolve a (evolve b s) := by
-  cases s; simp only [evolve, Pulse.move_add, show -(a + b) = -a + -b by grind]
-
-theorem flow : conserved.flow := ⟨evolve_zero, fun a b s _ _ => evolve_add a b s⟩
-
-theorem energy_eq (s : Sys) : conserved.energy s =
-    (s.right.amp * s.right.amp * s.right.len + s.left.amp * s.left.amp * s.left.len : Rat) := by
-  show (s.right.left + s.left.left) + (s.right.right + s.left.right) = _
-  have := s.right.split; have := s.left.split; grind
-
-theorem momentum_eq (s : Sys) : conserved.momentum s 0 =
-    (s.right.amp * s.right.amp * s.right.len - s.left.amp * s.left.amp * s.left.len : Rat) := by
-  show (s.right.left - s.left.left) + (s.right.right - s.left.right) = _
-  have := s.right.split; have := s.left.split; grind
-
-theorem momentum_side (s : Sys) (j : Fin 3) (hj : j ≠ 0) : conserved.momentum s j = (0 : Rat) := by
-  show momentumOf 0 s j + momentumOf 1 s j = (0 : Rat)
-  simp only [momentumOf, hj, ite_false]; grind
-
-/-- A pulse of height 1 on [−1, 0] moving right, and an empty one moving left. -/
-def flash : Sys := ⟨⟨-1, 1, 1, by decide⟩, ⟨0, 0, 0, by decide⟩⟩
-def dark : Sys := ⟨⟨0, 0, 0, by decide⟩, ⟨0, 0, 0, by decide⟩⟩
-
-theorem flash_left_before : energyOf 0 flash = 1 := by decide +kernel
-theorem flash_left_after : energyOf 0 (evolve 1 flash) = 0 := by decide +kernel
-theorem flash_mom_before : momentumOf 0 flash 0 = 1 := by decide +kernel
-theorem flash_mom_after : momentumOf 0 (evolve 1 flash) 0 = 0 := by decide +kernel
-
-/-- C1: the field's evolution is a flow, the total field energy stays (each pulse keeps its A²·ℓ), it differs
-between states, and as the pulse crosses x = 0 its energy passes from the left half to the right. -/
-theorem c1 : Statement .C1 model := by
-  show Goals.C1 conserved
-  refine ⟨flow, fun (t : Rat) (s : Sys) => ?_, ⟨flash, dark, ?_⟩, ⟨1, flash, ?_⟩⟩
-  · exact (energy_eq (evolve t s)).trans (energy_eq s).symm
-  · have hf : conserved.energy flash = (1 : Rat) := by
-      rw [energy_eq]; exact (by decide +kernel : (flash.right.amp * flash.right.amp * flash.right.len + flash.left.amp * flash.left.amp * flash.left.len : Rat) = 1)
-    have hd : conserved.energy dark = (0 : Rat) := by
-      rw [energy_eq]; exact (by decide +kernel : (dark.right.amp * dark.right.amp * dark.right.len + dark.left.amp * dark.left.amp * dark.left.len : Rat) = 0)
-    intro h; rw [hf, hd] at h; exact absurd h (show (1 : Rat) ≠ 0 by decide)
-  · show energyOf 0 (evolve 1 flash) ≠ energyOf 0 flash
-    rw [flash_left_before, flash_left_after]; decide +kernel
-
-/-- C2: the same for the field's momentum along x. -/
-theorem c2 : Statement .C2 model := by
-  show Goals.C2 conserved
-  refine ⟨flow, fun (t : Rat) (s : Sys) (j : Fin 3) => ?_, ⟨flash, dark, 0, ?_⟩, ⟨1, flash, 0, ?_⟩⟩
-  · by_cases hj : j = 0
-    · subst hj; exact (momentum_eq (evolve t s)).trans (momentum_eq s).symm
-    · exact (momentum_side (evolve t s) j hj).trans (momentum_side s j hj).symm
-  · have hf : conserved.momentum flash 0 = (1 : Rat) := by
-      rw [momentum_eq]; exact (by decide +kernel : (flash.right.amp * flash.right.amp * flash.right.len - flash.left.amp * flash.left.amp * flash.left.len : Rat) = 1)
-    have hd : conserved.momentum dark 0 = (0 : Rat) := by
-      rw [momentum_eq]; exact (by decide +kernel : (dark.right.amp * dark.right.amp * dark.right.len - dark.left.amp * dark.left.amp * dark.left.len : Rat) = 0)
-    intro h; rw [hf, hd] at h; exact absurd h (show (1 : Rat) ≠ 0 by decide)
-  · show momentumOf 0 (evolve 1 flash) 0 ≠ momentumOf 0 flash 0
-    rw [flash_mom_before, flash_mom_after]; decide +kernel
+  refine ⟨by decide +kernel, ⟨1, by decide +kernel⟩, step 1 (-1), fun (F : Fields) => ⟨step_back 1 1 F, ?_⟩⟩
+  show step 1 1 (step 1 (-1) F) = F
+  rw [step_add, show (1 : Rat) + -1 = 0 by grind, step_zero]
 
 end MaxwellPieces
 
@@ -260,7 +179,7 @@ def maxwell : Theory := {
   domains := [.light],
   about := "Maxwell's equations with the Lorentz force: classical electricity, magnetism and light, without quanta. It explains the 1/r² force, light as an electromagnetic wave and the conservation of charge, and fails on the light from hot bodies. Sources: Maxwell, A Dynamical Theory of the Electromagnetic Field (1865); Jackson, Classical Electrodynamics; Rayleigh and Jeans on blackbody light.",
   model := MaxwellPieces.model,
-  met := [⟨.F1, MaxwellPieces.f1⟩, ⟨.T4, MaxwellPieces.t4⟩, ⟨.C1, MaxwellPieces.c1⟩, ⟨.C2, MaxwellPieces.c2⟩],
+  met := [⟨.F1, MaxwellPieces.f1⟩, ⟨.T4, MaxwellPieces.t4⟩],
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
@@ -365,15 +284,15 @@ def maxwell : Theory := {
   { id := "T3", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "T4", evidence := .proved, proofs := [``MaxwellPieces.t4, ``Light.step_back],
-    note := "The equations run the same backwards. Proved for every field on a line with no charges: by d'Alembert's solution each field is a right-moving and a left-moving part moving at c, a unit of time is a step on whole field profiles, a step of −1 undoes it exactly, and a right-moving wave moves.",
+    note := "The equations run the same backwards. Proved for every field on a line with no charges: by d'Alembert's solution each field is a right-moving and a left-moving part moving at c, and a step of −1 undoes a unit of time exactly. A right-moving and a left-moving ramp that start alike at the origin end in different cells after a unit of time, and running back brings them together again.",
     origin := "Maxwell, A Dynamical Theory of the Electromagnetic Field (1865); Jackson, Classical Electrodynamics (1998)" },
   { id := "T5", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "C1", evidence := .proved, proofs := [``MaxwellPieces.c1, ``Light.density_split],
-    note := "Poynting's theorem: field energy is conserved. Proved for a right-moving and a left-moving light pulse, with the two halves of space as the two parts: field energy (density ½(E² + B²), in units of 1/(4π) of the Gaussian unit) flows from one half into the other as a pulse crosses, the total stays, and where the pulses overlap they never trade energy. Box-shaped pulses solve the equations only in the weak sense (their edges are jumps); there are no charges here, so field energy is never turned into motion.",
+  { id := "C1", evidence := .established,
+    note := "Poynting's theorem, with the Lorentz force: energy passes between the field and charges, and the total stays (radiation pressure, a charge speeding up in a field). Not in Lean here: this sheet has light in empty space only, and two light pulses pass through each other without trading energy, so nothing passes between two things. Until Dec 6, 2026 this was met with the two halves of space as the parts; the target was tightened so the parts must be things.",
     origin := "Maxwell, A Dynamical Theory of the Electromagnetic Field (1865); Jackson, Classical Electrodynamics (1998)" },
-  { id := "C2", evidence := .proved, proofs := [``MaxwellPieces.c2],
-    note := "The field carries momentum; total momentum is conserved. Proved for the same two pulses: the field's momentum along x (density E·B with c = 1, forward for the right-moving pulse and back for the left-moving one) flows from one half of space into the other, and the total stays.",
+  { id := "C2", evidence := .established,
+    note := "The field carries momentum, and with the Lorentz force it passes to charges and back (radiation pressure). Not in Lean here, for the same reason as C1: in empty space two light pulses don't trade momentum.",
     origin := "Maxwell, A Dynamical Theory of the Electromagnetic Field (1865); Jackson, Classical Electrodynamics (1998)" },
   { id := "C3", evidence := .established,
     note := "The field carries angular momentum; the total is conserved (Poynting 1909; Beth's 1936 plate turned by circularly polarized light). Not in Lean: the sheet's waves live on one line and have no sideways extent, so they carry no angular momentum, and circular polarization needs sines and cosines the rationals lack.",

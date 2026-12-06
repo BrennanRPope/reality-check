@@ -214,24 +214,34 @@ structure Thermo (sc : Scalars) where
   ln 2 in.) -/
   eraseHeat : sc.S → sc.S
 
-/-- What is conserved (C1 to C3): a closed system's states, its evolution over a time, and its energy, momentum
-and angular momentum, each as the sum of what two parts of the system carry (say two bodies, or two regions),
-so that a goal can ask for the amount to pass between the parts while the total stays. Charge is on the
-particle kinds (C4). -/
+/-- What is conserved (C1 to C3): a closed system made of two parts (two bodies, say, or a body and a field), its
+evolution over a time, and what each part carries. The parts are things, not places: each part has its own state,
+what it carries is one function of that state (the same function for both parts), and each part has its own motion
+when it is alone. Energy may also be held between the parts while they act on each other (`between`, zero when they
+are apart). Charge is on the particle kinds (C4).
+
+Tightened Dec 6, 2026 (Brennan: "Tighten them"). Before, the two parts could be two regions of space, and one free
+body crossing from one to the other met C1 to C3 with nothing acting on anything. -/
 structure Conserved (sc : Scalars) where
   Sys : Type
   evolve : sc.S → Sys → Sys
-  /-- What each of the two parts carries. -/
-  energyOf : Fin 2 → Sys → sc.S
-  momentumOf : Fin 2 → Sys → Fin 3 → sc.S
-  angMomOf : Fin 2 → Sys → Fin 3 → sc.S
+  /-- A part's own state, the state of each of the two parts, and a part's motion when it is alone. -/
+  Part : Type
+  part : Fin 2 → Sys → Part
+  alone : sc.S → Part → Part
+  /-- What a part carries. -/
+  energyOf : Part → sc.S
+  momentumOf : Part → Fin 3 → sc.S
+  angMomOf : Part → Fin 3 → sc.S
+  /-- Energy held between the parts while they act on each other. -/
+  between : Sys → sc.S := fun _ => 0
 
 namespace Conserved
 variable {sc : Scalars} (k : Conserved sc)
-/-- The totals: what the two parts carry together. -/
-def energy (x : k.Sys) : sc.S := k.energyOf 0 x + k.energyOf 1 x
-def momentum (x : k.Sys) (i : Fin 3) : sc.S := k.momentumOf 0 x i + k.momentumOf 1 x i
-def angMom (x : k.Sys) (i : Fin 3) : sc.S := k.angMomOf 0 x i + k.angMomOf 1 x i
+/-- The totals: what the two parts carry, and for energy what is held between them. -/
+def energy (x : k.Sys) : sc.S := k.energyOf (k.part 0 x) + k.energyOf (k.part 1 x) + k.between x
+def momentum (x : k.Sys) (i : Fin 3) : sc.S := k.momentumOf (k.part 0 x) i + k.momentumOf (k.part 1 x) i
+def angMom (x : k.Sys) (i : Fin 3) : sc.S := k.angMomOf (k.part 0 x) i + k.angMomOf (k.part 1 x) i
 end Conserved
 
 /-- The universe as a whole (K1, K2, K3, K5, K6). -/

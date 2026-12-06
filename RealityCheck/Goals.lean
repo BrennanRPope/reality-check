@@ -158,14 +158,16 @@ variable {sc : Scalars}
 
 /-! ## Matter and particles -/
 
-/-- M1 (W). Masses are not negative and decays go downhill in mass; a kind with no decay survives for certain;
-some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone (the proton) survives a
+/-- M1 (W). Masses are not negative and decays go downhill in mass; a kind with no decay survives for certain and
+a kind with a decay is at some time less than certain to survive (tightened Dec 6, 2026, so survival is tied to
+the decays); some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone (the proton) survives a
 time `t` with chance at least `1 − t/(9 × 10²⁹ years)`, the measured bound. An exponential with a longer
 lifetime meets the last clause, and so does "never decays". -/
 def M1 (cs : Constants sc) (q : Quanta sc) : Prop :=
   0 < cs.year ∧ (∀ k, 0 ≤ q.mass k) ∧
   (∀ k ch, ch ∈ q.decays k → (ch.map q.mass).sum < q.mass k) ∧
   (∀ k, q.decays k = [] → ∀ t, q.survival k t = 1) ∧
+  (∀ k, q.decays k ≠ [] → ∃ t, 0 ≤ t ∧ q.survival k t < 1) ∧
   (∃ k ch, ch ∈ q.decays k ∧ q.baryon k ≠ 0) ∧
   ∃ p, q.free p ∧ q.baryon p ≠ 0 ∧
     ∀ t, 0 ≤ t → 1 - t / (ofInt (9 * 10^29) * cs.year) ≤ q.survival p t
@@ -239,11 +241,13 @@ def M9 (q : Quanta sc) : Prop :=
     ∀ k, ¬ q.composite k → q.charge k = q.charge e → q.spin2 k = 1 → q.baryon k = 0 → q.colourless k →
       q.mass k < 56 * q.mass τ → k = e ∨ k = μ ∨ k = τ
 
-/-- M10 (S). Some kind exists alone, every kind that does is colourless, quark kinds exist and none is colourless,
-and quark charges come in thirds of a unit e, some of them not a whole multiple. -/
+/-- M10 (S). No fractional charge is seen alone, and quarks carry thirds: some kind exists alone, there is a unit
+e of charge, every kind that exists alone carries a whole number of e, quark kinds exist, none exists alone, their
+charges are in thirds of e, and some quark's is not a whole number of e. Tightened Dec 6, 2026: it asks for what
+the searches measure (no free fractional charge), not for the theory's word "colourless". -/
 def M10 (q : Quanta sc) : Prop :=
-  (∃ k, q.free k) ∧ (∀ k, q.free k → q.colourless k) ∧ (∃ k, q.quark k) ∧ (∀ k, q.quark k → ¬ q.colourless k) ∧
-  ∃ e : sc.S, 0 < e ∧ (∀ k, q.quark k → ∃ n : Int, 3 * q.charge k = ofInt n * e) ∧
+  (∃ k, q.free k) ∧ ∃ e : sc.S, 0 < e ∧ (∀ k, q.free k → ∃ n : Int, q.charge k = ofInt n * e) ∧
+    (∃ k, q.quark k) ∧ (∀ k, q.quark k → ¬ q.free k ∧ ∃ n : Int, 3 * q.charge k = ofInt n * e) ∧
     ∃ k, q.quark k ∧ ∀ n : Int, q.charge k ≠ ofInt n * e
 
 /-! ## Forces -/
@@ -572,9 +576,13 @@ def T2 (t : Thermo sc) : Prop :=
 def T3 (cs : Constants sc) (t : Thermo sc) : Prop :=
   0 < cs.kB ∧ ∀ T, 0 < T → 65 * (cs.kB * T) ≤ 100 * t.eraseHeat T ∧ 100 * t.eraseHeat T ≤ 77 * (cs.kB * T)
 
-/-- T4 (S). The evolution can be undone exactly, and it does something: some state changes in a step. -/
+/-- T4 (S). An evolution that scrambles is undone exactly, as in a spin echo: from an ordered start (every listed
+state of one coarse cell) the states spread among cells, and yet the step can be undone exactly, so running it
+back brings the start back. Tightened Dec 6, 2026 (Brennan: "Tighten them"): before, any step that moved one
+state passed. -/
 def T4 (t : Thermo sc) : Prop :=
-  (∃ x, t.step x ≠ x) ∧ ∃ back : t.Micro → t.Micro, ∀ x, back (t.step x) = x ∧ t.step (back x) = x
+  t.start ≠ [] ∧ (∃ n, t.together n < t.together 0) ∧
+  ∃ back : t.Micro → t.Micro, ∀ x, back (t.step x) = x ∧ t.step (back x) = x
 
 /-! ## What is conserved -/
 
@@ -582,24 +590,35 @@ def T4 (t : Thermo sc) : Prop :=
 def _root_.RealityCheck.Conserved.flow (k : Conserved sc) : Prop :=
   (∀ x, k.evolve 0 x = x) ∧ ∀ s t x, 0 ≤ s → 0 ≤ t → k.evolve (s + t) x = k.evolve s (k.evolve t x)
 
-/-- C1 (S). Energy passes between the two parts while the total stays the same: the evolution is a flow, the
-total never changes under it, and some evolution changes what the first part carries. The total isn't the same
-for every state, so a split that sums to a constant doesn't meet it. -/
+/-- The parts are things with motions of their own: a part's motion alone is a flow, and for some state and some
+time the two parts move as if each were alone (they have not met yet, or have parted), and the first one moves. -/
+def _root_.RealityCheck.Conserved.parts (k : Conserved sc) : Prop :=
+  ((∀ p, k.alone 0 p = p) ∧ ∀ s t p, 0 ≤ s → 0 ≤ t → k.alone (s + t) p = k.alone s (k.alone t p)) ∧
+  ∃ t x, 0 ≤ t ∧ (∀ i, k.part i (k.evolve t x) = k.alone t (k.part i x)) ∧ k.alone t (k.part 0 x) ≠ k.part 0 x
+
+/-- C1 (S). Energy passes from one part to the other while the total stays the same, as in Compton scattering
+measured event by event. The evolution is a flow and the parts are things with motions of their own; a part alone
+keeps its energy; the total (with what is held between them) never changes and isn't the same for every state;
+and in some process the first part's energy, measured while nothing is held between them before and after, has
+changed. A free body crossing from one region to another doesn't meet it. -/
 def C1 (k : Conserved sc) : Prop :=
-  k.flow ∧ (∀ t x, k.energy (k.evolve t x) = k.energy x) ∧ (∃ x y, k.energy x ≠ k.energy y) ∧
-  ∃ t x, k.energyOf 0 (k.evolve t x) ≠ k.energyOf 0 x
+  k.flow ∧ k.parts ∧ (∀ t p, k.energyOf (k.alone t p) = k.energyOf p) ∧
+  (∀ t x, k.energy (k.evolve t x) = k.energy x) ∧ (∃ x y, k.energy x ≠ k.energy y) ∧
+  ∃ t x, k.between x = 0 ∧ k.between (k.evolve t x) = 0 ∧
+    k.energyOf (k.part 0 (k.evolve t x)) ≠ k.energyOf (k.part 0 x)
 
-/-- C2 (S). Momentum passes between the two parts while the total stays the same. -/
+/-- C2 (S). Momentum passes from one part to the other while the total stays the same: as C1, for momentum. -/
 def C2 (k : Conserved sc) : Prop :=
-  k.flow ∧ (∀ t x i, k.momentum (k.evolve t x) i = k.momentum x i) ∧
-  (∃ x y i, k.momentum x i ≠ k.momentum y i) ∧
-  ∃ t x i, k.momentumOf 0 (k.evolve t x) i ≠ k.momentumOf 0 x i
+  k.flow ∧ k.parts ∧ (∀ t p i, k.momentumOf (k.alone t p) i = k.momentumOf p i) ∧
+  (∀ t x i, k.momentum (k.evolve t x) i = k.momentum x i) ∧ (∃ x y i, k.momentum x i ≠ k.momentum y i) ∧
+  ∃ t x i, k.momentumOf (k.part 0 (k.evolve t x)) i ≠ k.momentumOf (k.part 0 x) i
 
-/-- C3 (S). Angular momentum passes between the two parts while the total stays the same. -/
+/-- C3 (S). Angular momentum passes from one part to the other while the total stays the same: as C1, for angular
+momentum. -/
 def C3 (k : Conserved sc) : Prop :=
-  k.flow ∧ (∀ t x i, k.angMom (k.evolve t x) i = k.angMom x i) ∧
-  (∃ x y i, k.angMom x i ≠ k.angMom y i) ∧
-  ∃ t x i, k.angMomOf 0 (k.evolve t x) i ≠ k.angMomOf 0 x i
+  k.flow ∧ k.parts ∧ (∀ t p i, k.angMomOf (k.alone t p) i = k.angMomOf p i) ∧
+  (∀ t x i, k.angMom (k.evolve t x) i = k.angMom x i) ∧ (∃ x y i, k.angMom x i ≠ k.angMom y i) ∧
+  ∃ t x i, k.angMomOf (k.part 0 (k.evolve t x)) i ≠ k.angMomOf (k.part 0 x) i
 
 /-- C4 (S). Electric charge is never made or lost: whatever turns into whatever, the total charge stays; every
 decay is such a turning; something charged does turn into something else; and some charged kind that exists

@@ -67,8 +67,8 @@ sheet doesn't yet, its page says which case it is.
 
 | Theory | Should meet, in its domain | Meets in Lean today | The gap is |
 |---|---|---|---|
-| Newton | C1, C2, C3, G1, G2, T4 | C1, C2 | not yet in Lean (C3, G1, G2, T4) |
-| Special relativity | L1 to L5; C1, C2 for collisions | L1, L2, L4, L5 | L3 assumes its count of directions; the rest not yet in Lean |
+| Newton | C1, C2, C3, G1, G2, T4 | all six | none |
+| Special relativity | L1 to L5; C1, C2 for collisions | L1, L2, L4, L5, C1, C2 | L3 assumes its count of directions |
 | Quantum mechanics | M2, M5, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, T4; G13, G14, Q12, T5 | M5, Q2, Q3, Q5, Q6, T4 | not yet in Lean (Q1 needs a second measurement on the sheet's model; Q7 and Q9 need the calculus layer; G13 needs a checked local g, G14 a cube root, Q12 the pairing theory, T5 an integral) |
 | General relativity | G1 to G6, G8; K1 | G3 | not yet in Lean (differential geometry). G7 can't be met by anyone yet |
 | Standard Model | M1, M2, M4, M7, M8, M10, F1 to F5, C4, Q8 given α | none | not yet in Lean (quantum field theory). M12 is a real failure: too little matter excess. M14 and F6 are inputs: it holds neutrino mixing and the matter-antimatter difference and predicts the size of neither |

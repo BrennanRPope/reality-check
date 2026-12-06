@@ -13,7 +13,7 @@ nothing, not yet.
 A first pass, written Dec 3, 2026, to show how far a past theory got under the same rule as any other
 Corrections welcome.
 Only a target proved in Lean counts as met. The pieces below meet C1 and C2 (Dec 5, 2026), and C3, T4, G1 and
-G2 (Dec 6, 2026): two bodies pushed apart by a central force, and the law of universal gravitation with one mass
+G2 (Dec 6, 2026): two bodies that collide through a short-range central push, and the law of universal gravitation with one mass
 for weight and inertia. The rest stay ruled out, partly derived or not yet.
 
 Domains: gravity, and spacetime and motion. That is what the Principia claims: how bodies move and how they
@@ -28,14 +28,14 @@ open RealityCheck
 
 /-! ## Newton's own pieces
 
-**Motion (C1 to C3, T4).** Two bodies of mass 2 pushed apart by a constant force of 4 along the line joining
-them, equal and opposite (Newton's third law, in its strong form: the force acts along the line of centres). They
-share their sideways position and sideways velocity, so the line joining them always points along x and the force
-stays along it: the first body speeds up at 2 along x, the second at −2, and both drift sideways at a steady
-velocity. The pair has potential energy 4·(x₂ − x₁). Positions are in the state, so the evolution is a real flow:
-evolving for t and then s is evolving for s + t, for every t, so running it for −1 undoes running it for 1.
-Everything is a polynomial in the time, so the rationals are enough. Each body's angular momentum about the origin
-is r × p, and it changes as the force acts, while the total does not: the force is central.
+**Motion (C1 to C3, T4).** Two bodies of mass 2 come together along x, push each other apart with a force of 4
+while they are closer than 1, and fly apart (tightened Dec 6, 2026, Brennan: "Tighten them"). The push is equal and
+opposite and acts along the line joining them (Newton's third law, in its strong form). They share their sideways
+position and velocity, so the collision is head on. Before and after the push each body moves in a straight line,
+as it would alone (the first law); during it the separation follows a parabola (the second law). The potential
+energy 4·(1 − separation) is worked out from the force, and kinetic plus potential energy is the same in every
+phase. Everything is a polynomial in the time, so the rationals are enough. The evolution is a real flow, so
+running it for −1 undoes running it for 1, collision and all.
 
 **Gravity (G1, G2).** The pull between masses m₁ and m₂ a distance r apart is G·m₁m₂/r², and a body's acceleration
 is the pull on it divided by its mass (the second law), with one mass serving as both the weight and the inertia
@@ -46,47 +46,85 @@ Handed over here, not in a shared kit. -/
 
 namespace NewtonPieces
 
-/-- The state: the two positions and velocities along x, and the shared sideways position (y, z) and sideways
-velocity (vy, vz). -/
+/-- The state: two bodies of mass 2 on a line, given by how they come in, and the time now. The centre of mass moves
+at V (and sits at 0 at time 0); the second body's velocity less the first's is w < 0 (they approach), and their
+separation reaches 1, where the push starts, at time T. Both drift sideways together from (y, z) at time 0 with
+velocity (vy, vz). w² < 8 keeps them from reaching each other: the push stops them first. -/
 structure Sys where
-  x1 : Rat
-  x2 : Rat
-  v1 : Rat
-  v2 : Rat
+  V : Rat
+  w : Rat
+  T : Rat
   y : Rat
   z : Rat
   vy : Rat
   vz : Rat
+  τ : Rat
+  approach : w < 0
 
-/-- Newton's second law, solved: constant accelerations 2 and −2 along x, none sideways. -/
-def evolve (t : Rat) (s : Sys) : Sys :=
-  ⟨s.x1 + s.v1 * t + t * t, s.x2 + s.v2 * t - t * t, s.v1 + 2 * t, s.v2 - 2 * t,
-   s.y + s.vy * t, s.z + s.vz * t, s.vy, s.vz⟩
+/-- The time since the push could start. -/
+def Sys.s (x : Sys) : Rat := x.τ - x.T
 
-/-- Body i's position and velocity, as 3-vectors. -/
-def pos (i : Fin 2) (s : Sys) : Fin 3 → Rat := fun j =>
-  if j = 0 then (if i = 0 then s.x1 else s.x2) else if j = 1 then s.y else s.z
-def vel (i : Fin 2) (s : Sys) : Fin 3 → Rat := fun j =>
-  if j = 0 then (if i = 0 then s.v1 else s.v2) else if j = 1 then s.vy else s.vz
+/-- The push acts now: the separation is under 1. -/
+def Sys.pushing (x : Sys) : Prop := 0 < x.s ∧ x.s < -x.w / 2
+
+instance (x : Sys) : Decidable x.pushing := inferInstanceAs (Decidable (_ ∧ _))
+
+/-- The separation and its rate of change, by Newton's second law with a push of 4 on each body while they are
+closer than 1 (so the separation's acceleration is 4): free before, a parabola during, free after with the rate
+reversed. -/
+def Sys.sep (x : Sys) : Rat :=
+  if x.s ≤ 0 then 1 + x.w * x.s
+  else if x.s < -x.w / 2 then 1 + x.w * x.s + 2 * x.s * x.s
+  else 1 - x.w * (x.s + x.w / 2)
+def Sys.rate (x : Sys) : Rat :=
+  if x.s ≤ 0 then x.w
+  else if x.s < -x.w / 2 then x.w + 4 * x.s
+  else -x.w
+
+def evolve (t : Rat) (x : Sys) : Sys := { x with τ := x.τ + t }
+
+/-- One body on its own: where it is and how fast it moves, in three directions. -/
+structure Part where
+  x : Rat
+  y : Rat
+  z : Rat
+  vx : Rat
+  vy : Rat
+  vz : Rat
+  deriving DecidableEq
+
+/-- Body 0 sits half the separation behind the centre of mass, body 1 half ahead. -/
+def part (i : Fin 2) (x : Sys) : Part :=
+  let sg : Rat := if i = 0 then -1 else 1
+  ⟨x.V * x.τ + sg * x.sep / 2, x.y + x.vy * x.τ, x.z + x.vz * x.τ, x.V + sg * x.rate / 2, x.vy, x.vz⟩
+
+/-- A body alone moves in a straight line at its own velocity (the first law). -/
+def alone (t : Rat) (p : Part) : Part := ⟨p.x + p.vx * t, p.y + p.vy * t, p.z + p.vz * t, p.vx, p.vy, p.vz⟩
 
 /-- The cross product. -/
 def cross (a b : Fin 3 → Rat) : Fin 3 → Rat := fun j =>
   if j = 0 then a 1 * b 2 - a 2 * b 1 else if j = 1 then a 2 * b 0 - a 0 * b 2 else a 0 * b 1 - a 1 * b 0
 
-/-- The first part is the first body (its kinetic energy ½·2·v², momentum 2v and angular momentum r × 2v about the
-origin); the second part is the second body together with the pair's potential energy. -/
-def energyOf (i : Fin 2) (s : Sys) : Rat :=
-  if i = 0 then s.v1 * s.v1 + s.vy * s.vy + s.vz * s.vz
-  else s.v2 * s.v2 + s.vy * s.vy + s.vz * s.vz + 4 * (s.x2 - s.x1)
-def momentumOf (i : Fin 2) (s : Sys) (j : Fin 3) : Rat := 2 * vel i s j
-def angMomOf (i : Fin 2) (s : Sys) (j : Fin 3) : Rat := 2 * cross (pos i s) (vel i s) j
+def Part.pos (p : Part) : Fin 3 → Rat := fun j => if j = 0 then p.x else if j = 1 then p.y else p.z
+def Part.vel (p : Part) : Fin 3 → Rat := fun j => if j = 0 then p.vx else if j = 1 then p.vy else p.vz
+
+/-- What a body of mass 2 carries: kinetic energy ½·2·v², momentum 2v and angular momentum r × 2v about the
+origin. While the push acts the pair holds potential energy 4·(1 − separation). -/
+def Part.energy (p : Part) : Rat := p.vx * p.vx + p.vy * p.vy + p.vz * p.vz
+def Part.mom (p : Part) (j : Fin 3) : Rat := 2 * p.vel j
+def Part.angMom (p : Part) (j : Fin 3) : Rat := 2 * cross p.pos p.vel j
+def Sys.held (x : Sys) : Rat := if x.pushing then 4 * (1 - x.sep) else 0
 
 def kit : Conserved ratScalars where
   Sys := Sys
   evolve := evolve
-  energyOf := energyOf
-  momentumOf := momentumOf
-  angMomOf := angMomOf
+  Part := Part
+  part := part
+  alone := alone
+  energyOf := Part.energy
+  momentumOf := Part.mom
+  angMomOf := Part.angMom
+  between := Sys.held
 
 /-! ### Gravity -/
 
@@ -124,13 +162,18 @@ def grav : Gravity ratScalars where
   msmul := fun _ a => a
   turnMode := fun _ _ a => a
 
-/-- Only the evolution step is handed over for time and information (T4): one unit of time of the motion above.
-No coarse cells are given, so T2 is not claimed, and Newton gives no heat for erasing a bit. -/
+/-- Two pairs coming in at the same speed, one reaching the push at time 1/2 and one at time 5. -/
+def early : Sys := ⟨1, -1, 1 / 2, 1, 0, 0, 0, 0, by decide⟩
+def late : Sys := ⟨1, -1, 5, 1, 0, 0, 0, 0, by decide⟩
+
+/-- Time and information (T4): one unit of time of the motion above. The coarse cell is whether the pair has
+reached the push yet, and the start is two pairs that haven't: after a unit of time one has and one hasn't. Newton
+gives no heat for erasing a bit. -/
 def thermo : Thermo ratScalars where
   Micro := Sys
   step := evolve 1
-  micros := []
-  cell := fun _ => 0
+  micros := [early, late]
+  cell := fun x => if x.T < x.τ then 1 else 0
   startCell := 0
   eraseHeat := fun _ => (0 : Rat)
 
@@ -138,95 +181,126 @@ def model : Model := { conserved := some kit, grav := some grav, thermo := some 
 
 /-! ### The proofs -/
 
-/-- Both bodies at rest at the origin: no energy, no momentum. -/
-def rest : Sys := ⟨0, 0, 0, 0, 0, 0, 0, 0⟩
+theorem evolve_zero (x : Sys) : evolve 0 x = x := by
+  cases x; simp only [evolve, Sys.mk.injEq]; grind
 
-/-- The first moving at 1 along x and the second at rest, both a unit off the x-axis. -/
-def sample : Sys := ⟨0, 0, 1, 0, 1, 0, 0, 0⟩
+theorem evolve_add (a b : Rat) (x : Sys) : evolve (a + b) x = evolve a (evolve b x) := by
+  cases x; simp only [evolve, Sys.mk.injEq]; grind
 
-theorem energy_eq (s : Sys) : kit.energy s =
-    (s.v1 * s.v1 + s.vy * s.vy + s.vz * s.vz + (s.v2 * s.v2 + s.vy * s.vy + s.vz * s.vz + 4 * (s.x2 - s.x1)) : Rat) :=
-  rfl
-theorem energy0 (s : Sys) : kit.energyOf 0 s = (s.v1 * s.v1 + s.vy * s.vy + s.vz * s.vz : Rat) := rfl
+theorem flow : kit.flow := ⟨evolve_zero, fun a b x _ _ => evolve_add a b x⟩
 
-theorem momentum_eq (s : Sys) (j : Fin 3) : kit.momentum s j = (2 * vel 0 s j + 2 * vel 1 s j : Rat) := rfl
-theorem angMom_eq (s : Sys) (j : Fin 3) :
-    kit.angMom s j = (2 * cross (pos 0 s) (vel 0 s) j + 2 * cross (pos 1 s) (vel 1 s) j : Rat) := rfl
+theorem alone_zero (p : Part) : alone 0 p = p := by
+  cases p; simp only [alone, Part.mk.injEq]; grind
+
+theorem alone_add (a b : Rat) (p : Part) : alone (a + b) p = alone a (alone b p) := by
+  cases p; simp only [alone, Part.mk.injEq]; grind
+
+/-- The sideways drift, the incoming motion and the push all stay as they were; only the time moves on. -/
+theorem evolve_V (t : Rat) (x : Sys) : (evolve t x).V = x.V := rfl
+theorem evolve_w (t : Rat) (x : Sys) : (evolve t x).w = x.w := rfl
+
+/-- The separation's kinetic part plus the push's potential energy is what it was coming in: (rate²)/2 + push = w²/2. -/
+theorem rel_energy (x : Sys) : x.rate * x.rate / 2 + (if x.pushing then 4 * (1 - x.sep) else 0) = x.w * x.w / 2 := by
+  unfold Sys.rate Sys.sep Sys.pushing
+  by_cases h1 : x.s ≤ 0
+  · have hn : ¬ (0 < x.s ∧ x.s < -x.w / 2) := fun h => absurd h.1 (by grind)
+    simp only [h1, ite_true, hn, ite_false]; rw [Rat.div_def]; grind
+  · by_cases h2 : x.s < -x.w / 2
+    · have hp : 0 < x.s ∧ x.s < -x.w / 2 := ⟨by grind, h2⟩
+      simp only [h1, h2, ite_false, ite_true, hp]; rw [Rat.div_def]; grind
+    · have hn : ¬ (0 < x.s ∧ x.s < -x.w / 2) := fun h => h2 h.2
+      simp only [h1, h2, hn, ite_false]; rw [Rat.div_def]; grind
+
+theorem energy_eq (x : Sys) : (part 0 x).energy + (part 1 x).energy + x.held
+    = 2 * (x.V * x.V) + x.w * x.w / 2 + 2 * (x.vy * x.vy + x.vz * x.vz) := by
+  have h := rel_energy x
+  show (x.V + -1 * x.rate / 2) * (x.V + -1 * x.rate / 2) + x.vy * x.vy + x.vz * x.vz
+      + ((x.V + 1 * x.rate / 2) * (x.V + 1 * x.rate / 2) + x.vy * x.vy + x.vz * x.vz)
+      + (if x.pushing then 4 * (1 - x.sep) else 0) = _
+  generalize (if x.pushing then 4 * (1 - x.sep) else 0) = P at h ⊢
+  generalize x.rate = u at h ⊢
+  rw [Rat.div_def] at h ⊢; rw [Rat.div_def, Rat.div_def]; grind
 
 theorem fin3 (j : Fin 3) : j = 0 ∨ j = 1 ∨ j = 2 := by
-  rcases j with ⟨_ | _ | _ | n, h⟩
-  · exact Or.inl rfl
-  · exact Or.inr (Or.inl rfl)
-  · exact Or.inr (Or.inr rfl)
-  · exact absurd h (by omega)
+  match j with
+  | 0 => exact Or.inl rfl
+  | 1 => exact Or.inr (Or.inl rfl)
+  | 2 => exact Or.inr (Or.inr rfl)
 
-theorem evolve_zero (s : Sys) : evolve 0 s = s := by
-  cases s; simp only [evolve]; congr 1 <;> grind
+/-- The total momentum and angular momentum don't depend on the separation: the two bodies sit symmetrically about
+the centre of mass and move symmetrically about its velocity. -/
+theorem momentum_eq (x : Sys) (j : Fin 3) : (part 0 x).mom j + (part 1 x).mom j =
+    (if j = 0 then 4 * x.V else if j = 1 then 4 * x.vy else 4 * x.vz) := by
+  unfold Part.mom part Part.vel
+  rcases fin3 j with h | h | h <;> subst h <;> simp <;> grind
 
-/-- The evolution is a flow, for every pair of times. -/
-theorem evolve_add (a b : Rat) (s : Sys) : evolve (a + b) s = evolve a (evolve b s) := by
-  cases s; simp only [evolve]; congr 1 <;> grind
+theorem angMom_eq (x : Sys) (j : Fin 3) : (part 0 x).angMom j + (part 1 x).angMom j =
+    (if j = 0 then 4 * (x.y * x.vz - x.z * x.vy) else if j = 1 then 4 * (x.z * x.V) else -(4 * (x.y * x.V))) := by
+  unfold Part.angMom part Part.vel Part.pos cross
+  generalize x.sep = r; generalize x.rate = u
+  rcases fin3 j with h | h | h <;> subst h <;> simp <;> grind
 
-theorem flow : kit.flow := ⟨evolve_zero, fun a b s _ _ => evolve_add a b s⟩
+theorem alone_angMom (t : Rat) (p : Part) (j : Fin 3) : (alone t p).angMom j = p.angMom j := by
+  unfold Part.angMom alone Part.vel Part.pos cross
+  rcases fin3 j with h | h | h <;> subst h <;> simp <;> grind
 
-theorem keeps_energy (t : Rat) (s : Sys) : kit.energy (evolve t s) = kit.energy s := by
-  rw [energy_eq, energy_eq]; simp only [evolve]; grind
+/-- A pair coming in: the centre of mass moving at 1, the first body at 3/2 and the second at 1/2, a unit off the
+axis, reaching the push at time 1/2. And one that doesn't move at all, for a different total. -/
+def rest : Sys := ⟨0, -1, 1 / 2, 1, 0, 0, 0, 0, by decide⟩
 
-theorem keeps_momentum (t : Rat) (s : Sys) (j : Fin 3) : kit.momentum (evolve t s) j = kit.momentum s j := by
-  rw [momentum_eq, momentum_eq]
-  rcases fin3 j with rfl | rfl | rfl <;> simp [vel, evolve] <;> grind
+/-- Before they reach the push, each body moves as if alone, and the first one moves. -/
+theorem apart : ∀ i, part i (evolve (1 / 4) early) = alone (1 / 4) (part i early) := by decide +kernel
+theorem first_moves : alone (1 / 4) (part 0 early) ≠ part 0 early := by decide +kernel
 
-/-- The total angular momentum stays: the force on each body is along the line joining them. -/
-theorem keeps_angMom (t : Rat) (s : Sys) (j : Fin 3) : kit.angMom (evolve t s) j = kit.angMom s j := by
-  rw [angMom_eq, angMom_eq]
-  rcases fin3 j with rfl | rfl | rfl <;> simp [cross, pos, vel, evolve] <;> grind
+theorem parts : kit.parts :=
+  ⟨⟨alone_zero, fun a b p _ _ => alone_add a b p⟩, 1 / 4, early, show (0 : Rat) ≤ 1 / 4 by decide +kernel,
+    apart, first_moves⟩
 
-theorem trades_energy : kit.energyOf 0 (evolve 1 sample) ≠ kit.energyOf 0 sample := by
-  rw [energy0, energy0]; simp only [evolve, sample]; grind
+/-- C1: the motion is a flow; a body alone keeps its kinetic energy; the total (kinetic plus the push's potential
+energy) stays; it differs between states; and the first body comes in with 9/4 and leaves with 1/4, with no push
+acting before or after. -/
+theorem c1 : Statement .C1 model := by
+  show Goals.C1 kit
+  refine ⟨flow, parts, fun _ _ => rfl, fun (t : Rat) (x : Sys) => ?_, ⟨early, rest, ?_⟩, ⟨2, early, ?_, ?_, ?_⟩⟩
+  · show (part 0 (evolve t x)).energy + (part 1 (evolve t x)).energy + (evolve t x).held
+      = (part 0 x).energy + (part 1 x).energy + x.held
+    rw [energy_eq, energy_eq]; rfl
+  · show (part 0 early).energy + (part 1 early).energy + early.held
+      ≠ (part 0 rest).energy + (part 1 rest).energy + rest.held
+    rw [energy_eq, energy_eq]; decide +kernel
+  · show early.held = 0; decide +kernel
+  · show (evolve 2 early).held = 0; decide +kernel
+  · show (part 0 (evolve 2 early)).energy ≠ (part 0 early).energy; decide +kernel
 
-theorem trades_momentum : kit.momentumOf 0 (evolve 1 sample) 0 ≠ kit.momentumOf 0 sample 0 := by
-  show 2 * vel 0 (evolve 1 sample) 0 ≠ 2 * vel 0 sample 0
-  simp [vel, evolve, sample]; grind
+/-- C2: the third law: the push is equal and opposite, so the total momentum stays while the first body's changes. -/
+theorem c2 : Statement .C2 model := by
+  show Goals.C2 kit
+  refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Rat) (x : Sys) (j : Fin 3) => ?_, ⟨early, rest, 0, ?_⟩,
+    ⟨2, early, 0, ?_⟩⟩
+  · show (part 0 (evolve t x)).mom j + (part 1 (evolve t x)).mom j = (part 0 x).mom j + (part 1 x).mom j
+    rw [momentum_eq, momentum_eq]; rfl
+  · show (part 0 early).mom 0 + (part 1 early).mom 0 ≠ (part 0 rest).mom 0 + (part 1 rest).mom 0
+    rw [momentum_eq, momentum_eq]; decide +kernel
+  · show (part 0 (evolve 2 early)).mom 0 ≠ (part 0 early).mom 0; decide +kernel
 
-/-- The first body's angular momentum about the z-axis is −2·y·v₁, and its speed along x changes. -/
-theorem trades_angMom : kit.angMomOf 0 (evolve 1 sample) 2 ≠ kit.angMomOf 0 sample 2 := by
-  show 2 * cross (pos 0 (evolve 1 sample)) (vel 0 (evolve 1 sample)) 2 ≠ 2 * cross (pos 0 sample) (vel 0 sample) 2
-  simp [cross, pos, vel, evolve, sample]; grind
+/-- C3: the push acts along the line joining the bodies (the third law in its strong form), so the total angular
+momentum about the origin stays while the first body's changes. -/
+theorem c3 : Statement .C3 model := by
+  show Goals.C3 kit
+  refine ⟨flow, parts, fun (t : Rat) p j => alone_angMom t p j, fun (t : Rat) (x : Sys) (j : Fin 3) => ?_,
+    ⟨early, rest, 2, ?_⟩, ⟨2, early, 2, ?_⟩⟩
+  · show (part 0 (evolve t x)).angMom j + (part 1 (evolve t x)).angMom j
+      = (part 0 x).angMom j + (part 1 x).angMom j
+    rw [angMom_eq, angMom_eq]; rfl
+  · show (part 0 early).angMom 2 + (part 1 early).angMom 2 ≠ (part 0 rest).angMom 2 + (part 1 rest).angMom 2
+    rw [angMom_eq, angMom_eq]; decide +kernel
+  · show (part 0 (evolve 2 early)).angMom 2 ≠ (part 0 early).angMom 2; decide +kernel
 
-/-- The moving pair carries energy; the pair at rest carries none. -/
-theorem differs_energy : kit.energy sample ≠ kit.energy rest := by
-  rw [energy_eq, energy_eq]; simp only [sample, rest]; grind
-
-theorem differs_momentum : kit.momentum sample 0 ≠ kit.momentum rest 0 := by
-  rw [momentum_eq, momentum_eq]; simp [vel, sample, rest]; grind
-
-theorem differs_angMom : kit.angMom sample 2 ≠ kit.angMom rest 2 := by
-  rw [angMom_eq, angMom_eq]; simp [cross, pos, vel, sample, rest]; grind
-
-/-- C1: the evolution is a flow; the total energy (kinetic plus potential) stays, it differs between states,
-and the first body's kinetic energy changes as the force acts. -/
-theorem c1 : Statement .C1 model :=
-  ⟨flow, fun t s => keeps_energy t s, ⟨sample, rest, differs_energy⟩, ⟨(1:Rat), sample, trades_energy⟩⟩
-
-/-- C2: the evolution is a flow; the total momentum stays (the two forces are equal and opposite), it differs
-between states, and the first body's momentum changes. -/
-theorem c2 : Statement .C2 model :=
-  ⟨flow, fun t s j => keeps_momentum t s j, ⟨sample, rest, 0, differs_momentum⟩, ⟨(1:Rat), sample, 0, trades_momentum⟩⟩
-
-/-- C3: the evolution is a flow; the total angular momentum about the origin stays (the forces are equal, opposite
-and along the line joining the bodies), it differs between states, and the first body's changes. -/
-theorem c3 : Statement .C3 model :=
-  ⟨flow, fun t s j => keeps_angMom t s j, ⟨sample, rest, 2, differs_angMom⟩, ⟨(1:Rat), sample, 2, trades_angMom⟩⟩
-
-/-- T4: one unit of time of the motion is undone exactly by running it for −1 (the flow holds for every time),
-and the step moves the sample. -/
+/-- T4: two pairs that haven't reached the push end a unit of time later in different cells, and running the motion
+for −1 undoes a unit of it, push included. -/
 theorem t4 : Statement .T4 model := by
   show Goals.T4 thermo
-  refine ⟨⟨sample, ?_⟩, evolve (-1), fun (x : Sys) => ⟨?_, ?_⟩⟩
-  · intro e
-    have := congrArg Sys.v1 e
-    simp [thermo, evolve, sample] at this
-    grind
+  refine ⟨by decide +kernel, ⟨1, by decide +kernel⟩, evolve (-1), fun (x : Sys) => ⟨?_, ?_⟩⟩
   · show evolve (-1) (evolve 1 x) = x
     rw [← evolve_add, show (-1 : Rat) + 1 = 0 by grind, evolve_zero]
   · show evolve 1 (evolve (-1) x) = x
@@ -400,16 +474,16 @@ def newton : Theory := {
   { id := "T3", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "T4", evidence := .proved, proofs := [``NewtonPieces.t4, ``NewtonPieces.evolve_add],
-    note := "Motion under Newton's laws is a flow for every time, forward or back, so a step of one unit of time is undone exactly by a step of −1, and the step moves a body. Proved for the same two bodies as C1 to C3.",
-    origin := "Newton, Principia (1687); Goldstein, Classical Mechanics (1980)" },
+    note := "Motion under Newton's laws runs backward as well as forward: an echo. Two pairs of bodies that haven't met yet are a unit of time later in different cells (one pair has met and one hasn't), and running the motion for −1 undoes the unit exactly, collision and all. Proved for the same two bodies as C1 to C3.",
+    origin := "Newton, Principia (1687); Loschmidt (1876) for the reversal argument; Goldstein, Classical Mechanics (1980)" },
   { id := "T5", evidence := .notYet,
     note := "Says nothing about heat. Classical statistical mechanics built on it gives 3R = 24.94 J/(mol·K), four times too much." },
-  { id := "C1", evidence := .proved, proofs := [``NewtonPieces.c1],
-    note := "Energy is conserved for conservative forces (stated later, from Newton's laws). Proved for two bodies pushed apart by a constant force along the line joining them, drifting sideways together: the evolution is a real flow, kinetic plus potential energy stays the same, and the first body's kinetic energy changes." },
-  { id := "C2", evidence := .proved, proofs := [``NewtonPieces.c2],
-    note := "From the third law. Proved for the same two bodies, with the force equal and opposite on the two: the total momentum stays the same in all three directions while each body's changes." },
-  { id := "C3", evidence := .proved, proofs := [``NewtonPieces.c3, ``NewtonPieces.keeps_angMom],
-    note := "From central forces: the third law in its strong form (equal, opposite and along the line joining the bodies). Proved for the same two bodies, a unit off the axis: each body's angular momentum r × p about the origin changes as the force acts, the total does not. The bodies are kept on one line along x (they share their sideways motion), so the force's direction never turns; a general orbit, such as Kepler's, needs functions the rationals lack.",
+  { id := "C1", evidence := .proved, proofs := [``NewtonPieces.c1, ``NewtonPieces.rel_energy],
+    note := "Energy is conserved for conservative forces, stated after Newton from his laws. Proved for two bodies of mass 2 that come together, push each other apart with a force of 4 while they are closer than 1, and fly apart: a body alone keeps its kinetic energy, the total (kinetic plus the push's potential energy) stays the same, and the first body comes in with 9/4 and leaves with 1/4, with no push acting before or after. The potential energy is worked out from the force, not put in by hand." },
+  { id := "C2", evidence := .proved, proofs := [``NewtonPieces.c2, ``NewtonPieces.momentum_eq],
+    note := "From the third law. Proved for the same two bodies: the push is equal and opposite, so the total momentum stays the same in all three directions while the first body's changes in the collision." },
+  { id := "C3", evidence := .proved, proofs := [``NewtonPieces.c3, ``NewtonPieces.angMom_eq],
+    note := "From central forces: the third law in its strong form (equal, opposite and along the line joining the bodies). Proved for the same two bodies, a unit off the axis: the first body's angular momentum about the origin changes in the collision and the total does not. The bodies collide head on (they share their sideways motion), so the push's direction never turns; a general orbit, such as Kepler's, needs functions the rationals lack.",
     origin := "Newton, Principia (1687), Book I, Prop. 1; Euler (1775) for the general law; Goldstein, Classical Mechanics (1980)" },
   { id := "C4", evidence := .notYet,
     note := "Says nothing about this." },

@@ -280,7 +280,7 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
 ## What it can't do yet
 
 - **It can't check that a theory's pieces are its real ones.** A goal is proved about what the theory hands over,
-  and a toy piece can pass one goal ([examples/ToyTheory.lean](examples/ToyTheory.lean) passes T4 with a one-bit
+  and a toy piece can pass one goal ([examples/ToyTheory.lean](examples/ToyTheory.lean) passes T4 with a two-bit
   system). What limits that is that every goal is about one model, and that the pieces are there for readers to
   judge, as with any formal statement of a physical theory.
 - **It can't check a derived number's formula.** A derived number must come from declared inputs by a formula
@@ -326,7 +326,7 @@ same sheet against all 69 targets, so nothing is hidden. The overlap tier is sho
 | Theory | Domains it declares | Met in its own domains | True but not yet in Lean | Inputs needed | Ruled out | Whole list (met, ruled out) | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|
 | [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **6 of 24** | 0 | 0 | 16 | 6 of 69, 22 | not asked |
-| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **1 of 5** | 1 | 0 | 1 | 4 of 69, 2 | not asked |
+| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **1 of 5** | 1 | 0 | 1 | 2 of 69, 2 | not asked |
 | [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **10 of 14** | 1 | 0 | 1 | 10 of 69, 2 | not asked |
 | [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **1 of 20** | 0 | 0 | 1 | 1 of 69, 1 | not asked |
 | [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **13 of 24** | 0 | 18 | 1 | 13 of 69, 1 | not asked |
@@ -341,7 +341,13 @@ Reading it: only a target proved in Lean counts. On Dec 6, 2026 most of the resu
 were proved here (the owner: "Can we work on proving the things we know are true in Lean"): the Standard Model now
 meets twenty-five of its forty-nine, general relativity and quantum mechanics thirteen each, special relativity ten
 of fourteen, Newton six of twenty-four and ΛCDM two of ten, each with a model or a derived number built on its own
-sheet. Where a formula is written in rather than derived, or a sheet's model is thin, its note says so. Where a theory's result is established in the literature
+sheet. Where a formula is written in rather than derived, or a sheet's model is thin, its note says so. Later
+that day six loose targets were tightened (the owner: "Tighten them"): conservation (C1 to C3) now needs two parts
+that each move as if alone until they meet, and trade what the total keeps; T4 needs an echo, a coarse state that
+changes and then comes back undone; M1 needs every decaying kind to decay; M10 asks only for what is seen. The
+scores held: Newton and special relativity now pass C1 to C3 with a real collision, and Maxwell's two conservation
+passes, which used the halves of space as parts, became "Not yet in Lean" (outside his domain, so his score is the
+same). Where a theory's result is established in the literature
 and not formalized here, its page says "Not yet in Lean", kept apart from "Ruled out". Newton's sixteen ruled-out
 answers are all inside his own domains (light bending, Mercury, clocks, gravitational waves, the radar delay, the
 speed limit, mass lost against energy given off, and since Dec 6, 2026 the two neutron results in Earth's gravity, which carry the gravity tag); his six on quantum targets are now outside his domain and count neither way. Maxwell's domain is small (five

@@ -520,233 +520,11 @@ theorem both_comm_boson (s t : St) (hk : s.kind = t.kind) (h : spin2 s.kind % 2 
   unfold padd psmul
   apply Pext <;> simp only <;> grind
 
-/-! ## A collision: two bodies meet head-on and bounce (C1 to C3, T4)
+/-! ## A collision (C1 to C3, T4)
 
-Two bodies of masses m₁, m₂ move along a line at height y, the first (on the left, Doppler factor D₁) catching up
-with the second (D₂ < D₁); they meet at time T. Their energies and momenta are light-cone pairs (u, w) = (m·D, m/D)
-(the kit RealityCheck.FourMomentum). An elastic collision on a line reverses each body's momentum in the frame
-where the two together are at rest, and in light-cone pairs that is (u, w) ↦ (w·U/W, u·W/U), where (U, W) is the
-pair's total (`out_is_reflection`). So the collision is the interaction; that the totals stay through it is proved
-below, not put in. The state is the incoming motion and the time now, so evolving is moving the time on. -/
-
-open RealityCheck.Lorentz
-
-structure Sys where
-  m1 : Rat
-  m2 : Rat
-  D1 : Rat
-  D2 : Rat
-  y : Rat
-  T : Rat
-  τ : Rat
-  m1_pos : 0 < m1
-  m2_pos : 0 < m2
-  D2_pos : 0 < D2
-  approach : D2 < D1
-
-def Sys.inMom (s : Sys) : Fin 2 → LC
-  | 0 => FourMomentum.body s.m1 s.D1
-  | 1 => FourMomentum.body s.m2 s.D2
-def Sys.U (s : Sys) : Rat := (s.inMom 0).u + (s.inMom 1).u
-def Sys.W (s : Sys) : Rat := (s.inMom 0).w + (s.inMom 1).w
-/-- After the collision. -/
-def Sys.outMom (s : Sys) (i : Fin 2) : LC := ⟨(s.inMom i).w * s.U / s.W, (s.inMom i).u * s.W / s.U⟩
-/-- Each body's energy and momentum now: the incoming ones before the meeting, the outgoing ones after. -/
-def Sys.mom (s : Sys) (i : Fin 2) : LC := if s.T ≤ s.τ then s.outMom i else s.inMom i
-
-def Sys.evolve (t : Rat) (s : Sys) : Sys := { s with τ := s.τ + t }
-
-theorem Sys.D1_pos (s : Sys) : 0 < s.D1 := by have := s.D2_pos; have := s.approach; grind
-
-theorem Sys.U_pos (s : Sys) : 0 < s.U := by
-  show 0 < s.m1 * s.D1 + s.m2 * s.D2
-  have := Rat.mul_pos s.m1_pos s.D1_pos; have := Rat.mul_pos s.m2_pos s.D2_pos; grind
-
-theorem pos_div {a b : Rat} (ha : 0 < a) (hb : 0 < b) : 0 < a / b := by
-  rw [Rat.div_def]; exact Rat.mul_pos ha (Rat.inv_pos.mpr hb)
-
-theorem Sys.W_pos (s : Sys) : 0 < s.W := by
-  show 0 < s.m1 / s.D1 + s.m2 / s.D2
-  have := pos_div s.m1_pos s.D1_pos; have := pos_div s.m2_pos s.D2_pos; grind
-
-/-- The outgoing pairs add up to the incoming total (U, W). -/
-theorem Sys.out_u (s : Sys) : (s.outMom 0).u + (s.outMom 1).u = s.U := by
-  have hW := s.W_pos
-  show (s.inMom 0).w * s.U / s.W + (s.inMom 1).w * s.U / s.W = s.U
-  have hw : (s.inMom 0).w + (s.inMom 1).w = s.W := rfl
-  have e : ((s.inMom 0).w * s.U / s.W + (s.inMom 1).w * s.U / s.W) * s.W = s.U * s.W := by
-    rw [Rat.add_mul, Rat.div_mul_cancel (by grind), Rat.div_mul_cancel (by grind)]; rw [← hw]; grind
-  exact cancelR e (by grind)
-where
-  cancelR {x y d : Rat} (h : x * d = y * d) (hd : d ≠ 0) : x = y := by
-    have := congrArg (fun z => z / d) h
-    simp only [Rat.mul_div_cancel hd] at this
-    exact this
-
-theorem Sys.out_w (s : Sys) : (s.outMom 0).w + (s.outMom 1).w = s.W := by
-  have hU := s.U_pos
-  show (s.inMom 0).u * s.W / s.U + (s.inMom 1).u * s.W / s.U = s.W
-  have hu : (s.inMom 0).u + (s.inMom 1).u = s.U := rfl
-  have e : ((s.inMom 0).u * s.W / s.U + (s.inMom 1).u * s.W / s.U) * s.U = s.W * s.U := by
-    rw [Rat.add_mul, Rat.div_mul_cancel (by grind), Rat.div_mul_cancel (by grind)]; rw [← hu]; grind
-  exact Sys.out_u.cancelR e (by grind)
-
-/-- Each body keeps its mass through the collision: (u·W/U)·(w·U/W) = u·w. -/
-theorem Sys.out_massSq (s : Sys) (i : Fin 2) : FourMomentum.massSq (s.outMom i) = FourMomentum.massSq (s.inMom i) := by
-  have hU := s.U_pos; have hW := s.W_pos
-  show (s.inMom i).w * s.U / s.W * ((s.inMom i).u * s.W / s.U) = (s.inMom i).u * (s.inMom i).w
-  generalize (s.inMom i).u = a; generalize (s.inMom i).w = b
-  rw [Rat.div_def, Rat.div_def]
-  have h1 : s.U * s.U⁻¹ = 1 := Rat.mul_inv_cancel _ (by grind)
-  have h2 : s.W * s.W⁻¹ = 1 := Rat.mul_inv_cancel _ (by grind)
-  grind
-
-/-- The collision is a reflection in the frame where the pair is at rest: boost by D (with D²·U = W, so that the
-total has u = w and no momentum), swap u and w, boost back. -/
-theorem out_is_reflection (s : Sys) (D : Rat) (hD : 0 < D) (hcm : D * D * s.U = s.W) (i : Fin 2) :
-    s.outMom i = LC.boost (1 / D) (let q := LC.boost D (s.inMom i); ⟨q.w, q.u⟩) := by
-  have hU := s.U_pos
-  show (⟨(s.inMom i).w * s.U / s.W, (s.inMom i).u * s.W / s.U⟩ : LC)
-    = ⟨1 / D * ((s.inMom i).w / D), D * (s.inMom i).u / (1 / D)⟩
-  generalize (s.inMom i).u = a; generalize (s.inMom i).w = b
-  rw [← hcm]
-  have hD0 : D ≠ 0 := by grind
-  have hU0 : s.U ≠ 0 := by grind
-  have h1 : D * D⁻¹ = 1 := Rat.mul_inv_cancel _ hD0
-  have h2 : s.U * s.U⁻¹ = 1 := Rat.mul_inv_cancel _ hU0
-  have h3 : (D * D * s.U)⁻¹ = s.U⁻¹ * (D⁻¹ * D⁻¹) := by rw [Rat.inv_mul_rev, Rat.inv_mul_rev]
-  have h4 : (1 / D)⁻¹ = D := by rw [Rat.div_def, Rat.one_mul, Rat.inv_inv]
-  congr 1
-  · rw [Rat.div_def, Rat.div_def, Rat.div_def, h3]; grind
-  · rw [Rat.div_def, Rat.div_def, h4]; grind
-
-/-- What each body carries: part 0 is the first body, part 1 the second. -/
-def conserved : Conserved ratScalars where
-  Sys := Sys
-  evolve := Sys.evolve
-  energyOf i s := FourMomentum.energy (s.mom i)
-  momentumOf i s j := if j = 0 then FourMomentum.momentum (s.mom i) else 0
-  -- r × p with r = (x, y, 0) and p = (p, 0, 0): only the z part, −y·p, is not zero.
-  angMomOf i s j := if j = 2 then -(s.y * FourMomentum.momentum (s.mom i)) else 0
-
-theorem evolve_zero (s : Sys) : Sys.evolve 0 s = s := by
-  cases s; simp only [Sys.evolve, Sys.mk.injEq]; grind
-
-theorem evolve_add (a b : Rat) (s : Sys) : Sys.evolve (a + b) s = Sys.evolve a (Sys.evolve b s) := by
-  cases s; simp only [Sys.evolve, Sys.mk.injEq]; grind
-
-theorem flow : conserved.flow := ⟨evolve_zero, fun a b s _ _ => evolve_add a b s⟩
-
-/-- The two bodies' light-cone pairs add up to (U, W) before and after the meeting. -/
-theorem mom_u (s : Sys) : (s.mom 0).u + (s.mom 1).u = s.U := by
-  unfold Sys.mom; split
-  · exact s.out_u
-  · rfl
-
-theorem mom_w (s : Sys) : (s.mom 0).w + (s.mom 1).w = s.W := by
-  unfold Sys.mom; split
-  · exact s.out_w
-  · rfl
-
-theorem evolve_U (t : Rat) (s : Sys) : (Sys.evolve t s).U = s.U := rfl
-theorem evolve_W (t : Rat) (s : Sys) : (Sys.evolve t s).W = s.W := rfl
-
-theorem total_energy (s : Sys) : FourMomentum.energy (s.mom 0) + FourMomentum.energy (s.mom 1) = (s.U + s.W) / 2 := by
-  unfold FourMomentum.energy
-  rw [← mom_u, ← mom_w]
-  rw [Rat.div_def, Rat.div_def, Rat.div_def]; grind
-
-theorem total_momentum (s : Sys) :
-    FourMomentum.momentum (s.mom 0) + FourMomentum.momentum (s.mom 1) = (s.U - s.W) / 2 := by
-  unfold FourMomentum.momentum
-  rw [← mom_u, ← mom_w]
-  rw [Rat.div_def, Rat.div_def, Rat.div_def]; grind
-
-/-- A light body (mass 1, D = 2: three fifths of light's speed) catching up with a heavy one at rest (mass 2); they
-meet at time 1. And the same with the light one at rest too far behind to matter, for a different total. -/
-def sample : Sys := ⟨1, 2, 2, 1, 1, 1, 0, by decide, by decide, by decide, by decide⟩
-def sample' : Sys := ⟨1, 2, 3, 1, 1, 1, 0, by decide, by decide, by decide, by decide⟩
-
-theorem sample_energy_before : FourMomentum.energy (sample.mom 0) = 5 / 4 := by decide +kernel
-theorem sample_energy_after : FourMomentum.energy ((Sys.evolve 2 sample).mom 0) = 41 / 40 := by decide +kernel
-theorem sample_momentum_before : FourMomentum.momentum (sample.mom 0) = 3 / 4 := by decide +kernel
-theorem sample_momentum_after : FourMomentum.momentum ((Sys.evolve 2 sample).mom 0) = -9 / 40 := by decide +kernel
-
-theorem energy_kept : Goals.C1 conserved := by
-  refine ⟨flow, fun (t : Rat) (s : Sys) => ?_, ⟨sample, sample', ?_⟩, ⟨2, sample, ?_⟩⟩
-  · show FourMomentum.energy ((Sys.evolve t s).mom 0) + FourMomentum.energy ((Sys.evolve t s).mom 1)
-      = FourMomentum.energy (s.mom 0) + FourMomentum.energy (s.mom 1)
-    rw [total_energy, total_energy]; rfl
-  · show FourMomentum.energy (sample.mom 0) + FourMomentum.energy (sample.mom 1)
-      ≠ FourMomentum.energy (sample'.mom 0) + FourMomentum.energy (sample'.mom 1)
-    rw [total_energy, total_energy]; decide +kernel
-  · show FourMomentum.energy ((Sys.evolve 2 sample).mom 0) ≠ FourMomentum.energy (sample.mom 0)
-    rw [sample_energy_after, sample_energy_before]; decide +kernel
-
-theorem momentum_kept : Goals.C2 conserved := by
-  refine ⟨flow, fun (t : Rat) (s : Sys) (j : Fin 3) => ?_, ⟨sample, sample', 0, ?_⟩, ⟨2, sample, 0, ?_⟩⟩
-  · show (if j = 0 then FourMomentum.momentum ((Sys.evolve t s).mom 0) else 0)
-        + (if j = 0 then FourMomentum.momentum ((Sys.evolve t s).mom 1) else 0)
-      = (if j = 0 then FourMomentum.momentum (s.mom 0) else 0) + (if j = 0 then FourMomentum.momentum (s.mom 1) else 0)
-    by_cases hj : j = 0
-    · simp only [hj, ite_true]; rw [total_momentum (Sys.evolve t s), total_momentum s]; rfl
-    · simp only [hj, ite_false]
-  · show FourMomentum.momentum (sample.mom 0) + FourMomentum.momentum (sample.mom 1)
-      ≠ FourMomentum.momentum (sample'.mom 0) + FourMomentum.momentum (sample'.mom 1)
-    rw [total_momentum, total_momentum]; decide +kernel
-  · show FourMomentum.momentum ((Sys.evolve 2 sample).mom 0) ≠ FourMomentum.momentum (sample.mom 0)
-    rw [sample_momentum_after, sample_momentum_before]; decide +kernel
-
-theorem angmom_kept : Goals.C3 conserved := by
-  refine ⟨flow, fun (t : Rat) (s : Sys) (j : Fin 3) => ?_, ⟨sample, sample', 2, ?_⟩, ⟨2, sample, 2, ?_⟩⟩
-  · show (if j = 2 then -((Sys.evolve t s).y * FourMomentum.momentum ((Sys.evolve t s).mom 0)) else 0)
-        + (if j = 2 then -((Sys.evolve t s).y * FourMomentum.momentum ((Sys.evolve t s).mom 1)) else 0)
-      = (if j = 2 then -(s.y * FourMomentum.momentum (s.mom 0)) else 0)
-        + (if j = 2 then -(s.y * FourMomentum.momentum (s.mom 1)) else 0)
-    by_cases hj : j = 2
-    · simp only [hj, ite_true]
-      have h1 := total_momentum (Sys.evolve t s)
-      have h2 := total_momentum s
-      have hy : (Sys.evolve t s).y = s.y := rfl
-      rw [hy]
-      rw [evolve_U, evolve_W] at h1
-      grind
-    · simp only [hj, ite_false]
-  · show -(sample.y * FourMomentum.momentum (sample.mom 0)) + -(sample.y * FourMomentum.momentum (sample.mom 1))
-      ≠ -(sample'.y * FourMomentum.momentum (sample'.mom 0)) + -(sample'.y * FourMomentum.momentum (sample'.mom 1))
-    decide +kernel
-  · show -((Sys.evolve 2 sample).y * FourMomentum.momentum ((Sys.evolve 2 sample).mom 0))
-      ≠ -(sample.y * FourMomentum.momentum (sample.mom 0))
-    decide +kernel
-
-/-- The step for T4: one unit of time of the same motion, collision included. -/
-def thermo : Thermo ratScalars where
-  Micro := Sys
-  step := Sys.evolve 1
-  micros := []
-  cell := fun _ => 0
-  startCell := 0
-  eraseHeat := fun _ => (0 : Rat)
-
-theorem runs_back : Goals.T4 thermo := by
-  refine ⟨⟨sample, ?_⟩, Sys.evolve (-1), fun (s : Sys) => ⟨?_, ?_⟩⟩
-  · intro e
-    have := congrArg Sys.τ e
-    revert this; decide +kernel
-  · show Sys.evolve (-1) (Sys.evolve 1 s) = s
-    rw [← evolve_add, show (-1 : Rat) + 1 = 0 by grind, evolve_zero]
-  · show Sys.evolve 1 (Sys.evolve (-1) s) = s
-    rw [← evolve_add, show (1 : Rat) + -1 = 0 by grind, evolve_zero]
-
-/-- Run the collision backward: the outgoing pairs, reflected again in the rest frame of the pair, give back the
-incoming ones, so nothing about the past is lost in the collision. -/
-theorem collision_undone (s : Sys) (i : Fin 2) :
-    (⟨(s.outMom i).w * s.U / s.W, (s.outMom i).u * s.W / s.U⟩ : LC) = s.inMom i := by
-  have hU := s.U_pos; have hW := s.W_pos
-  show (⟨(s.inMom i).u * s.W / s.U * s.U / s.W, (s.inMom i).w * s.U / s.W * s.W / s.U⟩ : LC) = s.inMom i
-  have hU0 : s.U ≠ 0 := by grind
-  have hW0 : s.W ≠ 0 := by grind
-  rw [Rat.div_mul_cancel hU0, Rat.div_mul_cancel hW0, Rat.mul_div_cancel hW0, Rat.mul_div_cancel hU0]
+The two-body collision of special relativity (`Theories.SR`): two bodies meet head-on and bounce, and the collision
+is a reflection in the frame where the pair is at rest. The Standard Model's particles move by the same
+kinematics, so this sheet hands over the same system. -/
 
 /-! ## The pieces handed over -/
 
@@ -856,7 +634,7 @@ def predictSM (k : String) : Option Int := if k = "Q12" then some 2068 else none
 
 def model : Model :=
   { consts := some consts, kin := some SR.kin, emission := some SR.emission, quanta := some quanta,
-    conserved := some conserved, thermo := some thermo, predict := predictSM }
+    conserved := some SR.conserved, thermo := some SR.thermo, predict := predictSM }
 
 /-! ## The targets met -/
 
@@ -871,10 +649,10 @@ theorem q7 : Statement .Q7 model := QM.q7
 theorem q10 : Statement .Q10 model := QM.q10
 theorem q12 : Statement .Q12 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictSM]
 
-theorem c1 : Statement .C1 model := energy_kept
-theorem c2 : Statement .C2 model := momentum_kept
-theorem c3 : Statement .C3 model := angmom_kept
-theorem t4 : Statement .T4 model := runs_back
+theorem c1 : Statement .C1 model := (SR.c1 : Goals.C1 SR.conserved)
+theorem c2 : Statement .C2 model := (SR.c2 : Goals.C2 SR.conserved)
+theorem c3 : Statement .C3 model := (SR.c3 : Goals.C3 SR.conserved)
+theorem t4 : Statement .T4 model := (SR.t4 : Goals.T4 SR.thermo)
 
 def eUp : St := ⟨eM, QM.eigen true⟩
 def eDown : St := ⟨eM, QM.eigen false⟩
@@ -899,10 +677,13 @@ the neutron decays; and the proton, which has no decay, survives every time with
 theorem m1 : Statement .M1 model := by
   show Goals.M1 consts quanta
   refine ⟨ratLt _ _ (by decide +kernel), fun k => mass_nn k, fun k ch hch => ?_, fun k hk t => ?_,
+    fun k hk => ⟨0, show (0 : Rat) ≤ 0 by decide, ?_⟩,
     ⟨n, [p, eM, nuEbar], by decide +kernel, by decide +kernel⟩, ⟨p, rfl, by decide +kernel, fun t ht => ?_⟩⟩
   · exact (of_decide_eq_true (List.all_eq_true.mp (decays_downhill k) ch hch) : sumQ mass ch < mass k)
   · show (if decays k = [] then (1 : Rat) else 0) = 1
     simp only [show decays k = [] from hk, ↓reduceIte]
+  · show (if decays k = [] then (1 : Rat) else 0) < 1
+    simp only [show ¬ decays k = [] from hk, ↓reduceIte]; decide
   · have hp : decays p = [] := by decide +kernel
     show _ ≤ (if decays p = [] then (1 : Rat) else 0)
     simp only [hp, ↓reduceIte]
@@ -1058,7 +839,7 @@ def standardModel : Theory := {
     { key := "Q12", formula := SM.fluxFormula, note := "h/2e, in units of 10⁻¹⁸ Wb", proof := Derived.atDeclared SM.q12_value } ],
   answers := [
   { id := "M1", evidence := .proved, proofs := [``SM.m1, ``SM.proton_stable, ``SM.becomes_quark, ``SM.electron_stable, ``SM.decays_downhill],
-    note := "Proved from the interaction terms. Every term has as many quark lines in as out, so quark number (three times baryon number) is kept by every chain of vertices, and every term is neutral, so charge is kept; Lean checks that whatever a proton turns into, if every product is a colour singlet, weighs at least the proton (the lightest free kind with quark number is the proton), and likewise for the electron and charge. So neither has a decay, and the sheet's survival for them is 1 at every time. The neutron decays (n → p e⁻ ν̄ₑ, through d → u W⁻), and every decay in the table is a chain of vertices going downhill in mass. That only colour singlets are free is the confinement hypothesis (M10), and baryon number is an accidental symmetry of the terms: the theory's sphaleron processes break it, unobservably slowly at today's energies."
+    note := "Proved from the interaction terms. Every term has as many quark lines in as out, so quark number (three times baryon number) is kept by every chain of vertices, and every term is neutral, so charge is kept; Lean checks that whatever a proton turns into, if every product is a colour singlet, weighs at least the proton (the lightest free kind with quark number is the proton), and likewise for the electron and charge. So neither has a decay, and the sheet's survival for them is 1 at every time. The neutron decays (n → p e⁻ ν̄ₑ, through d → u W⁻), and every decay in the table is a chain of vertices going downhill in mass. That only colour singlets are free is the confinement hypothesis (M10), and baryon number is an accidental symmetry of the terms: the theory's sphaleron processes break it, unobservably slowly at today's energies. Decaying kinds are handed over with survival 0 (their lifetimes are not modelled here), which meets the clause, added Dec 6, 2026, that a kind with a decay is at some time less than certain to survive."
     origin := "Weinberg, The Quantum Theory of Fields (1995–96); Weyl (1929); Stueckelberg (1938)" },
   { id := "M2", evidence := .established,
     note := "Decay rates are computed from the couplings (the muon's from the Fermi constant); exponential decay is the standard approximation (Weisskopf and Wigner). Not in Lean: this sheet's numbers are the rationals, which have no exponential, and it hands over survival only for kinds that never decay (1 throughout), with decaying kinds marked 0 as unmodelled. A decay rate from the vertices (the Fermi theory's Γ ∝ G_F² m⁵) on the reals is what stands in the way."
@@ -1192,19 +973,19 @@ def standardModel : Theory := {
   { id := "T3", evidence := .established,
     note := "Landauer's bound from quantum statistical mechanics. Not met here: thermodynamics is outside this sheet's domains, and the bound k_B T ln 2 needs a logarithm the rationals lack."
     origin := "Landauer (1961)" },
-  { id := "T4", evidence := .proved, proofs := [``SM.t4, ``SM.collision_undone],
-    note := "Proved for two bodies that collide elastically, head-on, in special relativity: the collision is a reflection in the frame where the pair is at rest, and running the motion for −1 undoes a unit of it, collision included (Lean also checks that reflecting the outgoing pair again gives back the incoming one). In the full theory the S-matrix is unitary by construction; a scattering of two quanta is its simplest case. The weak force breaks time-reversal symmetry slightly, but evolution stays reversible."
+  { id := "T4", evidence := .proved, proofs := [``SM.t4, ``SR.collision_undone],
+    note := "Proved for two bodies that collide elastically, head-on, in special relativity (the sheet's collision): two pairs that haven't met yet end a unit of time later in different cells, one bounced and one not, and running the motion for −1 undoes a unit of it, collision included. In the full theory the S-matrix is unitary, which this one collision illustrates and doesn't prove.",
     origin := "Weinberg, The Quantum Theory of Fields (1995–96)" },
   { id := "T5", evidence := .established,
     note := "Through quantum mechanics: lattice vibrations come in quanta (Einstein, Debye). Not in Lean: the heat capacity's Einstein or Debye function needs the exponential, which the rationals lack."
     origin := "Einstein (1907); Debye (1912)" },
-  { id := "C1", evidence := .proved, proofs := [``SM.c1, ``SM.total_energy, ``SM.Sys.out_massSq],
+  { id := "C1", evidence := .proved, proofs := [``SM.c1, ``SR.total_energy, ``SR.Sys.out_massSq],
     note := "Proved for two bodies colliding elastically head-on, as in a scattering of two quanta at low energy: the total energy (rest energy included) is kept through the collision while each body's changes (5/4 to 41/40 for the light body in the example), and each body keeps its mass. In the full theory it follows from time-translation symmetry."
     origin := "Noether (1918); Weinberg, The Quantum Theory of Fields (1995–96)" },
-  { id := "C2", evidence := .proved, proofs := [``SM.c2, ``SM.total_momentum],
+  { id := "C2", evidence := .proved, proofs := [``SM.c2, ``SR.total_momentum],
     note := "Proved for the same collision: the total momentum is kept while each body's changes (3/4 to −9/40 for the light body). In the full theory it follows from space-translation symmetry."
     origin := "Noether (1918)" },
-  { id := "C3", evidence := .proved, proofs := [``SM.c3, ``SM.total_momentum],
+  { id := "C3", evidence := .proved, proofs := [``SM.c3, ``SR.total_momentum],
     note := "Proved for the same collision, along a line at height y from the origin: each body's angular momentum −y·p changes in the collision and the total is kept. A thin case: with both bodies on one line it follows from momentum kept; spin and orbital angular momentum together need the rotation group's full representation. In the full theory it follows from rotation symmetry."
     origin := "Noether (1918)" },
   { id := "C4", evidence := .proved, proofs := [``SM.c4, ``SM.becomes_charge, ``SM.terms_neutral, ``SM.decays_become],

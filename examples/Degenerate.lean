@@ -49,8 +49,8 @@ def thermo : Thermo ratScalars :=
     eraseHeat := fun _ => 0 }
 
 def conserved : Conserved ratScalars :=
-  { Sys := Unit, evolve := fun _ x => x, energyOf := fun _ _ => 0, momentumOf := fun _ _ _ => 0,
-    angMomOf := fun _ _ _ => 0 }
+  { Sys := Unit, evolve := fun _ x => x, Part := Unit, part := fun _ x => x, alone := fun _ p => p,
+    energyOf := fun _ => 0, momentumOf := fun _ _ => 0, angMomOf := fun _ _ => 0 }
 
 def cosmos : Cosmos ratScalars :=
   { scale := fun _ => 0, now := 0, recession := fun _ => 0, stretch := fun _ => 0, occupancyT := fun _ _ => 0,
@@ -68,7 +68,7 @@ theorem lt_irr (h : (0:Rat) < 0) : False := by grind
 
 /-! ## Matter and particles -/
 
-theorem m1 : ¬ Statement .M1 model := fun ⟨_, _, _, _, ⟨_, _, h, _⟩, _⟩ => List.not_mem_nil h
+theorem m1 : ¬ Statement .M1 model := fun ⟨_, _, _, _, _, ⟨_, _, h, _⟩, _⟩ => List.not_mem_nil h
 theorem m2 : ¬ Statement .M2 model := fun ⟨_, _, h, _⟩ => h rfl
 theorem m4 : ¬ Statement .M4 model := fun ⟨_, _, _, _, _, h⟩ => h rfl
 theorem m5 : ¬ Statement .M5 model := fun ⟨⟨_, _, h⟩, _⟩ => h rfl
@@ -76,7 +76,7 @@ theorem m6 : ¬ Statement .M6 model := fun ⟨⟨_, _, h⟩, _⟩ => h rfl
 theorem m7 : ¬ Statement .M7 model := fun ⟨_, _, _, ⟨_, _, h, _⟩, _⟩ => h rfl
 theorem m8 : ¬ Statement .M8 model := fun ⟨_, _, _, _, ⟨_, h, _⟩⟩ => h rfl
 theorem m9 : ¬ Statement .M9 model := fun ⟨_, _, _, h, _⟩ => h rfl
-theorem m10 : ¬ Statement .M10 model := fun ⟨_, _, ⟨_, h⟩, _⟩ => h
+theorem m10 : ¬ Statement .M10 model := fun ⟨_, _, _, _, ⟨_, h⟩, _⟩ => h
 
 /-! ## Forces -/
 
@@ -161,13 +161,15 @@ theorem t2 : ¬ Statement .T2 model := fun ⟨_, _, ⟨n, h⟩⟩ => by
 theorem t3 : ¬ Statement .T3 model := fun ⟨_, h⟩ => by
   have : (65:Rat) * (1 * 1) ≤ 100 * 0 := (h 1 (by grind)).1
   grind
-theorem t4 : ¬ Statement .T4 model := fun ⟨⟨_, h⟩, _⟩ => h rfl
+theorem t4 : ¬ Statement .T4 model := fun ⟨_, ⟨n, h⟩, _⟩ => by
+  have h' : thermo.together n < thermo.together 0 := h
+  rw [together_one, together_one] at h'; omega
 
 /-! ## What is conserved -/
 
-theorem c1 : ¬ Statement .C1 model := fun ⟨_, _, ⟨_, _, h⟩, _⟩ => h rfl
-theorem c2 : ¬ Statement .C2 model := fun ⟨_, _, ⟨_, _, _, h⟩, _⟩ => h rfl
-theorem c3 : ¬ Statement .C3 model := fun ⟨_, _, ⟨_, _, _, h⟩, _⟩ => h rfl
+theorem c1 : ¬ Statement .C1 model := fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl
+theorem c2 : ¬ Statement .C2 model := fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl
+theorem c3 : ¬ Statement .C3 model := fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl
 theorem c4 : ¬ Statement .C4 model := fun ⟨_, _, ⟨_, _, _, _, _, _, h⟩, _⟩ => h rfl
 
 /-! ## The universe as a whole -/

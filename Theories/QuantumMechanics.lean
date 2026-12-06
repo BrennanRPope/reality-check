@@ -390,13 +390,18 @@ def quanta : Quanta ratScalars where
   joint := joint
   square := square
 
-/-- Only the evolution step is handed over (for T4). The spinors are not a finite list, so no coarse cells are
-given and T2 is not claimed. -/
+/-- The state (4/5)·up + (3/5)·down, mostly up like `eigen true`; one step keeps it mostly up while it turns
+`eigen true` mostly down. -/
+def mostlyUp : Spinor := ⟨ofRat (4 / 5), ofRat (3 / 5)⟩
+
+/-- Time and information (T4). The coarse cell is the likelier result of measuring up or down (0 for up, 1 for
+down), and the start is two states that are both likelier up. One step of the evolution sends them to different
+cells, and the step is undone exactly: a spin echo in one step. -/
 def thermo : Thermo ratScalars where
   Micro := Spinor
   step := step
-  micros := []
-  cell := fun _ => 0
+  micros := [eigen true, mostlyUp]
+  cell := fun s => if Cx.normSq s.down ≤ Cx.normSq s.up then 0 else 1
   startCell := 0
   eraseHeat := fun _ => (0 : Rat)
 
@@ -701,16 +706,11 @@ theorem q10 : Statement .Q10 model := by
   have h4 := of_decide_eq_true square_sum
   exact ⟨h1, h2, h3, h4⟩
 
-/-- T4: the evolution step is undone exactly by its inverse rotation, and it moves "up" somewhere else. -/
+/-- T4: two states that are both likelier up are sent by one step to different cells, and the step is undone
+exactly by `back`. -/
 theorem t4 : Statement .T4 model := by
   show Goals.T4 thermo
-  refine ⟨⟨eigen true, ?_⟩, back, fun x => ⟨back_step x, step_back x⟩⟩
-  intro e
-  have := congrArg Cx.re (congrArg Spinor.down e)
-  have h : (ofRat p * 0 - ofRat q * 1 : Cx).re = (0 : Cx).re := this
-  simp [one_re, one_im, zero_re, zero_im] at h
-  have := hq
-  grind
+  refine ⟨by decide +kernel, ⟨1, by decide +kernel⟩, back, fun x => ⟨back_step x, step_back x⟩⟩
 
 end QM
 
@@ -852,7 +852,7 @@ def quantumMechanics : Theory := {
     note := "Landauer's bound comes from statistical mechanics with quantum states counted; not derived here.",
     origin := "Landauer (1961)" },
   { id := "T4", evidence := .proved, proofs := [``QM.t4, ``QM.back_step, ``QM.step_keeps],
-    note := "Proved for a one-step evolution of the two-level states: a rotation with p² + q² = 1 is undone exactly by its inverse and keeps total probability. Unitary evolution is the theory's starting rule; measurement (Q6) is the exception it doesn't explain.",
+    note := "Proved for a one-step evolution of the two-level states, a rotation with p² + q² = 1: it sends two states that are both likelier up (the coarse cell is the likelier result of measuring up or down) to different cells, and it is undone exactly by its inverse and keeps total probability, a spin echo in one step. Unitary evolution is the theory's starting rule; measurement (Q6) is the exception it doesn't explain.",
     origin := "Schrödinger (1926); Wigner (1931)" },
   { id := "T5", evidence := .established,
     note := "Lattice vibrations come in quanta, so stiff, light solids like diamond hold little heat until they are hot: Einstein's model, then Debye's. Not in Lean: the Debye integral needs the exponential, which the rationals (and the formula language) lack, and no honest input closes it. Debye's model with diamond's elastic Debye temperature (about 2240 K) gives about 4.1 J/(mol·K) at room temperature, below the window, and Einstein's with the 1332 cm⁻¹ Raman line about 1.7; landing in the window takes a temperature fitted to the heat capacity itself (the target's own measurement) or the measured phonon spectrum.",

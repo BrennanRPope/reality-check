@@ -7,7 +7,8 @@ Not a theory of anything. It exists to show that the scorer counts a target as m
 says it should. CI runs it on every push and expects exactly
 **1 of the targets met**:
 
-- T4, a statement target: the toy's one-bit system flips each step, and `t4_met` proves the step changes a state and can be undone.
+- T4, a statement target: the toy's two-bit system adds the second bit into the first each step, which splits a
+  start of two states between two cells, and `t4_met` proves the step is undone by doing it again.
 
 Every other answer below is a trap that must stay open:
 
@@ -32,10 +33,10 @@ namespace RealityCheckToy
 
 open RealityCheck
 
-/-- A one-bit system that flips each step. -/
+/-- A two-bit system that adds the second bit into the first each step; a coarse observer sees only the first. -/
 def bit : Thermo ratScalars :=
-  { Micro := Bool, step := not, micros := [true, false], cell := fun _ => 0, startCell := 0,
-    eraseHeat := fun _ => 0 }
+  { Micro := Bool × Bool, step := fun x => (xor x.1 x.2, x.2), micros := [(false, false), (false, true)],
+    cell := fun x => if x.1 then 1 else 0, startCell := 0, eraseHeat := fun _ => 0 }
 
 def model : Model :=
   { thermo := some bit,
@@ -49,8 +50,10 @@ theorem m11_met : Statement .M11 model := by
   simp [Statement, NumGoal, Predicts, TId.name, model, range]
 
 theorem t4_met : Statement .T4 model := by
-  simp only [Statement, model, Goals.T4]
-  exact ⟨⟨true, by show (!true) ≠ true; decide⟩, not, fun x => by cases x <;> exact ⟨rfl, rfl⟩⟩
+  show Goals.T4 bit
+  refine ⟨by decide, ⟨1, by decide⟩, bit.step, fun x => ?_⟩
+  rcases x with ⟨a, b⟩
+  cases a <;> cases b <;> exact ⟨rfl, rfl⟩
 
 /-- A real theorem with nothing to do with any target, used by the traps. -/
 theorem unrelated : 1 + 1 = 2 := rfl

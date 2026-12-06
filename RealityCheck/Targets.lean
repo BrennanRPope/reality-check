@@ -29,7 +29,7 @@ def targets : List Target := [
   t "M1" .matter [.particles] .W "Ordinary matter lasts. The proton has never been seen to decay."
     "No proton decay seen: its partial lifetime to a positron and a pion is above 2.4 × 10³⁴ years, and to anything invisible above 9 × 10²⁹ years (90% confidence)."
     "bound: Super-Kamiokande 2020; Particle Data Group"
-    "Masses are not negative and decays go downhill in mass; a kind with no decay survives for certain; some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone survives a time t with chance at least 1 − t/(9 × 10²⁹ years). An exponential with a longer lifetime passes, and so does \"never decays\".",
+    "Masses are not negative and decays go downhill in mass; a kind with no decay survives for certain and one with a decay is at some time less than certain to; some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone survives a time t with chance at least 1 − t/(9 × 10²⁹ years). An exponential with a longer lifetime passes, and so does \"never decays\".",
   t "M2" .matter [.particles, .quantum] .W "Unstable particles decay at random with a fixed half-life: a sample falls off exponentially, as far as it has been followed."
     "Manganese-56 decays exponentially from about 0.3 to about 45 half-lives. Departures are known very early and very late, and quantum theory predicts them."
     "raw: Norman et al. 1988"
@@ -67,7 +67,7 @@ def targets : List Target := [
   t "M10" .matter [.particles] .S "Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge."
     "No free fractional charge (below 1.17 × 10⁻²² per nucleon); collisions make jets. \"Three colours, charges in thirds\" is read through the quark model."
     "raw: Particle Data Group searches"
-    "Some kind exists alone, every kind that does is colourless, quark kinds exist and none is colourless, and quark charges come in thirds of a unit e, some of them not a whole multiple.",
+    "Some kind exists alone, every kind that does carries a whole number of a unit e of charge, quark kinds exist, none exists alone, and quark charges come in thirds of e, some of them not a whole multiple.",
   t "M11" .matter [.particles, .quantum] .D "The proton has a size: its charge radius is 0.841 fm."
     "0.84075 ± 0.00064 fm. Raw data to refit: the muonic hydrogen 2S–2P frequencies."
     "inferred through QED bound-state theory: muonic hydrogen Lamb shift (CREMA 2010, 2013), CODATA 2022"
@@ -288,7 +288,7 @@ def targets : List Target := [
   t "T4" .time [.thermal, .quantum, .motion] .S "No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits."
     "Spin echoes; interference of molecules above 25,000 Da; entangled kaons give a loss parameter γ = (0.13 ± 0.94 ± 0.42) × 10⁻²¹ GeV, consistent with zero. A theory with a built-in loss inside −1.93 to +2.19 × 10⁻²¹ GeV may answer \"does not apply (refit)\" with its own rate."
     "inferred through a decoherence model (the kaon bound): KLOE-2 2022; raw: spin echoes"
-    "The evolution can be undone exactly, and some state changes in a step.",
+    "From an ordered start (every listed state of one coarse cell) the states spread among cells, and the step can be undone exactly, as in a spin echo.",
   t "T5" .time [.thermal, .quantum] .D "A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms' vibrations freeze out."
     "Diamond at 298 K: 6.115 J/(mol·K) (DeSorbo 1953) and 6.117 (Victor 1962), a quarter of the classical 3R = 24.94; other samples between 295 and 300 K give 6.08 to 6.61."
     "raw: DeSorbo, J. Chem. Phys. 21 (1953); Victor, J. Chem. Phys. 36 (1962), as listed in the NIST Chemistry WebBook"
@@ -299,15 +299,15 @@ def targets : List Target := [
   t "C1" .conservation [.motion] .S "Energy is conserved."
     "In every closed process measured, event by event in Compton scattering; mass and energy balance to 4 parts in 10⁷."
     "raw: Bothe and Geiger 1925; Compton and Simon 1925; Rainville et al. 2005"
-    "The evolution is a flow (no time changes nothing; evolving for t then s is evolving for s + t), the total energy stays the same under it and isn't the same for every state, and some evolution moves energy between the two parts.",
+    "The evolution is a flow (no time changes nothing; evolving for t then s is evolving for s + t). The two parts are things with motions of their own (not regions of space), and each keeps its energy when alone. The total energy, with what is held between them, stays the same and isn't the same for every state, and in some process the first part's energy has changed, measured while nothing is held between them.",
   t "C2" .conservation [.motion] .S "Momentum is conserved."
     "In every collision measured, event by event in Compton scattering."
     "raw: Compton and Simon 1925"
-    "The evolution is a flow, the total momentum stays the same under it and isn't the same for every state, and some evolution moves momentum between the two parts.",
+    "As C1, for momentum: the parts are things with motions of their own and each keeps its momentum when alone; the total stays the same and isn't the same for every state; and some process moves momentum from one part to the other.",
   t "C3" .conservation [.motion] .S "Angular momentum is conserved."
     "Magnetizing a rod makes it turn; circularly polarized light turns a plate."
     "raw: Einstein and de Haas 1915; Beth 1936"
-    "The evolution is a flow, the total angular momentum stays the same under it and isn't the same for every state, and some evolution moves angular momentum between the two parts.",
+    "As C1, for angular momentum: the parts are things with motions of their own and each keeps its angular momentum when alone; the total stays the same and isn't the same for every state; and some process moves angular momentum from one part to the other.",
   t "C4" .conservation [.particles, .light] .S "Electric charge is never made or lost: whatever turns into whatever, the total charge stays."
     "No electron decay to neutral particles: lifetime above 6.6 × 10²⁸ years."
     "bound: Borexino 2015"
