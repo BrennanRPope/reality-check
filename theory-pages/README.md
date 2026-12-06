@@ -21,10 +21,10 @@ These answer sheets are a first pass with sources named in each, written Dec 3 t
 
 | Theory | Domains it declares | Met in its own domains | Whole list | Inputs needed | Derived | Not yet in Lean | Partly derived | Input | Adapted | Unproven | Ruled out | Not yet | Outside its domain | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [General relativity (1915)](general-relativity/) | 2 of 7: gravity; spacetime and motion | **2 of 24** | 2 of 69 | 5 | 2 | 11 | 6 | 1 | 1 | 0 | 1 | 2 | 45 | not asked |
-| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **10 of 20** | 10 of 69 | 0 | 10 | 6 | 0 | 0 | 2 | 0 | 1 | 1 | 49 | not asked |
+| [General relativity (1915)](general-relativity/) | 2 of 7: gravity; spacetime and motion | **13 of 24** | 13 of 69 | 18 | 13 | 0 | 6 | 1 | 1 | 0 | 1 | 2 | 45 | not asked |
+| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **13 of 20** | 13 of 69 | 9 | 13 | 3 | 0 | 0 | 2 | 0 | 1 | 1 | 49 | not asked |
 | [The Standard Model (quantum field theory)](standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **0 of 49** | 0 of 69 | 6 | 0 | 32 | 2 | 6 | 4 | 0 | 1 | 4 | 20 | not asked |
-| [ΛCDM, the standard model of cosmology](lambda-cdm/) | 1 of 7: cosmology | **1 of 10** | 1 of 69 | 5 | 1 | 4 | 0 | 3 | 2 | 0 | 0 | 0 | 59 | not asked |
+| [ΛCDM, the standard model of cosmology](lambda-cdm/) | 1 of 7: cosmology | **2 of 10** | 2 of 69 | 5 | 2 | 3 | 0 | 3 | 2 | 0 | 0 | 0 | 59 | not asked |
 | [Standard Model + general relativity](standard-model-gr/) | all 7 | **0 of 69** | 0 of 69 | 7 | 0 | 47 | 5 | 7 | 7 | 1 | 2 | 0 | 0 | not asked |
 | [String theory](string-theory/) | all 7 (claims to unify) | **0 of 69** | 0 of 69 | 0 | 0 | 38 | 9 | 0 | 6 | 3 | 0 | 13 | 0 | O1 partly derived, O2 unproven, O3 partly derived |
 | [Loop quantum gravity](loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 69** | 0 of 69 | 0 | 0 | 8 | 23 | 0 | 4 | 30 | 0 | 4 | 0 | O1 partly derived, O2 partly derived, O3 adapted |

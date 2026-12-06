@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="946" height="682" viewBox="0 0 946 682" font-family="Helvetica, Arial, sans-serif">
 <rect width="946" height="682" fill="#ffffff"/>
-<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">ΛCDM, the standard model of cosmology: 1 of 10 targets met in its own domains (derived)</text>
+<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">ΛCDM, the standard model of cosmology: 2 of 10 targets met in its own domains (derived)</text>
 <text x="20" y="62.0" font-size="14" fill="#222">Progress, by label</text>
 <rect x="250" y="44" width="676" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
-<rect x="250.0" y="44" width="67.6" height="26" fill="#0072B2"><title>Derived: 1 of 10</title></rect>
-<text x="283.8" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">1</text>
-<rect x="317.6" y="44" width="270.4" height="26" fill="#009E73"><title>Not yet in Lean: 4 of 10</title></rect>
-<text x="452.8" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="250.0" y="44" width="135.2" height="26" fill="#0072B2"><title>Derived: 2 of 10</title></rect>
+<text x="317.6" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">2</text>
+<rect x="385.2" y="44" width="202.8" height="26" fill="#009E73"><title>Not yet in Lean: 3 of 10</title></rect>
+<text x="486.6" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">3</text>
 <rect x="588.0" y="44" width="202.8" height="26" fill="#CC79A7"><title>Input: 3 of 10</title></rect>
 <text x="689.4" y="62.0" font-size="13" text-anchor="middle" fill="#111">3</text>
 <rect x="790.8" y="44" width="135.2" height="26" fill="#F0E442"><title>Adapted: 2 of 10</title></rect>
@@ -80,7 +80,7 @@
 <g><title>K2 (Input): Over the last few billion years the expansion has been speeding up.</title><rect x="302" y="468" width="46" height="46" rx="6" fill="#CC79A7" stroke="#888" stroke-width="1"/><text x="325.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K2</text></g>
 <g><title>K3 (Not yet in Lean): Space is filled with heat radiation with a blackbody spectrum, the same in every direction to better than 1 part in 1000 once our own motion is removed.</title><rect x="354" y="468" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="377.0" y="496.0" font-size="13" text-anchor="middle" fill="#ffffff">K3</text></g>
 <g><title>K4 (Not yet in Lean): The light elements formed in the first minutes: about a quarter of ordinary matter is helium.</title><rect x="406" y="468" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="429.0" y="496.0" font-size="13" text-anchor="middle" fill="#ffffff">K4</text></g>
-<g><title>K5 (Not yet in Lean): Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion.</title><rect x="458" y="468" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="481.0" y="496.0" font-size="13" text-anchor="middle" fill="#ffffff">K5</text></g>
+<g><title>K5 (Derived): Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion.</title><rect x="458" y="468" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="481.0" y="496.0" font-size="13" text-anchor="middle" fill="#ffffff">K5</text></g>
 <g><title>K6 (Adapted): Space is flat on the largest scales, to within 1%.</title><rect x="510" y="468" width="46" height="46" rx="6" fill="#F0E442" stroke="#888" stroke-width="1"/><text x="533.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K6</text></g>
 <g><title>K7 (Derived): The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today&#x27;s 2.7 K.</title><rect x="562" y="468" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="585.0" y="496.0" font-size="13" text-anchor="middle" fill="#ffffff">K7</text></g>
 <text x="20" y="548.0" font-size="14" fill="#222">The numbers nature picked</text>
@@ -90,8 +90,8 @@
 <g><title>N4 (Outside its domain): Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push.</title><rect x="406" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="429.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N4</text></g>
 <g><title>N5 (Input): The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation.</title><rect x="458" y="520" width="46" height="46" rx="6" fill="#CC79A7" stroke="#888" stroke-width="1"/><text x="481.0" y="548.0" font-size="13" text-anchor="middle" fill="#111">N5</text></g>
 <g><title>N6 (Outside its domain): The Higgs boson is 1.373 times as heavy as the Z boson.</title><rect x="510" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="533.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N6</text></g>
-<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (1)</text>
-<rect x="133.2" y="584" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Not yet in Lean (4)</text>
+<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (2)</text>
+<rect x="133.2" y="584" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Not yet in Lean (3)</text>
 <rect x="304.0" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="324.0" y="596" font-size="13" fill="#222">Partly derived (0)</text>
 <rect x="467.6" y="584" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="487.6" y="596" font-size="13" fill="#222">Input (3)</text>
 <rect x="566.4" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="586.4" y="596" font-size="13" fill="#222">Adapted (2)</text>
