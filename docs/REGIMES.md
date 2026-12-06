@@ -4,7 +4,7 @@ Written by `scripts/regimes.py` from the Lean lists, the sample sheets and the p
 
 ![The targets placed on a grid of regimes: slow or fast, classical or quantum, with or without gravity, plus many bodies and the whole universe](regimes-grid.svg)
 
-Added Dec 5, 2026, on the owner's yes to: "map the checks onto a regime grid so you can see the gaps." This page changes no target, goal or score. It is a second way to look at the same 62 targets and 3 overlap requirements.
+Added Dec 5, 2026, on the owner's yes to: "map the checks onto a regime grid so you can see the gaps." This page changes no target, goal or score. It is a second way to look at the same 69 targets and 3 overlap requirements.
 
 A domain in [DOMAINS.md](DOMAINS.md) is a subject: gravity, light, particles. A **regime** is a place in nature, set by how fast, how small and how heavy things are. Theories are built for regimes, and the famous open problems sit where regimes meet. So the grid answers a question the domains can't: in which parts of nature does the list hold measurements, and in which does it hold none?
 
@@ -33,9 +33,9 @@ Three questions make eight cells, the corners of a cube. Each corner is named he
 
 1. **Place by the regime of the experiment that measured it, not by which theory explains it.** Mercury's orbit (G4) is in c G because the measured excess vanishes if c is infinite, not because general relativity explains it.
 2. **A constant counts only if the result depends on it.** Photons move at c, but two photons leaving a beam splitter together (M7) would do the same at any speed, so that is not a test of c. An atomic clock is a quantum device, but a clock compared at two heights (G5) tests gravity and c, and the atoms only keep time.
-3. **A target can sit in more than one cell** when its cited measurements do (L3, T4, K3 do).
+3. **A target can sit in more than one cell** when its cited measurements do (L3, Q12, T4, T5, K3 do).
 4. **Never place to help or hurt a theory**, the same rule as for domains.
-5. **Say when it is a judgment call.** 31 of the 62 placements carry a reason below. They are a first pass by one reader, open to correction.
+5. **Say when it is a judgment call.** 37 of the 69 placements carry a reason below. They are a first pass by one reader, open to correction.
 
 ## The count
 
@@ -43,10 +43,10 @@ Ten boxes: the eight cells of the cube and the two beside it.
 
 | | All ten | The cube's eight | Which |
 |---|---|---|---|
-| Has met targets | 4 | 4 | c, c G, ħ, c ħ |
-| Measured checks, none met | 4 | 2 | none, G, many, cosmos |
+| Has met targets | 5 | 4 | c, c G, ħ, c ħ, cosmos |
+| Measured checks, none met | 4 | 3 | none, G, ħ G, many |
 | Consistency requirements only | 1 | 1 | c ħ G |
-| Empty | 1 | 1 | ħ G |
+| Empty | 0 | 0 | none |
 
 ## Coverage, cell by cell
 
@@ -58,38 +58,38 @@ Ten boxes: the eight cells of the cube and the two beside it.
 | **c** | c matters, classical, no gravity: near light speed; fields and light | 6: F1, L1, L2, L3, L4, L5 | none | has met targets | Newton's mechanics and gravity; Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; General relativity; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Special relativity with Maxwell's electromagnetism (1905): L1, L2, L4, L5 |
 | **G** | Slow, classical, gravity: falling, orbits, weak gravity | 4: G1, G2, G9, N4 | none | measured checks, none met | Newton's mechanics and gravity; General relativity; The Standard Model; ΛCDM, the standard model of cosmology; Standard Model + general relativity; String theory; Loop quantum gravity | none |
 | **c G** | c matters, classical, gravity: light and clocks in gravity; waves | 8: G3, G4, G5, G6, G7, G8, G10, G11 | none | has met targets | Newton's mechanics and gravity; General relativity; Standard Model + general relativity; String theory; Loop quantum gravity | General relativity (1915): G3, G11 |
-| **ħ** | Slow, quantum, no gravity: atoms, single quanta, interference | 15: M4, M5, M6, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, Q10, T4, N1, N2 | none | has met targets | Newton's mechanics and gravity; Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; Bohr's atom; General relativity; Quantum mechanics; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Quantum mechanics (1925–1932): M5, Q2, Q3, Q5, Q6, Q10, T4 |
-| **c ħ** | c matters, quantum, no gravity: particles made, destroyed, decaying | 20: M1, M2, M8, M9, M10, M11, F2, F3, F4, F5, L3, L7, Q8, Q11, T4, C1, C2, C4, N3, N6 | none | has met targets | Newton's mechanics and gravity; Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; Bohr's atom; General relativity; Quantum mechanics; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Newton's mechanics and gravity (1687): C1, C2; Quantum mechanics (1925–1932): T4 |
-| **ħ G** | Slow, quantum, gravity: quantum matter falling in gravity | 0: none | none | empty | String theory; Loop quantum gravity | none |
+| **ħ** | Slow, quantum, no gravity: atoms, single quanta, interference | 17: M4, M5, M6, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, Q10, Q12, T4, T5, N1, N2 | none | has met targets | Newton's mechanics and gravity; Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; Bohr's atom; General relativity; Quantum mechanics; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Quantum mechanics (1925–1932): M5, Q2, Q3, Q5, Q6, Q10, T4 |
+| **c ħ** | c matters, quantum, no gravity: particles made, destroyed, decaying | 22: M1, M2, M8, M9, M10, M11, M14, F2, F3, F4, F5, F6, L3, L7, Q8, Q11, T4, C1, C2, C4, N3, N6 | none | has met targets | Newton's mechanics and gravity; Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; Bohr's atom; General relativity; Quantum mechanics; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | Newton's mechanics and gravity (1687): C1, C2; Quantum mechanics (1925–1932): T4 |
+| **ħ G** | Slow, quantum, gravity: quantum matter falling in gravity | 2: G13, G14 | none | measured checks, none met | Newton's mechanics and gravity; Bohr's atom; General relativity; Quantum mechanics; The Standard Model; Standard Model + general relativity; String theory; Loop quantum gravity | none |
 | **c ħ G** | c matters, quantum, gravity: black hole insides; first instant | 0: none | O1, O2, O3 | consistency requirements only | String theory; Loop quantum gravity | none |
-| **many** | Many bodies: heat and number: entropy, heat, statistics (Boltzmann's k) | 3: T2, T3, K3 | O3 | measured checks, none met | Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; The Standard Model; ΛCDM, the standard model of cosmology; Standard Model + general relativity; String theory; Loop quantum gravity | none |
-| **cosmos** | The whole universe: cosmic size: the sky as a whole; the horizon scale | 8: M12, K1, K2, K3, K4, K5, K6, N5 | O2 | measured checks, none met | Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; The Standard Model; ΛCDM, the standard model of cosmology; Standard Model + general relativity; String theory; Loop quantum gravity | none |
+| **many** | Many bodies: heat and number: entropy, heat, statistics (Boltzmann's k) | 5: Q12, T2, T3, T5, K3 | O3 | measured checks, none met | Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; Bohr's atom; Quantum mechanics; The Standard Model; ΛCDM, the standard model of cosmology; Standard Model + general relativity; String theory; Loop quantum gravity | none |
+| **cosmos** | The whole universe: cosmic size: the sky as a whole; the horizon scale | 9: M12, K1, K2, K3, K4, K5, K6, K7, N5 | O2 | has met targets | Maxwell's electromagnetism; Special relativity with Maxwell's electromagnetism; The Standard Model; ΛCDM, the standard model of cosmology; Standard Model + general relativity; String theory; Loop quantum gravity | ΛCDM, the standard model of cosmology: K7 |
 
 Met counts per theory per cell (blank where a theory has met nothing there):
 
 | Theory | none | c | G | c G | ħ | c ħ | ħ G | c ħ G | many | cosmos | All cells |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Newton's mechanics and gravity (1687) | · | · | · | · | · | 2 |  |  |  |  | 2 |
+| Newton's mechanics and gravity (1687) | · | · | · | · | · | 2 | · |  |  |  | 2 |
 | Maxwell's electromagnetism (1865) |  | · |  |  | · | · |  |  | · | · | 0 |
 | Special relativity with Maxwell's electromagnetism (1905) | · | 4 |  |  | · | · |  |  | · | · | 4 |
-| Bohr's atom (1913) |  |  |  |  | · | · |  |  |  |  | 0 |
-| General relativity (1915) | · | · | · | 2 | · | · |  |  |  |  | 2 |
-| Quantum mechanics (1925–1932) |  |  |  |  | 7 | 1 |  |  |  |  | 7 |
-| The Standard Model (quantum field theory) | · | · | · |  | · | · |  |  | · | · | 0 |
-| ΛCDM, the standard model of cosmology |  |  | · |  |  |  |  |  | · | · | 0 |
-| Standard Model + general relativity | · | · | · | · | · | · |  |  | · | · | 0 |
+| Bohr's atom (1913) |  |  |  |  | · | · | · |  | · |  | 0 |
+| General relativity (1915) | · | · | · | 2 | · | · | · |  |  |  | 2 |
+| Quantum mechanics (1925–1932) |  |  |  |  | 7 | 1 | · |  | · |  | 7 |
+| The Standard Model (quantum field theory) | · | · | · |  | · | · | · |  | · | · | 0 |
+| ΛCDM, the standard model of cosmology |  |  | · |  |  |  |  |  | · | 1 | 1 |
+| Standard Model + general relativity | · | · | · | · | · | · | · |  | · | · | 0 |
 | String theory | · | · | · | · | · | · | · | · | · | · | 0 |
 | Loop quantum gravity | · | · | · | · | · | · | · | · | · | · | 0 |
 
 A dot is a cell the sheet claims and has met nothing in. A target placed in two cells is counted in both, so a row can add up to more than the last column.
 
-In the two cells with no measured check, ħ G and c ħ G, only the sheets that claim to unify are shown as claiming, because a claim to unify is a claim on every cell. Standard Model + general relativity declares all seven domains, but there is no target there to grade it on, and the pair is known not to fit together where gravity and quanta meet.
+In the one cell with no measured check, c ħ G, only the sheets that claim to unify are shown as claiming, because a claim to unify is a claim on every cell. Standard Model + general relativity declares all seven domains, but there is no target there to grade it on, and the pair is known not to fit together where gravity and quanta meet. In ħ G the two neutron targets carry the gravity and the quantum tags, so every sheet that declares either is graded there.
 
 Three things stand out:
 
 - **Claiming by subject reaches cells a theory was never built for.** Newton's sheet declares gravity and motion, so it is graded on light bending past the Sun (c G) and on Compton scattering (c ħ). That is how the scoring is meant to work: Newton's laws do speak about gravity and motion everywhere, and they are wrong there. But it shows that a domain is not a regime.
 - **A theory can meet a target in a cell far from home.** Newton's two met targets, energy and momentum conservation (C1, C2), are placed in c ħ, because the cited tests are event by event in Compton scattering. The proofs are about Newton's own collisions. The statement holds in every cell; the placement only says where it was measured. All the targets met in c ħ (C1, C2 and T4) are statements of that kind, true in every cell. No sheet has yet met a target about particles being made or destroyed, so that cell's green says less than the green of c, c G or ħ.
-- **No sheet has met anything in slow gravity, in the everyday cell, in heat, or in cosmology.** Those four boxes hold measured checks and no Lean proof from any sample theory yet.
+- **No sheet has met anything in the everyday cell, slow gravity (G), the ħ G cell, heat (many).** Those boxes hold measured checks and no Lean proof from any sample theory yet. The cosmic box turned green on Dec 6, 2026 through one thin pass: ΛCDM's number for K7 is one multiplication.
 
 ## Every target and its cell
 
@@ -106,11 +106,13 @@ Three things stand out:
 | M10 | Quarks are never seen alone | Particles and nuclei | c ħ |  |
 | M11 | The proton has a size | Particles and nuclei, Quantum and atomic | c ħ | Laser spectroscopy of an atom, but the atom is made with a muon beam and the measured shift (the Lamb shift) is zero without c. |
 | M12 | The universe holds far more matter than antimatter | Particles and nuclei, Cosmology | cosmos | Read from the sky as a whole (the afterglow and primordial deuterium). The cause lies in c ħ, but no experiment there measures it. |
+| M14 | Neutrinos change kind in flight | Particles and nuclei | c ħ | Neutrinos made in the Sun's core and caught one at a time: particles made and destroyed, moving at very nearly c. The Sun's size and density matter, but its gravity does not. |
 | F1 | Charges pull or push as 1/r², and light is the wave of the same field | Light and electromagnetism | c | The 1/r² test is a slow laboratory one. The target also says light is the field's wave at a speed fixed by the force constants, which is a statement about c with no ħ in it. |
 | F2 | The charged weak force tells left from right | Particles and nuclei | c ħ |  |
 | F3 | The strong force weakens at short range | Particles and nuclei | c ħ |  |
 | F4 | Forces are carried by whole-spin particles | Particles and nuclei | c ħ |  |
 | F5 | There is a spin-0 boson that couples to other particles in proportion to their mass | Particles and nuclei | c ħ |  |
+| F6 | The weak force tells matter from antimatter | Particles and nuclei | c ħ |  |
 | G1 | Everything falls the same way, whatever it is made of | Gravity | G |  |
 | G2 | Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system | Gravity | G |  |
 | G3 | Light passing the Sun bends, by twice what Newton's gravity would give a particle | Gravity | c G |  |
@@ -122,6 +124,8 @@ Three things stand out:
 | G9 | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law | Gravity, Cosmology | G | Slow gas in weak gravity at the size of a galaxy. That is far below the whole universe, so it is not placed in the cosmic box, though its domain tags include cosmology. |
 | G10 | The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away | Gravity | c G |  |
 | G11 | A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give | Gravity | c G |  |
+| G13 | Earth's gravity shifts the phase of a neutron's wave | Gravity, Quantum and atomic | ħ G | Slow neutrons, and the phase measured holds ħ and g together: 2π·λ·m²·g·A/h². Nothing in it needs c. |
+| G14 | A neutron held above a mirror by Earth's gravity has discrete states | Gravity, Quantum and atomic | ħ G | Neutrons slower than a walking pace. The height of the lowest state is set by ħ, g and the neutron's mass. |
 | L1 | Light's speed is the same whatever the motion of its source, and slower speeds do not simply add | Spacetime and motion, Light and electromagnetism | c | The source is a fast pion, but what is measured is a speed, with no quantum effect in it. |
 | L2 | No experiment can tell a moving laboratory from one at rest | Spacetime and motion | c |  |
 | L3 | Space has three directions and time one, and boosts in different directions don't commute | Spacetime and motion | c, c ħ | Three directions come from the classical inverse-square tests; the rotation left by two boosts is read from the spin–orbit splitting in atoms, which needs c and ħ. |
@@ -138,9 +142,11 @@ Three things stand out:
 | Q9 | Position and momentum can't both be sharp | Quantum and atomic | ħ |  |
 | Q10 | The results of nine yes-or-no measurements in a square can't all have been fixed in advance | Quantum and atomic | ħ |  |
 | Q11 | The muon's magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145) | Particles and nuclei | c ħ |  |
+| Q12 | Magnetic flux through a superconducting ring comes in steps, and the step is h/2e | Quantum and atomic | ħ, many | Slow electrons, and the step holds ħ and no c in SI units (the paper writes hc/2e in Gaussian units). It shows only because very many electrons pair up and act as one state, so it also sits in the many-body box. |
 | T2 | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are | Heat and information | many |  |
 | T3 | Erasing one bit costs heat | Heat and information | many | One bead, but in a bath of very many molecules at a temperature; the result is in units of kT. |
 | T4 | No loss of information has been seen in an isolated system | Heat and information, Quantum and atomic, Spacetime and motion | ħ, c ħ | Molecule interference and spin echoes are slow quantum tests; the kaon bound is a particle test. Spin echoes use very many spins, but what is reversed is each spin's own motion, so it is not placed in the many-body box. Placing it there would turn that box to "has met targets" through quantum mechanics' proof of T4. |
+| T5 | A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature | Heat and information, Quantum and atomic | many, ħ | A heat capacity is a property of very many atoms at a temperature. What is measured is how far it falls below the classical value, which is zero without ħ. |
 | C1 | Energy is conserved | Spacetime and motion | c ħ | Tested event by event in the scattering of X-ray quanta off electrons, and by weighing nuclei. The statement holds in every cell; the cited measurements are here. |
 | C2 | Momentum is conserved | Spacetime and motion | c ħ | As C1: tested event by event in Compton scattering. |
 | C3 | Angular momentum is conserved | Spacetime and motion | none | A rod on a fibre and a plate turned by light: slow, large, classical measurements. What turns them (electron spin, polarized light) reaches into ħ and c. |
@@ -151,6 +157,7 @@ Three things stand out:
 | K4 | The light elements formed in the first minutes | Cosmology | cosmos | Read from old gas clouds across the sky. The nuclear reactions behind it are c ħ and thermal. |
 | K5 | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion | Cosmology | cosmos |  |
 | K6 | Space is flat on the largest scales, to within 1% | Cosmology | cosmos |  |
+| K7 | The afterglow was hotter in the past | Cosmology | cosmos | Gas in one galaxy, but what is read is the temperature of the radiation that fills all of space, at an earlier time. |
 | N1 | The fine-structure constant at low energy | Light and electromagnetism, Quantum and atomic | ħ | Slow atoms kicked by single photons in an atom interferometer. The constant itself contains c, and a little c ħ theory is used on the way. |
 | N2 | The proton is 1836.152673426 times as heavy as the electron | Particles and nuclei | ħ | Single slow ions in a trap. The number is a property of particles, measured without making or destroying any. |
 | N3 | The muon is 206.7682827 times as heavy as the electron | Particles and nuclei | c ħ | Spectroscopy of muonium, an atom made with a muon beam that lives two microseconds. |
@@ -172,12 +179,12 @@ A domain is a **subject**: a kind of thing or force that targets are about. A re
 
 | Domain | none | c | G | c G | ħ | c ħ | ħ G | c ħ G | many | cosmos | What that says |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Gravity |  |  | 4 | 8 |  |  |  |  |  |  | Two cells, G and c G: the gravity column of the classical row. Nothing in the quantum row. |
+| Gravity |  |  | 4 | 8 |  |  | 2 |  |  |  | G and c G, the gravity columns of the classical row, and since Dec 6, 2026 two neutron results in ħ G. |
 | Light and electromagnetism |  | 2 |  |  | 1 | 1 |  |  | 1 | 1 | No home cell. Five targets spread over five boxes: light is a subject that shows up in most regimes. |
-| Quantum and atomic |  |  |  |  | 13 | 4 |  |  |  |  | Nearly a regime: the ħ cell, with a few targets that also need c. |
-| Particles and nuclei |  |  | 1 |  | 5 | 16 |  |  |  | 1 | Mostly the c ħ cell, where particles are made and destroyed, with slow trapped-particle measurements in ħ. |
-| Heat and information |  |  |  |  | 1 | 1 |  |  | 3 | 1 | The many-body box, plus T4, which was measured on quantum systems. |
-| Cosmology |  |  | 1 |  |  |  |  |  | 1 | 8 | The cosmic box, plus galaxy rotation (G9), which is a galaxy and not the universe. |
+| Quantum and atomic |  |  |  |  | 15 | 4 | 2 |  | 2 |  | Nearly a regime: the ħ cell, with a few targets that also need c, two that need g, and two shared with the many-body box. |
+| Particles and nuclei |  |  | 1 |  | 5 | 18 |  |  |  | 1 | Mostly the c ħ cell, where particles are made and destroyed, with slow trapped-particle measurements in ħ. |
+| Heat and information |  |  |  |  | 2 | 1 |  |  | 4 | 1 | The many-body box, plus T4, which was measured on quantum systems, and T5, which needs ħ. |
+| Cosmology |  |  | 1 |  |  |  |  |  | 1 | 9 | The cosmic box, plus galaxy rotation (G9), which is a galaxy and not the universe. |
 | Spacetime and motion | 1 | 5 |  |  | 1 | 5 |  |  |  |  | Mostly the c cell and c ħ. Its conservation targets hold everywhere and were measured in c ħ. |
 
 **Special relativity, quantum mechanics and the rest are theories, not domains and not regimes.** A theory is a set of rules. It claims cells, and it is right in some and wrong in others. The usual home of each, by the regime it was built for (this is textbook physics, not something the scoring uses):
@@ -196,33 +203,46 @@ Each theory on a corner of the cube is meant to give back its neighbours when a 
 
 ## The gaps
 
-- **ħ G is empty.** Slow quantum matter in gravity: no target and no consistency requirement. It is the one corner of the cube where good laboratory measurements exist and the list has none. It is also the only place where a quantum theory and a theory of gravity can be asked the same measured question today.
+- **ħ G held nothing until Dec 6, 2026.** It now holds two neutron results, G13 (gravity shifts a neutron wave's phase) and G14 (a neutron above a mirror has discrete states), and no sheet has met either. It is the only place where a quantum theory and a theory of gravity can be asked the same measured question today. Both results are in weak, slow gravity: nothing here needs gravity itself to be quantum.
 - **c ħ G has no detection, only bounds.** It holds only O1 to O3. No experiment reaches it directly: the Planck energy is some fifteen powers of ten above any accelerator. What the literature has is searches that saw nothing. One example: gamma rays of very different energies from a distant burst arrived together, which puts the scale of any first-order change of light's speed with energy above 1.2 Planck energies (Abdo et al., the Fermi telescope, Nature 462, 331 (2009); the bound was checked against the abstract, the page number was not). A bound like that tests one kind of proposal, not the corner as a whole, and none is proposed as a target here. So this gap can't be filled with a detection from the literature. The proposed overlap requirements O4 to O6 in [TARGETS.md](../TARGETS.md) would also sit here; O5 (the gravity of a mass in two places at once) would sit in ħ G and would become a measurement if the experiment is ever done.
-- **The everyday cell is thin.** One target, C3. Energy and momentum conservation are stated for every cell, but their cited measurements are in c ħ.
-- **The quantum row has no gravity at all, and the gravity columns have no quanta.** Every gravity target is classical. That is the list's version of the best-known gap in physics.
-- **Heat is thin.** Three targets, none met by any sheet.
-- **Slow gravity and the cosmic box hold measurements that no sample sheet has met.** Those are gaps in the proofs, not in the list.
+- **The everyday cell is still thin.** One target, C3. Energy and momentum conservation are stated for every cell, but their cited measurements are in c ħ. Two results were looked at for it on Dec 6, 2026 and not added; the table below says why.
+- **The quantum row meets gravity only in ħ G.** Every other gravity target is classical, and no measurement reaches c ħ G. That is the list's version of the best-known gap in physics.
+- **Heat is still thin.** 5 targets, none met by any sheet. Two were added on Dec 6, 2026, both quantum matter in bulk: the flux step in a superconductor (Q12) and diamond's heat capacity (T5). Quantum many-body matter has no box of its own; those two sit in both ħ and many.
+- **The c ħ cell gained two major results it lacked:** neutrinos changing kind (M14) and the weak force telling matter from antimatter (F6).
+- **The everyday cell, slow gravity (G), the ħ G cell, heat (many) hold measurements that no sample sheet has met.** Those are gaps in the proofs, not in the list.
 
-### Proposed, awaiting approval
+### Added on Dec 6, 2026
 
-Not targets. None of these counts, none has an id, a Lean goal or a window, and nothing here changes any score. They are real measured results that would fill the empty and thin cells, listed for the owner to say yes or no to. "Unconfirmed" means the source was cited from memory and not re-opened for this page.
+The owner's word was "Add the gaps first". Seven measured results became targets that day: G13 and G14 in ħ G, M14 and F6 in c ħ, Q12 and T5 in ħ and many, and K7 in the cosmic box. [CHANGELOG.md](../CHANGELOG.md) gives each one's source and window.
 
-| Cell | Result | What was measured | Source | Was the source checked? |
-|---|---|---|---|---|
-| **ħ G** | Gravity shifts a matter wave's phase | A neutron's two paths through a silicon interferometer sit at different heights, and tilting the interferometer moves the fringes: the first result that needs both ħ and Earth's g. | Colella, Overhauser and Werner, Phys. Rev. Lett. 34, 1472 (1975) | checked against the publisher's page (journal, volume, page, year, and that a gravity-induced neutron phase shift is reported); the fringe count is not quoted here |
-| **ħ G** | Neutrons bouncing on a mirror in Earth's gravity have discrete states | Ultracold neutrons above a horizontal mirror do not take every height: they pass a narrow slit only above a lowest height, as bound states in gravity's well require. | Nesvizhevsky et al., Nature 415, 297–299 (2002) | checked (authors, title, journal, pages); the lowest height, about 15 micrometres, is unconfirmed |
-| **ħ G** | Atoms in an interferometer fall as g says | Cold atoms split and rejoined by light pulses measure g to parts in a billion, in agreement with a falling corner cube. By rule 2 this is a borderline case for the cell: the phase read out is k·g·T² (the light's wave number, g and the time between pulses), with no ħ and no mass in it, so the atoms measure the same g a falling mirror does. The two neutron results above do hold ħ in the number measured. | Kasevich and Chu, Phys. Rev. Lett. 67, 181 (1991); Peters, Chung and Chu, Nature 400, 849 (1999) | checked: Kasevich and Chu against a publisher index (journal, volume, pages 181 to 184, year); Peters, Chung and Chu against Physics World's report (Nature 400, 849, and about three parts in a billion). The agreement with a falling corner cube is unconfirmed |
-| **ħ G** | Two kinds of atom, each in a superposition of heights, fall alike | Rubidium-85 and rubidium-87 in a dual atom interferometer: the Eötvös parameter is [1.6 ± 1.8 (stat) ± 3.4 (sys)] × 10⁻¹². It is G1's question asked of quantum matter. The same caution applies as in the row above: the number holds no ħ, and what is quantum is the state of the falling atoms. | Asenbaum, Overstreet, Kim, Curti and Kasevich, Phys. Rev. Lett. 125, 191101 (2020) | checked against the arXiv abstract (2005.11624): authors, isotopes and the number |
-| **c G** | Clocks 33 centimetres apart in height tick at different rates | Two aluminium-ion optical clocks, one raised by 33 cm: the higher one runs faster by the amount ΔU/c² gives. It is G5 at the scale of a table, and as close to the c ħ G corner as measurement has come: the clock is a single quantum system, though nothing here needs gravity itself to be quantum. | Chou, Hume, Rosenband and Wineland, Science 329, 1630 (2010) | checked against Physics Today's report (authors, citation, 33 cm) |
-| **c G** | The gravitational redshift across one millimetre | One cloud of about 100,000 ultracold strontium atoms: the top and bottom, a millimetre apart, tick at rates that differ by about 10⁻¹⁹. | Bothwell et al., Nature (2022), doi 10.1038/s41586-021-04349-7 | checked against NIST's announcement (authors, journal, DOI, the millimetre and 10⁻¹⁹); volume 602, page 420 is unconfirmed |
-| **none** | Work turns into heat at a fixed rate | A falling weight stirs water and warms it by a fixed amount per unit of work: energy conservation (C1) measured in the everyday cell, where the list has only C3 today. | Joule, Philosophical Transactions 140, 61 (1850) | checked against a scan of the paper (title, journal, volume, year, pages 61 to 82) |
-| **many** | Grains in water jiggle as molecules of a definite number require | The spread of Brownian grains with height and time gives Avogadro's number, in agreement with other routes: heat is the motion of countable parts. | Perrin, Annales de Chimie et de Physique (1909) | unconfirmed: cited from memory, not re-opened |
+### Still proposed, with the reason each was not added
 
-If only one were added, the neutron interferometer result (Colella, Overhauser and Werner) is the natural first: it is raw, it is the oldest, and its phase needs ħ and g together and nothing else. A window would have to be taken from the paper itself, which has not been done here.
+Not targets. None of these counts, none has an id, a Lean goal or a window, and nothing here changes any score. They are measured results that were looked at for the empty and thin cells and left out, each for the reason in the last column. The rule was to keep the list one idea and not a catalog: add a result if it fills an empty or thin regime or is a major fact no target covers, and skip near-duplicates. "Unconfirmed" means the source was cited from memory and not opened for this page.
+
+| Cell | Result | What was measured | Source | Was the source checked? | Why it was not added |
+|---|---|---|---|---|---|
+| **ħ G** | Atoms in an interferometer fall as g says | Cold atoms split and rejoined by light pulses measure g to parts in a billion, in agreement with a falling corner cube. The phase read out is k·g·T² (the light's wave number, g and the time between pulses), with no ħ and no mass in it, so the atoms measure the same g a falling mirror does. | Kasevich and Chu, Phys. Rev. Lett. 67, 181 (1991); Peters, Chung and Chu, Nature 400, 849 (1999) | checked: Kasevich and Chu against a publisher index (journal, volume, pages 181 to 184, year); Peters, Chung and Chu against Physics World's report (Nature 400, 849, and about three parts in a billion). The agreement with a falling corner cube is unconfirmed | The number measured holds no ħ, so by rule 2 it is not an ħ G result |
+| **ħ G** | Two kinds of atom, each in a superposition of heights, fall alike | Rubidium-85 and rubidium-87 in a dual atom interferometer: the Eötvös parameter is [1.6 ± 1.8 (stat) ± 3.4 (sys)] × 10⁻¹². What is quantum is the state of the falling atoms; the number holds no ħ. | Asenbaum, Overstreet, Kim, Curti and Kasevich, Phys. Rev. Lett. 125, 191101 (2020) | checked against the arXiv abstract (2005.11624): authors, isotopes and the number | It is G1's question asked again, and the number holds no ħ |
+| **ħ G** | A matter wave's phase shifts in the gravity of a nearby mass | An atom interferometer with arms far apart sees a phase from a heavy mass placed near one arm. | Overstreet et al., Science 375, 226 (2022) | unconfirmed: cited from memory, not opened | The same question as G13, with a source not opened |
+| **ħ G** | A shaken mirror drives neutrons between their gravity states | Vibrating the mirror at the right frequencies moves ultracold neutrons from one bound state in Earth's gravity to another. | Jenke et al., Nature Physics 7, 468 (2011) | the citation is from memory; that the transitions were seen was checked against Abele and Leeb, New J. Phys. 14, 055010 (2012) | The same question as G14, which is the older and simpler statement |
+| **c ħ** | Two uncharged metal plates attract | The Casimir force between a plate and a sphere, as the quantum theory of light gives it. | Lamoreaux, Phys. Rev. Lett. 78, 5 (1997) | unconfirmed: cited from memory, not opened | c ħ is already the fullest cell, and the source was not opened |
+| **ħ** | The Hall resistance of a thin layer comes in exact steps | In a strong magnetic field the Hall resistance of a two-dimensional electron gas sits on plateaus at h/e² divided by whole numbers. | von Klitzing, Dorda and Pepper, Phys. Rev. Lett. 45, 494 (1980) | unconfirmed: cited from memory, not opened | It needs pieces for a material that no kit has, and since 2019 the ohm is defined through it, so no free number is left to measure |
+| **ħ** | A magnetic field an electron never touches shifts its fringes | Electrons passing on either side of a shielded magnet interfere with a phase set by the enclosed flux. | Tonomura et al., Phys. Rev. Lett. 56, 792 (1986) | checked against the abstract only, which gives no number | No measured number was found to set a window, and Q12 now asks about the same flux step |
+| **ħ** | Photons from one atom arrive one at a time | Light from a single atom shows fewer close pairs of photons than any classical wave allows. | Kimble, Dagenais and Mandel, Phys. Rev. Lett. 39, 691 (1977) | unconfirmed: cited from memory, not opened | Close to M6, M7 and Q3, and the ħ cell is not thin |
+| **c** | An electron's speed stops rising as its energy grows | Electrons of 0.5 to 15 MeV timed over 8.4 metres, with their energy measured as heat: the speed levels off below c. | Bertozzi, American Journal of Physics 32, 551 (1964) | checked against an encyclopedia page only (five runs, 0.5 to 15 MeV, 8.4 m, errors of about 10%); the paper's table of speeds was not found | Without the table no measured number can set a window. It is first in line once the paper is opened |
+| **none** | Force and acceleration stay in proportion at very small accelerations | A torsion pendulum follows Newton's second law down to accelerations of 5 × 10⁻¹⁴ m/s². | Gundlach et al., Phys. Rev. Lett. 98, 150801 (2007) | checked against the abstract (the 5 × 10⁻¹⁴ m/s² and that good agreement is reported) | The abstract states no tolerance, so there is no honest window yet, and the goal would need a new kit |
+| **none** | Work turns into heat at a fixed rate | A falling weight stirs water and warms it by a fixed amount per unit of work: energy conservation (C1) measured in the everyday cell, where the list has only C3 today. | Joule, Philosophical Transactions 140, 61 (1850) | checked against a scan of the paper (title, journal, volume, year, pages 61 to 82) | A near-duplicate of C1, and no modern number with its uncertainty was opened |
+| **many** | Grains in water jiggle as molecules of a definite number require | The spread of Brownian grains with height and time gives Avogadro's number, in agreement with other routes: heat is the motion of countable parts. | Perrin, Annales de Chimie et de Physique (1909) | unconfirmed: cited from memory, not re-opened | The source was not opened |
+| **many** | Liquid helium's heat capacity near its transition follows a power law | Measured in orbit to within billionths of a degree of the transition; the exponent is a pure number. | Lipa et al., Phys. Rev. B 68, 174518 (2003) | unconfirmed: cited from memory, not opened | A pure number that needs a kit for critical behaviour, and the source was not opened |
+| **c G** | Clocks 33 centimetres apart in height tick at different rates | Two aluminium-ion optical clocks, one raised by 33 cm: the higher one runs faster by the amount ΔU/c² gives. | Chou, Hume, Rosenband and Wineland, Science 329, 1630 (2010) | checked against Physics Today's report (authors, citation, 33 cm) | A near-duplicate of G5 |
+| **c G** | The gravitational redshift across one millimetre | One cloud of about 100,000 ultracold strontium atoms: the top and bottom, a millimetre apart, tick at rates that differ by about 10⁻¹⁹. | Bothwell et al., Nature (2022), doi 10.1038/s41586-021-04349-7 | checked against NIST's announcement (authors, journal, DOI, the millimetre and 10⁻¹⁹); volume 602, page 420 is unconfirmed | A near-duplicate of G5 |
+| **c G** | Four more results in strong or fast gravity | The first gravitational wave caught directly (GW150914), the star S2 circling the black hole at our galaxy's centre, the redshift of gamma rays climbing a tower (Pound and Rebka), and the double pulsar. | LIGO 2016; GRAVITY 2018 to 2020; Pound and Rebka 1960; Kramer et al. 2006 and 2021 | unconfirmed: none was opened for this pass | Near-duplicates of G6, G7, G5 and G10, in a cell that is not thin |
+| **cosmos** | The afterglow's ripples have peaks at fixed angular sizes | The acoustic peaks in the afterglow and the matching bump in how galaxies cluster. | Planck 2018; Eisenstein et al. 2005 | unconfirmed: not opened for this pass | It is the raw data behind K6 and M12, which already cite it |
+| **cosmos** | In two clusters that collided, the mass sits apart from the hot gas | Gravitational lensing puts most of the Bullet cluster's mass where the galaxies are, not where the gas is. | Clowe et al., Astrophys. J. Lett. 648, L109 (2006) | unconfirmed: cited from memory, not opened | No single raw number to window, and it asks G9's question |
 
 ## A first target for Root Composition
 
-[Root Composition](https://github.com/BrennanRPope/root-composition) is the owner's own theory, built on one operation, a ∘ₖ b = a + b + k·ab, read as lines y = mx + b. It claims to unify, so it is graded on all 62 targets, and on Dec 5, 2026 it has met none. The owner's question was which regime it can claim first: "I'm trying to cover both the small and the large, but we have 0 right now." What follows is read from its answer sheet and its own status page on that day. It is advice, not a score.
+[Root Composition](https://github.com/BrennanRPope/root-composition) is the owner's own theory, built on one operation, a ∘ₖ b = a + b + k·ab, read as lines y = mx + b. It claims to unify, so it is graded on all 69 targets, and on Dec 5, 2026 it has met none. The owner's question was which regime it can claim first: "I'm trying to cover both the small and the large, but we have 0 right now." What follows is read from its answer sheet and its own status page on that day. It is advice, not a score.
 
 **Nothing is close in the sense of needing only more Lean.** Its own survey says no target can count today without a flag coming off an axiom or a new core result. So the honest question is which is least far.
 
@@ -240,7 +260,7 @@ If only one were added, the neutron interferometer result (Colella, Overhauser a
 
 **The large (G, c G and the cosmic box), honestly.** Every gravity answer is labelled unproven or not yet, and every cosmology answer is not yet. The least far is clocks running slower lower down (G5): the price of energy at a place being its clock rate is proved in Lean, but that every mass slows clocks the same way is put in by hand. The light-bending number (G3) comes out at 1.751 arcseconds, but on a working assumption its own sheet says makes the theory general relativity at that order, so the sheet says a proof of the number would not make it count. Not close.
 
-**Where small and large would first meet.** The empty ħ G cell is worth the owner's eye for this theory in particular. Its gravity is a clock rate at each place and its quantum side is a turning rate, and the neutron interferometer phase is exactly a difference of clock rates read as a turn. That is a pointer, not a claim: today it would need the energy-as-turning-rate reading (labelled adapted) and the hand-added coupling of energy to clocks (labelled unproven), so it is further off than L1. But it is the only measured place where the theory's two halves could be tested together, and the list does not ask about it yet.
+**Where small and large would first meet.** The ħ G cell is worth the owner's eye for this theory in particular. Its gravity is a clock rate at each place and its quantum side is a turning rate, and the neutron interferometer phase is exactly a difference of clock rates read as a turn. That is a pointer, not a claim: today it would need the energy-as-turning-rate reading (labelled adapted) and the hand-added coupling of energy to clocks (labelled unproven), so it is further off than L1. But it is the only measured place where the theory's two halves could be tested together, and since Dec 6, 2026 the list asks about it (G13 and G14).
 
 ## What is a judgment here
 

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1316" width="1400" height="1316" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1435" width="1400" height="1435" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <title>Which came first: prediction or measurement</title>
-<rect width="1400" height="1316" fill="#ffffff"/>
+<rect width="1400" height="1435" fill="#ffffff"/>
 <text x="20" y="26" font-size="18" font-weight="bold" fill="#111">Which came first: the prediction or the measurement</text>
 <line x1="20" y1="48" x2="46" y2="48" stroke="#0072B2" stroke-width="4"/>
 <text x="52" y="52" fill="#111">General relativity</text>
@@ -20,40 +20,40 @@
 <circle cx="350" cy="68" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/><text x="360" y="72" fill="#111">explained later (no ring: not explained)</text>
 <rect x="640" y="64" width="8" height="8" fill="#888"/><text x="654" y="72" fill="#111">mixed: first measurement</text>
 <text x="840" y="72" fill="#555">* proposed, not a counted target. The scale is squeezed before 1880.</text>
-<line x1="157.1" y1="96" x2="157.1" y2="1292" stroke="#e3e3e3"/>
+<line x1="157.1" y1="96" x2="157.1" y2="1411" stroke="#e3e3e3"/>
 <text x="157.1" y="90" text-anchor="middle" fill="#444">1600</text>
-<text x="157.1" y="1308" text-anchor="middle" fill="#444">1600</text>
-<line x1="192.7" y1="96" x2="192.7" y2="1292" stroke="#e3e3e3"/>
+<text x="157.1" y="1427" text-anchor="middle" fill="#444">1600</text>
+<line x1="192.7" y1="96" x2="192.7" y2="1411" stroke="#e3e3e3"/>
 <text x="192.7" y="90" text-anchor="middle" fill="#444">1700</text>
-<text x="192.7" y="1308" text-anchor="middle" fill="#444">1700</text>
-<line x1="228.3" y1="96" x2="228.3" y2="1292" stroke="#e3e3e3"/>
+<text x="192.7" y="1427" text-anchor="middle" fill="#444">1700</text>
+<line x1="228.3" y1="96" x2="228.3" y2="1411" stroke="#e3e3e3"/>
 <text x="228.3" y="90" text-anchor="middle" fill="#444">1800</text>
-<text x="228.3" y="1308" text-anchor="middle" fill="#444">1800</text>
-<line x1="256.8" y1="96" x2="256.8" y2="1292" stroke="#e3e3e3"/>
+<text x="228.3" y="1427" text-anchor="middle" fill="#444">1800</text>
+<line x1="256.8" y1="96" x2="256.8" y2="1411" stroke="#e3e3e3"/>
 <text x="256.8" y="90" text-anchor="middle" fill="#444">1880</text>
-<text x="256.8" y="1308" text-anchor="middle" fill="#444">1880</text>
-<line x1="361.2" y1="96" x2="361.2" y2="1292" stroke="#e3e3e3"/>
+<text x="256.8" y="1427" text-anchor="middle" fill="#444">1880</text>
+<line x1="361.2" y1="96" x2="361.2" y2="1411" stroke="#e3e3e3"/>
 <text x="361.2" y="90" text-anchor="middle" fill="#444">1900</text>
-<text x="361.2" y="1308" text-anchor="middle" fill="#444">1900</text>
-<line x1="465.7" y1="96" x2="465.7" y2="1292" stroke="#e3e3e3"/>
+<text x="361.2" y="1427" text-anchor="middle" fill="#444">1900</text>
+<line x1="465.7" y1="96" x2="465.7" y2="1411" stroke="#e3e3e3"/>
 <text x="465.7" y="90" text-anchor="middle" fill="#444">1920</text>
-<text x="465.7" y="1308" text-anchor="middle" fill="#444">1920</text>
-<line x1="570.1" y1="96" x2="570.1" y2="1292" stroke="#e3e3e3"/>
+<text x="465.7" y="1427" text-anchor="middle" fill="#444">1920</text>
+<line x1="570.1" y1="96" x2="570.1" y2="1411" stroke="#e3e3e3"/>
 <text x="570.1" y="90" text-anchor="middle" fill="#444">1940</text>
-<text x="570.1" y="1308" text-anchor="middle" fill="#444">1940</text>
-<line x1="674.5" y1="96" x2="674.5" y2="1292" stroke="#e3e3e3"/>
+<text x="570.1" y="1427" text-anchor="middle" fill="#444">1940</text>
+<line x1="674.5" y1="96" x2="674.5" y2="1411" stroke="#e3e3e3"/>
 <text x="674.5" y="90" text-anchor="middle" fill="#444">1960</text>
-<text x="674.5" y="1308" text-anchor="middle" fill="#444">1960</text>
-<line x1="778.9" y1="96" x2="778.9" y2="1292" stroke="#e3e3e3"/>
+<text x="674.5" y="1427" text-anchor="middle" fill="#444">1960</text>
+<line x1="778.9" y1="96" x2="778.9" y2="1411" stroke="#e3e3e3"/>
 <text x="778.9" y="90" text-anchor="middle" fill="#444">1980</text>
-<text x="778.9" y="1308" text-anchor="middle" fill="#444">1980</text>
-<line x1="883.4" y1="96" x2="883.4" y2="1292" stroke="#e3e3e3"/>
+<text x="778.9" y="1427" text-anchor="middle" fill="#444">1980</text>
+<line x1="883.4" y1="96" x2="883.4" y2="1411" stroke="#e3e3e3"/>
 <text x="883.4" y="90" text-anchor="middle" fill="#444">2000</text>
-<text x="883.4" y="1308" text-anchor="middle" fill="#444">2000</text>
-<line x1="987.8" y1="96" x2="987.8" y2="1292" stroke="#e3e3e3"/>
+<text x="883.4" y="1427" text-anchor="middle" fill="#444">2000</text>
+<line x1="987.8" y1="96" x2="987.8" y2="1411" stroke="#e3e3e3"/>
 <text x="987.8" y="90" text-anchor="middle" fill="#444">2020</text>
-<text x="987.8" y="1308" text-anchor="middle" fill="#444">2020</text>
-<line x1="256.8" y1="96" x2="256.8" y2="1292" stroke="#bbb" stroke-dasharray="2 3"/>
+<text x="987.8" y="1427" text-anchor="middle" fill="#444">2020</text>
+<line x1="256.8" y1="96" x2="256.8" y2="1411" stroke="#bbb" stroke-dasharray="2 3"/>
 <text x="20" y="120" font-size="13" font-weight="bold" fill="#111">Predicted first: line from prediction to first measurement</text>
 <text x="20" y="147" font-weight="bold" fill="#111">G5</text>
 <line x1="397.8" y1="143" x2="669.3" y2="143" stroke="#0072B2" stroke-width="3"/>
@@ -163,192 +163,226 @@
 <circle cx="883.4" cy="432" r="4" fill="#009E73"/>
 <text x="703.1" y="436" text-anchor="end" fill="#009E73">1967</text>
 <text x="891.4" y="436" fill="#111">2000  Contextuality</text>
-<text x="20" y="453" font-weight="bold" fill="#111">Q3</text>
-<line x1="852.0" y1="449" x2="935.6" y2="449" stroke="#009E73" stroke-width="3"/>
-<circle cx="852.0" cy="449" r="4" fill="#fff" stroke="#009E73" stroke-width="2"/>
-<circle cx="935.6" cy="449" r="4" fill="#009E73"/>
-<text x="844.0" y="453" text-anchor="end" fill="#009E73">1994</text>
-<text x="943.6" y="453" fill="#111">2010  Paths interfere in pairs only</text>
-<text x="20" y="470" font-weight="bold" fill="#111">Q11</text>
-<line x1="611.9" y1="466" x2="658.8" y2="466" stroke="#CC79A7" stroke-width="3"/>
-<circle cx="611.9" cy="466" r="4" fill="#fff" stroke="#CC79A7" stroke-width="2"/>
-<circle cx="658.8" cy="466" r="4" fill="#CC79A7"/>
-<text x="603.9" y="470" text-anchor="end" fill="#CC79A7">1948</text>
-<text x="666.8" y="470" fill="#111">1957  The muon's magnetic anomaly</text>
-<text x="20" y="487" font-weight="bold" fill="#111">F2</text>
-<line x1="653.6" y1="483" x2="658.8" y2="483" stroke="#CC79A7" stroke-width="3"/>
-<circle cx="653.6" cy="483" r="4" fill="#fff" stroke="#CC79A7" stroke-width="2"/>
-<circle cx="658.8" cy="483" r="4" fill="#CC79A7"/>
-<text x="645.6" y="487" text-anchor="end" fill="#CC79A7">1956</text>
-<text x="666.8" y="487" fill="#111">1957  The weak force tells left from right</text>
-<text x="20" y="504" font-weight="bold" fill="#111">F5</text>
-<line x1="695.4" y1="500" x2="946.0" y2="500" stroke="#CC79A7" stroke-width="3"/>
-<circle cx="695.4" cy="500" r="4" fill="#fff" stroke="#CC79A7" stroke-width="2"/>
-<circle cx="946.0" cy="500" r="4" fill="#CC79A7"/>
-<text x="687.4" y="504" text-anchor="end" fill="#CC79A7">1964</text>
-<text x="954.0" y="504" fill="#111">2012  A spin-0 boson coupled to mass</text>
-<text x="20" y="521" font-weight="bold" fill="#111">F4</text>
-<line x1="716.3" y1="517" x2="794.6" y2="517" stroke="#CC79A7" stroke-width="3"/>
-<circle cx="716.3" cy="517" r="4" fill="#fff" stroke="#CC79A7" stroke-width="2"/>
-<circle cx="794.6" cy="517" r="4" fill="#CC79A7"/>
-<text x="708.3" y="521" text-anchor="end" fill="#CC79A7">1968</text>
-<text x="802.6" y="521" fill="#111">1983  W, Z and gluons</text>
-<text x="20" y="538" font-weight="bold" fill="#111">K3</text>
-<line x1="611.9" y1="534" x2="695.4" y2="534" stroke="#B8860B" stroke-width="3"/>
-<circle cx="611.9" cy="534" r="4" fill="#fff" stroke="#B8860B" stroke-width="2"/>
-<circle cx="695.4" cy="534" r="4" fill="#B8860B"/>
-<text x="603.9" y="538" text-anchor="end" fill="#B8860B">1948</text>
-<text x="703.4" y="538" fill="#111">1964  Heat radiation fills space</text>
-<text x="20" y="555" font-weight="bold" fill="#111">K6</text>
-<line x1="784.2" y1="551" x2="883.4" y2="551" stroke="#B8860B" stroke-width="3"/>
-<circle cx="784.2" cy="551" r="4" fill="#fff" stroke="#B8860B" stroke-width="2"/>
-<circle cx="883.4" cy="551" r="4" fill="#B8860B"/>
-<text x="776.2" y="555" text-anchor="end" fill="#B8860B">1981</text>
-<text x="891.4" y="555" fill="#111">2000  Space is flat</text>
-<text x="20" y="572" font-weight="bold" fill="#111">K5</text>
-<line x1="789.4" y1="568" x2="841.6" y2="568" stroke="#B8860B" stroke-width="3"/>
-<circle cx="789.4" cy="568" r="4" fill="#fff" stroke="#B8860B" stroke-width="2"/>
-<circle cx="841.6" cy="568" r="4" fill="#B8860B"/>
-<text x="781.4" y="572" text-anchor="end" fill="#B8860B">1982</text>
-<text x="849.6" y="572" fill="#111">1992  Structure grew from tiny ripples</text>
-<text x="20" y="589" font-weight="bold" fill="#111">L1</text>
-<line x1="234.7" y1="585" x2="246.5" y2="585" stroke="#5B5B5B" stroke-width="3"/>
-<circle cx="234.7" cy="585" r="4" fill="#fff" stroke="#5B5B5B" stroke-width="2"/>
-<circle cx="246.5" cy="585" r="4" fill="#5B5B5B"/>
-<text x="226.7" y="589" text-anchor="end" fill="#5B5B5B">1818</text>
-<text x="254.5" y="589" fill="#111">1851  Light's speed ignores its source; partial drag in water</text>
-<text x="20" y="606" font-weight="bold" fill="#111">T3</text>
-<line x1="679.7" y1="602" x2="946.0" y2="602" stroke="#5B5B5B" stroke-width="3"/>
-<circle cx="679.7" cy="602" r="4" fill="#fff" stroke="#5B5B5B" stroke-width="2"/>
-<circle cx="946.0" cy="602" r="4" fill="#5B5B5B"/>
-<text x="671.7" y="606" text-anchor="end" fill="#5B5B5B">1961</text>
-<text x="954.0" y="606" fill="#111">2012  Erasing a bit costs heat</text>
-<text x="20" y="630" font-size="13" font-weight="bold" fill="#111">Measured first: diamond at the measurement, dashed line to the later explanation</text>
-<text x="20" y="657" font-weight="bold" fill="#111">G1</text>
-<line x1="152.1" y1="653" x2="397.8" y2="653" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="397.8" cy="653" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M152.1 648 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="407.8" y="657" fill="#111">1586 (explained 1907)  Everything falls alike</text>
-<text x="20" y="674" font-weight="bold" fill="#111">G2</text>
-<line x1="163.9" y1="670" x2="188.1" y2="670" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="188.1" cy="670" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M163.9 665 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="198.1" y="674" fill="#111">1619 (explained 1687)  Inverse square gravity</text>
-<text x="20" y="691" font-weight="bold" fill="#111">C2</text>
-<line x1="181.3" y1="687" x2="455.2" y2="687" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="455.2" cy="687" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M181.3 682 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="465.2" y="691" fill="#111">1668 (explained 1918)  Momentum is conserved</text>
-<text x="20" y="708" font-weight="bold" fill="#111">C4</text>
-<line x1="209.5" y1="704" x2="455.2" y2="704" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="455.2" cy="704" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M209.5 699 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="465.2" y="708" fill="#111">1747 (explained 1918)  Charge is conserved</text>
-<text x="20" y="725" font-weight="bold" fill="#111">N4</text>
-<path d="M227.6 716 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="237.6" y="725" fill="#111">1798  Gravity is very weak  (not explained)</text>
-<text x="20" y="742" font-weight="bold" fill="#111">C1</text>
-<line x1="243.6" y1="738" x2="455.2" y2="738" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="20" y="453" font-weight="bold" fill="#111">G13</text>
+<line x1="747.6" y1="449" x2="752.8" y2="449" stroke="#009E73" stroke-width="3"/>
+<circle cx="747.6" cy="449" r="4" fill="#fff" stroke="#009E73" stroke-width="2"/>
+<circle cx="752.8" cy="449" r="4" fill="#009E73"/>
+<text x="739.6" y="453" text-anchor="end" fill="#009E73">1974</text>
+<text x="760.8" y="453" fill="#111">1975  Gravity shifts a neutron wave's phase</text>
+<text x="20" y="470" font-weight="bold" fill="#111">G14</text>
+<line x1="768.5" y1="466" x2="893.8" y2="466" stroke="#009E73" stroke-width="3"/>
+<circle cx="768.5" cy="466" r="4" fill="#fff" stroke="#009E73" stroke-width="2"/>
+<circle cx="893.8" cy="466" r="4" fill="#009E73"/>
+<text x="760.5" y="470" text-anchor="end" fill="#009E73">1978</text>
+<text x="901.8" y="470" fill="#111">2002  Discrete states of a neutron in Earth's gravity</text>
+<text x="20" y="487" font-weight="bold" fill="#111">Q3</text>
+<line x1="852.0" y1="483" x2="935.6" y2="483" stroke="#009E73" stroke-width="3"/>
+<circle cx="852.0" cy="483" r="4" fill="#fff" stroke="#009E73" stroke-width="2"/>
+<circle cx="935.6" cy="483" r="4" fill="#009E73"/>
+<text x="844.0" y="487" text-anchor="end" fill="#009E73">1994</text>
+<text x="943.6" y="487" fill="#111">2010  Paths interfere in pairs only</text>
+<text x="20" y="504" font-weight="bold" fill="#111">Q11</text>
+<line x1="611.9" y1="500" x2="658.8" y2="500" stroke="#CC79A7" stroke-width="3"/>
+<circle cx="611.9" cy="500" r="4" fill="#fff" stroke="#CC79A7" stroke-width="2"/>
+<circle cx="658.8" cy="500" r="4" fill="#CC79A7"/>
+<text x="603.9" y="504" text-anchor="end" fill="#CC79A7">1948</text>
+<text x="666.8" y="504" fill="#111">1957  The muon's magnetic anomaly</text>
+<text x="20" y="521" font-weight="bold" fill="#111">F2</text>
+<line x1="653.6" y1="517" x2="658.8" y2="517" stroke="#CC79A7" stroke-width="3"/>
+<circle cx="653.6" cy="517" r="4" fill="#fff" stroke="#CC79A7" stroke-width="2"/>
+<circle cx="658.8" cy="517" r="4" fill="#CC79A7"/>
+<text x="645.6" y="521" text-anchor="end" fill="#CC79A7">1956</text>
+<text x="666.8" y="521" fill="#111">1957  The weak force tells left from right</text>
+<text x="20" y="538" font-weight="bold" fill="#111">F5</text>
+<line x1="695.4" y1="534" x2="946.0" y2="534" stroke="#CC79A7" stroke-width="3"/>
+<circle cx="695.4" cy="534" r="4" fill="#fff" stroke="#CC79A7" stroke-width="2"/>
+<circle cx="946.0" cy="534" r="4" fill="#CC79A7"/>
+<text x="687.4" y="538" text-anchor="end" fill="#CC79A7">1964</text>
+<text x="954.0" y="538" fill="#111">2012  A spin-0 boson coupled to mass</text>
+<text x="20" y="555" font-weight="bold" fill="#111">F4</text>
+<line x1="716.3" y1="551" x2="794.6" y2="551" stroke="#CC79A7" stroke-width="3"/>
+<circle cx="716.3" cy="551" r="4" fill="#fff" stroke="#CC79A7" stroke-width="2"/>
+<circle cx="794.6" cy="551" r="4" fill="#CC79A7"/>
+<text x="708.3" y="555" text-anchor="end" fill="#CC79A7">1968</text>
+<text x="802.6" y="555" fill="#111">1983  W, Z and gluons</text>
+<text x="20" y="572" font-weight="bold" fill="#111">K3</text>
+<line x1="611.9" y1="568" x2="695.4" y2="568" stroke="#B8860B" stroke-width="3"/>
+<circle cx="611.9" cy="568" r="4" fill="#fff" stroke="#B8860B" stroke-width="2"/>
+<circle cx="695.4" cy="568" r="4" fill="#B8860B"/>
+<text x="603.9" y="572" text-anchor="end" fill="#B8860B">1948</text>
+<text x="703.4" y="572" fill="#111">1964  Heat radiation fills space</text>
+<text x="20" y="589" font-weight="bold" fill="#111">K7</text>
+<line x1="611.9" y1="585" x2="951.2" y2="585" stroke="#B8860B" stroke-width="3"/>
+<circle cx="611.9" cy="585" r="4" fill="#fff" stroke="#B8860B" stroke-width="2"/>
+<circle cx="951.2" cy="585" r="4" fill="#B8860B"/>
+<text x="603.9" y="589" text-anchor="end" fill="#B8860B">1948</text>
+<text x="959.2" y="589" fill="#111">2013  The afterglow was hotter in the past</text>
+<text x="20" y="606" font-weight="bold" fill="#111">K6</text>
+<line x1="784.2" y1="602" x2="883.4" y2="602" stroke="#B8860B" stroke-width="3"/>
+<circle cx="784.2" cy="602" r="4" fill="#fff" stroke="#B8860B" stroke-width="2"/>
+<circle cx="883.4" cy="602" r="4" fill="#B8860B"/>
+<text x="776.2" y="606" text-anchor="end" fill="#B8860B">1981</text>
+<text x="891.4" y="606" fill="#111">2000  Space is flat</text>
+<text x="20" y="623" font-weight="bold" fill="#111">K5</text>
+<line x1="789.4" y1="619" x2="841.6" y2="619" stroke="#B8860B" stroke-width="3"/>
+<circle cx="789.4" cy="619" r="4" fill="#fff" stroke="#B8860B" stroke-width="2"/>
+<circle cx="841.6" cy="619" r="4" fill="#B8860B"/>
+<text x="781.4" y="623" text-anchor="end" fill="#B8860B">1982</text>
+<text x="849.6" y="623" fill="#111">1992  Structure grew from tiny ripples</text>
+<text x="20" y="640" font-weight="bold" fill="#111">L1</text>
+<line x1="234.7" y1="636" x2="246.5" y2="636" stroke="#5B5B5B" stroke-width="3"/>
+<circle cx="234.7" cy="636" r="4" fill="#fff" stroke="#5B5B5B" stroke-width="2"/>
+<circle cx="246.5" cy="636" r="4" fill="#5B5B5B"/>
+<text x="226.7" y="640" text-anchor="end" fill="#5B5B5B">1818</text>
+<text x="254.5" y="640" fill="#111">1851  Light's speed ignores its source; partial drag in water</text>
+<text x="20" y="657" font-weight="bold" fill="#111">T3</text>
+<line x1="679.7" y1="653" x2="946.0" y2="653" stroke="#5B5B5B" stroke-width="3"/>
+<circle cx="679.7" cy="653" r="4" fill="#fff" stroke="#5B5B5B" stroke-width="2"/>
+<circle cx="946.0" cy="653" r="4" fill="#5B5B5B"/>
+<text x="671.7" y="657" text-anchor="end" fill="#5B5B5B">1961</text>
+<text x="954.0" y="657" fill="#111">2012  Erasing a bit costs heat</text>
+<text x="20" y="681" font-size="13" font-weight="bold" fill="#111">Measured first: diamond at the measurement, dashed line to the later explanation</text>
+<text x="20" y="708" font-weight="bold" fill="#111">G1</text>
+<line x1="152.1" y1="704" x2="397.8" y2="704" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="397.8" cy="704" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M152.1 699 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="407.8" y="708" fill="#111">1586 (explained 1907)  Everything falls alike</text>
+<text x="20" y="725" font-weight="bold" fill="#111">G2</text>
+<line x1="163.9" y1="721" x2="188.1" y2="721" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="188.1" cy="721" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M163.9 716 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="198.1" y="725" fill="#111">1619 (explained 1687)  Inverse square gravity</text>
+<text x="20" y="742" font-weight="bold" fill="#111">C2</text>
+<line x1="181.3" y1="738" x2="455.2" y2="738" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
 <circle cx="455.2" cy="738" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M243.6 733 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="465.2" y="742" fill="#111">1843 (explained 1918)  Energy is conserved</text>
-<text x="20" y="759" font-weight="bold" fill="#111">G4</text>
-<line x1="249.3" y1="755" x2="439.5" y2="755" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="439.5" cy="755" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M249.3 750 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="449.5" y="759" fill="#111">1859 (explained 1915)  Mercury's orbit turns too fast</text>
-<text x="20" y="776" font-weight="bold" fill="#111">Q7</text>
-<line x1="282.9" y1="772" x2="429.1" y2="772" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="429.1" cy="772" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M282.9 767 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="439.1" y="776" fill="#111">1885 (explained 1913)  Hydrogen's sharp spectral series</text>
-<text x="20" y="793" font-weight="bold" fill="#111">L2</text>
-<line x1="293.3" y1="789" x2="387.3" y2="789" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="387.3" cy="789" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M293.3 784 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="397.3" y="793" fill="#111">1887 (explained 1905)  No test finds absolute motion</text>
-<text x="20" y="810" font-weight="bold" fill="#111">N1</text>
-<path d="M293.3 801 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="303.3" y="810" fill="#111">1887  The fine-structure constant  (not explained)</text>
-<text x="20" y="827" font-weight="bold" fill="#111">M2</text>
-<line x1="361.2" y1="823" x2="507.4" y2="823" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="507.4" cy="823" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M361.2 818 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="517.4" y="827" fill="#111">1900 (explained 1928)  Exponential decay with a fixed half-life</text>
-<text x="20" y="844" font-weight="bold" fill="#111">M4</text>
-<path d="M408.2 835 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="418.2" y="844" fill="#111">1909  Charge comes in whole units  (not explained)</text>
-<text x="20" y="861" font-weight="bold" fill="#111">L3</text>
-<line x1="491.8" y1="857" x2="497.0" y2="857" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="497.0" cy="857" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M491.8 852 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="507.0" y="861" fill="#111">1925 (explained 1926)  Three space directions, one time; boosts don't commute</text>
-<text x="20" y="878" font-weight="bold" fill="#111">N3</text>
-<path d="M549.2 869 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="559.2" y="878" fill="#111">1936  Muon to electron mass ratio  (not explained)</text>
-<text x="20" y="895" font-weight="bold" fill="#111">Q8</text>
-<line x1="606.6" y1="891" x2="611.9" y2="891" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="611.9" cy="891" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
-<path d="M606.6 886 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="621.9" y="895" fill="#111">1947 (explained 1948)  The electron's magnetic moment</text>
-<text x="20" y="912" font-weight="bold" fill="#111">M1</text>
-<path d="M643.2 903 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="653.2" y="912" fill="#111">1954  Proton never seen to decay  (not explained)</text>
-<text x="20" y="929" font-weight="bold" fill="#111">M11</text>
-<path d="M643.2 920 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="653.2" y="929" fill="#111">1954  The proton's size  (not explained)</text>
-<text x="20" y="946" font-weight="bold" fill="#111">G9</text>
-<path d="M752.8 937 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="762.8" y="946" fill="#111">1975  Galaxies turn too fast at the edge  (not explained)</text>
-<text x="20" y="963" font-weight="bold" fill="#111">M13*</text>
-<path d="M825.9 954 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="835.9" y="963" fill="#111">1989  Three light neutrino kinds  (not explained)</text>
-<text x="20" y="980" font-weight="bold" fill="#111">K2</text>
-<path d="M872.9 971 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="882.9" y="980" fill="#111">1998  The expansion speeds up  (not explained)</text>
-<text x="20" y="997" font-weight="bold" fill="#111">N5</text>
-<path d="M872.9 988 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
-<text x="882.9" y="997" fill="#111">1998  The size of the dark energy  (not explained)</text>
-<text x="20" y="1014" font-weight="bold" fill="#111">M12</text>
-<text x="160.0" y="1014" fill="#111">first measurement year unconfirmed  More matter than antimatter  (not explained)</text>
-<text x="20" y="1031" font-weight="bold" fill="#111">N2</text>
-<text x="160.0" y="1031" fill="#111">first measurement year unconfirmed  Proton to electron mass ratio  (not explained)</text>
-<text x="20" y="1055" font-size="13" font-weight="bold" fill="#111">Mixed</text>
-<text x="20" y="1082" font-weight="bold" fill="#111">C3</text>
-<rect x="156.3" y="1074" width="8" height="8" fill="#888"/>
-<text x="170.3" y="1082" fill="#111">1609  Angular momentum is conserved</text>
-<text x="20" y="1099" font-weight="bold" fill="#111">F1</text>
-<rect x="219.0" y="1091" width="8" height="8" fill="#888"/>
-<text x="233.0" y="1099" fill="#111">1785  Inverse square electric force; light is its wave</text>
-<text x="20" y="1116" font-weight="bold" fill="#111">T2</text>
-<rect x="242.1" y="1108" width="8" height="8" fill="#888"/>
-<text x="256.1" y="1116" fill="#111">1850  Entropy rises; small falls at a known rate</text>
-<text x="20" y="1133" font-weight="bold" fill="#111">K1</text>
-<rect x="419.9" y="1125" width="8" height="8" fill="#888"/>
-<text x="433.9" y="1133" fill="#111">1912  The universe expands</text>
-<text x="20" y="1150" font-weight="bold" fill="#111">Q1</text>
-<rect x="472.1" y="1142" width="8" height="8" fill="#888"/>
-<text x="486.1" y="1150" fill="#111">1922  Some measurements disturb each other</text>
-<text x="20" y="1167" font-weight="bold" fill="#111">M6</text>
-<rect x="487.8" y="1159" width="8" height="8" fill="#888"/>
-<text x="501.8" y="1167" fill="#111">1925  Exclusion for half spin, bunching for whole spin</text>
-<text x="20" y="1184" font-weight="bold" fill="#111">M9</text>
-<rect x="545.2" y="1176" width="8" height="8" fill="#888"/>
-<text x="559.2" y="1184" fill="#111">1936  Three copies of matter</text>
-<text x="20" y="1201" font-weight="bold" fill="#111">T4</text>
-<rect x="618.3" y="1193" width="8" height="8" fill="#888"/>
-<text x="632.3" y="1201" fill="#111">1950  No information lost</text>
-<text x="20" y="1218" font-weight="bold" fill="#111">M10</text>
-<rect x="712.3" y="1210" width="8" height="8" fill="#888"/>
-<text x="726.3" y="1218" fill="#111">1968  Quarks never seen alone; charges in thirds</text>
-<text x="20" y="1235" font-weight="bold" fill="#111">F3</text>
-<rect x="712.3" y="1227" width="8" height="8" fill="#888"/>
-<text x="726.3" y="1235" fill="#111">1968  The strong force weakens at short range</text>
-<text x="20" y="1252" font-weight="bold" fill="#111">N6</text>
-<rect x="942.0" y="1244" width="8" height="8" fill="#888"/>
-<text x="956.0" y="1252" fill="#111">2012  The Higgs boson's mass</text>
-<text x="20" y="1269" font-weight="bold" fill="#111">Q6</text>
-<text x="160.0" y="1269" fill="#111">first measurement year unconfirmed  A repeated measurement repeats</text>
-<text x="20" y="1286" font-weight="bold" fill="#111">K4</text>
-<text x="160.0" y="1286" fill="#111">first measurement year unconfirmed  A quarter of matter is helium</text>
+<path d="M181.3 733 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="465.2" y="742" fill="#111">1668 (explained 1918)  Momentum is conserved</text>
+<text x="20" y="759" font-weight="bold" fill="#111">C4</text>
+<line x1="209.5" y1="755" x2="455.2" y2="755" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="455.2" cy="755" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M209.5 750 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="465.2" y="759" fill="#111">1747 (explained 1918)  Charge is conserved</text>
+<text x="20" y="776" font-weight="bold" fill="#111">N4</text>
+<path d="M227.6 767 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="237.6" y="776" fill="#111">1798  Gravity is very weak  (not explained)</text>
+<text x="20" y="793" font-weight="bold" fill="#111">C1</text>
+<line x1="243.6" y1="789" x2="455.2" y2="789" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="455.2" cy="789" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M243.6 784 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="465.2" y="793" fill="#111">1843 (explained 1918)  Energy is conserved</text>
+<text x="20" y="810" font-weight="bold" fill="#111">G4</text>
+<line x1="249.3" y1="806" x2="439.5" y2="806" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="439.5" cy="806" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M249.3 801 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="449.5" y="810" fill="#111">1859 (explained 1915)  Mercury's orbit turns too fast</text>
+<text x="20" y="827" font-weight="bold" fill="#111">T5</text>
+<line x1="255.4" y1="823" x2="397.8" y2="823" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="397.8" cy="823" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M255.4 818 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="407.8" y="827" fill="#111">1876 (explained 1907)  Solids hold less heat than the classical rule</text>
+<text x="20" y="844" font-weight="bold" fill="#111">Q7</text>
+<line x1="282.9" y1="840" x2="429.1" y2="840" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="429.1" cy="840" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M282.9 835 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="439.1" y="844" fill="#111">1885 (explained 1913)  Hydrogen's sharp spectral series</text>
+<text x="20" y="861" font-weight="bold" fill="#111">L2</text>
+<line x1="293.3" y1="857" x2="387.3" y2="857" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="387.3" cy="857" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M293.3 852 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="397.3" y="861" fill="#111">1887 (explained 1905)  No test finds absolute motion</text>
+<text x="20" y="878" font-weight="bold" fill="#111">N1</text>
+<path d="M293.3 869 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="303.3" y="878" fill="#111">1887  The fine-structure constant  (not explained)</text>
+<text x="20" y="895" font-weight="bold" fill="#111">M2</text>
+<line x1="361.2" y1="891" x2="507.4" y2="891" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="507.4" cy="891" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M361.2 886 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="517.4" y="895" fill="#111">1900 (explained 1928)  Exponential decay with a fixed half-life</text>
+<text x="20" y="912" font-weight="bold" fill="#111">M4</text>
+<path d="M408.2 903 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="418.2" y="912" fill="#111">1909  Charge comes in whole units  (not explained)</text>
+<text x="20" y="929" font-weight="bold" fill="#111">L3</text>
+<line x1="491.8" y1="925" x2="497.0" y2="925" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="497.0" cy="925" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M491.8 920 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="507.0" y="929" fill="#111">1925 (explained 1926)  Three space directions, one time; boosts don't commute</text>
+<text x="20" y="946" font-weight="bold" fill="#111">N3</text>
+<path d="M549.2 937 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="559.2" y="946" fill="#111">1936  Muon to electron mass ratio  (not explained)</text>
+<text x="20" y="963" font-weight="bold" fill="#111">Q8</text>
+<line x1="606.6" y1="959" x2="611.9" y2="959" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="611.9" cy="959" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M606.6 954 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="621.9" y="963" fill="#111">1947 (explained 1948)  The electron's magnetic moment</text>
+<text x="20" y="980" font-weight="bold" fill="#111">M1</text>
+<path d="M643.2 971 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="653.2" y="980" fill="#111">1954  Proton never seen to decay  (not explained)</text>
+<text x="20" y="997" font-weight="bold" fill="#111">M11</text>
+<path d="M643.2 988 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="653.2" y="997" fill="#111">1954  The proton's size  (not explained)</text>
+<text x="20" y="1014" font-weight="bold" fill="#111">F6</text>
+<line x1="695.4" y1="1010" x2="742.4" y2="1010" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="742.4" cy="1010" r="3.5" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<path d="M695.4 1005 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="752.4" y="1014" fill="#111">1964 (explained 1973)  The weak force tells matter from antimatter</text>
+<text x="20" y="1031" font-weight="bold" fill="#111">G9</text>
+<path d="M752.8 1022 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="762.8" y="1031" fill="#111">1975  Galaxies turn too fast at the edge  (not explained)</text>
+<text x="20" y="1048" font-weight="bold" fill="#111">M13*</text>
+<path d="M825.9 1039 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="835.9" y="1048" fill="#111">1989  Three light neutrino kinds  (not explained)</text>
+<text x="20" y="1065" font-weight="bold" fill="#111">K2</text>
+<path d="M872.9 1056 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="882.9" y="1065" fill="#111">1998  The expansion speeds up  (not explained)</text>
+<text x="20" y="1082" font-weight="bold" fill="#111">N5</text>
+<path d="M872.9 1073 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
+<text x="882.9" y="1082" fill="#111">1998  The size of the dark energy  (not explained)</text>
+<text x="20" y="1099" font-weight="bold" fill="#111">M12</text>
+<text x="160.0" y="1099" fill="#111">first measurement year unconfirmed  More matter than antimatter  (not explained)</text>
+<text x="20" y="1116" font-weight="bold" fill="#111">N2</text>
+<text x="160.0" y="1116" fill="#111">first measurement year unconfirmed  Proton to electron mass ratio  (not explained)</text>
+<text x="20" y="1140" font-size="13" font-weight="bold" fill="#111">Mixed</text>
+<text x="20" y="1167" font-weight="bold" fill="#111">C3</text>
+<rect x="156.3" y="1159" width="8" height="8" fill="#888"/>
+<text x="170.3" y="1167" fill="#111">1609  Angular momentum is conserved</text>
+<text x="20" y="1184" font-weight="bold" fill="#111">F1</text>
+<rect x="219.0" y="1176" width="8" height="8" fill="#888"/>
+<text x="233.0" y="1184" fill="#111">1785  Inverse square electric force; light is its wave</text>
+<text x="20" y="1201" font-weight="bold" fill="#111">T2</text>
+<rect x="242.1" y="1193" width="8" height="8" fill="#888"/>
+<text x="256.1" y="1201" fill="#111">1850  Entropy rises; small falls at a known rate</text>
+<text x="20" y="1218" font-weight="bold" fill="#111">K1</text>
+<rect x="419.9" y="1210" width="8" height="8" fill="#888"/>
+<text x="433.9" y="1218" fill="#111">1912  The universe expands</text>
+<text x="20" y="1235" font-weight="bold" fill="#111">Q1</text>
+<rect x="472.1" y="1227" width="8" height="8" fill="#888"/>
+<text x="486.1" y="1235" fill="#111">1922  Some measurements disturb each other</text>
+<text x="20" y="1252" font-weight="bold" fill="#111">M6</text>
+<rect x="487.8" y="1244" width="8" height="8" fill="#888"/>
+<text x="501.8" y="1252" fill="#111">1925  Exclusion for half spin, bunching for whole spin</text>
+<text x="20" y="1269" font-weight="bold" fill="#111">M9</text>
+<rect x="545.2" y="1261" width="8" height="8" fill="#888"/>
+<text x="559.2" y="1269" fill="#111">1936  Three copies of matter</text>
+<text x="20" y="1286" font-weight="bold" fill="#111">T4</text>
+<rect x="618.3" y="1278" width="8" height="8" fill="#888"/>
+<text x="632.3" y="1286" fill="#111">1950  No information lost</text>
+<text x="20" y="1303" font-weight="bold" fill="#111">Q12</text>
+<rect x="675.7" y="1295" width="8" height="8" fill="#888"/>
+<text x="689.7" y="1303" fill="#111">1961  Flux in a superconducting ring comes in steps</text>
+<text x="20" y="1320" font-weight="bold" fill="#111">M10</text>
+<rect x="712.3" y="1312" width="8" height="8" fill="#888"/>
+<text x="726.3" y="1320" fill="#111">1968  Quarks never seen alone; charges in thirds</text>
+<text x="20" y="1337" font-weight="bold" fill="#111">F3</text>
+<rect x="712.3" y="1329" width="8" height="8" fill="#888"/>
+<text x="726.3" y="1337" fill="#111">1968  The strong force weakens at short range</text>
+<text x="20" y="1354" font-weight="bold" fill="#111">M14</text>
+<rect x="868.9" y="1346" width="8" height="8" fill="#888"/>
+<text x="882.9" y="1354" fill="#111">1998  Neutrinos change kind in flight</text>
+<text x="20" y="1371" font-weight="bold" fill="#111">N6</text>
+<rect x="942.0" y="1363" width="8" height="8" fill="#888"/>
+<text x="956.0" y="1371" fill="#111">2012  The Higgs boson's mass</text>
+<text x="20" y="1388" font-weight="bold" fill="#111">Q6</text>
+<text x="160.0" y="1388" fill="#111">first measurement year unconfirmed  A repeated measurement repeats</text>
+<text x="20" y="1405" font-weight="bold" fill="#111">K4</text>
+<text x="160.0" y="1405" fill="#111">first measurement year unconfirmed  A quarter of matter is helium</text>
 </svg>

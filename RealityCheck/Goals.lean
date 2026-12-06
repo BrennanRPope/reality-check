@@ -26,14 +26,14 @@ namespace RealityCheck
 
 /-- Target ids, one per target, for typed answers. -/
 inductive TId where
-  | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | M11 | M12
-  | F1 | F2 | F3 | F4 | F5
-  | G1 | G2 | G3 | G4 | G5 | G6 | G7 | G8 | G9 | G10 | G11
+  | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | M11 | M12 | M14
+  | F1 | F2 | F3 | F4 | F5 | F6
+  | G1 | G2 | G3 | G4 | G5 | G6 | G7 | G8 | G9 | G10 | G11 | G13 | G14
   | L1 | L2 | L3 | L4 | L5 | L6 | L7
-  | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 | Q11
-  | T1 | T2 | T3 | T4
+  | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 | Q11 | Q12
+  | T1 | T2 | T3 | T4 | T5
   | C1 | C2 | C3 | C4
-  | K1 | K2 | K3 | K4 | K5 | K6
+  | K1 | K2 | K3 | K4 | K5 | K6 | K7
   | N1 | N2 | N3 | N4 | N5 | N6
   deriving DecidableEq, Repr, Inhabited
 
@@ -50,11 +50,13 @@ def TId.name : TId → String
   | .M10 => "M10"
   | .M11 => "M11"
   | .M12 => "M12"
+  | .M14 => "M14"
   | .F1 => "F1"
   | .F2 => "F2"
   | .F3 => "F3"
   | .F4 => "F4"
   | .F5 => "F5"
+  | .F6 => "F6"
   | .G1 => "G1"
   | .G2 => "G2"
   | .G3 => "G3"
@@ -66,6 +68,8 @@ def TId.name : TId → String
   | .G9 => "G9"
   | .G10 => "G10"
   | .G11 => "G11"
+  | .G13 => "G13"
+  | .G14 => "G14"
   | .L1 => "L1"
   | .L2 => "L2"
   | .L3 => "L3"
@@ -84,10 +88,12 @@ def TId.name : TId → String
   | .Q9 => "Q9"
   | .Q10 => "Q10"
   | .Q11 => "Q11"
+  | .Q12 => "Q12"
   | .T1 => "T1"
   | .T2 => "T2"
   | .T3 => "T3"
   | .T4 => "T4"
+  | .T5 => "T5"
   | .C1 => "C1"
   | .C2 => "C2"
   | .C3 => "C3"
@@ -98,6 +104,7 @@ def TId.name : TId → String
   | .K4 => "K4"
   | .K5 => "K5"
   | .K6 => "K6"
+  | .K7 => "K7"
   | .N1 => "N1"
   | .N2 => "N2"
   | .N3 => "N3"
@@ -110,15 +117,22 @@ def TId.name : TId → String
 def range : TId → Int × Int
   | .M11 => (8394, 8421)                         -- 10⁻⁴ fm, CODATA 2022 ± 2σ
   | .M12 => (580, 628)                           -- per 10¹² photons: hull of the CMB and deuterium routes
+  | .M14 => (262, 415)                           -- 10⁻³: SNO's charged-current over neutral-current flux, ± 2σ
+  | .F6 => (2206, 2250)                          -- 10⁻⁶: |ε| in neutral kaon decays, ± 2σ
   | .G3 => (1750750, 1751450)                    -- µas at the nominal solar radius
   | .G4 => (4290, 4306)                          -- 0.01″ per century (an inherited round window)
   | .G8 => (228, 516)                            -- 0.1 mas/yr
   | .G9 => (137, 167)                            -- km/s at 48 kpc in NGC 3198
   | .G10 => (-2406, -2390)                       -- 10⁻¹⁵ s/s: the binary pulsar's period change ± 2σ
   | .G11 => (9850858, 9851312)                   -- ps: (1 + γ)·GM/c³ for the Sun, Cassini's γ ± 2σ
+  | .G13 => (22125, 22398)                       -- 0.01 rad: the neutron's gravity phase, hull of two analyses ± 2σ
+  | .G14 => (83, 161)                            -- 0.1 µm: height of the neutron's lowest state over a mirror, ± 2σ
   | .Q8 => (100115965218033, 100115965218085)    -- g/2 in 10⁻¹⁴
   | .Q11 => (1165920425, 1165921005)             -- the muon's anomaly in 10⁻¹², world average ± 2σ
+  | .Q12 => (1240, 2895)                         -- 10⁻¹⁸ Wb: the flux step in a superconducting ring, ± 40%
+  | .T5 => (5900, 6700)                          -- mJ/(mol·K): diamond's heat capacity near room temperature
   | .K4 => (2390, 2510)                          -- 10⁻⁴
+  | .K7 => (4880, 5280)                          -- mK: the afterglow's temperature at redshift 0.89, ± 2σ
   | .N1 => (137035998992, 137035999228)          -- 10⁻⁹: hull of the Rb and Cs recoil values
   | .N2 => (1836152673362, 1836152673490)        -- 10⁻⁹, CODATA 2022
   | .N3 => (2067682735, 2067682919)              -- 10⁻⁷, CODATA 2022
@@ -673,11 +687,13 @@ def Statement : TId → Model → Prop
   | .M10, m => match m.quanta with | some q => M10 q | none => False
   | .M11, m => NumGoal .M11 m
   | .M12, m => NumGoal .M12 m
+  | .M14, m => NumGoal .M14 m
   | .F1, m => match m.consts, m.quanta with | some c, some q => F1 c q | _, _ => False
   | .F2, m => match m.quanta with | some q => F2 q | none => False
   | .F3, m => match m.quanta with | some q => F3 q | none => False
   | .F4, m => match m.quanta with | some q => F4 q | none => False
   | .F5, m => match m.quanta with | some q => F5 q | none => False
+  | .F6, m => NumGoal .F6 m
   | .G1, m => match m.grav with | some g => G1 g | none => False
   | .G2, m => match m.grav with | some g => G2 g | none => False
   | .G3, m => NumGoal .G3 m
@@ -689,6 +705,8 @@ def Statement : TId → Model → Prop
   | .G9, m => NumGoal .G9 m
   | .G10, m => NumGoal .G10 m
   | .G11, m => NumGoal .G11 m
+  | .G13, m => NumGoal .G13 m
+  | .G14, m => NumGoal .G14 m
   | .L1, m => match m.consts, m.kin with | some c, some k => L1 c k | _, _ => False
   | .L2, m => match m.consts, m.kin with | some c, some k => L2 c k | _, _ => False
   | .L3, m => match m.consts, m.kin with | some c, some k => L3 c k | _, _ => False
@@ -707,10 +725,12 @@ def Statement : TId → Model → Prop
   | .Q9, m => match m.consts, m.quanta with | some c, some q => Q9 c q | _, _ => False
   | .Q10, m => match m.quanta with | some q => Q10 q | none => False
   | .Q11, m => NumGoal .Q11 m
+  | .Q12, m => NumGoal .Q12 m
   | .T1, _ => False
   | .T2, m => match m.thermo with | some t => T2 t | none => False
   | .T3, m => match m.consts, m.thermo with | some c, some t => T3 c t | _, _ => False
   | .T4, m => match m.thermo with | some t => T4 t | none => False
+  | .T5, m => NumGoal .T5 m
   | .C1, m => match m.conserved with | some k => C1 k | none => False
   | .C2, m => match m.conserved with | some k => C2 k | none => False
   | .C3, m => match m.conserved with | some k => C3 k | none => False
@@ -721,6 +741,7 @@ def Statement : TId → Model → Prop
   | .K4, m => NumGoal .K4 m
   | .K5, m => match m.cosmos with | some u => K5 u | none => False
   | .K6, m => match m.consts, m.cosmos with | some c, some u => K6 c u | _, _ => False
+  | .K7, m => NumGoal .K7 m
   | .N1, m => NumGoal .N1 m
   | .N2, m => NumGoal .N2 m
   | .N3, m => NumGoal .N3 m

@@ -69,10 +69,11 @@ def main():
         "",
         "These answer sheets are a first pass with sources named in each, written Dec 3 to 5, 2026, and re-scored "
         "on Dec 5 against the audited targets ([docs/TARGET-AUDIT.md](../docs/TARGET-AUDIT.md)) and again by "
-        "domain. Corrections from people who know these theories are welcome. Only a target proved in Lean counts, "
+        "domain, and on Dec 6 with seven targets added. Corrections from people who know these theories are welcome. Only a target proved in Lean counts, "
         "so most meet few: quantum mechanics, special relativity and Newton meet some with small models built on "
-        "their own sheets, and general relativity meets two derived numbers (light bending and the radar delay past the Sun, from declared inputs). "
-        "The Standard Model, ΛCDM, string theory and loop quantum gravity meet none yet; where their results are "
+        "their own sheets, general relativity meets two derived numbers (light bending and the radar delay past the Sun, from declared inputs), "
+        "and ΛCDM meets one (the afterglow's temperature at an earlier time, which is one multiplication from declared inputs). "
+        "The Standard Model, string theory and loop quantum gravity meet none yet; where their results are "
         "established in the literature the page says \"Not yet in Lean\", which is a statement about the "
         "formalizing, not about the theory.",
         "",

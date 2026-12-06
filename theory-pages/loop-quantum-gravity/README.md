@@ -1,9 +1,9 @@
 # Reality Check: Loop quantum gravity
 
-**Met 0 of 62 across every domain · true but not yet in Lean 8 · inputs needed 0 · ruled out 0.**
+**Met 0 of 69 across every domain · true but not yet in Lean 8 · inputs needed 0 · ruled out 0.**
 
-- **Its domains:** every domain (7 of 7; it claims to unify everything). 62 of the 62 targets are in them.
-- **Whole list: met 0 of 62 · true but not yet in Lean 8 · inputs needed 0 · ruled out 0.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Its domains:** every domain (7 of 7; it claims to unify everything). 69 of the 69 targets are in them.
+- **Whole list: met 0 of 69 · true but not yet in Lean 8 · inputs needed 0 · ruled out 0.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier (consistency requirements, not counted): 0 of 3 met; O1 partly derived, O2 partly derived, O3 adapted.**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/LoopQuantumGravity.lean).
@@ -18,10 +18,10 @@ Loop quantum gravity: general relativity quantized without a background, giving 
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
 | ![](fit-notInLean.svg) | **Not yet in Lean** | 8 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 8 in the literature, not yet in Lean |
-| ![](fit-partlyDerived.svg) | **Partly derived** | 21 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 21 partly shown |
+| ![](fit-partlyDerived.svg) | **Partly derived** | 23 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 23 partly shown |
 | ![](fit-input.svg) | **Input** | 0 | a measured constant the theory takes as given, not claimed as a prediction |  |
 | ![](fit-adapted.svg) | **Adapted** | 4 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 4 forced fit |
-| ![](fit-unproven.svg) | **Unproven** | 25 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 25 unproven |
+| ![](fit-unproven.svg) | **Unproven** | 30 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 30 unproven |
 | ![](fit-doesNotApply.svg) | **Does not apply (refit)** | 0 | the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 0 | the theory gets it wrong: it predicts something outside what was measured |  |
 | ![](fit-notYet.svg) | **Not yet** | 4 | nothing yet | 4 not yet |
@@ -32,12 +32,12 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
 |---|---|---|---|---|---|
-| Gravity | 12 | **yes** | 0 | 0 | 0 |
+| Gravity | 14 | **yes** | 0 | 0 | 0 |
 | Light and electromagnetism | 5 | **yes** | 0 | 0 | 0 |
-| Quantum and atomic | 16 | **yes** | 0 | 7 | 0 |
-| Particles and nuclei | 23 | **yes** | 0 | 0 | 0 |
-| Heat and information | 4 | **yes** | 0 | 0 | 0 |
-| Cosmology | 9 | **yes** | 0 | 1 | 0 |
+| Quantum and atomic | 20 | **yes** | 0 | 7 | 0 |
+| Particles and nuclei | 25 | **yes** | 0 | 0 | 0 |
+| Heat and information | 5 | **yes** | 0 | 0 | 0 |
+| Cosmology | 10 | **yes** | 0 | 1 | 0 |
 | Spacetime and motion | 10 | **yes** | 0 | 0 | 0 |
 
 ## Matter and particles
@@ -55,6 +55,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | M10 | Particles and nuclei | Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
 | M11 | Particles and nuclei, Quantum and atomic | The proton has a size: its charge radius is 0.841 fm. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
 | M12 | Particles and nuclei, Cosmology | The universe holds far more matter than antimatter. | ![](fit-notYet.svg) Not yet | Nothing specific. |
+| M14 | Particles and nuclei | Neutrinos change kind in flight: only about a third of the neutrinos reaching us from the Sun are still the electron kind they were made as. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. |
 
 ## Forces
 
@@ -65,6 +66,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | F3 | Particles and nuclei | The strong force weakens at short range: its strength falls as the energy rises, over every range measured. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
 | F4 | Particles and nuclei | Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
 | F5 | Particles and nuclei | There is a spin-0 boson that couples to other particles in proportion to their mass. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
+| F6 | Particles and nuclei | The weak force tells matter from antimatter: the long-lived neutral kaon decays to two pions, which an exact mirror symmetry between matter and antimatter forbids. | ![](fit-unproven.svg) Unproven | Forces other than gravity are taken from the Standard Model. |
 
 ## Gravity
 
@@ -81,6 +83,8 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | G9 | Gravity, Cosmology | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-notYet.svg) Not yet | Nothing specific. |
 | G10 | Gravity | The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
 | G11 | Gravity | A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit; not fully shown. |
+| G13 | Gravity, Quantum and atomic | Earth's gravity shifts the phase of a neutron's wave: two paths at different heights arrive out of step, by an amount that holds both g and Planck's constant. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit, where it should give quantum mechanics in a weak field; not fully shown. |
+| G14 | Gravity, Quantum and atomic | A neutron held above a mirror by Earth's gravity has discrete states: none get through a slit lower than the lowest state, though a classical ball would. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Expected in the large-scale limit, where it should give quantum mechanics in a weak field; not fully shown. |
 
 ## Light, the speed limit and moving frames
 
@@ -107,6 +111,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | Q9 | Quantum and atomic | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
 | Q10 | Quantum and atomic | The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A quantum theory. Originally from Rovelli, Quantum Gravity (2004); Ashtekar and Singh, Classical and Quantum Gravity 28 (2011). |
 | Q11 | Particles and nuclei | The muon's magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145). | ![](fit-unproven.svg) Unproven | From the Standard Model's calculation, taken as given. |
+| Q12 | Quantum and atomic | Magnetic flux through a superconducting ring comes in steps, and the step is h/2e: the current is carried by pairs of electrons. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. *Provisional target: The window is h/2e ± 40%: the paper's ± 20% taken as one standard deviation, which the paper does not say. It keeps London's h/e out. Later Josephson measurements are far tighter and have not been opened.* |
 
 ## Time, heat and information
 
@@ -115,6 +120,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | T2 | Heat and information | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | From statistical mechanics with a low-entropy start. |
 | T3 | Heat and information | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-unproven.svg) Unproven | From statistical mechanics, not from the theory. |
 | T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Unitarity is expected; black-hole evaporation in the theory is not settled. |
+| T5 | Heat and information, Quantum and atomic | A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms' vibrations freeze out. | ![](fit-unproven.svg) Unproven | Matter is taken from the Standard Model. *Provisional target: The window is the spread of the samples the NIST Chemistry WebBook lists near room temperature, rounded outward. The original papers and their uncertainties have not been opened.* |
 
 ## What is conserved
 
@@ -135,6 +141,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | K4 | Cosmology | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-unproven.svg) Unproven | Needs Standard Model nuclear physics. |
 | K5 | Cosmology | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Loop quantum cosmology computes early ripples; not settled against data. *Provisional target: The 10% is from growth-rate figures not re-opened.* |
 | K6 | Cosmology | Space is flat on the largest scales, to within 1%. | ![](fit-notYet.svg) Not yet | Nothing specific. |
+| K7 | Cosmology | The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today's 2.7 K. | ![](fit-unproven.svg) Unproven | Needs the hot Big Bang with Standard Model matter. |
 
 ## The numbers nature picked
 

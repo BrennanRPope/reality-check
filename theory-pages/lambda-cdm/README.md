@@ -1,14 +1,14 @@
 # Reality Check: ΛCDM, the standard model of cosmology
 
-**Met 0 of 9 in its own domains · true but not yet in Lean 4 · inputs needed 3 · ruled out 0.**
+**Met 1 of 10 in its own domains · true but not yet in Lean 4 · inputs needed 5 · ruled out 0.**
 
-- **Its domains:** Cosmology (1 of 7 domains). 9 of the 62 targets are in them; the other 53 are shown as "outside its domain" and count neither for nor against it.
-- **Whole list: met 0 of 62 · true but not yet in Lean 4 · inputs needed 3 · ruled out 0.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Its domains:** Cosmology (1 of 7 domains). 10 of the 69 targets are in them; the other 59 are shown as "outside its domain" and count neither for nor against it.
+- **Whole list: met 1 of 69 · true but not yet in Lean 4 · inputs needed 5 · ruled out 0.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier: not asked (it does not claim to unify everything).**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/LambdaCDM.lean).
 
-General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, not in Lean. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).
+General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, not in Lean, but for one number: the afterglow's temperature at an earlier time, worked out in Lean from declared inputs. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).
 
 ![A progress bar split by label, then one square per target in its label's colour](reality-check.svg)
 
@@ -16,7 +16,7 @@ General relativity applied to an even, expanding universe of ordinary matter, li
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
-| ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
+| ![](fit-derived.svg) | **Derived** | 1 | fully proved in Lean from the theory's own starting points; the only label that counts | 1 proved in Lean |
 | ![](fit-notInLean.svg) | **Not yet in Lean** | 4 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 4 in the literature, not yet in Lean |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 0 | some steps are the theory's own (in Lean, or checked by a script); the rest is open |  |
 | ![](fit-input.svg) | **Input** | 3 | a measured constant the theory takes as given, not claimed as a prediction | 3 a measured input |
@@ -25,7 +25,7 @@ General relativity applied to an even, expanding universe of ordinary matter, li
 | ![](fit-doesNotApply.svg) | **Does not apply (refit)** | 0 | the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 0 | the theory gets it wrong: it predicts something outside what was measured |  |
 | ![](fit-notYet.svg) | **Not yet** | 0 | nothing yet |  |
-| ![](fit-outside.svg) | Outside its domain | 53 | not in a domain the theory claims to cover: not counted for or against it | |
+| ![](fit-outside.svg) | Outside its domain | 59 | not in a domain the theory claims to cover: not counted for or against it | |
 
 ## Domains
 
@@ -33,13 +33,22 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
 |---|---|---|---|---|---|
-| Gravity | 12 | no | outside | outside | outside |
+| Gravity | 14 | no | outside | outside | outside |
 | Light and electromagnetism | 5 | no | outside | outside | outside |
-| Quantum and atomic | 16 | no | outside | outside | outside |
-| Particles and nuclei | 23 | no | outside | outside | outside |
-| Heat and information | 4 | no | outside | outside | outside |
-| Cosmology | 9 | **yes** | 0 | 4 | 0 |
+| Quantum and atomic | 20 | no | outside | outside | outside |
+| Particles and nuclei | 25 | no | outside | outside | outside |
+| Heat and information | 5 | no | outside | outside | outside |
+| Cosmology | 10 | **yes** | 1 | 4 | 0 |
 | Spacetime and motion | 10 | no | outside | outside | outside |
+
+## Declared inputs
+
+Measured constants this theory takes as given. A derived number may use them; it may not use the target's own measurement.
+
+| Name | Value | Source | Used by |
+|---|---|---|---|
+| `T0` | 272548/100 ± 57/100 mK | The afterglow's temperature today, 2.72548 ± 0.00057 K (COBE FIRAS and others; Fixsen 2009) | K7 |
+| `z` | 89/100 | Redshift of the galaxy in front of PKS 1830−211, 0.89 as Muller et al. (2013) give it | K7 |
 
 ## Matter and particles
 
@@ -56,6 +65,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | M10 | Particles and nuclei | Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | M11 | Particles and nuclei, Quantum and atomic | The proton has a size: its charge radius is 0.841 fm. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | M12 | Particles and nuclei, Cosmology | The universe holds far more matter than antimatter. | ![](fit-input.svg) Input (a measured input) | The baryon-to-photon ratio is one of its six fitted numbers: about 612 per 10¹² photons. Originally from Planck Collaboration, 2018 results VI: cosmological parameters (2020). Predicts 612 baryons per 10¹² photons (measured range 580 to 628). |
+| M14 | Particles and nuclei | Neutrinos change kind in flight: only about a third of the neutrinos reaching us from the Sun are still the electron kind they were made as. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Unproven. Takes the Standard Model's particle physics as given. |
 
 ## Forces
 
@@ -66,6 +76,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | F3 | Particles and nuclei | The strong force weakens at short range: its strength falls as the energy rises, over every range measured. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | F4 | Particles and nuclei | Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | F5 | Particles and nuclei | There is a spin-0 boson that couples to other particles in proportion to their mass. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
+| F6 | Particles and nuclei | The weak force tells matter from antimatter: the long-lived neutral kaon decays to two pions, which an exact mirror symmetry between matter and antimatter forbids. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Unproven. Takes the Standard Model's particle physics as given. |
 
 ## Gravity
 
@@ -82,6 +93,8 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | G9 | Gravity, Cosmology | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-adapted.svg) Adapted | Each galaxy sits in a cold dark matter halo; simulations give the halo's shape, and its mass is fitted to the curve. Originally from Navarro, Frenk and White (1996); Begeman (1989). |
 | G10 | Gravity | The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Unproven. Takes general relativity as given. Originally from Einstein (1915). |
 | G11 | Gravity | A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Unproven. Takes general relativity as given. Originally from Einstein (1915). |
+| G13 | Gravity, Quantum and atomic | Earth's gravity shifts the phase of a neutron's wave: two paths at different heights arrive out of step, by an amount that holds both g and Planck's constant. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
+| G14 | Gravity, Quantum and atomic | A neutron held above a mirror by Earth's gravity has discrete states: none get through a slit lower than the lowest state, though a classical ball would. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 
 ## Light, the speed limit and moving frames
 
@@ -108,6 +121,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | Q9 | Quantum and atomic | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | Q10 | Quantum and atomic | The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality). | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | Q11 | Particles and nuclei | The muon's magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145). | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
+| Q12 | Quantum and atomic | Magnetic flux through a superconducting ring comes in steps, and the step is h/2e: the current is carried by pairs of electrons. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. *Provisional target: The window is h/2e ± 40%: the paper's ± 20% taken as one standard deviation, which the paper does not say. It keeps London's h/e out. Later Josephson measurements are far tighter and have not been opened.* |
 
 ## Time, heat and information
 
@@ -116,6 +130,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | T2 | Heat and information | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Partly derived (partly shown). Entropy rises from the assumed smooth start as structure forms. Originally from Penrose (1979). |
 | T3 | Heat and information | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
+| T5 | Heat and information, Quantum and atomic | A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms' vibrations freeze out. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. *Provisional target: The window is the spread of the samples the NIST Chemistry WebBook lists near room temperature, rounded outward. The original papers and their uncertainties have not been opened.* |
 
 ## What is conserved
 
@@ -136,6 +151,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | K4 | Cosmology | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Given the baryon density, standard nucleosynthesis gives 24.7% helium by mass. Originally from Cyburt, Fields, Olive and Yeh (2016). Predicts 2470 parts in 10⁴ by mass (measured range 2390 to 2510). |
 | K5 | Cosmology | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | In the matter era ripples grow in step with the scale factor (linear theory, then simulations); the starting ripples' size and tilt are fitted. Originally from Peebles (1980); Dodelson, Modern Cosmology (2003). *Provisional target: The 10% is from growth-rate figures not re-opened.* |
 | K6 | Cosmology | Space is flat on the largest scales, to within 1%. | ![](fit-adapted.svg) Adapted (forced fit) | Flat space is assumed in the six-parameter model; inflation, outside it, is the usual reason given. Originally from Guth (1981); Planck Collaboration, 2018 results VI: cosmological parameters (2020). |
+| K7 | Cosmology | The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today's 2.7 K. | ![](fit-derived.svg) **Derived** (met) | 5.151 K: today's 2.72548 K times 1 + z = 1.89, worked out in Lean from declared inputs and proved to lie in the measured window. That radiation cools as 1 + z is the model's own result for light in an expanding universe, written in as the formula, not yet derived in Lean from the expansion. It is one multiplication, so this is a thin pass. Originally from Tolman (1934); Muller et al. (2013). Lean: `Theories.LCDM.k7_value`. Predicts 5151 millikelvin (measured range 4880 to 5280). Formula: `T0·(1 + z)` (T₀·(1 + z), in millikelvin). |
 
 ## The numbers nature picked
 

@@ -23,7 +23,9 @@ and re-opened the sources. This page is the summary. The full notes are in [docs
 | Retired outright | 0 | |
 | **Targets that count after the audit** | **56** | |
 | Added on the owner's word, Dec 5, 2026 ("Add all six") | 6 | G10 (split from G6), N6 (split from F5), L7, G11, Q10, Q11 |
-| **Targets that count now** | **62** | |
+| **Targets that count after those six** | **62** | |
+| Added on the owner's word, Dec 6, 2026 ("Add the gaps first") | 7 | M14, F6, G13, G14, Q12, T5, K7: measured results for the gaps the regime grid showed ([REGIMES.md](REGIMES.md)) |
+| **Targets that count now** | **69** | |
 
 The main findings:
 
@@ -50,7 +52,7 @@ where two routes disagree. A disputed value (the Hubble constant) gets no window
 
 ## What a score says now
 
-A sheet's headline is `Met m of 62 · true but not yet in Lean t · inputs needed k · ruled out r`. (Since Dec 5,
+A sheet's headline is `Met m of 69 · true but not yet in Lean t · inputs needed k · ruled out r`. (Since Dec 5,
 2026 a sheet is graded on the domains it declares, so the headline reads `Met m of N in its own domains`, with the
 whole-list figure beside it: [DOMAINS.md](DOMAINS.md).) Only **m** is the
 score. "True but not yet in Lean" is for a result the theory is known to give, derived in the literature the answer
@@ -67,10 +69,10 @@ sheet doesn't yet, its page says which case it is.
 |---|---|---|---|
 | Newton | C1, C2, C3, G1, G2, T4 | C1, C2 | not yet in Lean (C3, G1, G2, T4) |
 | Special relativity | L1 to L5; C1, C2 for collisions | L1, L2, L4, L5 | L3 assumes its count of directions; the rest not yet in Lean |
-| Quantum mechanics | M2, M5, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, T4 | M5, Q2, Q3, Q5, Q6, T4 | not yet in Lean (Q1 needs a second measurement on the sheet's model; Q7 and Q9 need the calculus layer) |
+| Quantum mechanics | M2, M5, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, T4; G13, G14, Q12, T5 | M5, Q2, Q3, Q5, Q6, T4 | not yet in Lean (Q1 needs a second measurement on the sheet's model; Q7 and Q9 need the calculus layer; G13 needs a checked local g, G14 a cube root, Q12 the pairing theory, T5 an integral) |
 | General relativity | G1 to G6, G8; K1 | G3 | not yet in Lean (differential geometry). G7 can't be met by anyone yet |
-| Standard Model | M1, M2, M4, M7, M8, M10, F1 to F5, C4, Q8 given α | none | not yet in Lean (quantum field theory). M12 is a real failure: too little matter excess |
-| ΛCDM | K1, K3, K4, K5 | none | not yet in Lean. K2, N5, M12 are inputs; K6 is assumed; G9 is a fitted halo |
+| Standard Model | M1, M2, M4, M7, M8, M10, F1 to F5, C4, Q8 given α | none | not yet in Lean (quantum field theory). M12 is a real failure: too little matter excess. M14 and F6 are inputs: it holds neutrino mixing and the matter-antimatter difference and predicts the size of neither |
+| ΛCDM | K1, K3, K4, K5, K7 | K7 | not yet in Lean, but for K7, a one-step derived number. K2, N5, M12 are inputs; K6 is assumed; G9 is a fitted halo |
 
 No established theory fails a target in its own domain because of how the target is worded. Targets nobody
 explains are kept on purpose as open: why three generations (M9), the matter excess (M12), flat rotation curves
@@ -78,11 +80,11 @@ explains are kept on purpose as open: why three generations (M9), the matter exc
 
 ## Still provisional, and still weak
 
-- **Provisional.** M2, F1, G2, G4, G7, L1, Q7, K3 and K5 carry a note saying which tolerance or source has not
+- **Provisional.** M2, F1, G2, G4, G7, L1, Q7, K3 and K5, and of the Dec 6 additions Q12 and T5, carry a note saying which tolerance or source has not
   been re-opened. No unconfirmed number sets a window that scores a target. **G7 has no window yet and can't be
   met by anyone**, until the mass and distance of the black hole at our galaxy's centre are confirmed.
 - **Weak.** F3, T3, F5, L7, Q5, Q9 and Q10 can be passed with thin pieces, and a derived number's formula is the theory's
-  word. The README's "What it can't do yet" says how.
+  word (K7 and Q12 are one line of arithmetic each). The README's "What it can't do yet" says how.
 
 ## Proposed, awaiting approval
 
@@ -92,3 +94,12 @@ targets now: the two splits (G10 out of G6, N6 out of F5) and four new targets (
 
 Two are still proposed, on the audit's advice to hold: M13 and G12. Neither is a target, and no id is taken, until
 the owner says yes. They are listed at the end of [TARGETS.md](../TARGETS.md).
+
+## Added after the audit, Dec 6, 2026
+
+Seven targets were added on the owner's word "Add the gaps first": M14, F6, G13, G14, Q12, T5 and K7. They were not
+part of the audit above. Each was checked the same three ways by one reader: the number was read in a source
+that is named on the target, the goal is a derived number in the measured window, and where a theory gives the
+number its value was compared with the window (G13, G14, Q12, T5, K7 all land inside). M14 and F6 are numbers the
+Standard Model takes in through measured inputs and does not predict. [CHANGELOG.md](../CHANGELOG.md) has the sources and windows, and
+[REGIMES.md](REGIMES.md) lists the results that were looked at and not added, each with its reason.

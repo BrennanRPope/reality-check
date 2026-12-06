@@ -8,7 +8,7 @@ Reality Check lists those facts in one place, states each one about **observatio
 and gives any theory a way to plug in and see how far it gets. The run fails until every target is met, so
 passing it is a way to tell people a theory has made it.
 
-The full list is [TARGETS.md](TARGETS.md): 62 targets in nine areas (matter and particles, forces, gravity,
+The full list is [TARGETS.md](TARGETS.md): 69 targets in nine areas (matter and particles, forces, gravity,
 light and moving frames, quantum behaviour, time and information, what is conserved, the universe as a
 whole, and the numbers nature picked). When a goal's statement changes, [CHANGELOG.md](CHANGELOG.md) says what
 changed and why; ids never change. Every target was audited against its sources in December 2026:
@@ -25,7 +25,7 @@ requirements for where domains meet. [docs/DOMAINS.md](docs/DOMAINS.md) has the 
 
 ## Start here: bringing your own theory
 
-You don't need to answer all 62 targets, or any of them, to start. A first run scores 0 and that is fine.
+You don't need to answer all 69 targets, or any of them, to start. A first run scores 0 and that is fine.
 
 1. **Read [TARGETS.md](TARGETS.md)** and pick the targets your theory actually speaks to. Each says what is observed,
    how the number was got (raw, or fitted through another theory) and the Lean goal.
@@ -87,7 +87,7 @@ is the theory's own, and the score page shows a progress bar split by these labe
 | **Not yet** | grey | nothing yet | `.notYet` |
 
 A score page opens with four figures: `Met m of N in its own domains · true but not yet in Lean t · inputs needed
-k · ruled out r`. Only **m** is the score. **N** is how many targets sit in the domains the theory declares (62 for
+k · ruled out r`. Only **m** is the score. **N** is how many targets sit in the domains the theory declares (69 for
 a theory that claims to unify, or that declares none). **t** keeps "nobody has formalized it" apart from "the
 theory fails"; **k** counts the measured constants a theory needs handed to it, which is its own honest measure.
 Under it the page gives the same four figures for the whole list, labelled as such.
@@ -104,7 +104,7 @@ own"; "they're claiming to cover what they cover, but then they don't agree with
   domain": they count neither for nor against the theory, and its own answer to each is still printed. Newton is
   no longer marked wrong about quanta he never spoke of; he is still marked wrong about light bending, Mercury,
   clocks and the speed limit, which are in his domains.
-- **It can't be gamed by declaring little.** A sheet that declares no domain is graded on all 62. The number of
+- **It can't be gamed by declaring little.** A sheet that declares no domain is graded on all 69. The number of
   targets is in the score itself (`0 of 5` reads as a small test), the page and the comparison table say how many
   of the seven domains are declared, a made-up domain does not compile, and CI checks every sample sheet's
   declaration. The whole-list figure is always shown beside the score.
@@ -268,7 +268,7 @@ No kit scores anything, and CI audits all three layers.
 [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean), [Theories/Newton.lean](Theories/Newton.lean)
 and [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) build their own pieces on the sheet and prove
 the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
-[Theories/GeneralRelativity.lean](Theories/GeneralRelativity.lean) meets two derived numbers (light bending and the radar delay past the Sun).
+[Theories/GeneralRelativity.lean](Theories/GeneralRelativity.lean) meets two derived numbers (light bending and the radar delay past the Sun), and [Theories/LambdaCDM.lean](Theories/LambdaCDM.lean) meets one (the afterglow's temperature at an earlier time).
 
 ## What it can't do yet
 
@@ -280,6 +280,10 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   proved to land in the range, the target's own measurement is barred, and a bare literal doesn't count. But the
   formula itself, and the whole numbers inside it, are the theory's word: general relativity's sheet writes
   4GM/(c²R) for light bending and 2GM/c³ for the radar delay, and derives neither in Lean from the field equations. Readers judge the formula.
+  The thinnest case is K7 (added Dec 6, 2026): the afterglow's temperature at redshift 0.89 is today's temperature
+  times 1.89, so ΛCDM's sheet meets it with one multiplication, and any theory that writes T₀·(1 + z) passes. Q12
+  is as thin (h/2e from two defined constants); no sample sheet claims it, because the 2 rests on the pairing
+  theory of superconductors, which no sheet's model holds.
 - **Some goals are easy to pass with thin pieces.** These are known and kept in view:
   F3 (the strong coupling over a window of scales: `1/μ` passes); T3 and F5 (a declared function or coupling
   can be written to fit); Q5 (a table of chances passes; what carries the content is the proved classical bound
@@ -291,7 +295,11 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
 - **G7 can't be met by anyone yet.** Its window (the shadow of the black hole at our galaxy's centre, from its
   mass and distance) waits until those two givens are confirmed against their source. The target says so.
 - **Some targets are provisional.** Where a tolerance or a source has not been re-opened, the target carries a
-  note saying which part, and no unconfirmed number sets a window that scores a target. One planned clause was
+  note saying which part, and no unconfirmed number sets a window that scores a target. Two of the seven targets
+  added on Dec 6, 2026 are provisional in their width only: Q12 (the paper's ± 20% is taken as one standard
+  deviation) and T5 (the window is the spread of samples in a data table, not a quoted uncertainty). G13's window
+  covers two analyses that differ by more than their errors, and the best runs sit up to 1% below the formula;
+  the target says so. One planned clause was
   left out for that reason: L1 does not yet hold the Fizeau window for how speeds compose.
 - **Few sheets use the calculus layer yet.** The layer and its kits are there; the sample sheets' proofs are
   still over the rationals. A richer shared language for fields, states and time evolution is in
@@ -306,36 +314,36 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
 ## Theories run against it
 
 Each theory is graded on the domains it declares. **Met in its own domains** is the score. **Whole list** is the
-same sheet against all 62 targets, so nothing is hidden. The overlap tier is shown apart and never counted.
+same sheet against all 69 targets, so nothing is hidden. The overlap tier is shown apart and never counted.
 
 | Theory | Domains it declares | Met in its own domains | True but not yet in Lean | Inputs needed | Ruled out | Whole list (met, ruled out) | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|
-| [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **2 of 22** | 4 | 0 | 14 | 2 of 62, 20 | not asked |
-| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 2 | 0 | 1 | 0 of 62, 2 | not asked |
-| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **4 of 14** | 7 | 0 | 1 | 4 of 62, 2 | not asked |
-| [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **0 of 16** | 1 | 0 | 1 | 0 of 62, 1 | not asked |
-| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **2 of 22** | 11 | 5 | 1 | 2 of 62, 1 | not asked |
-| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **7 of 16** | 5 | 0 | 1 | 7 of 62, 7 | not asked |
-| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **0 of 43** | 30 | 4 | 1 | 0 of 62, 1 | not asked |
-| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **0 of 9** | 4 | 3 | 0 | 0 of 62, 0 | not asked |
-| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **0 of 62** | 42 | 5 | 2 | 0 of 62, 2 | not asked |
-| [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 62** | 34 | 0 | 0 | 0 of 62, 0 | O1 partly derived, O2 unproven, O3 partly derived |
-| [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 62** | 8 | 0 | 0 | 0 of 62, 0 | O1 partly derived, O2 partly derived, O3 adapted |
+| [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **2 of 24** | 4 | 0 | 16 | 2 of 69, 22 | not asked |
+| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 2 | 0 | 1 | 0 of 69, 2 | not asked |
+| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **4 of 14** | 7 | 0 | 1 | 4 of 69, 2 | not asked |
+| [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **0 of 20** | 1 | 0 | 1 | 0 of 69, 1 | not asked |
+| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **2 of 24** | 11 | 5 | 1 | 2 of 69, 1 | not asked |
+| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **7 of 20** | 9 | 0 | 1 | 7 of 69, 7 | not asked |
+| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **0 of 49** | 32 | 6 | 1 | 0 of 69, 1 | not asked |
+| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **1 of 10** | 4 | 5 | 0 | 1 of 69, 0 | not asked |
+| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **0 of 69** | 47 | 7 | 2 | 0 of 69, 2 | not asked |
+| [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 69** | 38 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 unproven, O3 partly derived |
+| [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 69** | 8 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 partly derived, O3 adapted |
 
-Reading it: only a target proved in Lean counts, so most meet few. Quantum mechanics meets seven of its sixteen,
-special relativity four of fourteen, Newton two of twenty-two and general relativity two of twenty-two, each with a
-small model or a derived number built on its own sheet. Where a theory's result is established in the literature
-and not formalized here, its page says "Not yet in Lean", kept apart from "Ruled out". Newton's fourteen ruled-out
+Reading it: only a target proved in Lean counts, so most meet few. Quantum mechanics meets seven of its twenty,
+special relativity four of fourteen, Newton two of twenty-four, general relativity two of twenty-four and ΛCDM one
+of ten, each with a small model or a derived number built on its own sheet. Where a theory's result is established in the literature
+and not formalized here, its page says "Not yet in Lean", kept apart from "Ruled out". Newton's sixteen ruled-out
 answers are all inside his own domains (light bending, Mercury, clocks, gravitational waves, the radar delay, the
-speed limit, mass lost against energy given off); his six on quantum targets are now outside his domain and count neither way. Maxwell's domain is small (five
+speed limit, mass lost against energy given off, and since Dec 6, 2026 the two neutron results in Earth's gravity, which carry the gravity tag); his six on quantum targets are now outside his domain and count neither way. Maxwell's domain is small (five
 targets), and the table says so. String theory and loop quantum gravity claim to cover everything, so they are
-graded on all 62 and asked for the overlap tier. The Standard Model with general relativity declares all seven
-domains and is graded on all 62, but it is two theories side by side that are known not to agree where gravity and
+graded on all 69 and asked for the overlap tier. The Standard Model with general relativity declares all seven
+domains and is graded on all 69, but it is two theories side by side that are known not to agree where gravity and
 quanta meet, so it does not claim to unify and is not asked for the overlap tier
 ([docs/DOMAINS.md](docs/DOMAINS.md) says why for each sheet).
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
-  unify, so it is graded on all 62 and asked for the overlap tier. Its answers live in its own repo, it runs this
+  unify, so it is graded on all 69 and asked for the overlap tier. Its answers live in its own repo, it runs this
   repo's reusable workflow, and its live score is
   [here](https://github.com/BrennanRPope/root-composition/blob/reality-check-results/REALITY-CHECK.md).
 - [Every sample theory, side by side](theory-pages/README.md), each with its own page: theories from the past

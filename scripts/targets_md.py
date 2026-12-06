@@ -264,7 +264,10 @@ def render(rows):
         out.append(f"| {r['id']} | {r['observed']} | {r['retired']} |")
     out += ["", "## Proposed, awaiting approval", "",
             "Not targets. None of these counts, and no id is taken until the owner says yes. The reasons are in "
-            "[docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md).", "",
+            "[docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md). The ids M13 and G12 are held for these two, so the "
+            "targets added on Dec 6, 2026 took M14, G13 and G14. The measured results that were looked at for the "
+            "regime gaps that day and not added are listed, each with its reason, in "
+            "[docs/REGIMES.md](docs/REGIMES.md#still-proposed-with-the-reason-each-was-not-added).", "",
             "| Proposed id | Kind | What it would say |", "|---|---|---|"]
     for pid, kind, words in PROPOSED:
         out.append(f"| {pid} | {kind} | {words} |")

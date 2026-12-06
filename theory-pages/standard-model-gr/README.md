@@ -1,9 +1,9 @@
 # Reality Check: Standard Model + general relativity
 
-**Met 0 of 62 across every domain · true but not yet in Lean 42 · inputs needed 5 · ruled out 2.**
+**Met 0 of 69 across every domain · true but not yet in Lean 47 · inputs needed 7 · ruled out 2.**
 
-- **Its domains:** Gravity; light and electromagnetism; quantum and atomic; particles and nuclei; heat and information; cosmology; spacetime and motion (7 of 7 domains). 62 of the 62 targets are in them.
-- **Whole list: met 0 of 62 · true but not yet in Lean 42 · inputs needed 5 · ruled out 2.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Its domains:** Gravity; light and electromagnetism; quantum and atomic; particles and nuclei; heat and information; cosmology; spacetime and motion (7 of 7 domains). 69 of the 69 targets are in them.
+- **Whole list: met 0 of 69 · true but not yet in Lean 47 · inputs needed 7 · ruled out 2.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier: not asked (it does not claim to unify everything).**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/StandardModelGR.lean).
@@ -17,9 +17,9 @@ The Standard Model of particle physics with general relativity and Friedmann cos
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
 | ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
-| ![](fit-notInLean.svg) | **Not yet in Lean** | 42 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 42 in the literature, not yet in Lean |
+| ![](fit-notInLean.svg) | **Not yet in Lean** | 47 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 47 in the literature, not yet in Lean |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 5 | some steps are the theory's own (in Lean, or checked by a script); the rest is open | 5 partly shown |
-| ![](fit-input.svg) | **Input** | 5 | a measured constant the theory takes as given, not claimed as a prediction | 5 a measured input |
+| ![](fit-input.svg) | **Input** | 7 | a measured constant the theory takes as given, not claimed as a prediction | 7 a measured input |
 | ![](fit-adapted.svg) | **Adapted** | 7 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 7 forced fit |
 | ![](fit-unproven.svg) | **Unproven** | 1 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess | 1 unproven |
 | ![](fit-doesNotApply.svg) | **Does not apply (refit)** | 0 | the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit |  |
@@ -32,12 +32,12 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
 |---|---|---|---|---|---|
-| Gravity | 12 | **yes** | 0 | 9 | 1 |
+| Gravity | 14 | **yes** | 0 | 11 | 1 |
 | Light and electromagnetism | 5 | **yes** | 0 | 4 | 0 |
-| Quantum and atomic | 16 | **yes** | 0 | 12 | 0 |
-| Particles and nuclei | 23 | **yes** | 0 | 14 | 1 |
-| Heat and information | 4 | **yes** | 0 | 2 | 0 |
-| Cosmology | 9 | **yes** | 0 | 3 | 2 |
+| Quantum and atomic | 20 | **yes** | 0 | 16 | 0 |
+| Particles and nuclei | 25 | **yes** | 0 | 14 | 1 |
+| Heat and information | 5 | **yes** | 0 | 3 | 0 |
+| Cosmology | 10 | **yes** | 0 | 4 | 2 |
 | Spacetime and motion | 10 | **yes** | 0 | 8 | 0 |
 
 ## Matter and particles
@@ -55,6 +55,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | M10 | Particles and nuclei | Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Lattice QCD computations show confinement; a proof in the continuum is the open Yang–Mills mass-gap problem. Originally from Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024). |
 | M11 | Particles and nuclei, Quantum and atomic | The proton has a size: its charge radius is 0.841 fm. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | The electron is pointlike in the theory; lattice QCD gives the proton's radius to a few per cent. |
 | M12 | Particles and nuclei, Cosmology | The universe holds far more matter than antimatter. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | The Standard Model's CP violation and electroweak transition give far too little matter excess; something beyond it is needed. |
+| M14 | Particles and nuclei | Neutrinos change kind in flight: only about a third of the neutrinos reaching us from the Sun are still the electron kind they were made as. | ![](fit-input.svg) Input (a measured input) | With neutrino masses and mixing added to the Standard Model, the mixing angles and mass gaps are measured inputs; the theory does not predict them. Originally from Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024). |
 
 ## Forces
 
@@ -65,6 +66,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | F3 | Particles and nuclei | The strong force weakens at short range: its strength falls as the energy rises, over every range measured. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Asymptotic freedom is computed (Gross, Wilczek, Politzer 1973); strong binding at long range from lattice QCD. Originally from Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024). |
 | F4 | Particles and nuclei | Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Gauge fields are spin 1 by construction of a gauge theory. Originally from Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024). |
 | F5 | Particles and nuclei | There is a spin-0 boson that couples to other particles in proportion to their mass. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The Higgs mechanism predicted the boson; its mass is fitted. Physlib proves facts about the Higgs potential's minimum. Originally from Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024). |
+| F6 | Particles and nuclei | The weak force tells matter from antimatter: the long-lived neutral kaon decays to two pions, which an exact mirror symmetry between matter and antimatter forbids. | ![](fit-input.svg) Input (a measured input) | One complex phase in the quark mixing matrix breaks the symmetry; its size is a measured input. Originally from Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024). |
 
 ## Gravity
 
@@ -81,6 +83,8 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | G9 | Gravity, Cosmology | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | With only Standard Model matter, general relativity predicts falling rotation curves; dark matter beyond the Standard Model is needed. |
 | G10 | Gravity | The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The quadrupole formula gives −2.40263 × 10⁻¹² from the pulsar's timing. Originally from Peters and Mathews (1963); Weisberg and Huang (2016). Predicts -2403 units of 10⁻¹⁵ s/s (measured range -2406 to -2390). |
 | G11 | Gravity | A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The delay coefficient is 2GM/c³, 9.851 microseconds for the Sun; worked out in Lean on the general relativity sheet, not here. Originally from Shapiro (1964); Bertotti, Iess and Tortora (2003). Predicts 9850982 picoseconds (measured range 9850858 to 9851312). |
+| G13 | Gravity, Quantum and atomic | Earth's gravity shifts the phase of a neutron's wave: two paths at different heights arrive out of step, by an amount that holds both g and Planck's constant. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Quantum mechanics in Newton's potential, the weak-field limit of general relativity: 2π·λ·m²·g·A/h², 223.80 rad here. The two theories are used side by side at this level without trouble. Not in Lean, and the best runs sit up to 1% below the formula. Originally from Colella, Overhauser and Werner (1975); Littrell, Allman and Werner (1997). Predicts 22380 units of 0.01 rad (measured range 22125 to 22398). |
+| G14 | Gravity, Quantum and atomic | A neutron held above a mirror by Earth's gravity has discrete states: none get through a slit lower than the lowest state, though a classical ball would. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Schrödinger's equation in the weak-field potential m·g·h: Airy-function states, the lowest reaching 13.7 µm. Not in Lean. Originally from Nesvizhevsky et al. (2002, 2005). Predicts 137 units of 0.1 µm (measured range 83 to 161). |
 
 ## Light, the speed limit and moving frames
 
@@ -107,6 +111,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | Q9 | Quantum and atomic | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Heisenberg's bound follows from the commutator. Originally from Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024). |
 | Q10 | Quantum and atomic | The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Quantum theory gives 6 for any state of two two-level systems. Originally from Kochen and Specker (1967); Cabello (2008). |
 | Q11 | Particles and nuclei | The muon's magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | True given inputs: the strong force's part depends on which hadronic input is used. With lattice QCD the total agrees with the measurement; with the older cross-section data it sat lower. Originally from Aoyama et al., Physics Reports 887 (2020); Aliberti et al., the 2025 White Paper update. |
+| Q12 | Quantum and atomic | Magnetic flux through a superconducting ring comes in steps, and the step is h/2e: the current is carried by pairs of electrons. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Through quantum mechanics with paired electrons: steps of h/2e = 2067.83 × 10⁻¹⁸ Wb. Not in Lean. Originally from Bardeen, Cooper and Schrieffer (1957). Predicts 2068 units of 10⁻¹⁸ Wb (measured range 1240 to 2895). *Provisional target: The window is h/2e ± 40%: the paper's ± 20% taken as one standard deviation, which the paper does not say. It keeps London's h/e out. Later Josephson measurements are far tighter and have not been opened.* |
 
 ## Time, heat and information
 
@@ -115,6 +120,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | T2 | Heat and information | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Statistical mechanics gives it from a low-entropy start, which the theory doesn't explain. |
 | T3 | Heat and information | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Landauer's bound from statistical mechanics. Originally from Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024). |
 | T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Quantum evolution is unitary, but Hawking evaporation in general relativity seems to lose information (the information paradox). |
+| T5 | Heat and information, Quantum and atomic | A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms' vibrations freeze out. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Through quantum mechanics: lattice vibrations come in quanta (Einstein, Debye). Not in Lean. Originally from Einstein (1907); Debye (1912). *Provisional target: The window is the spread of the samples the NIST Chemistry WebBook lists near room temperature, rounded outward. The original papers and their uncertainties have not been opened.* |
 
 ## What is conserved
 
@@ -135,6 +141,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | K4 | Cosmology | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Big Bang nucleosynthesis gives about 25% helium. Originally from Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024). |
 | K5 | Cosmology | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion. | ![](fit-unproven.svg) Unproven | Needs dark matter and an early ripple spectrum (from inflation), both beyond the theory. *Provisional target: The 10% is from growth-rate figures not re-opened.* |
 | K6 | Cosmology | Space is flat on the largest scales, to within 1%. | ![](fit-adapted.svg) Adapted (forced fit) | Flatness is set by the starting conditions (the flatness problem); inflation, beyond the theory, would explain it. |
+| K7 | Cosmology | The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today's 2.7 K. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Radiation in an expanding universe cools as 1 + z: 2.72548 K × 1.89 = 5.151 K. Worked out in Lean on the ΛCDM sheet, not here. Originally from Tolman (1934). Predicts 5151 millikelvin (measured range 4880 to 5280). |
 
 ## The numbers nature picked
 

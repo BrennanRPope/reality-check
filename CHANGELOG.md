@@ -3,6 +3,133 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 6, 2026: seven targets added for the gaps, and the list is 69
+
+The owner, on the gaps the regime grid and its review showed: "Add the gaps first". So measured results were added
+for those gaps before any other work. The standing rule held: a target is an experimental result.
+
+The rule used to choose: keep the list one idea, not a catalog. A result was added if it fills an empty or thin
+regime, or is a major experimental fact no target covered. Near-duplicates of existing targets were skipped.
+
+Met still needs a typed Lean proof, and the audit still allows only propext, Classical.choice and Quot.sound. No
+existing target's wording, goal or window changed.
+
+### The seven
+
+Every one is a derived number: the theory works the number out from measured inputs it declares, and the target's
+own measurement is barred as an input. Every number below was read in the source named. A window is the value ±
+two standard deviations (statistical and systematic added in quadrature), rounded outward, unless the row says
+otherwise.
+
+| Id | Section | Domains | Regime cell | What it asks | Window | Source read |
+|---|---|---|---|---|---|---|
+| G13 | Gravity | gravity; quantum and atomic | ħ G | Earth's gravity shifts the phase of a neutron's wave: the phase for a silicon interferometer of given wavelength (1.8796 Å) and area (30.26 cm²). | 22125 to 22398, in units of 0.01 rad: the hull of two analyses of the same runs, 223.38 ± 0.30 and 221.85 ± 0.30 rad, each ± 2σ. The formula 2π·λ·m²·g·A/h² gives 223.80 | Littrell, Allman and Werner, Phys. Rev. A 56, 1767 (1997), read in the table of Abele and Leeb, New J. Phys. 14, 055010 (2012); the paper's own abstract was read too |
+| G14 | Gravity | gravity; quantum and atomic | ħ G | A neutron above a mirror in Earth's gravity has discrete states: the height of the lowest one. | 83 to 161, in units of 0.1 µm: 12.2 ± 1.8 (systematic) ± 0.7 (statistical) µm. Quantum mechanics gives 13.7 | Nesvizhevsky et al., Eur. Phys. J. C 40, 479 (2005), section 3.3 |
+| M14 | Matter and particles | particles and nuclei | c ħ | Neutrinos change kind in flight: the share of the Sun's boron-8 neutrinos that arrive as electron neutrinos. | 262 to 415, in units of 10⁻³: SNO's charged-current flux over its neutral-current flux, 0.340 ± 0.023 +0.029/−0.031 | SNO Collaboration, Phys. Rev. C 72, 055502 (2005) |
+| F6 | Forces | particles and nuclei | c ħ | The weak force tells matter from antimatter: the size of the symmetry-breaking mixing of the neutral kaons, \|ε\|. | 2206 to 2250, in units of 10⁻⁶: (2.228 ± 0.011) × 10⁻³ | Particle Data Group 2024, review of CP violation in K_L decays |
+| Q12 | Quantum behaviour | quantum and atomic | ħ, many | Magnetic flux through a superconducting ring comes in steps of h/2e. | 1240 to 2895, in units of 10⁻¹⁸ Wb: h/2e ± 40%. Provisional in its width | Deaver and Fairbank, Phys. Rev. Lett. 7, 43 (1961) |
+| T5 | Time, heat and information | heat and information; quantum and atomic | many, ħ | A solid's heat capacity falls below the classical value: diamond's at 298 K. | 5900 to 6700 mJ/(mol·K), against the classical 24,940. Provisional in its width | DeSorbo (1953) and Victor (1962), as listed in the NIST Chemistry WebBook |
+| K7 | The universe as a whole | cosmology | cosmos | The afterglow was hotter in the past: its temperature at redshift 0.89. | 4880 to 5280 mK: 5.08 ± 0.10 K. Inferred through a model of how the molecules are excited, and marked so | Muller et al., Astron. Astrophys. 551, A109 (2013) |
+
+Each has a history row in [docs/PREDICTIONS.md](docs/PREDICTIONS.md) and a cell in
+[docs/REGIMES.md](docs/REGIMES.md). G13, G14 and K7 were predicted first, F6 and T5 were measured first, and M14
+and Q12 are mixed. Dates that were not checked against a source are marked unconfirmed there.
+
+Choices made in writing them, each open to correction:
+
+- **The ids skip M13 and G12.** Those two are still proposed, so their ids stay held for them.
+- **No new domain.** Quantum matter in bulk has no box on the regime grid and no domain. Q12 and T5 fit the
+  existing tags (quantum; heat and quantum), and each sits in two regime cells, ħ and many. A new domain needs the
+  owner's yes ([docs/DOMAINS.md](docs/DOMAINS.md), rule 4), so none was added and the count of domains is still
+  seven.
+- **G13 and G14 carry the gravity tag and the quantum tag.** They are gravity measurements made on a quantum wave.
+  So every sheet that declares either domain is graded on them, Newton's and general relativity's included.
+  Newton's answers there are ruled out (a particle has no phase, and a bouncing ball can have any height), which
+  raises his ruled-out count from 14 to 16.
+- **G13's window is wide on purpose.** The two published analyses of the best runs differ by more than their
+  errors, and both sit below the formula, one by 0.2% and one by 0.9%. The shortfall is known and not explained.
+  The window covers both analyses and says so; it does not pick one.
+- **G14 uses the first state only.** The second state's height (21.6 ± 2.2 ± 0.7 µm against 24.0) is in the
+  measured text and not in the goal.
+- **M14 is a raw ratio, not a mixing angle.** The angle is inferred through a model of the Sun; the ratio of two
+  measured fluxes is not. The angle fitted from the Sun's neutrinos is barred as an input.
+- **F6 is the modern number for the 1964 discovery.** The first measurement's own number was not opened.
+- **Q12's window is loose.** The paper says ± 20% and not what kind of error that is, so it is taken as one standard
+  deviation and doubled. That still shuts out the step h/e that London had predicted. Later, far tighter
+  measurements were not opened.
+- **T5's window is a spread, not an uncertainty.** It is the range of the samples the NIST WebBook lists between
+  295 and 300 K (6.08 to 6.61 J/(mol·K)), rounded outward. The original papers were not opened.
+- **K7 gives the redshift as data, 0.89, as the paper rounds it.**
+
+### What was not added, and why
+
+All of these stay proposed, with the reason beside each, in
+[docs/REGIMES.md](docs/REGIMES.md#still-proposed-with-the-reason-each-was-not-added):
+
+- **No measured number could be verified, so no honest window:** Bertozzi's electrons (the speed against the
+  energy; the paper's table was not found), Gundlach's test of F = ma (the abstract gives no tolerance),
+  the Aharonov–Bohm effect (no number in the abstract). Bertozzi's is first in line once the paper is opened.
+- **The quantum part is not what is measured:** atom gravimeters and the rubidium-85 against rubidium-87 fall. The
+  number read holds no ħ.
+- **Near-duplicates:** Overstreet 2022 (G13's question), Jenke 2011 (G14's), clocks at 33 cm and at 1 mm and
+  Pound and Rebka (G5), GW150914 (G6), the star S2 (G7), the double pulsar (G10), Joule's paddle wheel (C1), the
+  acoustic peaks (the raw data behind K6 and M12), the Bullet cluster (G9's question), photon antibunching (M6, M7,
+  Q3).
+- **A full cell, or pieces no kit has:** the Casimir force, the quantum Hall effect, the lambda-point exponent of
+  helium, Perrin's grains.
+- So the c G cell, the c cell and the everyday cell gained nothing. The c G and c cells were not thin. The
+  everyday cell still holds one target.
+
+### How each sample theory answers the seven
+
+Only one answer is a Lean proof. **ΛCDM meets K7**: its sheet declares today's temperature and the redshift as
+inputs, writes T₀·(1 + z), and proves in Lean that the value, 5.151 K, lies in the window. The formula is the
+model's own result for light in an expanding universe, written in and not derived in Lean. It is one
+multiplication, so this is a thin pass, and README.md's list of weak goals says so.
+
+Nothing else was proved, on purpose:
+
+- **Quantum mechanics** answers G13, G14, Q12 and T5 as true but not yet in Lean. G13 needs a checked value of g at
+  the reactor, G14 a cube root and a zero of the Airy function, T5 an integral. Q12's value is one line of
+  arithmetic from two defined constants, but the 2 in h/2e rests on the pairing theory of superconductors, which
+  the sheet's two-level model does not hold, so it is not claimed.
+- **The Standard Model** answers M14 and F6 as inputs: it holds neutrino mixing (once neutrino masses are added)
+  and the matter-antimatter difference, and predicts the size of neither.
+- **Newton** is ruled out on G13 and G14. **General relativity** says nothing on them: it has no quanta.
+
+### What moved in the scores
+
+| Theory | Before | After |
+|---|---|---|
+| Newton | 2 of 22, ruled out 14 | 2 of 24, ruled out 16 |
+| Maxwell | 0 of 5 | 0 of 5 |
+| Special relativity | 4 of 14 | 4 of 14 |
+| Bohr's atom | 0 of 16 | 0 of 20 |
+| General relativity | 2 of 22 | 2 of 24 |
+| Quantum mechanics | 7 of 16, not yet in Lean 5 | 7 of 20, not yet in Lean 9 |
+| The Standard Model | 0 of 43, not yet in Lean 30, inputs 4 | 0 of 49, not yet in Lean 32, inputs 6 |
+| ΛCDM | 0 of 9, inputs 3 | 1 of 10, inputs 5 (two are the declared inputs for K7) |
+| Standard Model + general relativity | 0 of 62, not yet in Lean 42, inputs 5 | 0 of 69, not yet in Lean 47, inputs 7 |
+| String theory | 0 of 62, not yet in Lean 34 | 0 of 69, not yet in Lean 38 |
+| Loop quantum gravity | 0 of 62 | 0 of 69 |
+
+### The regime grid after this
+
+Of the ten boxes: five have targets some sample theory has met in Lean (c, c G, ħ, c ħ, and now the cosmic box
+through K7), four have measured checks that no sheet has met (the everyday cell, slow gravity, ħ G, heat), one
+holds only consistency requirements (c ħ G), and none is empty. Counts of measured checks: none 1, c 6, G 4, c G 8,
+ħ 17, c ħ 22, ħ G 2, c ħ G 0, many 5, cosmos 9.
+
+### Where each change is
+
+- `RealityCheck/Targets.lean`, `Goals.lean` (ids, names, windows, statements) and `Derive.lean` (the id list).
+- Every sheet in `Theories/` answers the seven; `Theories/LambdaCDM.lean` holds the one proof.
+- `scripts/regimes.py` (placements, the gaps text, the list of what was not added), `scripts/predictions.py`
+  (history rows and sources), `scripts/targets_md.py` (one note) and `scripts/theory_pages.py` (one sentence).
+  TARGETS.md, docs/REGIMES.md, docs/PREDICTIONS.md, their pictures and theory-pages/ are written by those scripts.
+- README.md, docs/DOMAINS.md and docs/TARGET-AUDIT.md: the counts, the score table, the weak and provisional lists.
+- The statement goals did not change, so `examples/Degenerate.lean` still covers all 44 of them.
+
 ## Dec 5, 2026: the checks on a regime grid
 
 The owner said yes, on a call, to: "map the checks onto a regime grid so you can see the gaps." He had also pointed

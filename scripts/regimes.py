@@ -54,6 +54,8 @@ PLACE = {
     "M10": (["ch"], ""),
     "M11": (["ch"], "Laser spectroscopy of an atom, but the atom is made with a muon beam and the measured shift "
                     "(the Lamb shift) is zero without c."),
+    "M14": (["ch"], "Neutrinos made in the Sun's core and caught one at a time: particles made and destroyed, "
+                    "moving at very nearly c. The Sun's size and density matter, but its gravity does not."),
     "M12": (["U"], "Read from the sky as a whole (the afterglow and primordial deuterium). The cause lies in "
                    "c ħ, but no experiment there measures it."),
     "F1": (["c"], "The 1/r² test is a slow laboratory one. The target also says light is the field's wave at a "
@@ -62,6 +64,7 @@ PLACE = {
     "F3": (["ch"], ""),
     "F4": (["ch"], ""),
     "F5": (["ch"], ""),
+    "F6": (["ch"], ""),
     "G1": (["G"], ""),
     "G2": (["G"], ""),
     "G3": (["cG"], ""),
@@ -75,6 +78,10 @@ PLACE = {
                   "is not placed in the cosmic box, though its domain tags include cosmology."),
     "G10": (["cG"], ""),
     "G11": (["cG"], ""),
+    "G13": (["hG"], "Slow neutrons, and the phase measured holds ħ and g together: 2π·λ·m²·g·A/h². Nothing in it "
+                    "needs c."),
+    "G14": (["hG"], "Neutrons slower than a walking pace. The height of the lowest state is set by ħ, g and the "
+                    "neutron's mass."),
     "L1": (["c"], "The source is a fast pion, but what is measured is a speed, with no quantum effect in it."),
     "L2": (["c"], ""),
     "L3": (["c", "ch"], "Three directions come from the classical inverse-square tests; the rotation left by two "
@@ -94,12 +101,17 @@ PLACE = {
     "Q9": (["h"], ""),
     "Q10": (["h"], ""),
     "Q11": (["ch"], ""),
+    "Q12": (["h", "N"], "Slow electrons, and the step holds ħ and no c in SI units (the paper writes hc/2e in "
+                        "Gaussian units). It shows only because very many electrons pair up and act as one "
+                        "state, so it also sits in the many-body box."),
     "T2": (["N"], ""),
     "T3": (["N"], "One bead, but in a bath of very many molecules at a temperature; the result is in units of kT."),
     "T4": (["h", "ch"], "Molecule interference and spin echoes are slow quantum tests; the kaon bound is a "
                         "particle test. Spin echoes use very many spins, but what is reversed is each spin's own "
                         "motion, so it is not placed in the many-body box. Placing it there would turn that box "
                         "to \"has met targets\" through quantum mechanics' proof of T4."),
+    "T5": (["N", "h"], "A heat capacity is a property of very many atoms at a temperature. What is measured is how "
+                       "far it falls below the classical value, which is zero without ħ."),
     "C1": (["ch"], "Tested event by event in the scattering of X-ray quanta off electrons, and by weighing "
                    "nuclei. The statement holds in every cell; the cited measurements are here."),
     "C2": (["ch"], "As C1: tested event by event in Compton scattering."),
@@ -112,6 +124,8 @@ PLACE = {
     "K4": (["U"], "Read from old gas clouds across the sky. The nuclear reactions behind it are c ħ and thermal."),
     "K5": (["U"], ""),
     "K6": (["U"], ""),
+    "K7": (["U"], "Gas in one galaxy, but what is read is the temperature of the radiation that fills all of "
+                  "space, at an earlier time."),
     "N1": (["h"], "Slow atoms kicked by single photons in an atom interferometer. The constant itself contains "
                   "c, and a little c ħ theory is used on the way."),
     "N2": (["h"], "Single slow ions in a trap. The number is a property of particles, measured without making "
@@ -138,59 +152,117 @@ STATUS = {
     "empty": ("empty", "#ffffff", "#777777"),
 }
 
-# Measured results that would fill empty or thin cells. Proposals only: nothing here is a target.
-# (cell, result, what was measured, source, whether the source was checked)
+# Measured results looked at for empty or thin cells and not added. Proposals only: nothing here is a target.
+# (cell, result, what was measured, source, whether the source was checked, why it was not added on Dec 6, 2026)
 PROPOSED = [
-    ("hG", "Gravity shifts a matter wave's phase",
-     "A neutron's two paths through a silicon interferometer sit at different heights, and tilting the "
-     "interferometer moves the fringes: the first result that needs both ħ and Earth's g.",
-     "Colella, Overhauser and Werner, Phys. Rev. Lett. 34, 1472 (1975)",
-     "checked against the publisher's page (journal, volume, page, year, and that a gravity-induced neutron "
-     "phase shift is reported); the fringe count is not quoted here"),
-    ("hG", "Neutrons bouncing on a mirror in Earth's gravity have discrete states",
-     "Ultracold neutrons above a horizontal mirror do not take every height: they pass a narrow slit only above a "
-     "lowest height, as bound states in gravity's well require.",
-     "Nesvizhevsky et al., Nature 415, 297–299 (2002)",
-     "checked (authors, title, journal, pages); the lowest height, about 15 micrometres, is unconfirmed"),
     ("hG", "Atoms in an interferometer fall as g says",
      "Cold atoms split and rejoined by light pulses measure g to parts in a billion, in agreement with a falling "
-     "corner cube. By rule 2 this is a borderline case for the cell: the phase read out is k·g·T² (the light's "
-     "wave number, g and the time between pulses), with no ħ and no mass in it, so the atoms measure the same g "
-     "a falling mirror does. The two neutron results above do hold ħ in the number measured.",
+     "corner cube. The phase read out is k·g·T² (the light's wave number, g and the time between pulses), with "
+     "no ħ and no mass in it, so the atoms measure the same g a falling mirror does.",
      "Kasevich and Chu, Phys. Rev. Lett. 67, 181 (1991); Peters, Chung and Chu, Nature 400, 849 (1999)",
      "checked: Kasevich and Chu against a publisher index (journal, volume, pages 181 to 184, year); Peters, "
      "Chung and Chu against Physics World's report (Nature 400, 849, and about three parts in a billion). The "
-     "agreement with a falling corner cube is unconfirmed"),
+     "agreement with a falling corner cube is unconfirmed",
+     "The number measured holds no ħ, so by rule 2 it is not an ħ G result"),
     ("hG", "Two kinds of atom, each in a superposition of heights, fall alike",
      "Rubidium-85 and rubidium-87 in a dual atom interferometer: the Eötvös parameter is "
-     "[1.6 ± 1.8 (stat) ± 3.4 (sys)] × 10⁻¹². It is G1's question asked of quantum matter. The same caution "
-     "applies as in the row above: the number holds no ħ, and what is quantum is the state of the falling atoms.",
+     "[1.6 ± 1.8 (stat) ± 3.4 (sys)] × 10⁻¹². What is quantum is the state of the falling atoms; the number "
+     "holds no ħ.",
      "Asenbaum, Overstreet, Kim, Curti and Kasevich, Phys. Rev. Lett. 125, 191101 (2020)",
-     "checked against the arXiv abstract (2005.11624): authors, isotopes and the number"),
+     "checked against the arXiv abstract (2005.11624): authors, isotopes and the number",
+     "It is G1's question asked again, and the number holds no ħ"),
+    ("hG", "A matter wave's phase shifts in the gravity of a nearby mass",
+     "An atom interferometer with arms far apart sees a phase from a heavy mass placed near one arm.",
+     "Overstreet et al., Science 375, 226 (2022)",
+     "unconfirmed: cited from memory, not opened",
+     "The same question as G13, with a source not opened"),
+    ("hG", "A shaken mirror drives neutrons between their gravity states",
+     "Vibrating the mirror at the right frequencies moves ultracold neutrons from one bound state in Earth's "
+     "gravity to another.",
+     "Jenke et al., Nature Physics 7, 468 (2011)",
+     "the citation is from memory; that the transitions were seen was checked against Abele and Leeb, New J. "
+     "Phys. 14, 055010 (2012)",
+     "The same question as G14, which is the older and simpler statement"),
+    ("ch", "Two uncharged metal plates attract",
+     "The Casimir force between a plate and a sphere, as the quantum theory of light gives it.",
+     "Lamoreaux, Phys. Rev. Lett. 78, 5 (1997)",
+     "unconfirmed: cited from memory, not opened",
+     "c ħ is already the fullest cell, and the source was not opened"),
+    ("h", "The Hall resistance of a thin layer comes in exact steps",
+     "In a strong magnetic field the Hall resistance of a two-dimensional electron gas sits on plateaus at "
+     "h/e² divided by whole numbers.",
+     "von Klitzing, Dorda and Pepper, Phys. Rev. Lett. 45, 494 (1980)",
+     "unconfirmed: cited from memory, not opened",
+     "It needs pieces for a material that no kit has, and since 2019 the ohm is defined through it, so no free "
+     "number is left to measure"),
+    ("h", "A magnetic field an electron never touches shifts its fringes",
+     "Electrons passing on either side of a shielded magnet interfere with a phase set by the enclosed flux.",
+     "Tonomura et al., Phys. Rev. Lett. 56, 792 (1986)",
+     "checked against the abstract only, which gives no number",
+     "No measured number was found to set a window, and Q12 now asks about the same flux step"),
+    ("h", "Photons from one atom arrive one at a time",
+     "Light from a single atom shows fewer close pairs of photons than any classical wave allows.",
+     "Kimble, Dagenais and Mandel, Phys. Rev. Lett. 39, 691 (1977)",
+     "unconfirmed: cited from memory, not opened",
+     "Close to M6, M7 and Q3, and the ħ cell is not thin"),
+    ("c", "An electron's speed stops rising as its energy grows",
+     "Electrons of 0.5 to 15 MeV timed over 8.4 metres, with their energy measured as heat: the speed levels "
+     "off below c.",
+     "Bertozzi, American Journal of Physics 32, 551 (1964)",
+     "checked against an encyclopedia page only (five runs, 0.5 to 15 MeV, 8.4 m, errors of about 10%); the "
+     "paper's table of speeds was not found",
+     "Without the table no measured number can set a window. It is first in line once the paper is opened"),
+    ("0", "Force and acceleration stay in proportion at very small accelerations",
+     "A torsion pendulum follows Newton's second law down to accelerations of 5 × 10⁻¹⁴ m/s².",
+     "Gundlach et al., Phys. Rev. Lett. 98, 150801 (2007)",
+     "checked against the abstract (the 5 × 10⁻¹⁴ m/s² and that good agreement is reported)",
+     "The abstract states no tolerance, so there is no honest window yet, and the goal would need a new kit"),
+    ("0", "Work turns into heat at a fixed rate",
+     "A falling weight stirs water and warms it by a fixed amount per unit of work: energy conservation (C1) "
+     "measured in the everyday cell, where the list has only C3 today.",
+     "Joule, Philosophical Transactions 140, 61 (1850)",
+     "checked against a scan of the paper (title, journal, volume, year, pages 61 to 82)",
+     "A near-duplicate of C1, and no modern number with its uncertainty was opened"),
+    ("N", "Grains in water jiggle as molecules of a definite number require",
+     "The spread of Brownian grains with height and time gives Avogadro's number, in agreement with other routes: "
+     "heat is the motion of countable parts.",
+     "Perrin, Annales de Chimie et de Physique (1909)",
+     "unconfirmed: cited from memory, not re-opened",
+     "The source was not opened"),
+    ("N", "Liquid helium's heat capacity near its transition follows a power law",
+     "Measured in orbit to within billionths of a degree of the transition; the exponent is a pure number.",
+     "Lipa et al., Phys. Rev. B 68, 174518 (2003)",
+     "unconfirmed: cited from memory, not opened",
+     "A pure number that needs a kit for critical behaviour, and the source was not opened"),
     ("cG", "Clocks 33 centimetres apart in height tick at different rates",
-     "Two aluminium-ion optical clocks, one raised by 33 cm: the higher one runs faster by the amount ΔU/c² gives. "
-     "It is G5 at the scale of a table, and as close to the c ħ G corner as measurement has come: the clock is "
-     "a single quantum system, though nothing here needs gravity itself to be quantum.",
+     "Two aluminium-ion optical clocks, one raised by 33 cm: the higher one runs faster by the amount ΔU/c² gives.",
      "Chou, Hume, Rosenband and Wineland, Science 329, 1630 (2010)",
-     "checked against Physics Today's report (authors, citation, 33 cm)"),
+     "checked against Physics Today's report (authors, citation, 33 cm)",
+     "A near-duplicate of G5"),
     ("cG", "The gravitational redshift across one millimetre",
      "One cloud of about 100,000 ultracold strontium atoms: the top and bottom, a millimetre apart, tick at rates "
      "that differ by about 10⁻¹⁹.",
      "Bothwell et al., Nature (2022), doi 10.1038/s41586-021-04349-7",
      "checked against NIST's announcement (authors, journal, DOI, the millimetre and 10⁻¹⁹); volume 602, page "
-     "420 is unconfirmed"),
-    ("0", "Work turns into heat at a fixed rate",
-     "A falling weight stirs water and warms it by a fixed amount per unit of work: energy conservation (C1) "
-     "measured in the everyday cell, where the list has only C3 today.",
-     "Joule, Philosophical Transactions 140, 61 (1850)",
-     "checked against a scan of the paper (title, journal, volume, year, pages 61 to 82)"),
-    ("N", "Grains in water jiggle as molecules of a definite number require",
-     "The spread of Brownian grains with height and time gives Avogadro's number, in agreement with other routes: "
-     "heat is the motion of countable parts.",
-     "Perrin, Annales de Chimie et de Physique (1909)",
-     "unconfirmed: cited from memory, not re-opened"),
+     "420 is unconfirmed",
+     "A near-duplicate of G5"),
+    ("cG", "Four more results in strong or fast gravity",
+     "The first gravitational wave caught directly (GW150914), the star S2 circling the black hole at our "
+     "galaxy's centre, the redshift of gamma rays climbing a tower (Pound and Rebka), and the double pulsar.",
+     "LIGO 2016; GRAVITY 2018 to 2020; Pound and Rebka 1960; Kramer et al. 2006 and 2021",
+     "unconfirmed: none was opened for this pass",
+     "Near-duplicates of G6, G7, G5 and G10, in a cell that is not thin"),
+    ("U", "The afterglow's ripples have peaks at fixed angular sizes",
+     "The acoustic peaks in the afterglow and the matching bump in how galaxies cluster.",
+     "Planck 2018; Eisenstein et al. 2005",
+     "unconfirmed: not opened for this pass",
+     "It is the raw data behind K6 and M12, which already cite it"),
+    ("U", "In two clusters that collided, the mass sits apart from the hot gas",
+     "Gravitational lensing puts most of the Bullet cluster's mass where the galaxies are, not where the gas is.",
+     "Clowe et al., Astrophys. J. Lett. 648, L109 (2006)",
+     "unconfirmed: cited from memory, not opened",
+     "No single raw number to window, and it asks G9's question"),
 ]
-
 
 def sheets():
     """The sample sheets, in the order of theory-pages/theories.tsv: (code, name, declared domains, unifies, met ids)."""
@@ -321,8 +393,8 @@ def box(x, y, w, key, ths, cell):
     out.append(text(x + PAD, y + 37, sub, 11, fill="#333"))
     ids = [r["id"] for r in cell["targets"]] + cell["overlap"]
     lines = wrap_ids(ids) or ["no target here"]
-    if len(lines) > 3:
-        sys.exit(f"scripts/regimes.py: cell {key} needs more than three lines of ids; make the cells taller")
+    if len(lines) > 4:
+        sys.exit(f"scripts/regimes.py: cell {key} needs more than four lines of ids; make the cells taller")
     for n, line in enumerate(lines):
         fits(line, 12, room, f"ids in {key}")
         out.append(text(x + PAD, y + 60 + 16 * n, line, 12, "bold" if ids else "normal", family=MONO))
@@ -412,6 +484,12 @@ def svg(ths, cells):
 
 # ---------------------------------------------------------------------------------------------------------------
 # The page.
+
+def plain(key):
+    """A cell in words, for a sentence."""
+    return {"0": "the everyday cell", "G": "slow gravity (G)", "N": "heat (many)", "U": "the cosmic box"}.get(
+        key, "the " + CELL[key][1] + " cell")
+
 
 def cell_name(key):
     return f"**{CELL[key][1]}**"
@@ -543,10 +621,11 @@ def page(doms, live, overlap, ths, cells):
           "A dot is a cell the sheet claims and has met nothing in. A target placed in two cells is counted in "
           "both, so a row can add up to more than the last column.",
           "",
-          "In the two cells with no measured check, ħ G and c ħ G, only the sheets that claim to unify are "
+          "In the one cell with no measured check, c ħ G, only the sheets that claim to unify are "
           "shown as claiming, because a claim to unify is a claim on every cell. Standard Model + general "
           "relativity declares all seven domains, but there is no target there to grade it on, and the pair is "
-          "known not to fit together where gravity and quanta meet.",
+          "known not to fit together where gravity and quanta meet. In ħ G the two neutron targets carry the "
+          "gravity and the quantum tags, so every sheet that declares either is graded there.",
           "",
           "Three things stand out:",
           "",
@@ -562,8 +641,11 @@ def page(doms, live, overlap, ths, cells):
              "has yet met a target about particles being made or destroyed, so that cell's green says less than the "
              "green of c, c G or ħ." if sorted({i for _, m in cells["ch"]["met"] for i in m}) == ["C1", "C2", "T4"]
              else ""),
-          "- **No sheet has met anything in slow gravity, in the everyday cell, in heat, or in cosmology.** Those "
-          "four boxes hold measured checks and no Lean proof from any sample theory yet.",
+          "- **No sheet has met anything in " + ", ".join(plain(k) for k in n["measured"]) + ".** "
+          + ("Those boxes hold" if len(n["measured"]) != 1 else "That box holds")
+          + " measured checks and no Lean proof from any sample theory yet."
+          + (" The cosmic box turned green on Dec 6, 2026 through one thin pass: ΛCDM's number for K7 is one "
+             "multiplication." if [i for _, m in cells["U"]["met"] for i in m] == ["K7"] else ""),
           "",
           "## Every target and its cell",
           "",
@@ -592,12 +674,13 @@ def page(doms, live, overlap, ths, cells):
           "| Domain | " + " | ".join(CELL[k][1] for k in CELL) + " | What that says |",
           "|---|" + "---|" * (len(CELLS) + 1)]
     says = {
-        "gravity": "Two cells, G and c G: the gravity column of the classical row. Nothing in the quantum row.",
+        "gravity": "G and c G, the gravity columns of the classical row, and since Dec 6, 2026 two neutron results in ħ G.",
         "light": "No home cell. Five targets spread over five boxes: light is a subject that shows up in most regimes.",
-        "quantum": "Nearly a regime: the ħ cell, with a few targets that also need c.",
+        "quantum": "Nearly a regime: the ħ cell, with a few targets that also need c, two that need g, and two shared "
+                   "with the many-body box.",
         "particles": "Mostly the c ħ cell, where particles are made and destroyed, with slow trapped-particle "
                      "measurements in ħ.",
-        "thermal": "The many-body box, plus T4, which was measured on quantum systems.",
+        "thermal": "The many-body box, plus T4, which was measured on quantum systems, and T5, which needs ħ.",
         "cosmology": "The cosmic box, plus galaxy rotation (G9), which is a galaxy and not the universe.",
         "motion": "Mostly the c cell and c ħ. Its conservation targets hold everywhere and were measured in c ħ.",
     }
@@ -636,9 +719,11 @@ def page(doms, live, overlap, ths, cells):
           "",
           "## The gaps",
           "",
-          "- **ħ G is empty.** Slow quantum matter in gravity: no target and no consistency requirement. It is the "
-          "one corner of the cube where good laboratory measurements exist and the list has none. It is also the "
-          "only place where a quantum theory and a theory of gravity can be asked the same measured question today.",
+          "- **ħ G held nothing until Dec 6, 2026.** It now holds two neutron results, G13 (gravity shifts a "
+          "neutron wave's phase) and G14 (a neutron above a mirror has discrete states), and no sheet has met "
+          "either. It is the only place where a quantum theory and a theory of gravity can be asked the same "
+          "measured question today. Both results are in weak, slow gravity: nothing here needs gravity itself to "
+          "be quantum.",
           "- **c ħ G has no detection, only bounds.** It holds only O1 to O3. No experiment reaches it directly: the "
           "Planck energy is some fifteen powers of ten above any accelerator. What the literature has is searches "
           "that saw nothing. One example: gamma rays of very different energies from a distant burst arrived "
@@ -649,29 +734,38 @@ def page(doms, live, overlap, ths, cells):
           "literature. The proposed overlap requirements O4 to O6 in [TARGETS.md](../TARGETS.md) would also sit "
           "here; O5 (the gravity of a mass in two places at once) would sit in ħ G and would become a measurement if "
           "the experiment is ever done.",
-          "- **The everyday cell is thin.** One target, C3. Energy and momentum conservation are stated for every "
-          "cell, but their cited measurements are in c ħ.",
-          "- **The quantum row has no gravity at all, and the gravity columns have no quanta.** Every gravity target "
-          "is classical. That is the list's version of the best-known gap in physics.",
-          "- **Heat is thin.** Three targets, none met by any sheet.",
-          "- **Slow gravity and the cosmic box hold measurements that no sample sheet has met.** Those are gaps in "
-          "the proofs, not in the list.",
+          "- **The everyday cell is still thin.** One target, C3. Energy and momentum conservation are stated for "
+          "every cell, but their cited measurements are in c ħ. Two results were looked at for it on Dec 6, 2026 "
+          "and not added; the table below says why.",
+          "- **The quantum row meets gravity only in ħ G.** Every other gravity target is classical, and no "
+          "measurement reaches c ħ G. That is the list's version of the best-known gap in physics.",
+          f"- **Heat is still thin.** {len(cells['N']['targets'])} targets, none met by any sheet. Two were added on "
+          "Dec 6, 2026, both quantum matter in bulk: the flux step in a superconductor (Q12) and diamond's heat "
+          "capacity (T5). Quantum many-body matter has no box of its own; those two sit in both ħ and many.",
+          "- **The c ħ cell gained two major results it lacked:** neutrinos changing kind (M14) and the weak "
+          "force telling matter from antimatter (F6).",
+          "- **" + (lambda t: t[:1].upper() + t[1:])(", ".join(plain(k) for k in n["measured"])) + " hold measurements that no sample sheet has "
+          "met.** Those are gaps in the proofs, not in the list.",
           "",
-          "### Proposed, awaiting approval",
+          "### Added on Dec 6, 2026",
+          "",
+          "The owner's word was \"Add the gaps first\". Seven measured results became targets that day: G13 and "
+          "G14 in ħ G, M14 and F6 in c ħ, Q12 and T5 in ħ and many, and K7 in the cosmic box. "
+          "[CHANGELOG.md](../CHANGELOG.md) gives each one's source and window.",
+          "",
+          "### Still proposed, with the reason each was not added",
           "",
           "Not targets. None of these counts, none has an id, a Lean goal or a window, and nothing here changes "
-          "any score. They are real measured results that would fill the empty and thin cells, listed for the "
-          "owner to say yes or no to. \"Unconfirmed\" means the source was cited from memory and not re-opened for "
-          "this page.",
+          "any score. They are measured results that were looked at for the empty and thin cells and left out, "
+          "each for the reason in the last column. The rule was to keep the list one idea and not a catalog: add "
+          "a result if it fills an empty or thin regime or is a major fact no target covers, and skip "
+          "near-duplicates. \"Unconfirmed\" means the source was cited from memory and not opened for this page.",
           "",
-          "| Cell | Result | What was measured | Source | Was the source checked? |",
-          "|---|---|---|---|---|"]
-    for key, name, what, src, chk in PROPOSED:
-        o.append(f"| {cell_name(key)} | {name} | {what} | {src} | {chk} |")
-    o += ["",
-          "If only one were added, the neutron interferometer result (Colella, Overhauser and Werner) is the "
-          "natural first: it is raw, it is the oldest, and its phase needs ħ and g together and nothing else. A "
-          "window would have to be taken from the paper itself, which has not been done here.",
+          "| Cell | Result | What was measured | Source | Was the source checked? | Why it was not added |",
+          "|---|---|---|---|---|---|"]
+    for key, name, what, src, chk, why in PROPOSED:
+        o.append(f"| {cell_name(key)} | {name} | {what} | {src} | {chk} | {why} |")
+    o += [
           "",
           "## A first target for Root Composition",
           "",
@@ -724,13 +818,13 @@ def page(doms, live, overlap, ths, cells):
           "assumption its own sheet says makes the theory general relativity at that order, so the sheet says a "
           "proof of the number would not make it count. Not close.",
           "",
-          "**Where small and large would first meet.** The empty ħ G cell is worth the owner's eye for this "
+          "**Where small and large would first meet.** The ħ G cell is worth the owner's eye for this "
           "theory in particular. Its gravity is a clock rate at each place and its quantum side is a turning rate, "
           "and the neutron interferometer phase is exactly a difference of clock rates read as a turn. That is a "
           "pointer, not a claim: today it would need the energy-as-turning-rate reading (labelled adapted) and the "
           "hand-added coupling of energy to clocks (labelled unproven), so it is further off than L1. But it is the "
-          "only measured place where the theory's two halves could be tested together, and the list does not ask "
-          "about it yet.",
+          "only measured place where the theory's two halves could be tested together, and since Dec 6, 2026 the "
+          "list asks about it (G13 and G14).",
           "",
           "## What is a judgment here",
           "",

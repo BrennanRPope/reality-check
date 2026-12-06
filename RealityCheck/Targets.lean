@@ -80,6 +80,12 @@ def targets : List Target := [
     "Derive the number of baryons per 10¹² photons from declared inputs, inside the measured window."
     (goal := .interval "baryons per 10¹² photons" 580 628)
     (own := ["eta", "eta_CMB", "eta_BBN", "Omega_b"]),
+  t "M14" .matter [.particles] .D "Neutrinos change kind in flight: only about a third of the neutrinos reaching us from the Sun are still the electron kind they were made as."
+    "SNO counted the Sun's boron-8 neutrinos two ways in heavy water: (1.68 ± 0.06 +0.08/−0.09) × 10⁶ per cm² per second by a reaction only electron neutrinos cause, and (4.94 ± 0.21 +0.38/−0.34) × 10⁶ by one every kind causes. The ratio is 0.340 ± 0.023 (statistical) +0.029/−0.031 (systematic)."
+    "raw: SNO Collaboration, Phys. Rev. C 72, 055502 (2005), the 391-day salt phase (fluxes from event counts and the deuteron cross sections)"
+    "Derive the share of the Sun's boron-8 neutrinos that arrive as electron neutrinos (SNO's charged-current flux over its neutral-current flux), in units of 10⁻³, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻³" 262 415)
+    (own := ["SNO_CC_NC", "P_ee_solar", "theta12_solar"]),
   t "F1" .forces [.light] .W "Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants."
     "The exponent is 2 to within (2.7 ± 3.1) × 10⁻¹⁶ (Williams, Faller and Hill 1971, not re-opened); the photon's mass is below 10⁻¹⁸ eV; the ratio of the electric and magnetic units equals light's speed (Weber and Kohlrausch 1856; Rosa and Dorsey 1907)."
     "raw: Williams, Faller and Hill 1971; Particle Data Group"
@@ -101,6 +107,12 @@ def targets : List Target := [
     "Spin 0; couplings as mass/v to within 5% for fermions together (κ_F = 0.94 ± 0.05) and 2.6% for the W and Z (κ_V = 1.023 ± 0.026); seen for the W, Z, top, bottom, tau and (3σ) the muon. Its mass is its own target, N6. Raw data: event rates per channel."
     "inferred through the Standard Model's rate formulas: ATLAS and CMS 2022"
     "A neutral spin-0 kind that is not made of others exists, with a mass; there is a value v > 0 such that every charged spin-½ kind that is not made of others has mass equal to its coupling times v within 16%; and a charged carrier's mass is half the weak strength times v.",
+  t "F6" .forces [.particles] .D "The weak force tells matter from antimatter: the long-lived neutral kaon decays to two pions, which an exact mirror symmetry between matter and antimatter forbids."
+    "|ε| = (2.228 ± 0.011) × 10⁻³, the size of the symmetry-breaking mixing, from the measured ratios of the long-lived to the short-lived kaon's two-pion decay amplitudes. First seen in 1964 by Christenson, Cronin, Fitch and Turlay."
+    "raw: Particle Data Group 2024, review of CP violation in K_L decays (a fit to the measured decay ratios)"
+    "Derive |ε| for the neutral kaons, in units of 10⁻⁶, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁶" 2206 2250)
+    (own := ["epsilon_K", "eta_+-", "eta_00"]),
   t "G1" .gravity [.gravity] .W "Everything falls the same way, whatever it is made of."
     "Titanium and platinum fall toward Earth alike to (−1.5 ± 2.3 ± 1.5) × 10⁻¹⁵."
     "raw: MICROSCOPE 2022"
@@ -161,6 +173,18 @@ def targets : List Target := [
     "Derive the delay coefficient (1 + γ)·GM/c³ for the Sun, in picoseconds, from declared inputs (the Sun's GM and c), inside the measured window."
     (goal := .interval "picoseconds" 9850858 9851312)
     (own := ["gamma_PPN", "shapiro_delay", "Cassini_gamma"]),
+  t "G13" .gravity [.gravity, .quantum] .D "Earth's gravity shifts the phase of a neutron's wave: two paths at different heights arrive out of step, by an amount that holds both g and Planck's constant."
+    "Tilting a silicon interferometer shifts the neutron fringes. At wavelength 1.8796(10) Å and enclosed area 30.26(1) cm², both given as data, two analyses of the same runs give 223.38 ± 0.30 and 221.85 ± 0.30 rad, against 223.80 ± 0.10 from 2π·λ·m²·g·A/h². The best runs sit up to 1% below the formula and the shortfall is not explained; the window covers both analyses. First seen by Colella, Overhauser and Werner in 1975 (54.3 ± 2.0 rad against 59.8)."
+    "raw: Littrell, Allman and Werner, Phys. Rev. A 56, 1767 (1997), as tabulated in Abele and Leeb, New J. Phys. 14, 055010 (2012)"
+    "Derive the gravity phase of the neutron wave for that wavelength and area, in units of 0.01 rad, from declared inputs (the neutron's mass, Planck's constant, local g, the wavelength and the area), inside the measured window."
+    (goal := .interval "units of 0.01 rad" 22125 22398)
+    (own := ["COW_phase", "neutron_gravity_phase"]),
+  t "G14" .gravity [.gravity, .quantum] .D "A neutron held above a mirror by Earth's gravity has discrete states: none get through a slit lower than the lowest state, though a classical ball would."
+    "Ultracold neutrons pass a slit between a mirror and an absorber only when it is higher than the lowest state. Its height is 12.2 ± 1.8 (systematic) ± 0.7 (statistical) µm, and the second state's is 21.6 ± 2.2 ± 0.7 µm, against 13.7 and 24.0 µm from quantum mechanics with g."
+    "raw: Nesvizhevsky et al., Eur. Phys. J. C 40, 479 (2005); first seen in Nesvizhevsky et al., Nature 415, 297 (2002)"
+    "Derive the height of a neutron's lowest state above a mirror in Earth's gravity (its classical turning point), in units of 0.1 µm, from declared inputs (the neutron's mass, Planck's constant and g), inside the measured window."
+    (goal := .interval "units of 0.1 µm" 83 161)
+    (own := ["neutron_gravity_state", "neutron_bounce_height"]),
   t "L1" .light [.motion, .light] .W "Light's speed is the same whatever the motion of its source, and slower speeds do not simply add."
     "Gamma rays from pions moving at 0.99975c travel at c to (−3 ± 13) × 10⁻⁵. Light in moving water is dragged by 0.434 ± 0.02 of the water's speed (Michelson and Morley 1886, not re-opened)."
     "raw: Alväger et al. 1964"
@@ -241,6 +265,13 @@ def targets : List Target := [
     "Derive the muon's anomaly, in units of 10⁻¹², from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻¹²" 1165920425 1165921005)
     (own := ["a_mu", "g_mu"]),
+  t "Q12" .quantum [.quantum] .D "Magnetic flux through a superconducting ring comes in steps, and the step is h/2e: the current is carried by pairs of electrons."
+    "Flux trapped in hollow tin cylinders came in steps of hc/2e within ± 20%, half the step London had predicted. h/2e is 2067.83 × 10⁻¹⁸ Wb."
+    "raw: Deaver and Fairbank, Phys. Rev. Lett. 7, 43 (1961); seen independently by Doll and Näbauer (1961)"
+    "Derive the flux step of a superconducting ring, in units of 10⁻¹⁸ Wb, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹⁸ Wb" 1240 2895)
+    (own := ["flux_quantum", "K_J"])
+    (provisional := "The window is h/2e ± 40%: the paper's ± 20% taken as one standard deviation, which the paper does not say. It keeps London's h/e out. Later Josephson measurements are far tighter and have not been opened."),
   (t "T1" .time [.thermal] .S "Time has a direction: we remember the past and not the future."
     "Everyday records; no experiment isolates it."
     "raw: none"
@@ -258,6 +289,13 @@ def targets : List Target := [
     "Spin echoes; interference of molecules above 25,000 Da; entangled kaons give a loss parameter γ = (0.13 ± 0.94 ± 0.42) × 10⁻²¹ GeV, consistent with zero. A theory with a built-in loss inside −1.93 to +2.19 × 10⁻²¹ GeV may answer \"does not apply (refit)\" with its own rate."
     "inferred through a decoherence model (the kaon bound): KLOE-2 2022; raw: spin echoes"
     "The evolution can be undone exactly, and some state changes in a step.",
+  t "T5" .time [.thermal, .quantum] .D "A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms' vibrations freeze out."
+    "Diamond at 298 K: 6.115 J/(mol·K) (DeSorbo 1953) and 6.117 (Victor 1962), a quarter of the classical 3R = 24.94; other samples between 295 and 300 K give 6.08 to 6.61."
+    "raw: DeSorbo, J. Chem. Phys. 21 (1953); Victor, J. Chem. Phys. 36 (1962), as listed in the NIST Chemistry WebBook"
+    "Derive diamond's molar heat capacity at 298 K, in mJ/(mol·K), from declared inputs (such as its measured vibration frequencies or sound speeds), inside the measured window."
+    (goal := .interval "mJ/(mol·K)" 5900 6700)
+    (own := ["Cp_diamond", "Debye_T_diamond_from_Cp"])
+    (provisional := "The window is the spread of the samples the NIST Chemistry WebBook lists near room temperature, rounded outward. The original papers and their uncertainties have not been opened."),
   t "C1" .conservation [.motion] .S "Energy is conserved."
     "In every closed process measured, event by event in Compton scattering; mass and energy balance to 4 parts in 10⁷."
     "raw: Bothe and Geiger 1925; Compton and Simon 1925; Rainville et al. 2005"
@@ -302,6 +340,12 @@ def targets : List Target := [
     "The curvature fraction is below 0.01 in size once distances are added to the CMB. Raw data to refit: the acoustic scale 100θ* = 1.0411 ± 0.0003 and BAO distances."
     "inferred through Friedmann models: Planck 2018 with BAO"
     "With H > 0 the Hubble rate, a triangle of side L up to c/H has angles adding to 180° within 0.0044·(H·L/c)² radians (1% of its area in units of (c/H)²).",
+  t "K7" .cosmos [.cosmology] .D "The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today's 2.7 K."
+    "Molecules in a galaxy in front of the quasar PKS 1830−211 are excited as by radiation at 5.08 ± 0.10 K at redshift 0.89, which is given as data. Today's 2.72548 K times 1.89 is 5.15 K (the paper quotes 5.14 K)."
+    "inferred through a model of how the molecules are excited: Muller et al., Astron. Astrophys. 551, A109 (2013)"
+    "Derive the afterglow's temperature at redshift 0.89, in millikelvin, from declared inputs (today's temperature and the redshift), inside the measured window."
+    (goal := .interval "millikelvin" 4880 5280)
+    (own := ["T_CMB_z089"]),
   t "N1" .numbers [.light, .quantum] .D "The fine-structure constant at low energy: 1/α."
     "137.035999206(11) from rubidium recoil and 137.035999046(27) from caesium recoil, which disagree by 5σ: the window covers both."
     "raw: Morel et al. 2020; Parker et al. 2018 (atom recoil, with a little QED)"

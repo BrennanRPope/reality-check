@@ -1,9 +1,9 @@
 # Reality Check: General relativity (1915)
 
-**Met 2 of 22 in its own domains · true but not yet in Lean 11 · inputs needed 5 · ruled out 1.**
+**Met 2 of 24 in its own domains · true but not yet in Lean 11 · inputs needed 5 · ruled out 1.**
 
-- **Its domains:** Gravity; spacetime and motion (2 of 7 domains). 22 of the 62 targets are in them; the other 40 are shown as "outside its domain" and count neither for nor against it.
-- **Whole list: met 2 of 62 · true but not yet in Lean 12 · inputs needed 5 · ruled out 1.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Its domains:** Gravity; spacetime and motion (2 of 7 domains). 24 of the 69 targets are in them; the other 45 are shown as "outside its domain" and count neither for nor against it.
+- **Whole list: met 2 of 69 · true but not yet in Lean 12 · inputs needed 5 · ruled out 1.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier: not asked (it does not claim to unify everything).**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/GeneralRelativity.lean).
@@ -24,8 +24,8 @@ Einstein's theory of gravity on its own: curved spacetime, with matter put in by
 | ![](fit-unproven.svg) | **Unproven** | 0 | leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess |  |
 | ![](fit-doesNotApply.svg) | **Does not apply (refit)** | 0 | the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 1 | the theory gets it wrong: it predicts something outside what was measured | 1 ruled out as it stands |
-| ![](fit-notYet.svg) | **Not yet** | 0 | nothing yet |  |
-| ![](fit-outside.svg) | Outside its domain | 40 | not in a domain the theory claims to cover: not counted for or against it | |
+| ![](fit-notYet.svg) | **Not yet** | 2 | nothing yet | 2 not yet |
+| ![](fit-outside.svg) | Outside its domain | 45 | not in a domain the theory claims to cover: not counted for or against it | |
 
 ## Domains
 
@@ -33,12 +33,12 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
 |---|---|---|---|---|---|
-| Gravity | 12 | **yes** | 2 | 7 | 1 |
+| Gravity | 14 | **yes** | 2 | 7 | 1 |
 | Light and electromagnetism | 5 | no | outside | outside | outside |
-| Quantum and atomic | 16 | no | outside | outside | outside |
-| Particles and nuclei | 23 | no | outside | outside | outside |
-| Heat and information | 4 | no | outside | outside | outside |
-| Cosmology | 9 | no | outside | outside | outside |
+| Quantum and atomic | 20 | no | outside | outside | outside |
+| Particles and nuclei | 25 | no | outside | outside | outside |
+| Heat and information | 5 | no | outside | outside | outside |
+| Cosmology | 10 | no | outside | outside | outside |
 | Spacetime and motion | 10 | **yes** | 0 | 4 | 0 |
 
 ## Declared inputs
@@ -67,6 +67,7 @@ Measured constants this theory takes as given. A derived number may use them; it
 | M10 | Particles and nuclei | Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
 | M11 | Particles and nuclei, Quantum and atomic | The proton has a size: its charge radius is 0.841 fm. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
 | M12 | Particles and nuclei, Cosmology | The universe holds far more matter than antimatter. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
+| M14 | Particles and nuclei | Neutrinos change kind in flight: only about a third of the neutrinos reaching us from the Sun are still the electron kind they were made as. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
 
 ## Forces
 
@@ -77,6 +78,7 @@ Measured constants this theory takes as given. A derived number may use them; it
 | F3 | Particles and nuclei | The strong force weakens at short range: its strength falls as the energy rises, over every range measured. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
 | F4 | Particles and nuclei | Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
 | F5 | Particles and nuclei | There is a spin-0 boson that couples to other particles in proportion to their mass. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
+| F6 | Particles and nuclei | The weak force tells matter from antimatter: the long-lived neutral kaon decays to two pions, which an exact mirror symmetry between matter and antimatter forbids. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
 
 ## Gravity
 
@@ -93,6 +95,8 @@ Measured constants this theory takes as given. A derived number may use them; it
 | G9 | Gravity, Cosmology | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | With only the visible mass, it predicts speeds that fall off far out; matching the curve needs unseen matter put in. Originally from Begeman (1989). |
 | G10 | Gravity | The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The quadrupole formula gives a period change of −2.40263 × 10⁻¹² from the pulsar's measured period, eccentricity, periastron advance and γ. Not in Lean here: the formula has 5/3 powers, whose roots the rationals lack, and deriving it needs differential geometry. Originally from Einstein (1918); Peters and Mathews (1963); Weisberg and Huang (2016). Predicts -2403 units of 10⁻¹⁵ s/s (measured range -2406 to -2390). |
 | G11 | Gravity | A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give. | ![](fit-derived.svg) **Derived** (met) | 9.851 microseconds: the delay coefficient 2GM/c³, worked out in Lean from the Sun's GM and c and proved to lie in the measured window. The 2 is the theory's weak-field result (γ = 1: curved space adds as much delay as slowed clocks), written in, not yet derived in Lean from the field equations. Originally from Shapiro (1964); Bertotti, Iess and Tortora (2003). Lean: `Theories.GR.g11_value`. Predicts 9850982 picoseconds (measured range 9850858 to 9851312). Formula: `(2·GM_sun·1000000000·1000000000000 / c^3)` (2GM/c³, in picoseconds). |
+| G13 | Gravity, Quantum and atomic | Earth's gravity shifts the phase of a neutron's wave: two paths at different heights arrive out of step, by an amount that holds both g and Planck's constant. | ![](fit-notYet.svg) Not yet | No quanta in the theory, so it gives a neutron no wave and no phase. The g in the measured shift is its weak-field limit. |
+| G14 | Gravity, Quantum and atomic | A neutron held above a mirror by Earth's gravity has discrete states: none get through a slit lower than the lowest state, though a classical ball would. | ![](fit-notYet.svg) Not yet | No quanta in the theory: a body on a geodesic can bounce to any height. |
 
 ## Light, the speed limit and moving frames
 
@@ -119,6 +123,7 @@ Measured constants this theory takes as given. A derived number may use them; it
 | Q9 | Quantum and atomic | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
 | Q10 | Quantum and atomic | The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality). | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
 | Q11 | Particles and nuclei | The muon's magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145). | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
+| Q12 | Quantum and atomic | Magnetic flux through a superconducting ring comes in steps, and the step is h/2e: the current is carried by pairs of electrons. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. *Provisional target: The window is h/2e ± 40%: the paper's ± 20% taken as one standard deviation, which the paper does not say. It keeps London's h/e out. Later Josephson measurements are far tighter and have not been opened.* |
 
 ## Time, heat and information
 
@@ -127,6 +132,7 @@ Measured constants this theory takes as given. A derived number may use them; it
 | T2 | Heat and information | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Partly derived (partly shown). A black hole's horizon area never shrinks, which behaves like an entropy; ordinary entropy is outside the theory. Originally from Hawking (1971); Bekenstein (1973). |
 | T3 | Heat and information | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. |
 | T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-partlyDerived.svg) Partly derived (partly shown) | Initial data fix the evolution both ways where the solution stays regular, but singularities cut it off. Originally from Choquet-Bruhat (1952); Penrose (1965). |
+| T5 | Heat and information, Quantum and atomic | A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms' vibrations freeze out. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: matter and quanta are outside the theory. *Provisional target: The window is the spread of the samples the NIST Chemistry WebBook lists near room temperature, rounded outward. The original papers and their uncertainties have not been opened.* |
 
 ## What is conserved
 
@@ -147,6 +153,7 @@ Measured constants this theory takes as given. A derived number may use them; it
 | K4 | Cosmology | The light elements formed in the first minutes: about a quarter of ordinary matter is helium. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Unproven. Sets the expansion rate; the nuclear reactions come from outside. Originally from Alpher, Bethe and Gamow (1948). |
 | K5 | Cosmology | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Partly derived (partly shown). Small ripples in pressureless matter grow in step with the scale factor; the starting ripples and the dark matter are put in. Originally from Lifshitz (1946). *Provisional target: The 10% is from growth-rate figures not re-opened.* |
 | K6 | Cosmology | Space is flat on the largest scales, to within 1%. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Adapted (forced fit). Flatness is a choice of starting conditions. |
+| K7 | Cosmology | The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today's 2.7 K. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Unproven. Radiation in an expanding universe cools as 1 + z, which is this theory's redshift; the afterglow itself and its temperature today come from outside. Worked out in Lean on the ΛCDM sheet, not here. Originally from Tolman (1934). |
 
 ## The numbers nature picked
 

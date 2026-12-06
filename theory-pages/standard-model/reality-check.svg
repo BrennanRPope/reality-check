@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="933" height="682" viewBox="0 0 933 682" font-family="Helvetica, Arial, sans-serif">
-<rect width="933" height="682" fill="#ffffff"/>
-<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">The Standard Model (quantum field theory): 0 of 43 targets met in its own domains (derived)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="946" height="682" viewBox="0 0 946 682" font-family="Helvetica, Arial, sans-serif">
+<rect width="946" height="682" fill="#ffffff"/>
+<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">The Standard Model (quantum field theory): 0 of 49 targets met in its own domains (derived)</text>
 <text x="20" y="62.0" font-size="14" fill="#222">Progress, by label</text>
-<rect x="250" y="44" width="663" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
-<rect x="250.0" y="44" width="462.6" height="26" fill="#009E73"><title>Not yet in Lean: 30 of 43</title></rect>
-<text x="481.3" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">30</text>
-<rect x="712.6" y="44" width="30.8" height="26" fill="#56B4E9"><title>Partly derived: 2 of 43</title></rect>
-<text x="728.0" y="62.0" font-size="13" text-anchor="middle" fill="#111">2</text>
-<rect x="743.4" y="44" width="61.7" height="26" fill="#CC79A7"><title>Input: 4 of 43</title></rect>
-<text x="774.2" y="62.0" font-size="13" text-anchor="middle" fill="#111">4</text>
-<rect x="805.1" y="44" width="61.7" height="26" fill="#F0E442"><title>Adapted: 4 of 43</title></rect>
-<text x="835.9" y="62.0" font-size="13" text-anchor="middle" fill="#111">4</text>
-<rect x="866.7" y="44" width="15.4" height="26" fill="#D55E00"><title>Ruled out: 1 of 43</title></rect>
-<rect x="882.2" y="44" width="30.8" height="26" fill="#D4D4D4"><title>Not yet: 2 of 43</title></rect>
-<text x="897.6" y="62.0" font-size="13" text-anchor="middle" fill="#111">2</text>
-<rect x="250" y="44" width="663" height="26" rx="4" fill="none" stroke="#666"/>
+<rect x="250" y="44" width="676" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
+<rect x="250.0" y="44" width="441.5" height="26" fill="#009E73"><title>Not yet in Lean: 32 of 49</title></rect>
+<text x="470.7" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">32</text>
+<rect x="691.5" y="44" width="27.6" height="26" fill="#56B4E9"><title>Partly derived: 2 of 49</title></rect>
+<text x="705.3" y="62.0" font-size="13" text-anchor="middle" fill="#111">2</text>
+<rect x="719.1" y="44" width="82.8" height="26" fill="#CC79A7"><title>Input: 6 of 49</title></rect>
+<text x="760.4" y="62.0" font-size="13" text-anchor="middle" fill="#111">6</text>
+<rect x="801.8" y="44" width="55.2" height="26" fill="#F0E442"><title>Adapted: 4 of 49</title></rect>
+<text x="829.4" y="62.0" font-size="13" text-anchor="middle" fill="#111">4</text>
+<rect x="857.0" y="44" width="13.8" height="26" fill="#D55E00"><title>Ruled out: 1 of 49</title></rect>
+<rect x="870.8" y="44" width="55.2" height="26" fill="#D4D4D4"><title>Not yet: 4 of 49</title></rect>
+<text x="898.4" y="62.0" font-size="13" text-anchor="middle" fill="#111">4</text>
+<rect x="250" y="44" width="676" height="26" rx="4" fill="none" stroke="#666"/>
 <text x="20" y="132.0" font-size="14" fill="#222">Matter and particles</text>
 <g><title>M1 (Not yet in Lean): Ordinary matter lasts. The proton has never been seen to decay.</title><rect x="250" y="104" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="273.0" y="132.0" font-size="13" text-anchor="middle" fill="#ffffff">M1</text></g>
 <g><title>M2 (Not yet in Lean): Unstable particles decay at random with a fixed half-life: a sample falls off exponentially, as far as it has been followed.</title><rect x="302" y="104" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="325.0" y="132.0" font-size="13" text-anchor="middle" fill="#ffffff">M2</text></g>
@@ -27,12 +27,14 @@
 <g><title>M10 (Not yet in Lean): Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron&#x27;s charge.</title><rect x="666" y="104" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="689.0" y="132.0" font-size="13" text-anchor="middle" fill="#ffffff">M10</text></g>
 <g><title>M11 (Partly derived): The proton has a size: its charge radius is 0.841 fm.</title><rect x="718" y="104" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="741.0" y="132.0" font-size="13" text-anchor="middle" fill="#111">M11</text></g>
 <g><title>M12 (Ruled out): The universe holds far more matter than antimatter.</title><rect x="770" y="104" width="46" height="46" rx="6" fill="#D55E00" stroke="#888" stroke-width="1"/><text x="793.0" y="132.0" font-size="13" text-anchor="middle" fill="#111">M12</text></g>
+<g><title>M14 (Input): Neutrinos change kind in flight: only about a third of the neutrinos reaching us from the Sun are still the electron kind they were made as.</title><rect x="822" y="104" width="46" height="46" rx="6" fill="#CC79A7" stroke="#888" stroke-width="1"/><text x="845.0" y="132.0" font-size="13" text-anchor="middle" fill="#111">M14</text></g>
 <text x="20" y="184.0" font-size="14" fill="#222">Forces</text>
 <g><title>F1 (Not yet in Lean): Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants.</title><rect x="250" y="156" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="273.0" y="184.0" font-size="13" text-anchor="middle" fill="#ffffff">F1</text></g>
 <g><title>F2 (Adapted): The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only.</title><rect x="302" y="156" width="46" height="46" rx="6" fill="#F0E442" stroke="#888" stroke-width="1"/><text x="325.0" y="184.0" font-size="13" text-anchor="middle" fill="#111">F2</text></g>
 <g><title>F3 (Not yet in Lean): The strong force weakens at short range: its strength falls as the energy rises, over every range measured.</title><rect x="354" y="156" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="377.0" y="184.0" font-size="13" text-anchor="middle" fill="#ffffff">F3</text></g>
 <g><title>F4 (Not yet in Lean): Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons.</title><rect x="406" y="156" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="429.0" y="184.0" font-size="13" text-anchor="middle" fill="#ffffff">F4</text></g>
 <g><title>F5 (Not yet in Lean): There is a spin-0 boson that couples to other particles in proportion to their mass.</title><rect x="458" y="156" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="481.0" y="184.0" font-size="13" text-anchor="middle" fill="#ffffff">F5</text></g>
+<g><title>F6 (Input): The weak force tells matter from antimatter: the long-lived neutral kaon decays to two pions, which an exact mirror symmetry between matter and antimatter forbids.</title><rect x="510" y="156" width="46" height="46" rx="6" fill="#CC79A7" stroke="#888" stroke-width="1"/><text x="533.0" y="184.0" font-size="13" text-anchor="middle" fill="#111">F6</text></g>
 <text x="20" y="236.0" font-size="14" fill="#222">Gravity</text>
 <g><title>G1 (Outside its domain): Everything falls the same way, whatever it is made of.</title><rect x="250" y="208" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="273.0" y="236.0" font-size="13" text-anchor="middle" fill="#999">G1</text></g>
 <g><title>G2 (Outside its domain): Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system.</title><rect x="302" y="208" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="325.0" y="236.0" font-size="13" text-anchor="middle" fill="#999">G2</text></g>
@@ -45,6 +47,8 @@
 <g><title>G9 (Outside its domain): The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton&#x27;s law. Whether unseen matter or a different law is the cause is open.</title><rect x="666" y="208" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="689.0" y="236.0" font-size="13" text-anchor="middle" fill="#999">G9</text></g>
 <g><title>G10 (Outside its domain): The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away.</title><rect x="718" y="208" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="741.0" y="236.0" font-size="13" text-anchor="middle" fill="#999">G10</text></g>
 <g><title>G11 (Outside its domain): A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give.</title><rect x="770" y="208" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="793.0" y="236.0" font-size="13" text-anchor="middle" fill="#999">G11</text></g>
+<g><title>G13 (Not yet): Earth&#x27;s gravity shifts the phase of a neutron&#x27;s wave: two paths at different heights arrive out of step, by an amount that holds both g and Planck&#x27;s constant.</title><rect x="822" y="208" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="845.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G13</text></g>
+<g><title>G14 (Not yet): A neutron held above a mirror by Earth&#x27;s gravity has discrete states: none get through a slit lower than the lowest state, though a classical ball would.</title><rect x="874" y="208" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="897.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G14</text></g>
 <text x="20" y="288.0" font-size="14" fill="#222">Light, the speed limit and moving frames</text>
 <g><title>L1 (Not yet in Lean): Light&#x27;s speed is the same whatever the motion of its source, and slower speeds do not simply add.</title><rect x="250" y="260" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="273.0" y="288.0" font-size="13" text-anchor="middle" fill="#ffffff">L1</text></g>
 <g><title>L2 (Not yet in Lean): No experiment can tell a moving laboratory from one at rest.</title><rect x="302" y="260" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="325.0" y="288.0" font-size="13" text-anchor="middle" fill="#ffffff">L2</text></g>
@@ -63,10 +67,12 @@
 <g><title>Q9 (Not yet in Lean): Position and momentum can&#x27;t both be sharp: the product of their spreads is at least ħ/2.</title><rect x="614" y="312" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="637.0" y="340.0" font-size="13" text-anchor="middle" fill="#ffffff">Q9</text></g>
 <g><title>Q10 (Not yet in Lean): The results of nine yes-or-no measurements in a square can&#x27;t all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality).</title><rect x="666" y="312" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="689.0" y="340.0" font-size="13" text-anchor="middle" fill="#ffffff">Q10</text></g>
 <g><title>Q11 (Not yet in Lean): The muon&#x27;s magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145).</title><rect x="718" y="312" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="741.0" y="340.0" font-size="13" text-anchor="middle" fill="#ffffff">Q11</text></g>
+<g><title>Q12 (Not yet in Lean): Magnetic flux through a superconducting ring comes in steps, and the step is h/2e: the current is carried by pairs of electrons.</title><rect x="770" y="312" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="793.0" y="340.0" font-size="13" text-anchor="middle" fill="#ffffff">Q12</text></g>
 <text x="20" y="392.0" font-size="14" fill="#222">Time, heat and information</text>
 <g><title>T2 (Outside its domain): From an ordered start, an isolated system&#x27;s coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are.</title><rect x="250" y="364" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="273.0" y="392.0" font-size="13" text-anchor="middle" fill="#999">T2</text></g>
 <g><title>T3 (Outside its domain): Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached.</title><rect x="302" y="364" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="325.0" y="392.0" font-size="13" text-anchor="middle" fill="#999">T3</text></g>
 <g><title>T4 (Not yet in Lean): No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits.</title><rect x="354" y="364" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="377.0" y="392.0" font-size="13" text-anchor="middle" fill="#ffffff">T4</text></g>
+<g><title>T5 (Not yet in Lean): A solid&#x27;s heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms&#x27; vibrations freeze out.</title><rect x="406" y="364" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="429.0" y="392.0" font-size="13" text-anchor="middle" fill="#ffffff">T5</text></g>
 <text x="20" y="444.0" font-size="14" fill="#222">What is conserved</text>
 <g><title>C1 (Not yet in Lean): Energy is conserved.</title><rect x="250" y="416" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="273.0" y="444.0" font-size="13" text-anchor="middle" fill="#ffffff">C1</text></g>
 <g><title>C2 (Not yet in Lean): Momentum is conserved.</title><rect x="302" y="416" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="325.0" y="444.0" font-size="13" text-anchor="middle" fill="#ffffff">C2</text></g>
@@ -79,6 +85,7 @@
 <g><title>K4 (Outside its domain): The light elements formed in the first minutes: about a quarter of ordinary matter is helium.</title><rect x="406" y="468" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="429.0" y="496.0" font-size="13" text-anchor="middle" fill="#999">K4</text></g>
 <g><title>K5 (Outside its domain): Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion.</title><rect x="458" y="468" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="481.0" y="496.0" font-size="13" text-anchor="middle" fill="#999">K5</text></g>
 <g><title>K6 (Outside its domain): Space is flat on the largest scales, to within 1%.</title><rect x="510" y="468" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="533.0" y="496.0" font-size="13" text-anchor="middle" fill="#999">K6</text></g>
+<g><title>K7 (Outside its domain): The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today&#x27;s 2.7 K.</title><rect x="562" y="468" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="585.0" y="496.0" font-size="13" text-anchor="middle" fill="#999">K7</text></g>
 <text x="20" y="548.0" font-size="14" fill="#222">The numbers nature picked</text>
 <g><title>N1 (Input): The fine-structure constant at low energy: 1/α.</title><rect x="250" y="520" width="46" height="46" rx="6" fill="#CC79A7" stroke="#888" stroke-width="1"/><text x="273.0" y="548.0" font-size="13" text-anchor="middle" fill="#111">N1</text></g>
 <g><title>N2 (Input): The proton is 1836.152673426 times as heavy as the electron.</title><rect x="302" y="520" width="46" height="46" rx="6" fill="#CC79A7" stroke="#888" stroke-width="1"/><text x="325.0" y="548.0" font-size="13" text-anchor="middle" fill="#111">N2</text></g>
@@ -87,15 +94,15 @@
 <g><title>N5 (Outside its domain): The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation.</title><rect x="458" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="481.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N5</text></g>
 <g><title>N6 (Input): The Higgs boson is 1.373 times as heavy as the Z boson.</title><rect x="510" y="520" width="46" height="46" rx="6" fill="#CC79A7" stroke="#888" stroke-width="1"/><text x="533.0" y="548.0" font-size="13" text-anchor="middle" fill="#111">N6</text></g>
 <rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (0)</text>
-<rect x="133.2" y="584" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Not yet in Lean (30)</text>
+<rect x="133.2" y="584" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Not yet in Lean (32)</text>
 <rect x="311.2" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="331.2" y="596" font-size="13" fill="#222">Partly derived (2)</text>
-<rect x="474.79999999999995" y="584" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="494.79999999999995" y="596" font-size="13" fill="#222">Input (4)</text>
+<rect x="474.79999999999995" y="584" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="494.79999999999995" y="596" font-size="13" fill="#222">Input (6)</text>
 <rect x="573.5999999999999" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="593.5999999999999" y="596" font-size="13" fill="#222">Adapted (4)</text>
 <rect x="686.8" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="706.8" y="596" font-size="13" fill="#222">Unproven (0)</text>
 <rect x="20" y="606" width="14" height="14" rx="3" fill="#999999" stroke="#888"/><text x="40" y="618" font-size="13" fill="#222">Does not apply (refit) (0)</text>
 <rect x="241.20000000000002" y="606" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="261.20000000000005" y="618" font-size="13" fill="#222">Ruled out (1)</text>
-<rect x="368.8" y="606" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="388.8" y="618" font-size="13" fill="#222">Not yet (2)</text>
-<rect x="482.0" y="606" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#888" stroke-dasharray="3 2"/><text x="502.0" y="618" font-size="13" fill="#222">Outside its domain (19)</text>
+<rect x="368.8" y="606" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="388.8" y="618" font-size="13" fill="#222">Not yet (4)</text>
+<rect x="482.0" y="606" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#888" stroke-dasharray="3 2"/><text x="502.0" y="618" font-size="13" fill="#222">Outside its domain (20)</text>
 <text x="20" y="646" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points. Blues are the theory's own; warm colours come from outside.</text>
 <text x="20" y="666" font-size="12" fill="#555">Hollow squares are outside the theory's declared domains: not counted for or against it. Targets: github.com/BrennanRPope/reality-check</text>
 </svg>
