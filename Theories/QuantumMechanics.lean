@@ -3,6 +3,7 @@ import RealityCheck.Complex
 import RealityCheck.Bell
 import RealityCheck.Undo
 import RealityCheck.Hydrogen
+import RealityCheck.MatterWaves
 
 /-!
 # Quantum mechanics (1925–1932): a first-pass answer sheet
@@ -20,7 +21,10 @@ M5, M7, Q1, Q2, Q3, Q5, Q6, Q10 and T4. Each proof rests on one of the theory's 
 the Born rule, the projection postulate, unitary evolution, the half-angle rule for spin ½, the symmetrization
 postulate), and the answer's note says which; none of those rules is derived from anything deeper here. Hydrogen's
 levels (Q7) come from Schrödinger's radial equation, solved by its series in the shared kit RealityCheck.Hydrogen.
-Dec 6, 2026: Q1 (a second measurement axis), M7 (symmetric pair observables) and Q7 added.
+Dec 6, 2026: Q1 (a second measurement axis), M7 (symmetric pair observables) and Q7 added, and three numbers
+worked out from declared inputs: the neutron's gravity phase (G13) and its lowest state above a mirror (G14),
+from Schrödinger's equation in the potential m·g·z (shared kit RealityCheck.MatterWaves, with the Airy
+derivatives in RealityCheckCalculus.Airy), and the flux step h/2e (Q12), with the carriers' pair charge written in.
 Q9 needs states that are wavefunctions, and M2 and the conservation laws need the exponential and the sine of a
 time, which the rationals lack; they stay "in the literature, not yet in Lean", with the reason in each note.
 The fields the two-level model doesn't use (kinds' charges, decays, forces) are left empty or zero.
@@ -396,7 +400,122 @@ def thermo : Thermo ratScalars where
   startCell := 0
   eraseHeat := fun _ => (0 : Rat)
 
-def model : Model := { quanta := some quanta, thermo := some thermo }
+/-! ### Three numbers worked out from declared inputs (G13, G14, Q12) -/
+
+/-- Local gravity at the ILL, where the neutron's states above a mirror were seen. -/
+def gILL : Input :=
+  { name := "g_ILL", quantity := "g", num := 98057, den := 10 ^ 4, sigmaNum := 10, unit := "m/s²",
+    source := "Local gravity at the Institut Laue–Langevin, Grenoble (45.19° N, about 210 m up), from the WGS 84 normal gravity formula with the free-air correction; computed, not measured on site, so one standard deviation is taken as 0.001 m/s²" }
+
+/-- The measured constants the three numbers use. None is a measurement of the neutron's gravity phase, of its
+lowest state above a mirror, or of the flux step. -/
+def inputs : List Input := [
+  { name := "h", quantity := "h", num := 662607015, den := 10 ^ 42, unit := "J·s",
+    source := "Planck's constant, exact by definition (SI, 2019)" },
+  { name := "e", quantity := "e", num := 1602176634, den := 10 ^ 28, unit := "C",
+    source := "The elementary charge, exact by definition (SI, 2019)" },
+  { name := "m_n", quantity := "m_n", num := 167492750056, den := 10 ^ 38, sigmaNum := 85, unit := "kg",
+    source := "The neutron's mass, CODATA 2022" },
+  { name := "pi", quantity := "pi", num := 314159265358979, den := 100000000000000, source := "mathematics" },
+  { name := "lambda_COW", quantity := "lambda_COW", num := 18796, den := 10 ^ 14, sigmaNum := 10, unit := "m",
+    source := "The interferometer's neutron wavelength, 1.8796(10) Å, given as data by Littrell, Allman and Werner (1997), as tabulated in Abele and Leeb (2012)" },
+  { name := "A_COW", quantity := "A_COW", num := 3026, den := 10 ^ 6, sigmaNum := 1, unit := "m²",
+    source := "The area the interferometer's two paths enclose, 30.26(1) cm², given as data by Littrell, Allman and Werner (1997), as tabulated in Abele and Leeb (2012)" },
+  { name := "g_MURR", quantity := "g", num := 98001, den := 10 ^ 4, sigmaNum := 10, unit := "m/s²",
+    source := "Local gravity at the University of Missouri Research Reactor (38.95° N, about 230 m up), from the WGS 84 normal gravity formula with the free-air correction; computed, not measured at the reactor, so one standard deviation is taken as 0.001 m/s²" },
+  gILL,
+  { name := "airy_a1", quantity := "airy_zero_1", num := 233810741, den := 10 ^ 8,
+    source := "mathematics: the first zero of the Airy function Ai is at −2.33810741… (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, §10.4)" } ]
+
+open Formula in
+/-- G13: the neutron's gravity phase 2π·λ·m²·g·A/h², in units of 0.01 rad (`MatterWaves.cowPhase_eq`). -/
+def cowFormula : Formula :=
+  .div (.mul (.mul (.mul (.mul (.mul (.mul (.nat 2) (.input "pi")) (.input "lambda_COW")) (.pow (.input "m_n") 2))
+    (.input "g_MURR")) (.input "A_COW")) (.nat 100)) (.pow (.input "h") 2)
+
+theorem g13_value :
+    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) cowFormula x ∧ InRange (sc := ratScalars) "G13" x := by
+  refine ⟨_, .div (.mul (.mul (.mul (.mul (.mul (.mul .nat (.input rfl)) (.input rfl)) (.pow (.input rfl)))
+    (.input rfl)) (.input rfl)) .nat) (.pow (.input rfl)) ?_, ?_⟩
+  · exact ratNe _ _ (by decide +kernel)
+  · exact InRange.of (22125, 22398) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+
+/-- The formula is the kit's interferometer phase for any parallelogram of that area, times 100. -/
+theorem g13_is_cowPhase (L H : Rat) (hA : L * H = 3026 / 10 ^ 6) :
+    MatterWaves.cowPhase (662607015 / 10 ^ 42) (314159265358979 / 100000000000000) (167492750056 / 10 ^ 38)
+      (98001 / 10 ^ 4) (18796 / 10 ^ 14) L H * 100
+    = 2 * (314159265358979 / 100000000000000) * (18796 / 10 ^ 14) * ((167492750056 / 10 ^ 38) * (167492750056 / 10 ^ 38))
+      * (98001 / 10 ^ 4) * (3026 / 10 ^ 6) * 100 / ((662607015 / 10 ^ 42) * (662607015 / 10 ^ 42)) := by
+  rw [MatterWaves.cowPhase_eq (by decide +kernel) (by decide +kernel) (by decide +kernel), hA]
+  generalize (662607015 / 10 ^ 42 : Rat) = h
+  generalize (314159265358979 / 100000000000000 : Rat) = π
+  generalize (167492750056 / 10 ^ 38 : Rat) = m
+  generalize (98001 / 10 ^ 4 : Rat) = g
+  generalize (18796 / 10 ^ 14 : Rat) = l
+  generalize (3026 / 10 ^ 6 : Rat) = A
+  rw [Rat.div_def, Rat.div_def]; grind
+
+open Formula in
+/-- Q12: the flux step h/q for carriers of charge q = 2e, in units of 10⁻¹⁸ Wb (`MatterWaves.pair_step`). -/
+def fluxFormula : Formula := .div (.mul (.input "h") (.nat (10 ^ 18))) (.mul (.nat 2) (.input "e"))
+
+theorem q12_value :
+    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) fluxFormula x ∧ InRange (sc := ratScalars) "Q12" x := by
+  refine ⟨_, .div (.mul (.input rfl) .nat) (.mul .nat (.input rfl)) ?_, ?_⟩
+  · exact ratNe _ _ (by decide +kernel)
+  · exact InRange.of (1240, 2895) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+
+open Formula in
+/-- G14: the lowest state's turning point a₁·ℓ, with ℓ³ = h²/(8π²m²g) (`MatterWaves.gravLength_hbar`,
+`MatterWaves.bounce_turning`), in units of 0.1 µm (the 10²¹ is (10⁷)³). -/
+def bounceFormula : Formula :=
+  .mul (.input "airy_a1")
+    (.root (.div (.mul (.pow (.input "h") 2) (.nat (10 ^ 21)))
+      (.mul (.mul (.nat 8) (.pow (.input "pi") 2)) (.mul (.pow (.input "m_n") 2) (.input "g_ILL")))) 3)
+
+
+/-- The gravitational length in units of 0.1 µm, to six figures. -/
+def ellG : Rat := 586882 / 10000
+
+/-- The value of g, inside two standard deviations of the declared one, at which ℓ is exactly `ellG`: the
+rationals have no cube roots, so the number is worked out there instead of at the declared g. -/
+def gILL' : Rat :=
+  (662607015 / 10 ^ 42) * (662607015 / 10 ^ 42) * ratOfInt (10 ^ 21) /
+    (8 * ((314159265358979 / 100000000000000) * (314159265358979 / 100000000000000))
+      * ((167492750056 / 10 ^ 38) * (167492750056 / 10 ^ 38)) * (ellG * ellG * ellG))
+
+theorem gILL'_near : Near (sc := ratScalars) gILL' (gILL.value ratScalars) (2 * gILL.sigma ratScalars) :=
+  ⟨ratLe _ _ (by decide +kernel), ratLe _ _ (by decide +kernel)⟩
+
+theorem g14_value : ∃ x : Rat, Formula.Eval (overrideEnv ratScalars inputs "g_ILL" gILL') bounceFormula x ∧
+    InRange (sc := ratScalars) "G14" x := by
+  refine ⟨_, .mul (.input rfl) (.root (.div (.mul (.pow (.input rfl)) .nat)
+    (.mul (.mul .nat (.pow (.input rfl))) (.mul (.pow (.input rfl)) (.input rfl))) ?_) (y := ellG) ?_ ?_), ?_⟩
+  · exact ratNe _ _ (by decide +kernel)
+  · exact ratLe _ _ (by decide +kernel)
+  · exact ratEq _ _ (by decide +kernel)
+  · exact InRange.of (83, 161) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+
+theorem g14_within : InputsWithin ratScalars inputs (overrideEnv ratScalars inputs "g_ILL" gILL') :=
+  within_override ratScalars inputs (i₀ := gILL) rfl gILL'_near
+
+/-- At that g, ℓ = `ellG`·10⁻⁷ m is the gravitational length (2m²gℓ³ = ħ²), so the Airy state of the kit has
+energy m·g·ℓ·a₁ and turns back at the height a₁·ℓ. -/
+theorem g14_gravLength :
+    2 * (167492750056 / 10 ^ 38) * (167492750056 / 10 ^ 38) * gILL' * ((ellG / 10 ^ 7) * (ellG / 10 ^ 7) * (ellG / 10 ^ 7))
+      = (662607015 / 10 ^ 42) / (2 * (314159265358979 / 100000000000000))
+        * ((662607015 / 10 ^ 42) / (2 * (314159265358979 / 100000000000000))) :=
+  of_decide_eq_true (by decide +kernel)
+
+/-- The three numbers, rounded to the targets' units. -/
+def predictQM (k : String) : Option Int :=
+  if k = "G13" then some 22378 else if k = "G14" then some 137 else if k = "Q12" then some 2068 else none
+
+def model : Model := { quanta := some quanta, thermo := some thermo, predict := predictQM }
+
+theorem g13 : Statement .G13 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
+theorem g14 : Statement .G14 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
+theorem q12 : Statement .Q12 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
 
 def pathA : Spinor := ⟨1, 1⟩
 def pathB : Spinor := ⟨-1, 1⟩
@@ -598,14 +717,19 @@ end QM
 def quantumMechanics : Theory := {
   name := "Quantum mechanics (1925–1932)",
   domains := [.quantum],
-  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules, and for hydrogen's levels from Schrödinger's radial equation. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980).",
-  model := QM.model,
-  met := [⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩],
+  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
+  model := QM.model, inputs := QM.inputs,
+  met := [⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
+    ⟨.G13, QM.g13⟩, ⟨.G14, QM.g14⟩, ⟨.Q12, QM.q12⟩],
+  derived := [
+    { key := "G13", formula := QM.cowFormula, note := "2π·λ·m²·g·A/h², in units of 0.01 rad", proof := Derived.atDeclared QM.g13_value },
+    { key := "G14", formula := QM.bounceFormula, note := "a₁·(h²/(8π²m²g))^(1/3), in units of 0.1 µm, at a g within two standard deviations of the declared one", proof := ⟨_, QM.g14_within, QM.g14_value⟩ },
+    { key := "Q12", formula := QM.fluxFormula, note := "h/2e, in units of 10⁻¹⁸ Wb", proof := Derived.atDeclared QM.q12_value } ],
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "M2", evidence := .established,
-    note := "Tunnelling gives alpha decay (Gamow) and a state coupled to a continuum decays exponentially to a good approximation (Weisskopf and Wigner); not in Lean, which needs analysis core Lean lacks.",
+    note := "Tunnelling gives alpha decay (Gamow) and a state coupled to a continuum decays exponentially to a good approximation (Weisskopf and Wigner). Not in Lean here: this sheet's numbers are the rationals, which have no exponential; the calculus layer has one (RealityCheckCalculus/Decay.lean), so moving the sheet to the reals, or a coupled-continuum model there, is what stands in the way.",
     origin := "Gamow (1928); Weisskopf and Wigner (1930)" },
   { id := "M4", evidence := .forcedFit,
     note := "Charges are put in by hand; nothing here makes them whole steps.",
@@ -667,12 +791,12 @@ def quantumMechanics : Theory := {
     note := "Says nothing about this." },
   { id := "G11", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "G13", evidence := .established, value := some 22380,
-    note := "Schrödinger's equation with the potential m·g·h gives a phase 2π·λ·m²·g·A/h², 223.80 rad for this interferometer. Not in Lean here: the sheet has no checked source for g at the reactor, and the best runs sit up to 1% below the formula, which is not explained.",
-    origin := "Colella, Overhauser and Werner (1975); Littrell, Allman and Werner (1997)" },
-  { id := "G14", evidence := .established, value := some 137,
-    note := "Schrödinger's equation with a linear potential above a hard floor has Airy-function states; the lowest reaches 13.7 µm. Not in Lean: the height needs a cube root and a zero of the Airy function, which the rationals lack.",
-    origin := "Nesvizhevsky et al. (2002, 2005)" },
+  { id := "G13", evidence := .proved, value := some 22378, proofs := [``QM.g13_value, ``MatterWaves.cowPhase_eq, ``QM.g13_is_cowPhase],
+    note := "223.78 rad for the Littrell–Allman–Werner interferometer: Lean checks that in the potential m·g·z a neutron of energy ħ²k₀²/2m has, to first order, its wave number shortened by m²g·z/(ħ²k₀), so the upper path of a parallelogram of area A falls behind by 2π·λ·m²·g·A/h² (the kit's cowPhase_eq), and works that out from h, π, the neutron's mass, the wavelength, the area and g at the reactor (from the WGS 84 gravity formula, not a measurement on site), proving it lies in the measured window. The first-order step (the WKB phase, good to a part in 10⁸ here) and the interferometer's bending and Sagnac corrections are not in Lean; the most precise runs sit up to 1% below the formula, which is still not explained.",
+    origin := "Colella, Overhauser and Werner (1975); Littrell, Allman and Werner (1997); Abele and Leeb (2012)" },
+  { id := "G14", evidence := .proved, value := some 137, proofs := [``QM.g14_value, ``QM.g14_within, ``QM.g14_gravLength, ``MatterWaves.bounce_schrodinger, ``MatterWaves.bounce_turning, ``MatterWaves.gravLength_hbar],
+    note := "13.7 µm: Lean checks that if f solves Airy's equation f'' = x·f then f(z/ℓ − a) solves Schrödinger's equation in the potential m·g·z with energy m·g·ℓ·a, where 2m²gℓ³ = ħ² (the algebra in the core kit RealityCheck.MatterWaves, the derivatives in the calculus kit RealityCheckCalculus.Airy), so the state turns back at the height a·ℓ; with a the first zero of Ai, so that the state vanishes at the mirror, that height is worked out from h, π, the neutron's mass and g at the ILL and proved to lie in the measured window. The rationals have no cube roots, so the number is worked out at a g of 9.80568 m/s², inside two standard deviations of the declared 9.8057 (WGS 84 formula, not measured on site). Not in Lean: that Ai is the solution that dies away upward and where its first zero lies, which comes in as a declared constant of mathematics (2.33810741, Abramowitz and Stegun).",
+    origin := "Airy (1838); Landau and Lifshitz, Quantum Mechanics, §24; Nesvizhevsky et al., Nature 415 (2002) and Eur. Phys. J. C 40 (2005)" },
   { id := "L1", evidence := .ruledOut,
     note := "The Schrödinger equation is Galilean: velocities add without limit.",
     origin := "Schrödinger (1926)" },
@@ -710,7 +834,7 @@ def quantumMechanics : Theory := {
     note := "Pauli's spin theory puts g = 2 in by hand, so g/2 = 1 exactly; the measured excess needs QED.",
     origin := "Pauli (1927); Schwinger (1948)" },
   { id := "Q9", evidence := .established,
-    note := "Follows from the commutator by the Cauchy–Schwarz inequality; needs the infinite-dimensional states of Q1, so not in Lean here.",
+    note := "Follows from the commutator by the Cauchy–Schwarz inequality (Robertson's bound). Not in Lean here: the goal is about position and momentum, which need wavefunction states, and this sheet's states are two-level spinors; PhysLean has the commutator and the Robertson bound for operators, which a wavefunction model on the PhysLean layer could use.",
     origin := "Kennard (1927); Robertson (1929)" },
   { id := "Q10", evidence := .proved, proofs := [``QM.q10],
     note := "Proved for two spin-½ particles in the singlet state with Peres and Mermin's square (σz and σx on each spin, their products, and σy on both). Each row's and column's chances are the average of its three projectors, multiplied out, and Lean works the table out from the operators and the state: none is negative, each eight add to 1, every measurement's own odds are one half in its row and in its column, and the rows' products are +1 and the third column's −1 for certain, so the sum is 6, above the measured 5.46. The three measurements of a row or column commute; that is used to write the chances and is not itself proved here.",
@@ -718,9 +842,9 @@ def quantumMechanics : Theory := {
   { id := "Q11", evidence := .ruledOut, value := some 0,
     note := "Pauli's spin theory puts g = 2 in by hand, so the anomaly is exactly 0; the measured excess needs field theory.",
     origin := "Pauli (1927); Schwinger (1948)" },
-  { id := "Q12", evidence := .established, value := some 2068,
-    note := "With the current carried by pairs of charge 2e, a single-valued wave function makes the trapped flux a whole multiple of h/2e = 2067.83 × 10⁻¹⁸ Wb. Not claimed in Lean: h/2e is one line of arithmetic, but the 2 rests on the pairing theory of 1957, which this sheet's two-level model does not hold. London's argument without pairs gave h/e, twice too much.",
-    origin := "London (1948); Bardeen, Cooper and Schrieffer (1957); Deaver and Fairbank (1961)" },
+  { id := "Q12", evidence := .proved, value := some 2068, proofs := [``QM.q12_value, ``MatterWaves.fluxAllowed_iff, ``MatterWaves.pair_step],
+    note := "2067.83 × 10⁻¹⁸ Wb: Lean checks that a single-valued wave function of carriers of charge q round the ring (q·Φ a whole multiple of h) allows exactly the fluxes n·h/q, and that for a pair, q = e + e, the step is h/2e, which is worked out from h and e and proved to lie in the measured window. That the carriers are pairs is written in, from Cooper's bound pair and the pairing theory of 1957; this sheet's two-level model does not hold it, and the many-body argument is not in Lean. London's argument without pairs gave h/e, twice too much.",
+    origin := "London (1948); Cooper (1956); Bardeen, Cooper and Schrieffer (1957); Byers and Yang (1961); Deaver and Fairbank (1961); Doll and Näbauer (1961)" },
   { id := "T2", evidence := .partly,
     note := "Unitary evolution keeps von Neumann's entropy fixed; a rise needs coarse-graining and a low-entropy start, both added from outside.",
     origin := "von Neumann (1932)" },
@@ -731,16 +855,16 @@ def quantumMechanics : Theory := {
     note := "Proved for a one-step evolution of the two-level states: a rotation with p² + q² = 1 is undone exactly by its inverse and keeps total probability. Unitary evolution is the theory's starting rule; measurement (Q6) is the exception it doesn't explain.",
     origin := "Schrödinger (1926); Wigner (1931)" },
   { id := "T5", evidence := .established,
-    note := "Lattice vibrations come in quanta, so stiff, light solids like diamond hold little heat until they are hot: Einstein's model, then Debye's. Not in Lean: the Debye integral needs analysis, and the number needs diamond's measured vibration frequencies.",
+    note := "Lattice vibrations come in quanta, so stiff, light solids like diamond hold little heat until they are hot: Einstein's model, then Debye's. Not in Lean: the Debye integral needs the exponential, which the rationals (and the formula language) lack, and no honest input closes it. Debye's model with diamond's elastic Debye temperature (about 2240 K) gives about 4.1 J/(mol·K) at room temperature, below the window, and Einstein's with the 1332 cm⁻¹ Raman line about 1.7; landing in the window takes a temperature fitted to the heat capacity itself (the target's own measurement) or the measured phonon spectrum.",
     origin := "Einstein (1907); Debye (1912)" },
   { id := "C1", evidence := .established,
-    note := "Evolution commutes with the Hamiltonian, so energy's average and spread stay fixed (a textbook step, not in Lean here).",
+    note := "Evolution commutes with the Hamiltonian, so energy's average and spread stay fixed. Not in Lean here: the goal asks for a continuous flow in time, and this sheet's numbers are the rationals, over which a two-level system with rational amplitudes has no evolution in time but the trivial one (a group homomorphism from ℚ to the rational points of the circle is trivial, since ℚ is divisible and they are not); a port to the reals with exp(−iHt) is what stands in the way.",
     origin := "Ehrenfest (1927); Sakurai, ch. 2" },
   { id := "C2", evidence := .established,
-    note := "Follows from translation symmetry of the Hamiltonian; not in Lean here.",
+    note := "Follows from translation symmetry of the Hamiltonian (Noether's argument in its quantum form). Not in Lean here: it needs states on a line, which this sheet's spinors are not, and a continuous flow over real times (see C1).",
     origin := "Wigner (1931)" },
   { id := "C3", evidence := .established,
-    note := "Follows from rotation symmetry of the Hamiltonian; not in Lean here.",
+    note := "Follows from rotation symmetry of the Hamiltonian. Not in Lean here: it needs a continuous flow over real times (see C1); the sheet's turns of a spinor are exact only at chosen angles.",
     origin := "Wigner (1931)" },
   { id := "C4", evidence := .partly,
     note := "Particle number is fixed and probability obeys a continuity equation, so total charge can't change; but nothing here lets charge move between kinds.",

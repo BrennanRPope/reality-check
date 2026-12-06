@@ -2,5 +2,6 @@ import RealityCheckCalculus.Reals
 import RealityCheckCalculus.Growth
 import RealityCheckCalculus.Decay
 import RealityCheckCalculus.Planck
+import RealityCheckCalculus.Airy
 import RealityCheckCalculus.Schwarzschild
 import RealityCheckCalculus.Waves

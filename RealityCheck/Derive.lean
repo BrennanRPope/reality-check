@@ -132,6 +132,22 @@ theorem within_declared (sc : Scalars) (inputs : List Input) : InputsWithin sc i
   | none => simp
   | some i => exact ⟨i.value sc, by simp, Or.inl rfl⟩
 
+/-- Values for the inputs that are the declared ones except one, `x`, given a value `v` within two standard
+deviations of its declared value. A number that needs an exact root, say, can be worked out at such a value of
+an input with an uncertainty: the formula is the same, and the value used is inside what was measured. -/
+def overrideEnv (sc : Scalars) (inputs : List Input) (x : String) (v : sc.S) (n : String) : Option sc.S :=
+  if n = x then some v else inputEnv sc inputs n
+
+theorem within_override (sc : Scalars) (inputs : List Input) {x : String} {v : sc.S} {i₀ : Input}
+    (hfind : inputs.find? (fun i => i.name == x) = some i₀) (hnear : Near v (i₀.value sc) (2 * i₀.sigma sc)) :
+    InputsWithin sc inputs (overrideEnv sc inputs x v) := by
+  intro n
+  unfold overrideEnv
+  by_cases h : n = x
+  · subst h; rw [hfind]; exact ⟨v, by simp, Or.inr hnear⟩
+  · have := within_declared sc inputs n
+    simpa [h] using this
+
 /-- The measured window a derived number must land in, by key (a target id). -/
 def rangeOfKey (key : String) : Option (Int × Int) :=
   match TId.all.find? (fun i => i.name == key) with
@@ -161,6 +177,10 @@ def ratOfInt (n : Int) : Rat := @ofInt ratScalars n
 /-- The same for "not equal" (a divisor that isn't zero): `ratNe _ _ (by decide +kernel)`. -/
 theorem ratNe (a b : Rat) (h : decide (a = b) = false) : @Ne ratScalars.S a b :=
   (of_decide_eq_false h : ¬ @Eq Rat a b)
+
+/-- The same for an equation, such as an exact root `y ^ n = x`: `ratEq _ _ (by decide +kernel)`. -/
+theorem ratEq (a b : Rat) (h : decide (a = b) = true) : @Eq ratScalars.S a b :=
+  (of_decide_eq_true h : @Eq Rat a b)
 
 /-- A number derived for one target: the formula, and a Lean proof that, for input values within two standard
 deviations of the declared ones, it has a value inside the measured window. -/
