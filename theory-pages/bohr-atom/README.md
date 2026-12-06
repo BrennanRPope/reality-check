@@ -1,9 +1,9 @@
 # Reality Check: Bohr's atom (1913)
 
-**Met 0 of 20 in its own domains · true but not yet in Lean 1 · inputs needed 0 · ruled out 1.**
+**Met 1 of 20 in its own domains · true but not yet in Lean 0 · inputs needed 0 · ruled out 1.**
 
 - **Its domains:** Quantum and atomic (1 of 7 domains). 20 of the 69 targets are in them; the other 49 are shown as "outside its domain" and count neither for nor against it.
-- **Whole list: met 0 of 69 · true but not yet in Lean 1 · inputs needed 0 · ruled out 1.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Whole list: met 1 of 69 · true but not yet in Lean 0 · inputs needed 0 · ruled out 1.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier: not asked (it does not claim to unify everything).**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/BohrModel.lean).
@@ -16,8 +16,8 @@ Bohr's model of the atom: electrons on circular orbits with angular momentum in 
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
-| ![](fit-derived.svg) | **Derived** | 0 | fully proved in Lean from the theory's own starting points; the only label that counts |  |
-| ![](fit-notInLean.svg) | **Not yet in Lean** | 1 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 1 in the literature, not yet in Lean |
+| ![](fit-derived.svg) | **Derived** | 1 | fully proved in Lean from the theory's own starting points; the only label that counts | 1 proved in Lean |
+| ![](fit-notInLean.svg) | **Not yet in Lean** | 0 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here |  |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 0 | some steps are the theory's own (in Lean, or checked by a script); the rest is open |  |
 | ![](fit-input.svg) | **Input** | 0 | a measured constant the theory takes as given, not claimed as a prediction |  |
 | ![](fit-adapted.svg) | **Adapted** | 1 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 1 forced fit |
@@ -35,7 +35,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 |---|---|---|---|---|---|
 | Gravity | 14 | no | outside | outside | outside |
 | Light and electromagnetism | 5 | no | outside | outside | outside |
-| Quantum and atomic | 20 | **yes** | 0 | 1 | 1 |
+| Quantum and atomic | 20 | **yes** | 1 | 0 | 1 |
 | Particles and nuclei | 25 | no | outside | outside | outside |
 | Heat and information | 5 | no | outside | outside | outside |
 | Cosmology | 10 | no | outside | outside | outside |
@@ -107,7 +107,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | Q3 | Quantum and atomic | Paths interfere in pairs and no further: with three paths open, the pattern is fully accounted for by the one-path and two-path patterns. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | Q5 | Quantum and atomic | Entangled pairs beat Bell's limit of 2 and still send no signal. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | Q6 | Quantum and atomic | An ideal measurement, repeated at once, gives the same result; before the first, the result was a matter of chance. | ![](fit-notYet.svg) Not yet | Says nothing about this. |
-| Q7 | Quantum and atomic | Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n². | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Hydrogen's levels in steps of 1/n², giving the Rydberg formula from the electron's charge and mass and Planck's constant. Originally from Bohr, Philosophical Magazine 26 (1913). *Provisional target: The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure.* |
+| Q7 | Quantum and atomic | Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n². | ![](fit-derived.svg) **Derived** (met) | Proved from Bohr's two conditions on a circular orbit: the Coulomb pull is the centripetal force (m·v²/r = k/r²) and the angular momentum is a whole number of ħ (m·v·r = n·ħ). Lean solves them, v = k/(nħ) and r = n²ħ²/(mk), so the orbit's energy m·v²/2 − k/r is −m·k²/(2n²ħ²); the model's bound energies are the energies of these orbits, and they are exactly the levels. The levels then rise in steps, stay below zero, crowd up to it, and their gaps follow 1 − 1/n² exactly. Atomic units (m = k = ħ = 1, hartrees): the goal is about ratios. The two conditions are Bohr's postulates, not derived from anything deeper. Originally from Bohr, Philosophical Magazine 26 (1913). Lean: `Theories.Bohr.q7`, `RealityCheck.Hydrogen.bohr_energy`, `RealityCheck.Hydrogen.bohrBound_iff`. *Provisional target: The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure.* |
 | Q8 | Quantum and atomic, Particles and nuclei | The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13). | ![](fit-notYet.svg) Not yet | Says nothing about this. |
 | Q9 | Quantum and atomic | Position and momentum can't both be sharp: the product of their spreads is at least ħ/2. | ![](fit-ruledOut.svg) Ruled out (ruled out as it stands) | Orbits have exact positions and momenta. |
 | Q10 | Quantum and atomic | The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality). | ![](fit-notYet.svg) Not yet | Says nothing about this: the model has orbits, not measurements that can be made together. |

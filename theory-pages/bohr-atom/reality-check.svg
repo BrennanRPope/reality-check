@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="946" height="682" viewBox="0 0 946 682" font-family="Helvetica, Arial, sans-serif">
 <rect width="946" height="682" fill="#ffffff"/>
-<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">Bohr&#x27;s atom (1913): 0 of 20 targets met in its own domains (derived)</text>
+<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">Bohr&#x27;s atom (1913): 1 of 20 targets met in its own domains (derived)</text>
 <text x="20" y="62.0" font-size="14" fill="#222">Progress, by label</text>
 <rect x="250" y="44" width="676" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
-<rect x="250.0" y="44" width="33.8" height="26" fill="#009E73"><title>Not yet in Lean: 1 of 20</title></rect>
+<rect x="250.0" y="44" width="33.8" height="26" fill="#0072B2"><title>Derived: 1 of 20</title></rect>
 <text x="266.9" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">1</text>
 <rect x="283.8" y="44" width="33.8" height="26" fill="#F0E442"><title>Adapted: 1 of 20</title></rect>
 <text x="300.7" y="62.0" font-size="13" text-anchor="middle" fill="#111">1</text>
@@ -59,7 +59,7 @@
 <g><title>Q3 (Not yet): Paths interfere in pairs and no further: with three paths open, the pattern is fully accounted for by the one-path and two-path patterns.</title><rect x="354" y="312" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="377.0" y="340.0" font-size="13" text-anchor="middle" fill="#111">Q3</text></g>
 <g><title>Q5 (Not yet): Entangled pairs beat Bell&#x27;s limit of 2 and still send no signal.</title><rect x="406" y="312" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="429.0" y="340.0" font-size="13" text-anchor="middle" fill="#111">Q5</text></g>
 <g><title>Q6 (Not yet): An ideal measurement, repeated at once, gives the same result; before the first, the result was a matter of chance.</title><rect x="458" y="312" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="481.0" y="340.0" font-size="13" text-anchor="middle" fill="#111">Q6</text></g>
-<g><title>Q7 (Not yet in Lean): Atoms have sharp spectral lines: hydrogen&#x27;s levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n².</title><rect x="510" y="312" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="533.0" y="340.0" font-size="13" text-anchor="middle" fill="#ffffff">Q7</text></g>
+<g><title>Q7 (Derived): Atoms have sharp spectral lines: hydrogen&#x27;s levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n².</title><rect x="510" y="312" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="533.0" y="340.0" font-size="13" text-anchor="middle" fill="#ffffff">Q7</text></g>
 <g><title>Q8 (Not yet): The electron&#x27;s magnetic moment is g/2 = 1.001 159 652 180 59 (13).</title><rect x="562" y="312" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="585.0" y="340.0" font-size="13" text-anchor="middle" fill="#111">Q8</text></g>
 <g><title>Q9 (Ruled out): Position and momentum can&#x27;t both be sharp: the product of their spreads is at least ħ/2.</title><rect x="614" y="312" width="46" height="46" rx="6" fill="#D55E00" stroke="#888" stroke-width="1"/><text x="637.0" y="340.0" font-size="13" text-anchor="middle" fill="#111">Q9</text></g>
 <g><title>Q10 (Not yet): The results of nine yes-or-no measurements in a square can&#x27;t all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality).</title><rect x="666" y="312" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="689.0" y="340.0" font-size="13" text-anchor="middle" fill="#111">Q10</text></g>
@@ -90,8 +90,8 @@
 <g><title>N4 (Outside its domain): Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push.</title><rect x="406" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="429.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N4</text></g>
 <g><title>N5 (Outside its domain): The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation.</title><rect x="458" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="481.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N5</text></g>
 <g><title>N6 (Outside its domain): The Higgs boson is 1.373 times as heavy as the Z boson.</title><rect x="510" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="533.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N6</text></g>
-<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (0)</text>
-<rect x="133.2" y="584" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Not yet in Lean (1)</text>
+<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (1)</text>
+<rect x="133.2" y="584" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Not yet in Lean (0)</text>
 <rect x="304.0" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="324.0" y="596" font-size="13" fill="#222">Partly derived (0)</text>
 <rect x="467.6" y="584" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="487.6" y="596" font-size="13" fill="#222">Input (0)</text>
 <rect x="566.4" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="586.4" y="596" font-size="13" fill="#222">Adapted (1)</text>

@@ -1,9 +1,9 @@
 # Reality Check: Special relativity with Maxwell's electromagnetism (1905)
 
-**Met 4 of 14 in its own domains · true but not yet in Lean 7 · inputs needed 0 · ruled out 1.**
+**Met 10 of 14 in its own domains · true but not yet in Lean 1 · inputs needed 0 · ruled out 1.**
 
 - **Its domains:** Light and electromagnetism; spacetime and motion (2 of 7 domains). 14 of the 69 targets are in them; the other 55 are shown as "outside its domain" and count neither for nor against it.
-- **Whole list: met 4 of 69 · true but not yet in Lean 7 · inputs needed 0 · ruled out 2.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Whole list: met 10 of 69 · true but not yet in Lean 1 · inputs needed 0 · ruled out 2.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier: not asked (it does not claim to unify everything).**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/SpecialRelativity.lean).
@@ -16,8 +16,8 @@ Einstein's special relativity with Maxwell's electromagnetism, as in On the Elec
 
 | | Label | Targets | Means | Answers |
 |---|---|---|---|---|
-| ![](fit-derived.svg) | **Derived** | 4 | fully proved in Lean from the theory's own starting points; the only label that counts | 4 proved in Lean |
-| ![](fit-notInLean.svg) | **Not yet in Lean** | 7 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 7 in the literature, not yet in Lean |
+| ![](fit-derived.svg) | **Derived** | 10 | fully proved in Lean from the theory's own starting points; the only label that counts | 10 proved in Lean |
+| ![](fit-notInLean.svg) | **Not yet in Lean** | 1 | true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here | 1 in the literature, not yet in Lean |
 | ![](fit-partlyDerived.svg) | **Partly derived** | 0 | some steps are the theory's own (in Lean, or checked by a script); the rest is open |  |
 | ![](fit-input.svg) | **Input** | 0 | a measured constant the theory takes as given, not claimed as a prediction |  |
 | ![](fit-adapted.svg) | **Adapted** | 2 | made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match | 2 forced fit |
@@ -34,12 +34,12 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
 |---|---|---|---|---|---|
 | Gravity | 14 | no | outside | outside | outside |
-| Light and electromagnetism | 5 | **yes** | 1 | 2 | 1 |
+| Light and electromagnetism | 5 | **yes** | 2 | 1 | 1 |
 | Quantum and atomic | 20 | no | outside | outside | outside |
 | Particles and nuclei | 25 | no | outside | outside | outside |
 | Heat and information | 5 | no | outside | outside | outside |
 | Cosmology | 10 | no | outside | outside | outside |
-| Spacetime and motion | 10 | **yes** | 4 | 5 | 0 |
+| Spacetime and motion | 10 | **yes** | 9 | 0 | 0 |
 
 ## Matter and particles
 
@@ -62,7 +62,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Id | Domains | What reality shows | Label | Where it stands |
 |---|---|---|---|---|
-| F1 | Light and electromagnetism | Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From Maxwell's equations, now consistent with relativity. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). *Provisional target: The 3 × 10⁻¹⁵ and the 10⁻⁴ come from sources not re-opened (Williams, Faller and Hill 1971; Rosa and Dorsey 1907).* |
+| F1 | Light and electromagnetism | Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants. | ![](fit-derived.svg) **Derived** (met) | Maxwell's electromagnetism, which the 1905 theory keeps. In Gaussian units with c = 1 (ke = 1, km = 1/c² = 1): Coulomb's force times r² is ke·q₁q₂ and Ampère's force per length times r is 2·km·i₁i₂, exactly; light waves are the plane waves that solve Faraday's and the Ampère–Maxwell equations, and Lean derives from those two equations that their speed squared times km is ke, so they move at c. The force laws are written in as Maxwell's formulas (deriving Coulomb's law from Gauss's law needs integrals over a sphere); the wave's speed is derived, on straight profiles moving along one line. Originally from Maxwell, A Dynamical Theory of the Electromagnetic Field (1865); Einstein (1905); Jackson, Classical Electrodynamics (1998), appendix on units. Lean: `Theories.SR.f1`, `RealityCheck.Light.PlaneWave.speed_sq`. *Provisional target: The 3 × 10⁻¹⁵ and the 10⁻⁴ come from sources not re-opened (Williams, Faller and Hill 1971; Rosa and Dorsey 1907).* |
 | F2 | Particles and nuclei | The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | F3 | Particles and nuclei | The strong force weakens at short range: its strength falls as the energy rises, over every range measured. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | F4 | Particles and nuclei | Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
@@ -96,7 +96,7 @@ A theory is graded on the targets in the domains it declares. The count beside e
 | L3 | Spacetime and motion | Space has three directions and time one, and boosts in different directions don't commute. | ![](fit-adapted.svg) Adapted (forced fit) | Three space directions and one time are assumed. |
 | L4 | Spacetime and motion | Nothing outruns light, and causes come before their effects for every observer. | ![](fit-derived.svg) **Derived** (met) | Nothing travels faster than light, so causes come first in every frame; an influence is a displacement inside or on the forward light cone (proved on a line). Lean: `Theories.SR.l4`. |
 | L5 | Spacetime and motion | Moving clocks run slow. | ![](fit-derived.svg) **Derived** (met) | Time dilation, proved on a line (rate 2D/(D² + 1)); matched by muon lifetimes (Bailey et al. 1977). Lean: `Theories.SR.l5`. |
-| L7 | Spacetime and motion, Particles and nuclei | Mass lost against energy given off: when a silicon or sulfur nucleus gives off gamma rays after taking in a neutron, the mass it loses (weighed in a Penning trap) times c² matches the gamma rays' energy (measured by crystal diffraction). | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | A body at rest that gives off energy E loses mass E/c²: Einstein's 1905 result, from energy and momentum being conserved in every frame. Not proved on this sheet, whose model hands over no process that gives off energy. Originally from Einstein (1905), 'Does the inertia of a body depend upon its energy content?'. |
+| L7 | Spacetime and motion, Particles and nuclei | Mass lost against energy given off: when a silicon or sulfur nucleus gives off gamma rays after taking in a neutron, the mass it loses (weighed in a Penning trap) times c² matches the gamma rays' energy (measured by crystal diffraction). | ![](fit-derived.svg) **Derived** (met) | A body of mass M at rest gives off two equal flashes back to back, of total energy E. Energy and momentum are conserved, so what is left is the body's energy and momentum less the light's: it stays at rest, and its mass (its energy at rest, whose square is E² − p²) is M − E. With c = 1 the mass lost times c² is the energy given off, exactly, so inside the measured window. A body's energy at rest being its mass is the theory's own (E = mc² for a body at rest, from how energy and momentum change between frames); the kit carries it as the light-cone form of energy and momentum. Originally from Einstein (1905), 'Ist die Trägheit eines Körpers von seinem Energieinhalt abhängig?'. Lean: `Theories.SR.l7`, `RealityCheck.FourMomentum.emit_rest`, `RealityCheck.FourMomentum.emit_massSq`. |
 
 ## Quantum behaviour
 
@@ -120,17 +120,17 @@ A theory is graded on the targets in the domains it declares. The count beside e
 |---|---|---|---|---|
 | T2 | Heat and information | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
 | T3 | Heat and information | Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. |
-| T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | The equations run the same backwards. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). |
+| T4 | Heat and information, Quantum and atomic, Spacetime and motion | No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits. | ![](fit-derived.svg) **Derived** (met) | Proved for a free body: a unit of its motion at (D² − 1)/(D² + 1) of light's speed is undone exactly by running it for −1, and a moving body moves. The field equations run backwards too (d'Alembert's step in the kit RealityCheck.Light), but this sheet hands over the body. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). Lean: `Theories.SR.t4`, `Theories.SR.body_flow`. |
 | T5 | Heat and information, Quantum and atomic | A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms' vibrations freeze out. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this. *Provisional target: The window is the spread of the samples the NIST Chemistry WebBook lists near room temperature, rounded outward. The original papers and their uncertainties have not been opened.* |
 
 ## What is conserved
 
 | Id | Domains | What reality shows | Label | Where it stands |
 |---|---|---|---|---|
-| C1 | Spacetime and motion | Energy is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Energy, including rest energy E = mc², is conserved. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). |
-| C2 | Spacetime and motion | Momentum is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Relativistic momentum is conserved. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). |
-| C3 | Spacetime and motion | Angular momentum is conserved. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | Angular momentum is conserved. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). |
-| C4 | Particles and nuclei, Light and electromagnetism | Electric charge is never made or lost: whatever turns into whatever, the total charge stays. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From Maxwell's equations. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). |
+| C1 | Spacetime and motion | Energy is conserved. | ![](fit-derived.svg) **Derived** (met) | Energy, including rest energy E = mc², is conserved. Proved for a free body, with the two halves of space as the two parts: the body carries energy m(D + 1/D)/2 (γmc²) from one half into the other as it crosses, and the total stays. A thin model: no interaction is modelled, so energy moves only by being carried. A relativistic interaction needs fields, and a charged body in Maxwell's field needs functions the rationals lack. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). Lean: `Theories.SR.c1`. |
+| C2 | Spacetime and motion | Momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | Relativistic momentum m(D − 1/D)/2 (γmv) is conserved. Proved for the same free body crossing from one half of space to the other; the same thinness as C1: nothing interacts. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). Lean: `Theories.SR.c2`. |
+| C3 | Spacetime and motion | Angular momentum is conserved. | ![](fit-derived.svg) **Derived** (met) | Angular momentum is conserved. Proved for the same free body a unit off the axis: its angular momentum r × p about the origin passes from one half of space to the other as it crosses, and the total stays. The same thinness as C1: nothing interacts. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). Lean: `Theories.SR.c3`. |
+| C4 | Particles and nuclei, Light and electromagnetism | Electric charge is never made or lost: whatever turns into whatever, the total charge stays. | ![](fit-notInLean.svg) Not yet in Lean (in the literature, not yet in Lean) | From Maxwell's equations: the divergence of the Ampère–Maxwell equation, with Gauss's law, gives the continuity equation, so charge is neither made nor lost. Not in Lean: the goal is about particle kinds and their decays, with a charged kind that never decays (the electron); the 1905 theory has a charge density, no list of kinds, and the electron's stability is not one of its results. Proving the continuity equation itself needs derivatives of fields, which core Lean lacks. Originally from Einstein, Annalen der Physik 17 (1905); Rindler, Relativity: Special, General and Cosmological (2006). |
 
 ## The universe as a whole
 
