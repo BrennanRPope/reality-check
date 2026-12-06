@@ -2,6 +2,7 @@ import RealityCheck.Basic
 import RealityCheck.Complex
 import RealityCheck.Bell
 import RealityCheck.Undo
+import RealityCheck.Hydrogen
 
 /-!
 # Quantum mechanics (1925–1932): a first-pass answer sheet
@@ -15,12 +16,14 @@ Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980).
 A first pass, written Dec 5, 2026. Corrections welcome.
 Only a target proved in Lean counts as met. The pieces below are the smallest quantum system, one spin ½ (two
 complex amplitudes with rational parts, from the shared kit RealityCheck.Complex) and a pair of them, and they meet
-M5, Q2, Q3, Q5, Q6, Q10 and T4. Each proof rests on one of the theory's own starting rules (superposition, the Born
-rule, the projection postulate, unitary evolution, the half-angle rule for spin ½), and the answer's note says
-which; none of those rules is derived from anything deeper here. Q1 is meetable with a second
-measurement axis on this model and is not proved yet; Q9 needs infinite-dimensional states and Q7 differential
-equations, which belong on the calculus layer. All three are marked "in the literature, not yet in Lean".
-The fields the two-level model doesn't use (kinds' masses, charges, decays, forces) are left empty or zero.
+M5, M7, Q1, Q2, Q3, Q5, Q6, Q10 and T4. Each proof rests on one of the theory's own starting rules (superposition,
+the Born rule, the projection postulate, unitary evolution, the half-angle rule for spin ½, the symmetrization
+postulate), and the answer's note says which; none of those rules is derived from anything deeper here. Hydrogen's
+levels (Q7) come from Schrödinger's radial equation, solved by its series in the shared kit RealityCheck.Hydrogen.
+Dec 6, 2026: Q1 (a second measurement axis), M7 (symmetric pair observables) and Q7 added.
+Q9 needs states that are wavefunctions, and M2 and the conservation laws need the exponential and the sine of a
+time, which the rationals lack; they stay "in the literature, not yet in Lean", with the reason in each note.
+The fields the two-level model doesn't use (kinds' charges, decays, forces) are left empty or zero.
 
 Domain: quantum and atomic. The non-relativistic theory claims quantum behaviour and atoms; it has no
 relativity, no fields and no gravity, so its Galilean answers on the speed limit are outside its domain. Its
@@ -99,6 +102,25 @@ theorem pp_between : 0 < p * p ∧ p * p < 1 := by
   have b : 0 < q := by have := hq; grind
   have := Rat.mul_pos a a; have := Rat.mul_pos b b
   constructor <;> grind
+
+/-- The state (−4/5)·up + (3/5)·down, at right angles to `tilted`. -/
+def tiltedDown : Spinor := ⟨ofRat (-q), ofRat p⟩
+
+theorem tiltedDown_unit : inner tiltedDown tiltedDown = 1 := by
+  have := pq
+  unfold inner tiltedDown
+  apply Cx.ext' <;> simp [one_re, one_im] <;> grind
+
+/-- Two measurements of spin: along z (`true`), and along a second direction in the x–z plane (`false`) whose
+two results leave `tilted` and `tiltedDown` (spin along n = (24/25, 0, −7/25), half-angle cos 3/5, sin 4/5:
+`tilted_along` and `tiltedDown_along` below check they are its two states). -/
+def eigenAx : Bool → Bool → Spinor
+  | true, r => eigen r
+  | false, true => tilted
+  | false, false => tiltedDown
+
+/-- The Born rule for either measurement. -/
+def probAx (o r : Bool) (s : Spinor) : Rat := normSq (inner (eigenAx o r) s)
 
 /-! ### Two spins: the singlet pair and its correlations -/
 
@@ -199,6 +221,19 @@ def ydir : Dir := ⟨0, 1, 0, by unfold Bell.dot; grind⟩
 def bdir : Dir := ⟨-pb, -qb, 0, by have := pq2; unfold Bell.dot; grind⟩
 def ddir : Dir := ⟨-qb, pb, 0, by have := pq2; unfold Bell.dot; grind⟩
 
+/-- The direction of the second measurement: n = (24/25, 0, −7/25), a unit vector. -/
+def ndir : Dir := ⟨24 / 25, 0, -7 / 25, by unfold Bell.dot; decide +kernel⟩
+
+/-- `tilted` is the +1 state of spin along n, and `tiltedDown` the −1 state, so the second measurement of the
+model is spin along a real direction. -/
+theorem tilted_along : spinAlong ndir tilted = tilted := by
+  unfold spinAlong ndir tilted p q
+  apply Spinor.ext' <;> simp only <;> apply Cx.ext' <;> decide +kernel
+
+theorem tiltedDown_along : spinAlong ndir tiltedDown = ssmul (-1) tiltedDown := by
+  unfold spinAlong ndir tiltedDown ssmul p q
+  apply Spinor.ext' <;> simp only <;> apply Cx.ext' <;> decide +kernel
+
 /-! ### Nine measurements in a square (contextuality)
 
 Peres and Mermin's square for two spins. The three measurements in any row or column commute, so they can be
@@ -255,6 +290,44 @@ theorem step_keeps (s : Spinor) : normSq (step s).up + normSq (step s).down = no
   have := pq
   unfold step normSq; simp; grind
 
+/-! ### Pairs of one kind: symmetric observables -/
+
+/-- Swapping the two particles of a pair. -/
+def pswap (t : Pair) : Pair := ⟨t.uu, t.du, t.ud, t.dd⟩
+
+/-- Two particles, one in each state: the product state s ⊗ t. -/
+def both (s t : Spinor) : Pair := ⟨s.up * t.up, s.up * t.down, s.down * t.up, s.down * t.down⟩
+
+theorem swap_both (s t : Spinor) : pswap (both s t) = both t s := by
+  unfold pswap both
+  have e1 : s.up * t.down = t.down * s.up := by grind
+  have e2 : s.down * t.up = t.up * s.down := by grind
+  have e3 : s.up * t.up = t.up * s.up := by grind
+  have e4 : s.down * t.down = t.down * s.down := by grind
+  rw [e1, e2, e3, e4]
+
+/-- Alice's spin on a swapped pair is Bob's spin, swapped. -/
+theorem onA_swap (n : Dir) (t : Pair) : onA n (pswap t) = pswap (onB n t) := rfl
+theorem onB_swap (n : Dir) (t : Pair) : onB n (pswap t) = pswap (onA n t) := rfl
+
+theorem pinner_swap (s t : Pair) : pinner (pswap s) (pswap t) = pinner s t := by
+  unfold pinner pswap; grind
+
+/-- The pair observables: the total spin of the two along a direction n, σ·n on the first plus σ·n on the second,
+as an (unnormalized) expectation value ⟨ψ|S_n|ψ⟩. For two particles of one kind the theory allows only observables
+that treat the two alike (the symmetrization postulate); the total spin is one. -/
+def totalSpin (n : Dir) (t : Pair) : Rat := (pinner t (onA n t)).re + (pinner t (onB n t)).re
+
+/-- No total spin tells the two orders of a pair apart. -/
+theorem totalSpin_swap (n : Dir) (t : Pair) : totalSpin n (pswap t) = totalSpin n t := by
+  unfold totalSpin
+  rw [onA_swap, onB_swap, pinner_swap, pinner_swap]
+  grind
+
+/-- The kit of Schrödinger's radial equation, in hartrees: hydrogen's levels −1/(2n²), and the bound energies of
+the radial equation (`RealityCheck.Hydrogen`). -/
+abbrev hLevel : Nat → Rat := Hydrogen.level
+
 /-! ### The pieces handed over -/
 
 def quanta : Quanta ratScalars where
@@ -267,23 +340,23 @@ def quanta : Quanta ratScalars where
   sadd := sadd
   ssmul := ssmul
   inner := inner
-  Obs := Unit
+  Obs := Bool
   Outcome := Bool
-  prob := fun _ r s => prob r s
-  after := fun _ r _ => eigen r
+  prob := probAx
+  after := fun o r _ => eigenAx o r
   spreadX := fun _ => (0 : Rat)
   spreadP := fun _ => (0 : Rat)
   fullTurn := fullTurn
   Pair := Pair
   pzero := ⟨0, 0, 0, 0⟩
-  both := fun s t => ⟨s.up * t.up, s.up * t.down, s.down * t.up, s.down * t.down⟩
-  swap := fun t => ⟨t.uu, t.du, t.ud, t.dd⟩
-  PairObs := Empty
-  expect := fun o _ => nomatch o
+  both := both
+  swap := pswap
+  PairObs := Dir
+  expect := totalSpin
   Kind := Unit
   kindOf := fun _ => ()
-  restMass := fun _ => (0 : Rat)
-  mass := fun _ => (0 : Rat)
+  restMass := fun _ => (1 : Rat)
+  mass := fun _ => (1 : Rat)
   charge := fun _ => (0 : Rat)
   baryon := fun _ => 0
   spin2 := fun _ => 1
@@ -306,8 +379,8 @@ def quanta : Quanta ratScalars where
   weakStrength := (0 : Rat)
   strongCoupling := fun _ => (0 : Rat)
   yukawa := fun _ => (0 : Rat)
-  hydrogenLevel := fun _ => (0 : Rat)
-  boundEnergy := fun _ => False
+  hydrogenLevel := hLevel
+  boundEnergy := Hydrogen.schrodingerBound
   SetA := Dir
   SetB := Dir
   joint := joint
@@ -332,7 +405,7 @@ def pathB : Spinor := ⟨-1, 1⟩
 "down" detector still clicks. -/
 theorem q2 : Statement .Q2 model := by
   show Goals.Q2 quanta
-  refine ⟨(), true, false, pathA, pathB, ?_, ?_, ?_, ?_⟩
+  refine ⟨true, true, false, pathA, pathB, ?_, ?_, ?_, ?_⟩
   · show (0:Rat) < normSq (inner (eigen true) pathA); rw [inner_up]; decide +kernel
   · show (0:Rat) < normSq (inner (eigen true) pathB); rw [inner_up]; decide +kernel
   · show normSq (inner (eigen true) (sadd pathA pathB)) = (0:Rat); rw [inner_up]; decide +kernel
@@ -357,24 +430,62 @@ theorem tol_ok (t x y z : Rat) (ht : t = 0) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 
 zero, inside any window; and pairs do interfere (Q2). -/
 theorem q3 : Statement .Q3 model := by
   show Goals.Q3 quanta
-  refine ⟨fun _ (r : Bool) (a b c : Spinor) x y z hx _ hy _ hz _ => ?_, q2⟩
+  refine ⟨fun (o r : Bool) (a b c : Spinor) x y z hx _ hy _ hz _ => ?_, q2⟩
   refine tol_ok _ x y z ?_ hx hy hz
-  show normSq (inner (eigen r) (sadd (sadd a b) c)) - normSq (inner (eigen r) (sadd a b))
-      - normSq (inner (eigen r) (sadd a c)) - normSq (inner (eigen r) (sadd b c))
-      + normSq (inner (eigen r) a) + normSq (inner (eigen r) b) + normSq (inner (eigen r) c) = (0:Rat)
+  show normSq (inner (eigenAx o r) (sadd (sadd a b) c)) - normSq (inner (eigenAx o r) (sadd a b))
+      - normSq (inner (eigenAx o r) (sadd a c)) - normSq (inner (eigenAx o r) (sadd b c))
+      + normSq (inner (eigenAx o r) a) + normSq (inner (eigenAx o r) b) + normSq (inner (eigenAx o r) c) = (0:Rat)
   simp only [inner_add]
   exact third_zero _ _ _
 
 /-- Q6: after a result the state is that result's own state, so the same measurement gives it again for sure. -/
 theorem q6 : Statement .Q6 model := by
   show Goals.Q6 quanta
-  refine ⟨⟨(), true, tilted, ?_, ?_⟩, fun _ r _ _ => ?_⟩
+  refine ⟨⟨true, true, tilted, ?_, ?_⟩, fun (o r : Bool) _ _ => ?_⟩
   · show 0 < prob true tilted; rw [prob_tilted]; exact pp_between.1
   · show prob true tilted < 1; rw [prob_tilted]; exact pp_between.2
-  · show prob r (eigen r) = 1
-    cases r
-    · unfold prob; rw [inner_down]; exact normSq_one
-    · unfold prob; rw [inner_up]; exact normSq_one
+  · show probAx o r (eigenAx o r) = 1
+    cases o <;> cases r
+    · show normSq (inner tiltedDown tiltedDown) = 1; rw [tiltedDown_unit]; exact normSq_one
+    · show normSq (inner tilted tilted) = 1; rw [tilted_unit]; exact normSq_one
+    · show normSq (inner (eigen false) (eigen false)) = 1; rw [inner_down]; exact normSq_one
+    · show normSq (inner (eigen true) (eigen true)) = 1; rw [inner_up]; exact normSq_one
+
+/-- Q1: measure spin along z and get up; it repeats for sure. Measure along n in between and get +1 (chance 9/25);
+then z gives up again only with chance 9/25. The projection postulate, with two axes. -/
+theorem q1 : Statement .Q1 model := by
+  show Goals.Q1 quanta
+  refine ⟨true, false, true, true, eigen true, ?_, ?_, ?_, ?_⟩
+  · show (0 : Rat) < normSq (inner (eigen true) (eigen true)); rw [inner_up]; decide +kernel
+  · show normSq (inner (eigen true) (eigen true)) = (1 : Rat); rw [inner_up]; decide +kernel
+  · show (0 : Rat) < normSq (inner tilted (eigen true)); unfold tilted p q; decide +kernel
+  · show prob true tilted < 1; rw [prob_tilted]; exact pp_between.2
+
+/-- M7: swapping a pair's two particles exchanges them; the pair observables (total spin along any direction)
+can't tell the two orders apart; every state of the one kind has its mass; up and down can share a pair; and the
+total spin along z tells "both up" from nothing at all. -/
+theorem m7 : Statement .M7 model := by
+  show Goals.M7 quanta
+  refine ⟨swap_both, fun (n : Dir) s t _ => ?_, fun _ => rfl, ⟨eigen true, eigen false, ?_, rfl, ?_⟩,
+    ⟨zdir, both (eigen true) (eigen true), ⟨0, 0, 0, 0⟩, ?_⟩⟩
+  · show totalSpin n (both t s) = totalSpin n (both s t)
+    rw [← swap_both s t, totalSpin_swap]
+  · intro e
+    have h := congrArg (fun x : Spinor => x.up.re) e
+    exact absurd h (by decide +kernel)
+  · intro e
+    have h := congrArg (fun x : Pair => x.ud.re) e
+    exact absurd h (by decide +kernel)
+  · show totalSpin zdir (both (eigen true) (eigen true)) ≠ totalSpin zdir ⟨0, 0, 0, 0⟩
+    unfold totalSpin; decide +kernel
+
+/-- Q7: hydrogen's levels from Schrödinger's radial equation. Its bound energies, the energies at which the
+series solution is a polynomial, are exactly −1/(2n²) (`Hydrogen.schrodingerBound_iff`); they rise in steps, stay
+below zero, crowd up to it, and their gaps follow 1 − 1/n². -/
+theorem q7 : Statement .Q7 model := by
+  show Goals.Q7 quanta
+  refine ⟨fun n => ⟨Hydrogen.level_steps n, Hydrogen.level_neg n⟩, fun ε hε => Hydrogen.level_crowd ε hε,
+    fun x => Hydrogen.schrodingerBound_iff x, Hydrogen.level_ratio⟩
 
 /-- M5: a full turn about z, two half turns diag(−i, i), multiplies a spin-½ state by −1, and two full turns bring
 it back. -/
@@ -487,9 +598,9 @@ end QM
 def quantumMechanics : Theory := {
   name := "Quantum mechanics (1925–1932)",
   domains := [.quantum],
-  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980).",
+  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules, and for hydrogen's levels from Schrödinger's radial equation. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980).",
   model := QM.model,
-  met := [⟨.M5, QM.m5⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩],
+  met := [⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩],
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
@@ -505,9 +616,9 @@ def quantumMechanics : Theory := {
   { id := "M6", evidence := .forcedFit,
     note := "Antisymmetric states for electrons are a rule added to match the periodic table; why spin ½ goes with it needs relativistic field theory.",
     origin := "Pauli (1925); Heisenberg (1926); Dirac (1926)" },
-  { id := "M7", evidence := .established,
-    note := "Identical particles are handled by the symmetrization postulate: only symmetric or antisymmetric states are allowed. A starting rule, not proved here.",
-    origin := "Dirac (1926); Sakurai, ch. 7" },
+  { id := "M7", evidence := .proved, proofs := [``QM.m7, ``QM.totalSpin_swap, ``QM.swap_both],
+    note := "Proved for pairs of spin-½ particles of one kind: swapping a pair exchanges the two (s ⊗ t becomes t ⊗ s), and the pair observables, the total spin along any direction, give the same expectation either way round (Lean checks that swapping turns the first particle's spin into the second's). Up and down can share a pair, and the total spin along z tells \"both up\" from nothing. That only observables treating the two alike are allowed is the theory's symmetrization postulate, a starting rule; why particles of one kind are identical is not explained. Every state's mass is its kind's (the one kind, mass 1 in its own unit).",
+    origin := "Heisenberg (1926); Dirac (1926); Sakurai, ch. 7" },
   { id := "M8", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "M9", evidence := .notYet,
@@ -577,9 +688,9 @@ def quantumMechanics : Theory := {
     note := "Time is absolute here: moving clocks don't run slow." },
   { id := "L7", evidence := .ruledOut,
     note := "Mass is a fixed number for each particle here: a bound system weighs what its parts weigh, whatever energy it gives off." },
-  { id := "Q1", evidence := .established,
-    note := "The order of two measurements matters: spin along z, then along x, then along z again no longer gives the first result for sure. Not proved here yet: this sheet's model hands over one measurement axis only. The fact behind it for position and momentum, xp − px = iħ, is proved in PhysLean and restated in RealityCheckPhyslib/Commutator.lean.",
-    origin := "Born and Jordan (1925); Dirac (1930)" },
+  { id := "Q1", evidence := .proved, proofs := [``QM.q1, ``QM.tilted_along, ``QM.tiltedDown_along],
+    note := "Proved for one spin ½ with two measurements: spin along z, and spin along n = (24/25, 0, −7/25), whose two states (3/5, 4/5) and (−4/5, 3/5) Lean checks are its +1 and −1 states. Up along z repeats for sure; after +1 along n (chance 9/25), z gives up again only with chance 9/25. The projection postulate and the Born rule are the theory's starting rules. The same fact for position and momentum, xp − px = iħ, is proved in PhysLean and restated in RealityCheckPhyslib/Commutator.lean.",
+    origin := "Born and Jordan (1925); Stern and Gerlach (1922); Dirac (1930)" },
   { id := "Q2", evidence := .proved, proofs := [``QM.q2, ``QM.inner_add],
     note := "Proved for the two-level states: the paths (1, 1) and (−1, 1) each reach the \"up\" detector, together they give it a dark fringe, and the \"down\" detector still clicks. Superposition is the theory's starting rule.",
     origin := "Dirac (1930), ch. 1" },
@@ -592,9 +703,9 @@ def quantumMechanics : Theory := {
   { id := "Q6", evidence := .proved, proofs := [``QM.q6],
     note := "Proved from the projection postulate: after a result the state is that result's own state, so repeating gives it again. How one result comes about (the measurement problem) is not explained; the postulate is assumed.",
     origin := "von Neumann, Mathematical Foundations of Quantum Mechanics (1932)" },
-  { id := "Q7", evidence := .established, value := some 13598,
-    note := "The Schrödinger equation gives hydrogen's levels −13.6 eV/n²: 13.5983 eV to ionize with the reduced mass, inside the range at this precision; finer digits need relativistic and QED corrections. Needs differential equations, not in core Lean.",
-    origin := "Schrödinger (1926); Pauli (1926)" },
+  { id := "Q7", evidence := .proved, value := some 13598, proofs := [``QM.q7, ``Hydrogen.schrodingerBound_iff, ``Hydrogen.stops],
+    note := "Proved from Schrödinger's radial equation for the Coulomb potential, in atomic units (the goal is about ratios). With E = −κ²/2 and the substitution u = ρ^(ℓ+1)·e^(−κρ)·Σ cₖρᵏ the equation holds term by term when (k+1)(k+2ℓ+2)·cₖ₊₁ = 2(κ(k+ℓ+1) − 1)·cₖ; a bound state is one whose series is a nonzero polynomial, and Lean proves that happens exactly when κ = 1/n, so the bound energies are exactly −1/(2n²). They rise in steps, stay below zero, crowd up to it, and their gaps follow 1 − 1/n². Not in Lean: that a series which runs on grows like e^(2κρ) and so can't be normalized (the textbook step that makes \"bound\" mean \"polynomial\"). The levels are −13.6 eV/n², 13.5983 eV to ionize with the reduced mass; finer digits need relativistic and QED corrections. PhysLean (Physlib) defines these levels but has not yet proved they are the Hamiltonian's spectrum.",
+    origin := "Schrödinger (1926); Pauli (1926); Pauling and Wilson, Introduction to Quantum Mechanics (1935), §16" },
   { id := "Q8", evidence := .ruledOut, value := some 100000000000000,
     note := "Pauli's spin theory puts g = 2 in by hand, so g/2 = 1 exactly; the measured excess needs QED.",
     origin := "Pauli (1927); Schwinger (1948)" },

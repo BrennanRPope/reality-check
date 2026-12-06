@@ -13,6 +13,7 @@ import RealityCheck.Exchange
 import RealityCheck.Mixing
 import RealityCheck.Decay
 import RealityCheck.Undo
+import RealityCheck.Hydrogen
 import RealityCheck.Audit
 import RealityCheck.Targets
 import RealityCheck.Overlap

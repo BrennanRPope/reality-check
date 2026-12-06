@@ -1,4 +1,6 @@
 import RealityCheck.Basic
+import RealityCheck.Complex
+import RealityCheck.Hydrogen
 
 /-!
 # Bohr's atom (1913): a first-pass answer sheet
@@ -9,7 +11,10 @@ Coulomb's law, so it is marked borrowed.
 
 A first pass, written Dec 3, 2026, to show how far a past theory got under the same rule as any other
 Corrections welcome.
-Only a target proved in Lean counts as met, so this sheet meets none.
+Only a target proved in Lean counts as met. Dec 6, 2026: the model now hands over hydrogen's levels as Bohr worked
+them out, from his two conditions on a circular orbit (the Coulomb pull is the centripetal force; the angular
+momentum is a whole number of ħ), solved in Lean in the shared kit RealityCheck.Hydrogen, and meets Q7. The rest
+of the quantum kit is left empty: Bohr's model has orbits, not states that add, measurements or particle kinds.
 
 Domain: quantum and atomic. Bohr's model claims the atom's levels and lines and nothing else.
 -/
@@ -18,9 +23,84 @@ namespace Theories
 
 open RealityCheck
 
+namespace Bohr
+
+open RealityCheck.Cx
+
+/-- Bohr's pieces. Only hydrogen's levels are the model's own: level `i` is the energy of the orbit with angular
+momentum (i + 1)·ħ, in atomic units (hartrees), and the bound energies are the energies of Bohr's orbits. Every
+other field is left empty or zero: the model has no superposition, no measurement rule and no list of kinds. -/
+def quanta : Quanta ratScalars where
+  Amp := Cx
+  real := ofRat
+  normSq := Cx.normSq
+  i := I
+  State := Unit
+  szero := ()
+  sadd := fun _ _ => ()
+  ssmul := fun _ _ => ()
+  inner := fun _ _ => 0
+  Obs := Empty
+  Outcome := Empty
+  prob := fun o => nomatch o
+  after := fun o => nomatch o
+  spreadX := fun _ => (0 : Rat)
+  spreadP := fun _ => (0 : Rat)
+  fullTurn := fun s => s
+  Pair := Unit
+  pzero := ()
+  both := fun _ _ => ()
+  swap := fun p => p
+  PairObs := Empty
+  expect := fun o => nomatch o
+  Kind := Unit
+  kindOf := fun _ => ()
+  restMass := fun _ => (0 : Rat)
+  mass := fun _ => (0 : Rat)
+  charge := fun _ => (0 : Rat)
+  baryon := fun _ => 0
+  spin2 := fun _ => 0
+  anti := fun k => k
+  photon := ()
+  free := fun _ => False
+  composite := fun _ => False
+  colourless := fun _ => False
+  quark := fun _ => False
+  carrier := fun _ => False
+  decays := fun _ => []
+  survival := fun _ _ => (0 : Rat)
+  becomes := fun _ _ => False
+  coulomb := fun _ _ _ => (0 : Rat)
+  ampere := fun _ _ _ => (0 : Rat)
+  Wave := Empty
+  waveSpeed := fun w => nomatch w
+  weakL := fun _ => (0 : Rat)
+  weakR := fun _ => (0 : Rat)
+  weakStrength := (0 : Rat)
+  strongCoupling := fun _ => (0 : Rat)
+  yukawa := fun _ => (0 : Rat)
+  hydrogenLevel := Hydrogen.level
+  boundEnergy := Hydrogen.bohrBound 1 1 1
+  SetA := Empty
+  SetB := Empty
+  joint := fun a => nomatch a
+
+def model : Model := { quanta := some quanta }
+
+/-- Q7: Bohr's levels −1/(2n²) rise in steps, stay below zero and crowd up to it; the energies of his orbits are
+exactly these (`Hydrogen.bohrBound_iff`, solving his two conditions); and the gaps follow 1 − 1/n². -/
+theorem q7 : Statement .Q7 model := by
+  show Goals.Q7 quanta
+  refine ⟨fun n => ⟨Hydrogen.level_steps n, Hydrogen.level_neg n⟩, fun ε hε => Hydrogen.level_crowd ε hε,
+    fun x => Hydrogen.bohrBound_iff x, Hydrogen.level_ratio⟩
+
+end Bohr
+
 def bohrModel : Theory := {
   name := "Bohr's atom (1913)",
   domains := [.quantum],
+  model := Bohr.model,
+  met := [⟨.Q7, Bohr.q7⟩],
   about := "Bohr's model of the atom: electrons on circular orbits with angular momentum in whole steps of ħ, jumping between them by emitting light. It explains hydrogen's discrete levels and spectrum, borrows the rest from classical physics, and fails beyond hydrogen-like atoms. Sources: Bohr, On the Constitution of Atoms and Molecules (1913); Pais, Niels Bohr's Times (1991).",
   answers := [
   { id := "M1", evidence := .notYet,
@@ -107,8 +187,8 @@ def bohrModel : Theory := {
     note := "Says nothing about this." },
   { id := "Q6", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "Q7", evidence := .established,
-    note := "Hydrogen's levels in steps of 1/n², giving the Rydberg formula from the electron's charge and mass and Planck's constant.",
+  { id := "Q7", evidence := .proved, proofs := [``Bohr.q7, ``Hydrogen.bohr_energy, ``Hydrogen.bohrBound_iff],
+    note := "Proved from Bohr's two conditions on a circular orbit: the Coulomb pull is the centripetal force (m·v²/r = k/r²) and the angular momentum is a whole number of ħ (m·v·r = n·ħ). Lean solves them, v = k/(nħ) and r = n²ħ²/(mk), so the orbit's energy m·v²/2 − k/r is −m·k²/(2n²ħ²); the model's bound energies are the energies of these orbits, and they are exactly the levels. The levels then rise in steps, stay below zero, crowd up to it, and their gaps follow 1 − 1/n² exactly. Atomic units (m = k = ħ = 1, hartrees): the goal is about ratios. The two conditions are Bohr's postulates, not derived from anything deeper.",
     origin := "Bohr, Philosophical Magazine 26 (1913)" },
   { id := "Q8", evidence := .notYet,
     note := "Says nothing about this." },
