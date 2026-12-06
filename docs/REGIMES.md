@@ -242,6 +242,8 @@ Not targets. None of these counts, none has an id, a Lean goal or a window, and 
 
 ## A first target for Root Composition
 
+**Update, Dec 6, 2026:** the recommendation was taken. Root Composition derived the speed ruler and, on the owner's yes, widened its axiom 2 to the relativity principle, so L1 and L5 now count as met (2 targets, both in the c cell). The rest of this section is kept as written on Dec 5.
+
 [Root Composition](https://github.com/BrennanRPope/root-composition) is the owner's own theory, built on one operation, a ∘ₖ b = a + b + k·ab, read as lines y = mx + b. It claims to unify, so it is graded on all 69 targets, and on Dec 5, 2026 it has met none. The owner's question was which regime it can claim first: "I'm trying to cover both the small and the large, but we have 0 right now." What follows is read from its answer sheet and its own status page on that day. It is advice, not a score.
 
 **Nothing is close in the sense of needing only more Lean.** Its own survey says no target can count today without a flag coming off an axiom or a new core result. So the honest question is which is least far.

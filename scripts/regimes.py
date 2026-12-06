@@ -769,6 +769,10 @@ def page(doms, live, overlap, ths, cells):
           "",
           "## A first target for Root Composition",
           "",
+          "**Update, Dec 6, 2026:** the recommendation was taken. Root Composition derived the speed ruler and, on the "
+          "owner's yes, widened its axiom 2 to the relativity principle, so L1 and L5 now count as met (2 targets, both in "
+          "the c cell). The rest of this section is kept as written on Dec 5.",
+          "",
           "[Root Composition](https://github.com/BrennanRPope/root-composition) is the owner's own theory, built on "
           "one operation, a ∘ₖ b = a + b + k·ab, read as lines y = mx + b. It claims to unify, so it is graded on all "
           f"{len(live)} targets, and on Dec 5, 2026 it has met none. The owner's question was which regime it can "
