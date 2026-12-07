@@ -70,10 +70,10 @@
 <text x="937.4" y="325" font-size="12" text-anchor="middle" fill="#111">4</text>
 <rect x="953.7" y="308" width="162.3" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 20</title></rect>
 <text x="1034.8" y="325" font-size="12" text-anchor="middle" fill="#999">20</text>
-<text x="20" y="364" font-size="14" fill="#222">ΛCDM, the standard model of cosmology (2 of 10)</text>
-<rect x="556.0" y="348" width="16.2" height="24" fill="#0072B2"><title>Derived: 2</title></rect>
-<rect x="572.2" y="348" width="24.3" height="24" fill="#009E73"><title>Not yet in Lean: 3</title></rect>
-<text x="584.4" y="365" font-size="12" text-anchor="middle" fill="#ffffff">3</text>
+<text x="20" y="364" font-size="14" fill="#222">ΛCDM, the standard model of cosmology (4 of 10)</text>
+<rect x="556.0" y="348" width="32.5" height="24" fill="#0072B2"><title>Derived: 4</title></rect>
+<text x="572.2" y="365" font-size="12" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="588.5" y="348" width="8.1" height="24" fill="#009E73"><title>Not yet in Lean: 1</title></rect>
 <rect x="596.6" y="348" width="24.3" height="24" fill="#CC79A7"><title>Input: 3</title></rect>
 <text x="608.8" y="365" font-size="12" text-anchor="middle" fill="#111">3</text>
 <rect x="620.9" y="348" width="16.2" height="24" fill="#F0E442"><title>Adapted: 2</title></rect>
