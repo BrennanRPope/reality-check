@@ -8,6 +8,8 @@ import RealityCheckCalculus.Lift
 import RealityCheckCalculus.Decay
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Complex.RealDeriv
 
 /-!
 # Quantum mechanics (1925–1932): a first-pass answer sheet
@@ -33,9 +35,10 @@ Dec 7, 2026: a finite core with the reals on top. Everything above is exact in t
 the run scores is on the reals, with each rational reading carried over unchanged (RealityCheckCalculus.Lift), so
 every target the core meets is met again. Two pieces exist only on the reals, and each is proved to be the limit
 of finite steps: an excited atom's decay (M2), the limit of equal ticks, and two coupled spins passing energy
-between them (C1), whose evolution is the limit of first-order steps. Q9 needs states that are wavefunctions, and
-C2 and C3 need a second conservation model; they stay "in the literature, not yet in Lean", with the reason in
-each note.
+between them (C1), whose evolution is the limit of first-order steps. The same pair, read as two particles in plane
+waves, trades momentum in a box with its ends joined (C2) and angular momentum on a ring (C3), each handed over as
+a conservation model of its own. Q9 needs states that are wavefunctions; it stays "in the literature, not yet in
+Lean", with the reason in its note.
 The fields the model doesn't use (charges, forces) are left empty or zero.
 
 Domain: quantum and atomic. The non-relativistic theory claims quantum behaviour and atoms; it has no
@@ -880,6 +883,29 @@ theorem parts : kit.parts := by
     simp only [add_zero, sub_zero, map_div₀, map_one, h2] at hw
     norm_num at hw
 
+/-- Started up-down, after a time π the first spin is down: the exchange has swapped the two. -/
+theorem z_start : (part 0 upDown).z = 1 := by
+  rw [part_zero]; simp only [upDown, ud, du]; norm_num [Complex.normSq_apply]
+
+theorem z_flip : (part 0 (evolve Real.pi upDown)).z = -1 := by
+  have hp : phase (-(J / 2)) Real.pi = Complex.I := by
+    unfold phase J; rw [show (((-(-(1 / 2 : ℝ) * Real.pi)) : ℝ) : ℂ) = Real.pi / 2 by push_cast; ring]
+    exact exp_pi_div_two_mul_I
+  have hm : phase (J / 2) Real.pi = -Complex.I := by
+    have := conj_phase (-(J / 2)) Real.pi
+    rw [hp, neg_neg, Complex.conj_I] at this; exact this.symm
+  rw [part_zero]
+  simp only [evolve, upDown, ud, du, hp, hm]
+  norm_num [Complex.normSq_apply]
+
+/-- The z parts summed over the pair: twice the weight of up-up less down-down, which the evolution keeps. -/
+theorem z_sum (x : Sys) : (part 0 x).z + (part 1 x).z = 2 * (Complex.normSq x.uu - Complex.normSq x.dd) := by
+  rw [part_zero, part_one]; simp only [ud, du]; ring
+
+theorem z_sum_evolve (t : ℝ) (x : Sys) :
+    (part 0 (evolve t x)).z + (part 1 (evolve t x)).z = (part 0 x).z + (part 1 x).z := by
+  rw [z_sum, z_sum]; simp only [evolve, normSq_phase_mul]
+
 theorem c1 : Goals.C1 kit := by
   refine ⟨flow, parts, fun t p => rfl, fun t x => ?_, ⟨⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ?_⟩, Real.pi, upDown, ?_, ?_, ?_⟩
   · show kit.energy (evolve t x) = kit.energy x
@@ -893,15 +919,79 @@ theorem c1 : Goals.C1 kit := by
       + 2 * Complex.normSq (evolve Real.pi upDown).sy - 2 * Complex.normSq (evolve Real.pi upDown).an) = 0
     simp only [evolve, normSq_phase_mul, upDown]; simp
   · show B * (part 0 (evolve Real.pi upDown)).z / 2 ≠ B * (part 0 upDown).z / 2
-    have hp : phase (-(J / 2)) Real.pi = Complex.I := by
-      unfold phase J; rw [show (((-(-(1 / 2 : ℝ) * Real.pi)) : ℝ) : ℂ) = Real.pi / 2 by push_cast; ring]
-      exact exp_pi_div_two_mul_I
-    have hm : phase (J / 2) Real.pi = -Complex.I := by
-      have := conj_phase (-(J / 2)) Real.pi
-      rw [hp, neg_neg, Complex.conj_I] at this; exact this.symm
-    rw [part_zero, part_zero]
-    simp only [evolve, upDown, ud, du, hp, hm, B]
-    norm_num [Complex.normSq_apply]
+    rw [z_flip, z_start]; norm_num [B]
+
+/-! #### The same pair as two particles trading momentum or angular momentum
+
+Each part's two levels can be two plane waves instead of spin up and down. The algebra is the same: the levels
+differ in energy by one unit, and the exchange term swaps the two parts' levels at a fixed rate. Read in a long
+box with its ends joined (Born and von Kármán), the levels are two momenta, and the swap is what a head-on collision
+of equal masses does in one dimension; read on a ring, they are two angular momenta about its axis. -/
+
+/-- A plane wave e^(ikx). -/
+noncomputable def wave (k x : ℝ) : ℂ := exp (((k * x : ℝ) : ℂ) * Complex.I)
+
+/-- Its momentum: −i d/dx gives k times the wave, so the wave carries momentum ħk; on a ring, with x the angle, it
+carries angular momentum ħk about the axis. -/
+theorem wave_momentum (k x : ℝ) :
+    HasDerivAt (fun y : ℝ => wave k y) (Complex.I * k * wave k x) x := by
+  have h := (((hasDerivAt_id x).const_mul k).ofReal_comp).mul_const Complex.I
+  have h2 := h.cexp
+  simp only [id_eq, mul_one] at h2
+  unfold wave
+  convert h2 using 1
+  ring
+
+/-- Two particles in a box with its ends joined, each in a plane wave of momentum 2 or 1 (in units of ħ·2π/L; the
+kinetic energies p²/2m then differ by one unit when m = 3/2). A contact force swaps the two momenta at a fixed rate.
+Momentum is along the box; angular momentum isn't defined in such a box, so none is handed over. Energies are
+measured from their mean. -/
+noncomputable def boxKit : Conserved realScalars :=
+  { kit with
+    momentumOf := fun p i => if i = 0 then (3 + p.z) / 2 else 0
+    angMomOf := fun _ _ => 0 }
+
+/-- Two particles on a ring, each in a wave of angular momentum 3 or 1 about the axis (in units of ħ; the energies
+L²/2I then differ by one unit when I = 2). The waves differ by two steps, so neither carries any average momentum
+along a line, and motion in the ring's plane has angular momentum only along the axis. -/
+noncomputable def ringKit : Conserved realScalars :=
+  { kit with
+    momentumOf := fun _ _ => 0
+    angMomOf := fun p i => if i = 2 then 2 + p.z else 0 }
+
+theorem box_total (x : Sys) (i : Fin 3) :
+    boxKit.momentum x i = if i = 0 then 3 + ((part 0 x).z + (part 1 x).z) / 2 else 0 := by
+  show (if i = 0 then (3 + (part 0 x).z) / 2 else 0) + (if i = 0 then (3 + (part 1 x).z) / 2 else 0) = _
+  split_ifs <;> ring
+
+theorem ring_total (x : Sys) (i : Fin 3) :
+    ringKit.angMom x i = if i = 2 then 4 + ((part 0 x).z + (part 1 x).z) else 0 := by
+  show (if i = 2 then 2 + (part 0 x).z else 0) + (if i = 2 then 2 + (part 1 x).z else 0) = _
+  split_ifs <;> ring
+
+/-- C2: momentum passes from one particle to the other in the box while the total stays the same. -/
+theorem c2 : Goals.C2 boxKit := by
+  refine ⟨flow, parts, fun t p i => rfl, fun t (x : Sys) i => ?_, ⟨⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, 0, ?_⟩,
+    Real.pi, upDown, 0, ?_⟩
+  · show boxKit.momentum (evolve t x) i = boxKit.momentum x i
+    rw [box_total (evolve t x), box_total x, z_sum_evolve]
+  · show boxKit.momentum (⟨0, 0, 0, 0⟩ : Sys) 0 ≠ boxKit.momentum (⟨1, 0, 0, 0⟩ : Sys) 0
+    rw [box_total, box_total, z_sum, z_sum]; norm_num
+  · show (if (0 : Fin 3) = 0 then (3 + (part 0 (evolve Real.pi upDown)).z) / 2 else 0)
+      ≠ (if (0 : Fin 3) = 0 then (3 + (part 0 upDown).z) / 2 else 0)
+    rw [z_flip, z_start]; norm_num
+
+/-- C3: angular momentum passes from one particle to the other on the ring while the total stays the same. -/
+theorem c3 : Goals.C3 ringKit := by
+  refine ⟨flow, parts, fun t p i => rfl, fun t (x : Sys) i => ?_, ⟨⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, 2, ?_⟩,
+    Real.pi, upDown, 2, ?_⟩
+  · show ringKit.angMom (evolve t x) i = ringKit.angMom x i
+    rw [ring_total (evolve t x), ring_total x, z_sum_evolve]
+  · show ringKit.angMom (⟨0, 0, 0, 0⟩ : Sys) 2 ≠ ringKit.angMom (⟨1, 0, 0, 0⟩ : Sys) 2
+    rw [ring_total, ring_total, z_sum, z_sum]; norm_num
+  · show (if (2 : Fin 3) = 2 then 2 + (part 0 (evolve Real.pi upDown)).z else 0)
+      ≠ (if (2 : Fin 3) = 2 then 2 + (part 0 upDown).z else 0)
+    rw [z_flip, z_start]; norm_num
 
 end Spins
 
@@ -927,7 +1017,7 @@ def runModel : Model := { predict := predictQM }
 /-- The sheet's model, on the reals. -/
 @[implemented_by runModel]
 noncomputable def model : Model :=
-  { sc := realScalars, quanta := some quantaR, thermo := some thermoR, conserved := some Spins.kit,
+  { sc := realScalars, quanta := some quantaR, thermo := some thermoR, conserved := some Spins.kit, moreConserved := [Spins.boxKit, Spins.ringKit],
     predict := predictQM }
 
 theorem model_runs : model.runPart = runModel := rfl
@@ -965,16 +1055,18 @@ theorem m2 : Statement .M2 model := by
   have := CalcDecay.survival_pos 1 ((n : Int) * 1)
   positivity
 
-theorem c1 : Statement .C1 model := Spins.c1
+theorem c1 : Statement .C1 model := Or.inl Spins.c1
+theorem c2 : Statement .C2 model := Or.inr ⟨Spins.boxKit, by simp only [model]; exact List.mem_cons.2 (Or.inl rfl), Spins.c2⟩
+theorem c3 : Statement .C3 model := Or.inr ⟨Spins.ringKit, by simp only [model]; exact List.mem_cons.2 (Or.inr (List.mem_cons.2 (Or.inl rfl))), Spins.c3⟩
 
 end QM
 
 def quantumMechanics : Theory := {
   name := "Quantum mechanics (1925–1932)",
   domains := [.quantum],
-  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. The model is on the reals, built on an exact rational core: an excited atom's decay is proved as the limit of equal ticks, and two coupled spins passing energy between them as the limit of first-order steps. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
+  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. The model is on the reals, built on an exact rational core: an excited atom's decay is proved as the limit of equal ticks, and two coupled spins passing energy between them as the limit of first-order steps; the same pair, read as two particles, trades momentum in a joined box and angular momentum on a ring. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
   model := QM.model, inputs := QM.inputs,
-  met := [⟨.M2, QM.m2⟩, ⟨.C1, QM.c1⟩, ⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
+  met := [⟨.M2, QM.m2⟩, ⟨.C1, QM.c1⟩, ⟨.C2, QM.c2⟩, ⟨.C3, QM.c3⟩, ⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
     ⟨.G13, QM.g13⟩, ⟨.G14, QM.g14⟩, ⟨.Q12, QM.q12⟩],
   derived := [
     { key := "G13", formula := QM.cowFormula, note := "2π·λ·m²·g·A/h², in units of 0.01 rad", proof := derived_toReals (Derived.atDeclared QM.g13_value) },
@@ -1113,14 +1205,14 @@ def quantumMechanics : Theory := {
     note := "Lattice vibrations come in quanta, so stiff, light solids like diamond hold little heat until they are hot: Einstein's model, then Debye's. Not in Lean: the Debye integral needs the exponential, which the rationals (and the formula language) lack, and no honest input closes it. Debye's model with diamond's elastic Debye temperature (about 2240 K) gives about 4.1 J/(mol·K) at room temperature, below the window, and Einstein's with the 1332 cm⁻¹ Raman line about 1.7; landing in the window takes a temperature fitted to the heat capacity itself (the target's own measurement) or the measured phonon spectrum.",
     origin := "Einstein (1907); Debye (1912)" },
   { id := "C1", evidence := .proved, proofs := [``QM.c1, ``QM.Spins.c1, ``QM.Spins.energy_eq, ``QM.Spins.phase_limit],
-    note := "Proved for two spins ½ in a field along z, coupled by exchange (H = B(σz₁ + σz₂)/2 + J σ₁·σ₂/4, with B = J = 1): the total energy, each spin's energy in the field plus the exchange energy held between them, stays the same at every time, and started up-down, after a time π the first spin is down, its field energy handed to the second while the exchange energy is zero at both ends. Each part alone turns about the field (Larmor), and both spins along x move as if alone. The evolution exp(−iHt) is the limit of n first-order steps 1 − iHt/n (QM.Spins.phase_limit). The Hamiltonian is written in, a starting rule of the theory; the rationals admit no such flow (a homomorphism from ℚ to the rational points of the circle is trivial, since ℚ is divisible and they are not), so this part of the sheet is on the reals.",
+    note := "Proved for two spins ½ in a field along z, coupled by exchange (H = B(σz₁ + σz₂)/2 + J·P/2, with P the swap of the two spins (Heisenberg's exchange, J σ₁·σ₂/4 up to a constant) and B = J = 1): the total energy, each spin's energy in the field plus the exchange energy held between them, stays the same at every time, and started up-down, after a time π the first spin is down, its field energy handed to the second while the exchange energy is zero at both ends. Each part alone turns about the field (Larmor), and both spins along x move as if alone. The evolution exp(−iHt) is the limit of n first-order steps 1 − iHt/n (QM.Spins.phase_limit). The Hamiltonian is written in, a starting rule of the theory; the rationals admit no such flow (a homomorphism from ℚ to the rational points of the circle is trivial, since ℚ is divisible and they are not), so this part of the sheet is on the reals.",
     origin := "Heisenberg (1926), exchange; Ehrenfest (1927); Sakurai, ch. 2" },
-  { id := "C2", evidence := .established,
-    note := "Follows from translation symmetry of the Hamiltonian (Noether's argument in its quantum form). Not in Lean here: spins carry no momentum, so it needs states on a line and a scattering solution, and a model holds one conservation kit, which C1's two spins use.",
-    origin := "Wigner (1931)" },
-  { id := "C3", evidence := .established,
-    note := "Follows from rotation symmetry of the Hamiltonian. Not in Lean here: in C1's model the field breaks the x and y parts of angular momentum, and without the field the two spins don't move as if alone; a model holds one conservation kit.",
-    origin := "Wigner (1931)" },
+  { id := "C2", evidence := .proved, proofs := [``QM.c2, ``QM.Spins.c2, ``QM.Spins.wave_momentum, ``QM.Spins.z_sum_evolve],
+    note := "Proved for two particles in a long box with its ends joined, each in one of two plane waves, of momentum 2 or 1 in units of ħ·2π/L (Lean checks that −i d/dx turns the wave e^(ikx) into k times itself, so the wave carries momentum ħk). A contact force swaps the two momenta at a fixed rate, as a head-on collision of equal masses does in one dimension. The total momentum stays the same at every time, and started with the first particle at 2 and the second at 1, after a time π they have traded. Two particles in the same wave move as if alone. Thin: only two plane waves are kept for each particle, and the swapping force is written in, not worked out from a potential in space; it keeps the total because it commutes with it, which is the theory's own reason (Noether). The evolution is the limit of first-order steps, as for C1.",
+    origin := "Born and von Kármán (1912), the joined box; Wigner (1931); Sakurai, ch. 4" },
+  { id := "C3", evidence := .proved, proofs := [``QM.c3, ``QM.Spins.c3, ``QM.Spins.wave_momentum, ``QM.Spins.z_sum_evolve],
+    note := "Proved for two particles on a ring, each in a wave of angular momentum 3 or 1 about the axis, in units of ħ (the same derivative, with the angle in place of x). The same swapping force trades their angular momenta while the total stays the same; motion in the ring's plane has angular momentum only along the axis, and the two waves differ by two steps so neither has any average momentum along a line. Thin in the same ways as C2: two waves each, and the force written in.",
+    origin := "Wigner (1931); Sakurai, ch. 3" },
   { id := "C4", evidence := .partly,
     note := "Particle number is fixed and probability obeys a continuity equation, so total charge can't change; but nothing here lets charge move between kinds.",
     origin := "Schrödinger (1926)" },

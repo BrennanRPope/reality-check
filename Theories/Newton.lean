@@ -260,6 +260,7 @@ theorem parts : kit.parts :=
 energy) stays; it differs between states; and the first body comes in with 9/4 and leaves with 1/4, with no push
 acting before or after. -/
 theorem c1 : Statement .C1 model := by
+  left
   show Goals.C1 kit
   refine ⟨flow, parts, fun _ _ => rfl, fun (t : Rat) (x : Sys) => ?_, ⟨early, rest, ?_⟩, ⟨2, early, ?_, ?_, ?_⟩⟩
   · show (part 0 (evolve t x)).energy + (part 1 (evolve t x)).energy + (evolve t x).held
@@ -274,6 +275,7 @@ theorem c1 : Statement .C1 model := by
 
 /-- C2: the third law: the push is equal and opposite, so the total momentum stays while the first body's changes. -/
 theorem c2 : Statement .C2 model := by
+  left
   show Goals.C2 kit
   refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Rat) (x : Sys) (j : Fin 3) => ?_, ⟨early, rest, 0, ?_⟩,
     ⟨2, early, 0, ?_⟩⟩
@@ -286,6 +288,7 @@ theorem c2 : Statement .C2 model := by
 /-- C3: the push acts along the line joining the bodies (the third law in its strong form), so the total angular
 momentum about the origin stays while the first body's changes. -/
 theorem c3 : Statement .C3 model := by
+  left
   show Goals.C3 kit
   refine ⟨flow, parts, fun (t : Rat) p j => alone_angMom t p j, fun (t : Rat) (x : Sys) (j : Fin 3) => ?_,
     ⟨early, rest, 2, ?_⟩, ⟨2, early, 2, ?_⟩⟩

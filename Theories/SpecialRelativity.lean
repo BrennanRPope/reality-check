@@ -607,6 +607,7 @@ theorem parts : conserved.parts :=
   ⟨⟨alone_zero, fun a b p _ _ => alone_add a b p⟩, 1 / 2, sampleSys, show (0 : Rat) ≤ 1 / 2 by decide +kernel, apart, first_moves⟩
 
 theorem c1 : Statement .C1 model := by
+  left
   show Goals.C1 conserved
   refine ⟨flow, parts, fun _ _ => rfl, fun (t : Rat) (s : Sys) => ?_, ⟨sampleSys, sample', ?_⟩, ⟨2, sampleSys, rfl, rfl, ?_⟩⟩
   · show FourMomentum.energy ((Sys.evolve t s).mom 0) + FourMomentum.energy ((Sys.evolve t s).mom 1) + 0
@@ -619,6 +620,7 @@ theorem c1 : Statement .C1 model := by
     decide +kernel
 
 theorem c2 : Statement .C2 model := by
+  left
   show Goals.C2 conserved
   refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Rat) (s : Sys) (j : Fin 3) => ?_, ⟨sampleSys, sample', 0, ?_⟩,
     ⟨2, sampleSys, 0, ?_⟩⟩
@@ -636,6 +638,7 @@ theorem c2 : Statement .C2 model := by
     decide +kernel
 
 theorem c3 : Statement .C3 model := by
+  left
   show Goals.C3 conserved
   refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Rat) (s : Sys) (j : Fin 3) => ?_, ⟨sampleSys, sample', 2, ?_⟩,
     ⟨2, sampleSys, 2, ?_⟩⟩

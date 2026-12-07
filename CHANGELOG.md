@@ -3,6 +3,14 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 7, 2026: a sheet may hand over more than one conservation model (C1 to C3)
+
+The owner: "I'd like to do both". The goals did not change. A model may now list more conservation models besides
+its main one (`moreConserved`), and each of C1 to C3 is met if any one of them meets it; each must still meet the
+whole goal on its own. The reason: quantum spins carry no momentum, so one model could not show all three. The
+fairness check still holds: a model with none meets none. No sample theory's score changed except quantum
+mechanics, which now also meets C2 and C3 (outside its declared domain).
+
 ## Dec 6, 2026: six loose goals tightened (C1 to C3, T4, M1, M10)
 
 The owner, asked whether to tighten the targets a thin model could pass: "Tighten them". The measured results and

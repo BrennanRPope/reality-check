@@ -750,9 +750,9 @@ def Statement : TId → Model → Prop
   | .T3, m => match m.consts, m.thermo with | some c, some t => T3 c t | _, _ => False
   | .T4, m => match m.thermo with | some t => T4 t | none => False
   | .T5, m => NumGoal .T5 m
-  | .C1, m => match m.conserved with | some k => C1 k | none => False
-  | .C2, m => match m.conserved with | some k => C2 k | none => False
-  | .C3, m => match m.conserved with | some k => C3 k | none => False
+  | .C1, m => (match m.conserved with | some k => C1 k | none => False) ∨ ∃ k ∈ m.moreConserved, C1 k
+  | .C2, m => (match m.conserved with | some k => C2 k | none => False) ∨ ∃ k ∈ m.moreConserved, C2 k
+  | .C3, m => (match m.conserved with | some k => C3 k | none => False) ∨ ∃ k ∈ m.moreConserved, C3 k
   | .C4, m => match m.quanta with | some q => C4 q | none => False
   | .K1, m => match m.cosmos with | some u => K1 u | none => False
   | .K2, m => match m.cosmos with | some u => K2 u | none => False

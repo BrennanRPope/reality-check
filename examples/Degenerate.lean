@@ -167,9 +167,9 @@ theorem t4 : ¬ Statement .T4 model := fun ⟨_, ⟨n, h⟩, _⟩ => by
 
 /-! ## What is conserved -/
 
-theorem c1 : ¬ Statement .C1 model := fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl
-theorem c2 : ¬ Statement .C2 model := fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl
-theorem c3 : ¬ Statement .C3 model := fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl
+theorem c1 : ¬ Statement .C1 model := fun h => h.elim (fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl) (fun ⟨_, hk, _⟩ => by cases hk)
+theorem c2 : ¬ Statement .C2 model := fun h => h.elim (fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl) (fun ⟨_, hk, _⟩ => by cases hk)
+theorem c3 : ¬ Statement .C3 model := fun h => h.elim (fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl) (fun ⟨_, hk, _⟩ => by cases hk)
 theorem c4 : ¬ Statement .C4 model := fun ⟨_, _, ⟨_, _, _, _, _, _, h⟩, _⟩ => h rfl
 
 /-! ## The universe as a whole -/

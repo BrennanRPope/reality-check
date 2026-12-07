@@ -648,9 +648,9 @@ theorem q7 : Statement .Q7 model := QM.q7Q
 theorem q10 : Statement .Q10 model := QM.q10Q
 theorem q12 : Statement .Q12 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictSM]
 
-theorem c1 : Statement .C1 model := (SR.c1 : Goals.C1 SR.conserved)
-theorem c2 : Statement .C2 model := (SR.c2 : Goals.C2 SR.conserved)
-theorem c3 : Statement .C3 model := (SR.c3 : Goals.C3 SR.conserved)
+theorem c1 : Statement .C1 model := SR.c1
+theorem c2 : Statement .C2 model := SR.c2
+theorem c3 : Statement .C3 model := SR.c3
 theorem t4 : Statement .T4 model := (SR.t4 : Goals.T4 SR.thermo)
 
 def eUp : St := ⟨eM, QM.eigen true⟩

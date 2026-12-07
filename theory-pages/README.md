@@ -22,7 +22,7 @@ These answer sheets are a first pass with sources named in each, written Dec 3 t
 | Theory | Domains it declares | Met in its own domains | Whole list | Inputs needed | Derived | Not yet in Lean | Partly derived | Input | Adapted | Unproven | Ruled out | Not yet | Outside its domain | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | [General relativity (1915)](general-relativity/) | 2 of 7: gravity; spacetime and motion | **13 of 24** | 13 of 69 | 18 | 13 | 0 | 6 | 1 | 1 | 0 | 1 | 2 | 45 | not asked |
-| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **14 of 20** | 15 of 69 | 9 | 14 | 2 | 0 | 0 | 2 | 0 | 1 | 1 | 49 | not asked |
+| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **14 of 20** | 17 of 69 | 9 | 14 | 2 | 0 | 0 | 2 | 0 | 1 | 1 | 49 | not asked |
 | [The Standard Model (quantum field theory)](standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **25 of 49** | 25 of 69 | 18 | 25 | 7 | 2 | 6 | 4 | 0 | 1 | 4 | 20 | not asked |
 | [ΛCDM, the standard model of cosmology](lambda-cdm/) | 1 of 7: cosmology | **4 of 10** | 4 of 69 | 5 | 4 | 1 | 0 | 3 | 2 | 0 | 0 | 0 | 59 | not asked |
 | [Standard Model + general relativity](standard-model-gr/) | all 7 | **36 of 69** | 36 of 69 | 38 | 36 | 13 | 4 | 7 | 7 | 0 | 2 | 0 | 0 | not asked |

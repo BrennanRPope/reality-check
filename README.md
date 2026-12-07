@@ -333,7 +333,7 @@ same sheet against all 69 targets, so nothing is hidden. The overlap tier is sho
 | [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **10 of 14** | 1 | 0 | 1 | 10 of 69, 2 | not asked |
 | [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **1 of 20** | 0 | 0 | 1 | 1 of 69, 1 | not asked |
 | [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **13 of 24** | 0 | 18 | 1 | 13 of 69, 1 | not asked |
-| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **14 of 20** | 2 | 9 | 1 | 15 of 69, 7 | not asked |
+| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **14 of 20** | 2 | 9 | 1 | 17 of 69, 7 | not asked |
 | [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **25 of 49** | 7 | 18 | 1 | 25 of 69, 1 | not asked |
 | [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **4 of 10** | 1 | 5 | 0 | 4 of 69, 0 | not asked |
 | [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **36 of 69** | 13 | 38 | 2 | 36 of 69, 2 | not asked |
@@ -371,7 +371,10 @@ handed over at the size of the fitted ripples, not worked out. Quantum mechanics
 of an exact rational core: every rational reading is carried over unchanged (RealityCheckCalculus/Lift.lean), and
 the two pieces that need the reals are each proved to be the limit of finite steps. An excited atom's decay (M2)
 is the limit of equal ticks, each losing the same small fraction, and two coupled spins pass energy between them
-(C1) with an evolution that is the limit of first-order steps. M2 is thin: the constant rate is written in.
+(C1) with an evolution that is the limit of first-order steps. The same pair, read as two particles in plane waves,
+trades momentum in a box with its ends joined (C2) and angular momentum on a ring (C3); a sheet may now hand over
+more than one conservation model for this. M2, C2 and C3 are thin: the decay rate and the swapping force are
+written in.
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
   unify, so it is graded on all 69 and asked for the overlap tier. Its answers live in its own repo, it runs this

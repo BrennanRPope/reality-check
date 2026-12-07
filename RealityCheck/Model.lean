@@ -274,6 +274,10 @@ structure Model where
   quanta : Option (Quanta sc) := none
   thermo : Option (Thermo sc) := none
   conserved : Option (Conserved sc) := none
+  /-- More closed systems, for a theory whose one model can't show every conservation target (quantum spins carry
+  no momentum, say). Each C target is met if any one of the theory's conservation models meets it. Added Dec 7,
+  2026 (Brennan: "I'd like to do both"). -/
+  moreConserved : List (Conserved sc) := []
   cosmos : Option (Cosmos sc) := none
   emission : Option (Emission sc) := none
   /-- The theory's predicted whole numbers, by key (the target id, or `"M11.proton"` and the like), in the unit
