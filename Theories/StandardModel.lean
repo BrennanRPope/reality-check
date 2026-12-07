@@ -554,8 +554,6 @@ abbrev quanta : Quanta ratScalars where
   Outcome := Bool
   prob := fun o r s => QM.probAx o r s.spin
   after := fun o r s => ⟨s.kind, QM.eigenAx o r⟩
-  spreadX := fun _ => (0 : Rat)
-  spreadP := fun _ => (0 : Rat)
   fullTurn := fullTurn
   Pair := Fock
   pzero := fzero
@@ -956,7 +954,7 @@ def standardModel : Theory := {
     note := "QED gives g/2 to about a part in 10¹² given α, taken from another measurement. Not in Lean: the series in α/π needs its four- and five-loop coefficients (computed numerically, Aoyama, Kinoshita and Nio) as inputs, and with α from rubidium recoil the result's last digits depend on that α to within the goal's window, so a proof would mostly be the inputs written in."
     origin := "Schwinger (1948); Aoyama, Kinoshita and Nio (2019)" },
   { id := "Q9", evidence := .established,
-    note := "Follows from the commutator. Not in Lean: it needs position and momentum wave functions (Gaussians, with the exponential the rationals lack); the kit's spreads are placeholders 0, so the target is not claimed."
+    note := "Follows from the commutator. Not in Lean: it needs position and momentum wave functions (Gaussians, with the exponential the rationals lack); the kit gives no position or momentum acting on states, so the target is not claimed."
     origin := "Kennard (1927); Robertson (1929)" },
   { id := "Q10", evidence := .proved, proofs := [``SM.q10],
     note := "Six for two two-level systems in the singlet state, Peres and Mermin's square. The non-relativistic limit: for an electron's spin, or a pair of them, the field theory's one- and two-particle states reduce to quantum mechanics' two-level ones, and the proof is the quantum mechanics sheet's, reused."

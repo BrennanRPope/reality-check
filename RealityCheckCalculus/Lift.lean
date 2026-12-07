@@ -45,8 +45,8 @@ def Quanta.toReals (q : Quanta ratScalars) (survival : q.Kind → ℝ → ℝ)
   Outcome := q.Outcome
   prob o r s := toR (q.prob o r s)
   after := q.after
-  spreadX s := toR (q.spreadX s)
-  spreadP s := toR (q.spreadP s)
+  xOp := q.xOp
+  pOp := q.pOp
   fullTurn := q.fullTurn
   Pair := q.Pair
   pzero := q.pzero

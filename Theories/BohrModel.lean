@@ -43,8 +43,6 @@ def quanta : Quanta ratScalars where
   Outcome := Empty
   prob := fun o => nomatch o
   after := fun o => nomatch o
-  spreadX := fun _ => (0 : Rat)
-  spreadP := fun _ => (0 : Rat)
   fullTurn := fun s => s
   Pair := Unit
   pzero := ()

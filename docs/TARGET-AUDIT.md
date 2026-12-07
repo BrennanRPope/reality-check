@@ -69,7 +69,7 @@ sheet doesn't yet, its page says which case it is.
 |---|---|---|---|
 | Newton | C1, C2, C3, G1, G2, T4 | all six | none |
 | Special relativity | L1 to L5; C1, C2 for collisions | L1, L2, L4, L5, C1, C2 | L3 assumes its count of directions |
-| Quantum mechanics | M2, M5, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, T4; G13, G14, Q12, T5 | M2, M5, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, T4; G13, G14, Q12 | T5 needs an integral. Q9 is proved on states that are spin and wave together, with both spreads worked out from the wave, in the continuum only (not as a limit of finite steps). M2 is thin: the constant rate is written in, not derived from a coupled continuum. Outside its domain it also meets C1 to C3, with the forces written in. The model is on the reals, built on an exact rational core, with decay and the spins' evolution proved as limits of finite steps |
+| Quantum mechanics | M2, M5, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, T4; G13, G14, Q12, T5 | M2, M5, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, T4; G13, G14, Q12 | T5 needs an integral. Q9 is proved on states that are spin and wave together, with both spreads worked out from the sheet's position and momentum (the goal now requires this), in the continuum only (not as a limit of finite steps). M2 is thin: the constant rate is written in, not derived from a coupled continuum. Outside its domain it also meets C1 to C3, with the forces written in. The model is on the reals, built on an exact rational core, with decay and the spins' evolution proved as limits of finite steps |
 | General relativity | G1 to G6, G8; K1 | G3 | not yet in Lean (differential geometry). G7, a derived number since Dec 7, 2026 (the shadow of Sgr A*), is not yet worked out in Lean either |
 | Standard Model | M1, M2, M4, M7, M8, M10, F1 to F5, C4, Q8 given α | none | not yet in Lean (quantum field theory). M12 is a real failure: too little matter excess. M14 and F6 are inputs: it holds neutrino mixing and the matter-antimatter difference and predicts the size of neither |
 | ΛCDM | K1, K3, K4, K5, K7 | K1, K3, K5, K7 | K4 is not yet in Lean (a nuclear network). K1 and K3 are proved on the reals but thin in places (recession and slowing hold in any expanding universe; the afterglow's unevenness is handed over, not worked out); K5 leaves out the cosmological constant's small correction to the ripple; K7 is a one-step derived number. K2, N5, M12 are inputs; K6 is assumed; G9 is a fitted halo |
@@ -86,7 +86,8 @@ explains are kept on purpose as open: why three generations (M9), the matter exc
   G7, G4 and Q12 were confirmed and are no longer provisional. G7 now has a goal (the shadow of the black hole at
   our galaxy's centre, 34 to 63 µas, from its mass and distance given by stellar orbits) and G4's window narrowed to
   the MESSENGER fit's figure. Q7's 1S–3S figure was confirmed, and on the owner's word its tolerance was tightened to 2 parts in 10⁶.
-- **Weak.** F3, T3, F5, L7, Q5, Q9 and Q10 can be passed with thin pieces, and a derived number's formula is the theory's
+- **Weak.** F3, T3, F5, L7, Q5 and Q10 can be passed with thin pieces (Q9 left this list on Dec 7, 2026, when its
+  spreads came to be worked out from the theory's own position and momentum), and a derived number's formula is the theory's
   word (K7 and Q12 are one line of arithmetic each). The README's "What it can't do yet" says how.
 
 ## Proposed, awaiting approval

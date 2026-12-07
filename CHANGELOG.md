@@ -3,6 +3,30 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 7, 2026: Q9's spreads are worked out from position and momentum
+
+Asked whether to tighten the uncertainty target so a theory has to work its spreads out from the wave, instead of
+handing over spreads chosen to fit, the owner said "Tighten it". Until now a theory gave two numbers per state,
+`spreadX` and `spreadP`, tied to nothing, so any pair written to fit passed. Those two fields are gone. A theory now
+gives position and momentum acting on its states (`xOp`, `pOp`), and the goal asks that both be symmetric, that
+they obey the canonical rule x p − p x = i h with |h|² = ħ², that position alone can be made as sharp as you like,
+and that in every unit state ħ⁴ ≤ 16 σₓ⁴ σₚ⁴, where each σ⁴ is worked out from the state: with w = op s − ⟨s|op s⟩ s,
+σ⁴ = |⟨w|w⟩|² (fourth powers keep square roots out of a theory's numbers). The quantum sheet still meets Q9: its
+position multiplies by x and its momentum is −iħ d/dx, and Lean proves both symmetric (momentum by integration by
+parts), the canonical rule, and that the worked-out spreads are the ones its bound was already proved for. No other
+sheet claimed Q9, so no other score moves. Q9 leaves the weak list. The canonical rule can't hold on finitely many
+states, so a theory meets Q9 only with infinitely many: the continuum note on the quantum sheet still stands.
+
+- RealityCheck/Model.lean: `spreadX` and `spreadP` replaced by `xOp` and `pOp` (identity if left out, which fails
+  the canonical rule).
+- RealityCheck/Goals.lean: the Q9 goal rewritten, with `spread4` working each spread out from the state.
+- RealityCheck/Targets.lean and TARGETS.md: the goal in words.
+- RealityCheckCalculus/Uncertainty.lean: position and momentum on waves and what Q9 needs of them (`ip_xOp`,
+  `ip_pOp`, `cparts`, `canonical`, `ip_xOp_self`, `ip_pOp_self`, `xOp_center`, `pOp_center`).
+- RealityCheckCalculus/Lift.lean, examples/Degenerate.lean and every sheet that built a quantum kit: the two old
+  fields removed.
+- Theories/QuantumMechanics.lean: the Q9 proof and note; README.md and docs/TARGET-AUDIT.md: the weak list.
+
 ## Dec 7, 2026: Q7's window tightened to 2 parts in a million
 
 The owner said "Tighten it" when asked whether to tighten hydrogen's window once the quantum sheet was done with

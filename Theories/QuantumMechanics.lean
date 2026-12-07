@@ -372,8 +372,6 @@ def quanta : Quanta ratScalars where
   Outcome := Bool
   prob := probAx
   after := fun o r _ => eigenAx o r
-  spreadX := fun _ => (0 : Rat)
-  spreadP := fun _ => (0 : Rat)
   fullTurn := fullTurn
   Pair := Pair
   pzero := ⟨0, 0, 0, 0⟩
@@ -1310,8 +1308,8 @@ noncomputable def quantaW : Quanta realScalars :=
     Outcome := Bool
     prob := prob
     after := after
-    spreadX := spreadX
-    spreadP := fun ψ => constsW.hbar * spreadK ψ
+    xOp := CalcUncertainty.xOp
+    pOp := CalcUncertainty.pOp
     fullTurn := fullTurn
     Pair := PairW
     pzero := fun _ => ⟨0, 0, 0, 0⟩
@@ -1336,16 +1334,39 @@ theorem inner_self_W (ψ : W) : quantaW.inner ψ ψ = ((size ψ : ℝ) : ℂ) :=
 theorem up_ne : up ≠ 0 := by
   intro h; have := congrArg (fun v : Sp => v 0) h; simp at this
 
-/-- Q9: the uncertainty principle, with both spreads worked out from the wave. -/
+/-- The position spread, to the fourth power, worked out by Q9 from the wave model's position. -/
+theorem spread4_x (ψ : W) : Goals.spread4 quantaW quantaW.xOp ψ = spreadX ψ ^ 4 := by
+  show ‖ip (xOp ψ + (-(ip ψ (xOp ψ))) • ψ) (xOp ψ + (-(ip ψ (xOp ψ))) • ψ)‖ ^ 2 = _
+  rw [ip_xOp_self, xOp_center, ip_self, Complex.norm_real, Real.norm_eq_abs, sq_abs, ← spreadX_sq]; ring
+
+/-- The momentum spread, to the fourth power, worked out by Q9 from the wave model's momentum (ħ = 1). -/
+theorem spread4_p (ψ : W) : Goals.spread4 quantaW quantaW.pOp ψ = spreadK ψ ^ 4 := by
+  show ‖ip (pOp ψ + (-(ip ψ (pOp ψ))) • ψ) (pOp ψ + (-(ip ψ (pOp ψ))) • ψ)‖ ^ 2 = _
+  rw [ip_pOp_self, pOp_center, ip_self, size_phase _ (by simp), Complex.norm_real, Real.norm_eq_abs, sq_abs,
+    ← spreadK_sq]; ring
+
+/-- Q9: the uncertainty principle, with both spreads worked out from the wave model's position and momentum. -/
 theorem q9W : Goals.Q9 constsW quantaW := by
-  refine ⟨one_pos, fun ε hε => ⟨bump up (ε / 4) (by positivity), ?_, (narrow up up_ne ε hε).2⟩,
-    fun (ψ : W) h => ⟨spreadX_nonneg ψ, mul_nonneg zero_le_one (spreadK_nonneg ψ), ?_⟩⟩
-  · rw [inner_self_W, (narrow up up_ne ε hε).1]; rfl
-  · have hs : size ψ = 1 := by
+  refine ⟨one_pos, ip_xOp, ip_pOp, ⟨1, by show ‖(1 : ℂ)‖ ^ 2 = 1 * 1; simp, canonical⟩, ?_, ?_⟩
+  · intro ε hε
+    obtain ⟨h1, h2⟩ := narrow up up_ne (min ε 1) (lt_min hε one_pos)
+    refine ⟨bump up (min ε 1 / 4) (by positivity), ?_, ?_⟩
+    · rw [inner_self_W, h1]; rfl
+    · rw [spread4_x]
+      have hm : min ε 1 ^ 4 ≤ ε :=
+        (pow_le_of_le_one (by positivity) (min_le_right _ _) (by norm_num)).trans (min_le_left _ _)
+      exact (pow_lt_pow_left₀ h2 (spreadX_nonneg _) (by norm_num)).trans_le hm
+  · intro (ψ : W) h
+    have hs : size ψ = 1 := by
       have h' : ((size ψ : ℝ) : ℂ) = (1 : ℂ) := (inner_self_W ψ).symm.trans h
       exact Complex.ofReal_eq_one.mp h'
-    have := heisenberg ψ hs
-    show (1 : ℝ) ≤ 2 * (spreadX ψ * (1 * spreadK ψ)); rw [one_mul]; exact this
+    have hb := heisenberg ψ hs
+    rw [spread4_x, spread4_p]
+    show (1 : ℝ) * 1 * (1 * 1) ≤ 16 * (spreadX ψ ^ 4 * spreadK ψ ^ 4)
+    have h4 := one_le_pow₀ (n := 4) hb
+    calc (1 : ℝ) * 1 * (1 * 1) = 1 := by ring
+      _ ≤ (2 * (spreadX ψ * spreadK ψ)) ^ 4 := h4
+      _ = _ := by ring
 
 /-- M5: a full turn (the turn by 2π about z) multiplies every state by −1. -/
 theorem m5W : Goals.M5 quantaW := by
@@ -1706,8 +1727,9 @@ def quantumMechanics : Theory := {
   { id := "Q8", evidence := .ruledOut, value := some 100000000000000,
     note := "Pauli's spin theory puts g = 2 in by hand, so g/2 = 1 exactly; the measured excess needs QED.",
     origin := "Pauli (1927); Schwinger (1948)" },
-  { id := "Q9", evidence := .proved, proofs := [``QM.q9, ``CalcUncertainty.weyl, ``CalcUncertainty.heisenberg, ``CalcUncertainty.narrow],
-    note := "Proved for spin-½ wave states, Schwartz functions from the line to two complex amplitudes. Both spreads are worked out from the wave, not handed over: position's is the size of (x − ⟨x⟩)ψ, momentum's is ħ times the size of ψ′ − i⟨k⟩ψ (the theory's rule that momentum is −iħ d/dx, a starting assumption). Lean proves their product is at least ħ/2 for every unit state, by integration by parts and the Cauchy–Schwarz inequality (Weyl's proof, CalcUncertainty.weyl), and a narrow bump makes the position spread as small as you like. ħ = 1 in the theory's own units. Not proved as a limit of finite steps: on a finite grid of places the exact bound fails (a state on one site has no position spread), so this target rests on the continuum.",
+  { id := "Q9", evidence := .proved, proofs := [``QM.q9, ``CalcUncertainty.weyl, ``CalcUncertainty.heisenberg, ``CalcUncertainty.narrow,
+      ``CalcUncertainty.canonical, ``CalcUncertainty.ip_pOp],
+    note := "Proved for spin-½ wave states, Schwartz functions from the line to two complex amplitudes. The sheet gives position (multiply by x) and momentum (−iħ d/dx, the theory's rule and a starting assumption) acting on states; Lean proves both are symmetric, momentum by integration by parts, and that x p − p x = iħ. The goal works both spreads out from these: position's is the size of (x − ⟨x⟩)ψ, momentum's is ħ times the size of ψ′ − i⟨k⟩ψ. Lean proves their product is at least ħ/2 for every unit state, by integration by parts and the Cauchy–Schwarz inequality (Weyl's proof, CalcUncertainty.weyl), and a narrow bump makes the position spread as small as you like. ħ = 1 in the theory's own units. Not proved as a limit of finite steps: on a finite grid of places the exact bound fails (a state on one site has no position spread), so this target rests on the continuum.",
     origin := "Heisenberg (1927); Kennard (1927); Weyl (1928); Robertson (1929)" },
   { id := "Q10", evidence := .proved, proofs := [``QM.q10],
     note := "Proved for two spin-½ particles in the singlet state with Peres and Mermin's square (σz and σx on each spin, their products, and σy on both). Each row's and column's chances are the average of its three projectors, multiplied out, and Lean works the table out from the operators and the state: none is negative, each eight add to 1, every measurement's own odds are one half in its row and in its column, and the rows' products are +1 and the third column's −1 for certain, so the sum is 6, above the measured 5.46. The three measurements of a row or column commute; that is used to write the chances and is not itself proved here. The table is worked out from the spin part alone; the pair's places don't enter it.",

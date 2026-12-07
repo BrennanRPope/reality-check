@@ -252,7 +252,7 @@ def targets : List Target := [
   t "Q9" .quantum [.quantum] .S "Position and momentum can't both be sharp: the product of their spreads is at least ħ/2."
     "Molecules of 70 carbon atoms behind a slit spread as the relation requires; neutron single-slit diffraction."
     "raw: Nairz et al. 2002; Shull 1969"
-    "ħ > 0, in every unit state the spreads of position and momentum multiply to at least ħ/2, and position alone can be made as sharp as you like. (The spreads are declared pieces for now.)",
+    "ħ > 0; the theory gives position and momentum acting on states, both symmetric and obeying x p − p x = iħ; the spreads are worked out from them, not handed over; in every unit state they multiply to at least ħ/2, and position alone can be made as sharp as you like.",
   t "Q10" .quantum [.quantum] .W "The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality)."
     "Two trapped calcium ions: the three row products plus the first two column products, less the third column's, come to 5.46 ± 0.04. Values fixed in advance give at most 4; quantum theory gives 6."
     "raw: Kirchmair et al. 2009"

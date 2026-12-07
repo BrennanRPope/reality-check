@@ -126,10 +126,11 @@ structure Quanta (sc : Scalars) where
   Outcome : Type
   prob : Obs → Outcome → State → sc.S
   after : Obs → Outcome → State → State
-  /-- The spreads of position and momentum in a state. (Declared for now; a later kit will compute them from
-  `prob`, so today Q9 can be passed by spreads written to fit.) -/
-  spreadX : State → sc.S
-  spreadP : State → sc.S
+  /-- Position and momentum, each acting on states (in a wave model, multiplying by `x` and `−iħ d/dx`). The
+  spreads Q9 asks about are worked out from these and `inner`, so a theory can't hand over spreads chosen to fit.
+  Left out, both are the identity, which fails Q9's commutation rule. -/
+  xOp : State → State := fun s => s
+  pOp : State → State := fun s => s
   /-- A full turn (rotation by 360°) acting on states. -/
   fullTurn : State → State
   /-- Two-particle states: the product of two, the zero state, swapping, and observables on pairs. -/

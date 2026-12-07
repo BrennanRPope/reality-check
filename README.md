@@ -264,7 +264,7 @@ The calculus layer's kits (Mathlib; `import RealityCheckCalculus`):
 | [Airy](RealityCheckCalculus/Airy.lean) | G14 | If f solves Airy's equation f'' = x·f, then f(z/ℓ − a) has the derivatives that make it solve Schrödinger's equation in the potential m·g·z with energy m·g·ℓ·a, when 2m²gℓ³ = ħ². Which solution (Ai) and where its zeros lie are not proved. |
 | [Schwarzschild](RealityCheckCalculus/Schwarzschild.lean) | G1, G2, G5 | A clock's rate √(1 + 2φ) in a weak potential: its derivative, its first-order form, and how far the difference of two clocks' rates is from the difference of their potentials; the Christoffel symbols of g_tt = −f and g_rr = 1/f from Mathlib derivatives, and free fall along a radius at −r_s/(2r²) whatever the body (`radialAccel_eq`); the radii r_s/(1 − s²) where a static clock's rate √f is exactly s (`sqrt_f_place`). |
 | [Waves](RealityCheckCalculus/Waves.lean) | G6 | A plane wave F(t − z/v) under the wave operator with speed c gives (1/c² − 1/v²)·F''; so it solves the wave equation exactly when v² = c² (`plane_solves_iff`). |
-| [Uncertainty](RealityCheckCalculus/Uncertainty.lean) | Q9, Q3 | Waves as Schwartz functions from the line to any complex inner product space. Position and momentum spreads worked out from the wave, and their product at least ħ/2 for every unit wave, by integration by parts and Cauchy–Schwarz (`weyl`, `heisenberg`, Weyl's proof); a unit wave as narrow as you like (`narrow`); no three-way term in the size of a sum (`sorkin`). The continuum only: on a finite grid the exact bound fails. |
+| [Uncertainty](RealityCheckCalculus/Uncertainty.lean) | Q9, Q3 | Waves as Schwartz functions from the line to any complex inner product space. Position (`xOp`, multiply by x) and momentum (`pOp`, −i d/dx) acting on waves, both symmetric and obeying x p − p x = i (`canonical`); the spreads Q9 asks for worked out from them, and their product at least ħ/2 for every unit wave, by integration by parts and Cauchy–Schwarz (`weyl`, `heisenberg`, Weyl's proof); a unit wave as narrow as you like (`narrow`); no three-way term in the size of a sum (`sorkin`). The continuum only: on a finite grid the exact bound fails. |
 | [Ripples](RealityCheckCalculus/Ripples.lean) | K5 | In the matter era in conformal time, a = η² solves Friedmann's equation for matter alone (`friedmann`), and a ripple δ = c·a solves the linear growth equation δ'' + ℋδ' = (3/2)ℋ²δ (`growing_mode`). |
 
 The kits that restate PhysLean results (`import RealityCheckPhyslib`). **Credit: PhysLean** (HEPLean/PhysLean,
@@ -301,8 +301,7 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   can be written to fit); Q5 (a table of chances passes; what carries the content is the proved classical bound
   in the Bell kit); Q10 (the same: a table of chances for the square passes, and the content is the proved bound
   for fixed results in the Contextual kit); L7 (the masses and the energy given off are declared, so they can be
-  written to fit); Q9 (the spreads are declared, so they can be written to fit; the quantum sheet works them out
-  from the wave, but the goal doesn't ask it to). What a goal does rule out is
+  written to fit). What a goal does rule out is
   a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed model
   meets none of the structure and window goals, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed.
 - **Some targets are provisional.** Where a tolerance or a source has not been re-opened, the target carries a

@@ -19,6 +19,10 @@ at each place, say). Everything a theory needs to compute spreads from the wave 
 * `narrow`: for any nonzero value s and any ε > 0 there is a unit wave pointing along s with position spread
   below ε (a rescaled smooth bump), so the bound is a trade, not two fixed spreads.
 * `sorkin`: the size of a sum of waves has no three-way term (the three-path rule).
+* `xOp` and `pOp`: position (multiply by `x`) and momentum (`−i d/dx`, ħ = 1) acting on waves. Both are symmetric
+  for the pairing `ip f g = ∫ ⟨f x, g x⟩` (`ip_xOp`, and `ip_pOp` by integration by parts `cparts`), they obey
+  `x p − p x = i` (`canonical`), and their means and spreads are the ones above (`ip_xOp_self`, `ip_pOp_self`,
+  `xOp_center`, `pOp_center`, `spreadX_sq`, `spreadK_sq`). This is what lets Q9 work spreads out from the wave.
 
 Limits: this is the continuum. On a finite grid of places the exact bound fails (a wave on one site has no
 position spread), so nothing here is a limit of finite steps.
@@ -271,5 +275,131 @@ theorem narrow (s : F) (hs : s ≠ 0) (ε : ℝ) (hε : 0 < ε) :
   refine ⟨h1, ?_⟩
   have := spreadX_le_of_zero _ h1 (ε / 4) (by positivity) (bump_zero s (ε / 4) (by positivity))
   linarith
+
+/-! ## Position and momentum as operators
+
+What a theory hands Q9: position and momentum acting on waves, with the spreads worked out from them. -/
+
+local notation "⟪" x ", " y "⟫" => @inner ℂ _ _ x y
+
+/-- The complex pairing of two waves, `∫ ⟨f x, g x⟩`. -/
+noncomputable def ip (f g : 𝓢(ℝ, F)) : ℂ := ∫ x, ⟪f x, g x⟫
+
+/-- Position acting on waves: multiply by `x`. -/
+noncomputable def xOp (f : 𝓢(ℝ, F)) : 𝓢(ℝ, F) := shiftX 0 f
+
+/-- Momentum acting on waves, in units with ħ = 1: `−i d/dx`. -/
+noncomputable def pOp (f : 𝓢(ℝ, F)) : 𝓢(ℝ, F) := (-Complex.I) • derivCLM ℝ F f
+
+theorem im_eq_rinner (u v : F) : (⟪u, v⟫).im = ⟪u, (-Complex.I) • v⟫ᵣ := by
+  rw [real_inner_eq_re_inner, inner_smul_right]; simp
+
+theorem integrable_cinner (f g : 𝓢(ℝ, F)) : Integrable (fun x => ⟪f x, g x⟫) := by
+  rw [← Integrable.re_im_iff]
+  refine ⟨?_, ?_⟩
+  · have := integrable_rinner f g
+    refine this.congr (Filter.Eventually.of_forall fun x => ?_)
+    simp [real_inner_eq_re_inner]
+  · have := integrable_rinner f ((-Complex.I) • g)
+    refine this.congr (Filter.Eventually.of_forall fun x => ?_)
+    simp [im_eq_rinner]
+
+/-- Integration by parts for the complex pairing. -/
+theorem cparts (f g : 𝓢(ℝ, F)) : ∫ x, ⟪f x, deriv g x⟫ = -∫ x, ⟪deriv f x, g x⟫ := by
+  have hr : ∀ u v : 𝓢(ℝ, F), ∫ x, ⟪u x, deriv v x⟫ᵣ = -∫ x, ⟪deriv u x, v x⟫ᵣ := by
+    intro u v
+    have ibp := integral_bilinear_deriv_right_eq_neg_left u v (innerSL ℝ)
+    have hL : ∀ a b : F, (innerSL ℝ a) b = ⟪a, b⟫ᵣ := fun a b => innerSL_apply_apply (𝕜 := ℝ) a b
+    simpa only [hL] using ibp
+  have i1 : Integrable (fun x => ⟪f x, deriv g x⟫) := by
+    simpa [derivCLM_apply] using integrable_cinner f (derivCLM ℝ F g)
+  have i2 : Integrable (fun x => ⟪deriv f x, g x⟫) := by
+    simpa [derivCLM_apply] using integrable_cinner (derivCLM ℝ F f) g
+  apply Complex.ext
+  · have e1 := integral_re i1; have e2 := integral_re i2
+    simp only [RCLike.re_to_complex] at e1 e2
+    rw [Complex.neg_re, ← e1, ← e2]
+    simpa [real_inner_eq_re_inner] using hr f g
+  · have e1 := integral_im i1; have e2 := integral_im i2
+    simp only [RCLike.im_to_complex] at e1 e2
+    rw [Complex.neg_im, ← e1, ← e2]
+    have h := hr f ((-Complex.I) • g)
+    have hd : ∀ x, deriv (((-Complex.I) • g : 𝓢(ℝ, F))) x = (-Complex.I) • deriv g x := by
+      intro x
+      show deriv (fun y => (-Complex.I) • g y) x = _
+      exact deriv_const_smul _ (g.differentiableAt)
+    simp only [hd] at h
+    simpa [im_eq_rinner] using h
+
+theorem xOp_apply (f : 𝓢(ℝ, F)) (x : ℝ) : xOp f x = x • f x := by simp [xOp, shiftX_apply]
+
+theorem pOp_apply (f : 𝓢(ℝ, F)) (x : ℝ) : pOp f x = (-Complex.I) • deriv f x := by
+  simp [pOp, derivCLM_apply]
+
+/-- Position is symmetric. -/
+theorem ip_xOp (f g : 𝓢(ℝ, F)) : ip f (xOp g) = ip (xOp f) g := by
+  unfold ip; congr 1; funext x
+  rw [xOp_apply, xOp_apply, ← Complex.coe_smul, ← Complex.coe_smul, inner_smul_right, inner_smul_left,
+    Complex.conj_ofReal]
+
+/-- Momentum is symmetric (integration by parts). -/
+theorem ip_pOp (f g : 𝓢(ℝ, F)) : ip f (pOp g) = ip (pOp f) g := by
+  unfold ip
+  simp only [pOp_apply, inner_smul_right, inner_smul_left, integral_const_mul, cparts]
+  simp
+
+/-- The canonical rule: `x p − p x = i` (ħ = 1). -/
+theorem canonical (f : 𝓢(ℝ, F)) :
+    xOp (pOp f) + (-1 : ℂ) • pOp (xOp f) = (Complex.I * 1) • f := by
+  ext x
+  have hd : deriv (xOp f) x = f x + x • deriv f x := by
+    have := (shiftX_hasDerivAt 0 f x).deriv; simpa [xOp] using this
+  simp only [SchwartzMap.add_apply, smul_apply, xOp_apply, pOp_apply, hd]
+  rw [← Complex.coe_smul, ← Complex.coe_smul]
+  module
+
+/-- The pairing of a wave with itself is its size. -/
+theorem ip_self (f : 𝓢(ℝ, F)) : ip f f = ((size f : ℝ) : ℂ) := by
+  rw [ip, size, ← integral_complex_ofReal]; congr 1; funext x
+  rw [inner_self_eq_norm_sq_to_K]; push_cast; rfl
+
+theorem ip_xOp_self (f : 𝓢(ℝ, F)) : ip f (xOp f) = ((meanX f : ℝ) : ℂ) := by
+  rw [ip, meanX, ← integral_complex_ofReal]; congr 1; funext x
+  rw [xOp_apply, ← Complex.coe_smul, inner_smul_right, inner_self_eq_norm_sq_to_K]; push_cast; rfl
+
+theorem ip_pOp_self (f : 𝓢(ℝ, F)) : ip f (pOp f) = ((meanK f : ℝ) : ℂ) := by
+  have i1 : Integrable (fun x => ⟪f x, deriv f x⟫) := by
+    simpa [derivCLM_apply] using integrable_cinner f (derivCLM ℝ F f)
+  have hc := cparts f f
+  have hconj : ∫ x, ⟪deriv f x, f x⟫ = (starRingEnd ℂ) (∫ x, ⟪f x, deriv f x⟫) := by
+    rw [← integral_conj]; congr 1; funext x; rw [inner_conj_symm]
+  have hre : (∫ x, ⟪f x, deriv f x⟫).re = 0 := by
+    have := congrArg Complex.re hc
+    rw [hconj, Complex.neg_re, Complex.conj_re] at this; linarith
+  have him : (∫ x, ⟪f x, deriv f x⟫).im = meanK f := by
+    have e := integral_im i1; simp only [RCLike.im_to_complex] at e; rw [← e]; rfl
+  unfold ip
+  simp only [pOp_apply, inner_smul_right, integral_const_mul]
+  apply Complex.ext <;> simp [hre, him]
+
+/-- Size is unchanged by a unit phase. -/
+theorem size_phase (c : ℂ) (hc : ‖c‖ = 1) (f : 𝓢(ℝ, F)) : size (c • f) = size f := by
+  unfold size; congr 1; funext x; rw [smul_apply, norm_smul, hc, one_mul]
+
+theorem xOp_center (f : 𝓢(ℝ, F)) : xOp f + (-((meanX f : ℝ) : ℂ)) • f = shiftX (meanX f) f := by
+  ext x; simp only [SchwartzMap.add_apply, smul_apply, xOp_apply, shiftX_apply]
+  rw [← Complex.coe_smul, ← Complex.coe_smul]; push_cast; module
+
+theorem pOp_center (f : 𝓢(ℝ, F)) :
+    pOp f + (-((meanK f : ℝ) : ℂ)) • f = (-Complex.I) • shiftK (meanK f) f := by
+  ext x; simp only [SchwartzMap.add_apply, smul_apply, pOp_apply, shiftK_apply]
+  rw [smul_sub, smul_smul, sub_eq_add_neg]; congr 1
+  rw [← neg_smul]; congr 1; linear_combination (-(meanK f : ℂ)) * Complex.I_sq
+  
+theorem spreadX_sq (f : 𝓢(ℝ, F)) : spreadX f ^ 2 = size (shiftX (meanX f) f) := by
+  rw [spreadX, Real.sq_sqrt]; rfl; exact integral_nonneg fun _ => by positivity
+
+theorem spreadK_sq (f : 𝓢(ℝ, F)) : spreadK f ^ 2 = size (shiftK (meanK f) f) := by
+  rw [spreadK, Real.sq_sqrt]; rfl; exact integral_nonneg fun _ => by positivity
 
 end RealityCheck.CalcUncertainty

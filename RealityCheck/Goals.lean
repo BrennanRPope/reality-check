@@ -541,12 +541,29 @@ def Q7 (q : Quanta sc) : Prop :=
       ((q.hydrogenLevel 1 - q.hydrogenLevel 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)))
       ((q.hydrogenLevel 1 - q.hydrogenLevel 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)) / 500000)
 
-/-- Q9 (S). ħ > 0, and in every unit state the spreads of position and momentum multiply to at least ħ/2, while
-position alone can be made as sharp as you like (so the bound is a trade, not two fixed spreads). The spreads
-are declared pieces for now, so this goal can be passed by spreads written to fit. -/
+/-- The spread of an observable `op` in a state `s`, to the fourth power, worked out from the state: with
+`w = op s − ⟨s|op s⟩ s`, the part of `op s` off the mean, it is `|⟨w|w⟩|²`. (The fourth power keeps square roots
+out, since a theory's numbers needn't have them.) -/
+def spread4 (q : Quanta sc) (op : q.State → q.State) (s : q.State) : sc.S :=
+  let w := q.sadd (op s) (q.ssmul (-(q.inner s (op s))) s)
+  q.normSq (q.inner w w)
+
+/-- Q9 (S). The uncertainty principle, with the spreads worked out from the theory's own position and momentum.
+ħ > 0; position and momentum are each symmetric (`⟨s|x t⟩ = ⟨x s|t⟩`, likewise for momentum, so both are
+observables); they obey the canonical rule `x p − p x = i h` with `|h|² = ħ²`; position alone can be made as
+sharp as you like (so the bound is a trade, not two fixed spreads); and in every unit state the spreads of
+position and momentum multiply to at least ħ/2, written with fourth powers: `ħ⁴ ≤ 16 σₓ⁴ σₚ⁴`. Tightened Dec 7,
+2026 (Brennan: "Tighten it"): until then the spreads were handed over by the theory, so they could be written to
+fit. -/
 def Q9 (cs : Constants sc) (q : Quanta sc) : Prop :=
-  0 < cs.hbar ∧ (∀ ε, 0 < ε → ∃ s, q.inner s s = 1 ∧ q.spreadX s < ε) ∧
-  ∀ s, q.inner s s = 1 → 0 ≤ q.spreadX s ∧ 0 ≤ q.spreadP s ∧ cs.hbar ≤ 2 * (q.spreadX s * q.spreadP s)
+  0 < cs.hbar ∧
+  (∀ s t, q.inner s (q.xOp t) = q.inner (q.xOp s) t) ∧
+  (∀ s t, q.inner s (q.pOp t) = q.inner (q.pOp s) t) ∧
+  (∃ h, q.normSq h = cs.hbar * cs.hbar ∧
+    ∀ s, q.sadd (q.xOp (q.pOp s)) (q.ssmul (-1) (q.pOp (q.xOp s))) = q.ssmul (q.i * h) s) ∧
+  (∀ ε, 0 < ε → ∃ s, q.inner s s = 1 ∧ spread4 q q.xOp s < ε) ∧
+  ∀ s, q.inner s s = 1 →
+    cs.hbar * cs.hbar * (cs.hbar * cs.hbar) ≤ 16 * (spread4 q q.xOp s * spread4 q q.pOp s)
 
 /-! ## Time, heat and information -/
 

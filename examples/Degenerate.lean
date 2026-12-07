@@ -33,8 +33,8 @@ def grav : Gravity ratScalars :=
 def quanta : Quanta ratScalars :=
   { Amp := Int, normSq := fun _ => 0, i := 0, State := Unit, szero := (),
     sadd := fun _ _ => (), ssmul := fun _ _ => (), inner := fun _ _ => 0, Obs := Unit, Outcome := Unit,
-    prob := fun _ _ _ => 0, after := fun _ _ s => s, spreadX := fun _ => 0,
-    spreadP := fun _ => 0, fullTurn := fun s => s, Pair := Unit, pzero := (), both := fun _ _ => (),
+    prob := fun _ _ _ => 0, after := fun _ _ s => s,
+    fullTurn := fun s => s, Pair := Unit, pzero := (), both := fun _ _ => (),
     swap := fun p => p, PairObs := Unit, expect := fun _ _ => 0, Kind := Unit, kindOf := fun _ => (),
     restMass := fun _ => 0, mass := fun _ => 0, charge := fun _ => 0, baryon := fun _ => 0, spin2 := fun _ => 0,
     anti := fun k => k, photon := (), free := fun _ => True, composite := fun _ => False,
@@ -146,7 +146,7 @@ theorem q10 : ¬ Statement .Q10 model := fun ⟨_, h, _⟩ => by
   have : (0:Rat) + 0 + 0 + 0 + 0 + 0 + 0 + 0 = 1 := h true 0; grind
 theorem q6 : ¬ Statement .Q6 model := fun ⟨⟨_, _, _, h, _⟩, _⟩ => lt_irr h
 theorem q7 : ¬ Statement .Q7 model := fun ⟨h, _⟩ => lt_irr (h 0).2
-theorem q9 : ¬ Statement .Q9 model := fun ⟨_, h, _⟩ => by
+theorem q9 : ¬ Statement .Q9 model := fun ⟨_, _, _, _, h, _⟩ => by
   obtain ⟨_, hs, _⟩ := h 1 (by grind)
   have : (0:Int) = 1 := hs
   omega
