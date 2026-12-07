@@ -236,7 +236,7 @@ def standardModelGR : Theory := {
     note := "The quadrupole formula; waves at c with two polarizations.",
     origin := "Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024)" },
   { id := "G7", evidence := .partly,
-    note := "Schwarzschild and Kerr solutions; numerical-relativity templates match LIGO and Virgo signals. The target can't be met yet: no window is set until the mass and distance of the black hole at our galaxy's centre are confirmed." },
+    note := "Schwarzschild and Kerr solutions; numerical-relativity templates match LIGO and Virgo signals. The shadow's size is general relativity's, not yet worked out in Lean from declared inputs." },
   { id := "G8", evidence := .established,
     note := "Frame dragging (Lense–Thirring), matched by Gravity Probe B.",
     origin := "Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024)" },

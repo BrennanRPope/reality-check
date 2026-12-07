@@ -61,7 +61,7 @@ theorem g3_value :
 
 theorem g4_value :
     ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) (.nat 4298) x ∧ InRange (sc := ratScalars) "G4" x :=
-  ⟨_, .nat, InRange.of (4290, 4306) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))⟩
+  ⟨_, .nat, InRange.of (4297, 4299) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))⟩
 
 theorem g8_value :
     ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) (.input "gpb") x ∧ InRange (sc := ratScalars) "G8" x :=

@@ -120,7 +120,8 @@ def range : TId → Int × Int
   | .M14 => (262, 415)                           -- 10⁻³: SNO's charged-current over neutral-current flux, ± 2σ
   | .F6 => (2206, 2250)                          -- 10⁻⁶: |ε| in neutral kaon decays, ± 2σ
   | .G3 => (1750750, 1751450)                    -- µas at the nominal solar radius
-  | .G4 => (4290, 4306)                          -- 0.01″ per century (an inherited round window)
+  | .G4 => (4297, 4299)                          -- 0.01″ per century: the MESSENGER fit's relativistic term ± 2σ
+  | .G7 => (34, 63)                              -- µas: Sgr A*'s shadow diameter (EHT 2022) ± 2σ
   | .G8 => (228, 516)                            -- 0.1 mas/yr
   | .G9 => (137, 167)                            -- km/s at 48 kpc in NGC 3198
   | .G10 => (-2406, -2390)                       -- 10⁻¹⁵ s/s: the binary pulsar's period change ± 2σ
@@ -692,7 +693,7 @@ end Goals
 
 open Goals in
 /-- The Lean statement a theory must prove to meet each target. Merged targets (M3, L6, Q4, T1) keep their ids
-and have no goal. G7 has no goal yet: its window waits on two confirmed givens. -/
+and have no goal. -/
 def Statement : TId → Model → Prop
   | .M1, m => match m.consts, m.quanta with | some c, some q => M1 c q | _, _ => False
   | .M2, m => match m.quanta with | some q => M2 q | none => False
@@ -719,7 +720,7 @@ def Statement : TId → Model → Prop
   | .G4, m => NumGoal .G4 m
   | .G5, m => match m.consts, m.grav with | some c, some g => G5 c g | _, _ => False
   | .G6, m => match m.consts, m.grav with | some c, some g => G6 c g | _, _ => False
-  | .G7, _ => False
+  | .G7, m => NumGoal .G7 m
   | .G8, m => NumGoal .G8 m
   | .G9, m => NumGoal .G9 m
   | .G10, m => NumGoal .G10 m

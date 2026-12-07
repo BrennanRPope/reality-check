@@ -3,6 +3,36 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 7, 2026: the provisional targets taken back to their sources; G7 gets a goal
+
+The owner asked for the targets still marked provisional to be checked against their original sources, starting
+with G7. Each source was opened itself (the journal page, the arXiv paper or the official data page) and the number
+read off it. A window is the published value ± 2 standard deviations, rounded outward, or the published bound.
+
+| Id | Source checked | Window before | Window now | Still provisional? |
+|---|---|---|---|---|
+| G7 | Event Horizon Telescope 2022, Paper I (Astrophys. J. Lett. 930, L12): shadow 48.7 ± 7.0 µas; Paper VI (L17): δ and the θ_g priors; GRAVITY Collaboration, Astron. Astrophys. 657, L12 (2022): M = (4.297 ± 0.012) × 10⁶ solar masses, R₀ = 8277 ± 9 pc, systematics about 0.04 × 10⁶ and 30 pc | none (no goal) | **34 to 63 µas**, a derived number | no |
+| G4 | Park et al., Astron. J. 153, 121 (2017), Table 3: the relativistic term of Mercury's perihelion turn, 42.9799 ± 0.0009″ per century, from ranging to MESSENGER | 4290 to 4306 (0.01″ per century, an inherited round figure) | **4297 to 4299** | no |
+| Q12 | Deaver and Fairbank, Phys. Rev. Lett. 7, 43 (1961), read in full: hc/2e ± 20% "considering all sources of error", and 11% or 17% more if the copper correction fails | 1240 to 2895 | unchanged: the ± 20% with the further 17%, rounded outward to ± 40% | no |
+| Q7 | Grinin et al., Science 370, 1061 (2020): 1S–3S = 2 922 743 278 665.79 (72) kHz; Parthey et al. 2011 (arXiv:1107.3101): 1S–2S = 2 466 061 413 187 035 (10) Hz | 1 part in 10⁴ | unchanged | yes: the ratio sits 1.31 × 10⁻⁶ above 32/27, so the rule gives 2 parts in 10⁶; left until the quantum sheet, being reworked in another branch, can be checked against it |
+| F1 | Williams, Faller and Hill, Phys. Rev. Lett. 26, 721 (1971): q = (2.7 ± 3.1) × 10⁻¹⁶; Rosa and Dorsey, Bull. Bur. Stand. 3, 433 (1907): 2.9971 × 10¹⁰ cm/s, "within 1 part in 10,000, barring any uncertainty in the value of the international ohm" | 3 × 10⁻¹⁵; 10⁻⁴ | unchanged | yes, for the 10⁻⁴ only. The 3 × 10⁻¹⁵ is confirmed. **Rosa and Dorsey's value is 2.7 parts in 10⁴ below today's c**, more than the 1 part in 10⁴ they claim, so the 10⁻⁴ waits on a corrected figure |
+| M2 | Norman et al., the Berkeley preprint LBL-24562 of Phys. Rev. Lett. 60, 2246 (1988): Table II bounds of 0.0068 to 0.035 over 0.3 to 45 half-lives | 1/20 | unchanged | yes: looser than every bound, as the note said, but the scan loses Eq. 2 and the published letter was not opened |
+| G2 | Lee et al., Phys. Rev. Lett. 124, 101101 (2020), abstract: a Yukawa force as strong as gravity excluded for ranges above 38.6 µm (95%), from 52 µm to 3 mm | 1 part in 100 | unchanged | yes: the bounds over the whole band (Adelberger et al. 2003) not opened. The measured text no longer says "no departure from 1/r² down to 52 µm", which claimed more than the paper does |
+| L1 | Michelson and Morley, Am. J. Sci. 31, 377 (1886), found (Wikisource and the Zenodo scan) | not in the goal | unchanged | yes: the final drag figure could not be read in the copies reached |
+| T5 | NIST Chemistry WebBook (diamond, Cp near 298 K: 6.081 to 6.61 J/(mol·K), no uncertainties); DeSorbo, J. Chem. Phys. 21, 876 (1953), abstract only | 5900 to 6700 mJ/(mol·K) | unchanged | yes: the papers' own uncertainties not opened |
+| K3 | not re-opened in this pass (the check is against the Planck map itself) | 1 part in 10³ | unchanged | yes |
+| K5 | not re-opened in this pass | 10% | unchanged | yes |
+
+What changed in Lean: G7's goal is now `NumGoal .G7` with the range 34 to 63 µas (Goals.lean), so a theory can
+meet it by deriving 6√3·GM/(c²D), or its own formula, from declared inputs. The mass and distance are inputs; the
+shadow and the ring are its own measurement and can't be. General relativity's value with GRAVITY's mass and
+distance is about 53 µas, inside the window; no sheet works it out in Lean yet, so no score moved. G4's range
+narrowed to 4297 to 4299: general relativity's formula gives 4298.07 from its declared inputs, so its proof
+needed only the new range written in (Theories/GeneralRelativity.lean), and so did the scorer check in
+examples/DerivedNumber.lean. examples/Degenerate.lean no longer lists G7 among the goals that don't exist.
+
+The provisional count went from eleven to eight. Ids did not change.
+
 ## Dec 7, 2026: a sheet may hand over more than one conservation model (C1 to C3)
 
 The owner: "I'd like to do both". The goals did not change. A model may now list more conservation models besides

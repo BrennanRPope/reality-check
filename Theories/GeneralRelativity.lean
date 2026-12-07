@@ -645,7 +645,7 @@ theorem g4_value :
     (.mul (.mul (.mul (.pow (.input rfl)) (.mul (.input rfl) (.input rfl))) (.sub .nat (.pow (.input rfl))))
       (.input rfl)) ?_, ?_⟩
   · exact ratNe _ _ (by decide +kernel)
-  · exact InRange.of (4290, 4306) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact InRange.of (4297, 4299) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
 
 open Formula in
 /-- Frame dragging for a gyroscope in a polar orbit of radius a, averaged over the orbit: G·J/(2c²a³) with Earth's
@@ -851,7 +851,7 @@ def generalRelativity : Theory := {
     note := "Small ripples of the metric obey the wave equation with speed c, and a plane wave solves it exactly when it moves at c (proved in Lean with Mathlib derivatives); in the transverse traceless gauge a wave is a symmetric traceless 2 × 2 matrix across its direction, so two shapes, plus and cross, and a turn acts on it as a tensor, R·h·Rᵀ, worked out by multiplying matrices: it turns plus and cross by twice the angle. Taken as given: that the linearized vacuum field equations are the wave equation in the Lorenz gauge, and the transverse traceless gauge.",
     origin := "Einstein (1916, 1918); Misner, Thorne and Wheeler, Gravitation (1973), ch. 35" },
   { id := "G7", evidence := .partly,
-    note := "The Schwarzschild and Kerr solutions; Hawking's area theorem; numerical relativity matches merger signals. The target can't be met yet: no window is set until the mass and distance of the black hole at our galaxy's centre are confirmed.",
+    note := "The Schwarzschild and Kerr solutions; Hawking's area theorem; numerical relativity matches merger signals. The shadow's size, 6√3·GM/(c²D), comes to about 53 µas with the stellar-orbit mass and distance, inside the window; it is not yet worked out in Lean from declared inputs.",
     origin := "Schwarzschild (1916); Kerr (1963); Hawking (1971)" },
   { id := "G8", evidence := .proved, value := some 408, proofs := [``GR.g8_value],
     note := "40.8 milliarcseconds a year: frame dragging GJ/(2c²a³) for a polar orbit averaged over it, with Earth's spin J from its moment of inertia and rotation rate, worked out in Lean from declared inputs and proved to lie in the measured window. The formula (Schiff's, from the Lense–Thirring field) is written in, not derived in Lean; the mission's own 39.2 mas/yr includes details this formula leaves out.",

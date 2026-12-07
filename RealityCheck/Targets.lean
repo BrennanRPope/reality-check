@@ -34,7 +34,7 @@ def targets : List Target := [
     "Manganese-56 decays exponentially from about 0.3 to about 45 half-lives. Departures are known very early and very late, and quantum theory predicts them."
     "raw: Norman et al. 1988"
     "Some kind decays with a survival chance that starts at 1, never rises, and is exponential within 1 part in 20 over 40 steps of some time τ: S((n+1)τ) is S(τ)·S(nτ) within a twentieth."
-    (provisional := "The tolerance 1/20 is looser than every limit read from Norman et al. 1988, whose table has not been re-opened."),
+    (provisional := "The tolerance 1/20 is looser than every limit Norman et al. list for manganese-56 (their Table II, read on Dec 7, 2026 in the Berkeley preprint of the letter, LBL-24562: bounds of 0.0068 to 0.035 over 0.3 to 45 half-lives). The scan loses the form of their Eq. 2, which those bounds are stated in, and the published letter (Phys. Rev. Lett. 60, 2246) was not opened, so the tolerance is not yet set by the rule."),
   (t "M3" .matter [.particles] .S "Particles come in a few discrete kinds, and every particle of a kind has the same mass."
     "Particle Data Group tables; every electron 0.51099895 MeV."
     "raw: Particle Data Group"
@@ -87,10 +87,10 @@ def targets : List Target := [
     (goal := .interval "units of 10⁻³" 262 415)
     (own := ["SNO_CC_NC", "P_ee_solar", "theta12_solar"]),
   t "F1" .forces [.light] .W "Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants."
-    "The exponent is 2 to within (2.7 ± 3.1) × 10⁻¹⁶ (Williams, Faller and Hill 1971, not re-opened); the photon's mass is below 10⁻¹⁸ eV; the ratio of the electric and magnetic units equals light's speed (Weber and Kohlrausch 1856; Rosa and Dorsey 1907)."
-    "raw: Williams, Faller and Hill 1971; Particle Data Group"
+    "The force goes as 1/r^(2+q) with q = (2.7 ± 3.1) × 10⁻¹⁶; the photon's mass is below 10⁻¹⁸ eV; the ratio of the electric and magnetic units equals light's speed (Weber and Kohlrausch 1856): Rosa and Dorsey found 2.9971 × 10¹⁰ cm/s, which they give as right to 1 part in 10,000 \"barring any uncertainty in the value of the international ohm\"."
+    "raw: Williams, Faller and Hill, Phys. Rev. Lett. 26, 721 (1971); Rosa and Dorsey, Bull. Bur. Stand. 3, 433 (1907); Particle Data Group"
     "With c > 0: for charges up to some size and distances over a band of at least a factor 10, the electric force is ke·q₁q₂/r² to 3 parts in 10¹⁵; the magnetic force per length between two currents is 2·km·i₁i₂/r; light waves exist, and their speed squared times km is ke to 1 part in 10⁴ and equals c to 1 part in 10⁸."
-    (provisional := "The 3 × 10⁻¹⁵ and the 10⁻⁴ come from sources not re-opened (Williams, Faller and Hill 1971; Rosa and Dorsey 1907)."),
+    (provisional := "The 3 × 10⁻¹⁵ is confirmed (Williams, Faller and Hill's q ± 2σ is −3.5 to +8.9 × 10⁻¹⁶, which over a factor 10 in distance moves the force by up to 2.0 × 10⁻¹⁵, rounded outward). The 10⁻⁴ is not: it is Rosa and Dorsey's own claimed accuracy, and their value lies 2.7 parts in 10⁴ below today's c, so the tolerance waits on a corrected figure for the ratio of the units."),
   t "F2" .forces [.particles] .S "The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only."
     "Electrons from polarized cobalt-60 come out against the spin; the shape of muon decay gives ρ = 0.74979 ± 0.00026 and δ = 0.75047 ± 0.00034 against 3/4 for pure left-handed coupling."
     "raw: Wu et al. 1957; TWIST"
@@ -118,10 +118,10 @@ def targets : List Target := [
     "raw: MICROSCOPE 2022"
     "Bodies of different makeup exist, something does fall, and from the same start any two bodies' accelerations agree to 7 parts in 10¹⁵.",
   t "G2" .gravity [.gravity] .W "Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system."
-    "No departure from 1/r² down to 52 µm; planetary and lunar ranging bound departures between 10⁸ and 10¹² m (through ephemeris fits). The far limit is not measured, and the target doesn't ask for it."
-    "raw: Lee et al. 2020; ranging bounds are inferred through ephemeris fits"
+    "Newtonian gravity fits torsion-balance data at separations from 52 µm to 3 mm: a force as strong as gravity of Yukawa form is excluded for ranges above 38.6 µm (95% confidence), so the very shortest separations allow departures of order one and the tight limits start further out; planetary and lunar ranging bound departures between 10⁸ and 10¹² m (through ephemeris fits). The far limit is not measured, and the target doesn't ask for it."
+    "raw: Lee et al., Phys. Rev. Lett. 124, 101101 (2020); ranging bounds are inferred through ephemeris fits"
     "Over a band of distances of a factor 10¹⁵ and a range of accelerations of a factor 1000, both chosen by the theory, the pull is G·m₁m₂/r² to 1 part in 100."
-    (provisional := "The 1 part in 100 across the band is deliberately loose; the band tolerances (Adelberger et al. 2003) have not been re-opened."),
+    (provisional := "The 1 part in 100 across the band is deliberately loose. Lee et al. 2020 was read on Dec 7, 2026 (abstract): it bounds a Yukawa force as strong as gravity, not a percentage at each distance, so the band tolerances still wait on the bounds over the whole range (Adelberger et al. 2003), which have not been re-opened."),
   t "G3" .gravity [.gravity] .D "Light passing the Sun bends, by twice what Newton's gravity would give a particle."
     "γ = 0.99984, known to 2 × 10⁻⁴: 1.75″ for a ray at the nominal solar radius, 695,700 km, which is given as data. Raw data: VLBI group delays."
     "inferred through the PPN delay model: VLBI of radio sources (Lambert and Le Poncin-Lafitte)"
@@ -129,12 +129,11 @@ def targets : List Target := [
     (goal := .interval "microarcseconds" 1750750 1751450)
     (own := ["gamma_PPN", "light_deflection"]),
   t "G4" .gravity [.gravity] .D "Mercury's orbit turns faster than Newton's pull from the other planets explains."
-    "Ephemeris fits give 42.98 arcseconds per century; MESSENGER bounds the PPN β to 4 × 10⁻⁵. Givens: Mercury's semi-major axis, eccentricity and period, and the Sun's GM. Raw data: MESSENGER and radar ranges."
-    "inferred through the PPN ephemeris fit: planetary ephemerides; MESSENGER"
-    "Derive Mercury's extra turn, in hundredths of an arcsecond per century, from declared inputs, inside the window."
-    (goal := .interval "hundredths of an arcsecond per century" 4290 4306)
-    (own := ["perihelion_Mercury", "beta_PPN"])
-    (provisional := "The window 42.90 to 43.06 is an inherited round figure with no traced source for its width."),
+    "Ranging to MESSENGER gives Mercury's perihelion a total turn of 575.3100 ± 0.0015 arcseconds per century, of which the ephemeris fit puts 42.9799 ± 0.0009 in the relativistic (Schwarzschild-like) term, with the PPN β − 1 = (−2.7 ± 3.9) × 10⁻⁵ and the Sun's flattening J₂ = (2.25 ± 0.09) × 10⁻⁷ fitted alongside. Givens: Mercury's semi-major axis, eccentricity and period, and the Sun's GM. Raw data: MESSENGER and radar ranges."
+    "inferred through the PPN ephemeris fit: ranging to MESSENGER (Park et al., Astron. J. 153, 121, 2017, Table 3)"
+    "Derive Mercury's extra turn, in hundredths of an arcsecond per century, from declared inputs, inside the measured window."
+    (goal := .interval "hundredths of an arcsecond per century" 4297 4299)
+    (own := ["perihelion_Mercury", "beta_PPN"]),
   t "G5" .gravity [.gravity] .W "Clocks run slower lower down in a gravitational field."
     "Galileo satellites 5 and 6: the shift is (1 + α)·ΔU/c² with α = (0.19 ± 2.48) × 10⁻⁵."
     "raw: Delva et al. 2018"
@@ -144,11 +143,11 @@ def targets : List Target := [
     "raw: LIGO, Virgo, Fermi and INTEGRAL 2017"
     "Gravitational waves move at c to within −3 parts in 10¹⁵ and +7 parts in 10¹⁶; for a direction of travel there are exactly two modes; and a turn about that direction turns them by twice its angle (spin 2).",
   t "G7" .gravity [.gravity] .D "There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size."
-    "Sgr A*'s shadow is (1 + δ) × 6√3·GM/(c²D) across, with δ = −0.08 ± 0.09 using the VLTI mass and distance and −0.04 +0.09/−0.10 using Keck's; the ring is 51.3 ± 2.0 µas. Black-hole mergers obeying the area theorem are a consistency check of general relativity, not counted."
-    "inferred through general-relativistic simulations (the ring-to-shadow step): Event Horizon Telescope 2022, Paper VI"
-    "Not yet a goal, so nobody can meet it: the window (the shadow's diameter in microarcseconds, from the mass and distance given by stellar orbits) waits until those two givens are confirmed against their sources."
-    (own := ["shadow_SgrA", "ring_SgrA"])
-    (provisional := "No window is set: Sgr A*'s mass and distance (GRAVITY) have not been re-opened. Until they are, this target has no Lean goal and can't be met by anyone."),
+    "Sgr A*'s shadow is 48.7 ± 7.0 µas across (68% credible), read from its bright ring, 51.8 ± 2.3 µas, through a ring-to-shadow calibration. Against 6√3·GM/(c²D) that is δ = −0.08 ± 0.09 using the VLTI mass and distance and −0.04 +0.09/−0.10 using Keck's. Givens (inputs, not this target's measurement): the mass and distance from stellar orbits, M = (4.297 ± 0.012) × 10⁶ solar masses and D = 8277 ± 9 pc, statistical errors, with systematics of about 0.04 × 10⁶ solar masses and 30 pc (GRAVITY); Keck's are (3.975 ± 0.058 ± 0.026) × 10⁶ and 7959 ± 59 ± 32 pc (Do et al. 2019, as quoted in Paper VI). Black-hole mergers obeying the area theorem are a consistency check of general relativity, not counted."
+    "inferred through general-relativistic simulations (the ring-to-shadow step): Event Horizon Telescope 2022, Paper I (Astrophys. J. Lett. 930, L12) and Paper VI (L17); the givens from GRAVITY Collaboration, Astron. Astrophys. 657, L12 (2022)"
+    "Derive the diameter of Sgr A*'s shadow, in microarcseconds, from declared inputs (its mass and distance from stellar orbits, with G or the Sun's GM, and c), inside the measured window."
+    (goal := .interval "microarcseconds" 34 63)
+    (own := ["shadow_SgrA", "ring_SgrA"]),
   t "G8" .gravity [.gravity] .D "A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin."
     "Gravity Probe B: 37.2 ± 7.2 milliarcseconds per year. Givens: the satellite's orbit, Earth's mass and spin."
     "raw: Everitt et al. 2011"
@@ -189,7 +188,7 @@ def targets : List Target := [
     "Gamma rays from pions moving at 0.99975c travel at c to (−3 ± 13) × 10⁻⁵. Light in moving water is dragged by 0.434 ± 0.02 of the water's speed (Michelson and Morley 1886, not re-opened)."
     "raw: Alväger et al. 1964"
     "There is a speed c > 0 that some velocity has; adding a slower velocity to it gives c again; adding two slower velocities stays slower; slower nonzero speeds exist; and some two slower velocities compose to one faster than either. Speeds are compared through their squares."
-    (provisional := "The measured window on how speeds compose (the drag fraction 0.41 to 0.46 near 0.75c) is not in the goal yet: its source has not been re-opened, and a number that is not confirmed may not decide a score."),
+    (provisional := "The measured window on how speeds compose (the drag fraction 0.41 to 0.46 near 0.75c) is not in the goal yet. Its source, Michelson and Morley, Am. J. Sci. 31, 377 (1886), was found on Dec 7, 2026, but the final figure could not be read in the copies reached (the numbers are lost in the scans), and a number that is not confirmed may not decide a score."),
   t "L2" .light [.motion] .S "No experiment can tell a moving laboratory from one at rest."
     "No change in the beat of two crossed resonators as the apparatus turns and the Earth moves: 9.2 ± 10.7 × 10⁻¹⁹; Michelson and Morley 1887."
     "raw: Nagel et al. 2015"
@@ -244,7 +243,7 @@ def targets : List Target := [
     "The 1S–2S line is 2 466 061 413 187 035 ± 10 Hz. That absolute frequency is an input for every established theory (the Rydberg constant is fitted to it), so the goal tests the series, which has no free parameter."
     "raw: Parthey et al. 2011"
     "Hydrogen's bound levels rise in steps, are all below zero and crowd up to it, and are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 1 part in 10⁴ for the first five lines."
-    (provisional := "The 1 part in 10⁴ is looser than the data; a tight window on the 1S–3S to 1S–2S ratio waits on a confirmed 1S–3S figure."),
+    (provisional := "The 1 part in 10⁴ is looser than the data. The 1S–3S figure is now confirmed, 2 922 743 278 665.79 (72) kHz (Grinin et al., Science 370, 1061, 2020), and with Parthey et al.'s 1S–2S it puts the ratio 1.31 parts in 10⁶ above the series' 32/27 (fine structure and the Lamb shift), so by the rule the tolerance would be 2 parts in 10⁶. It stays at 10⁻⁴ for now: the quantum sheet that meets Q7 is being reworked, and the tighter tolerance waits until it can be checked against it."),
   t "Q8" .quantum [.quantum, .particles] .D "The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13)."
     "Measured in a Penning trap."
     "raw: Fan et al. 2023"
@@ -266,12 +265,11 @@ def targets : List Target := [
     (goal := .interval "units of 10⁻¹²" 1165920425 1165921005)
     (own := ["a_mu", "g_mu"]),
   t "Q12" .quantum [.quantum] .D "Magnetic flux through a superconducting ring comes in steps, and the step is h/2e: the current is carried by pairs of electrons."
-    "Flux trapped in hollow tin cylinders came in steps of hc/2e within ± 20%, half the step London had predicted. h/2e is 2067.83 × 10⁻¹⁸ Wb."
+    "Flux trapped in two hollow tin cylinders came in steps of hc/2e, half the step London had predicted: \"considering all sources of error\", the first step is hc/2e ± 20%, and 11% (larger cylinder) or 17% (smaller) more could arise if their correction for the copper proves invalid. h/2e is 2067.83 × 10⁻¹⁸ Wb. The window is h/2e ± 40%, the ± 20% with the possible further 17% added, rounded outward; it keeps London's h/e out."
     "raw: Deaver and Fairbank, Phys. Rev. Lett. 7, 43 (1961); seen independently by Doll and Näbauer (1961)"
     "Derive the flux step of a superconducting ring, in units of 10⁻¹⁸ Wb, from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻¹⁸ Wb" 1240 2895)
-    (own := ["flux_quantum", "K_J"])
-    (provisional := "The window is h/2e ± 40%: the paper's ± 20% taken as one standard deviation, which the paper does not say. It keeps London's h/e out. Later Josephson measurements are far tighter and have not been opened."),
+    (own := ["flux_quantum", "K_J"]),
   (t "T1" .time [.thermal] .S "Time has a direction: we remember the past and not the future."
     "Everyday records; no experiment isolates it."
     "raw: none"
@@ -295,7 +293,7 @@ def targets : List Target := [
     "Derive diamond's molar heat capacity at 298 K, in mJ/(mol·K), from declared inputs (such as its measured vibration frequencies or sound speeds), inside the measured window."
     (goal := .interval "mJ/(mol·K)" 5900 6700)
     (own := ["Cp_diamond", "Debye_T_diamond_from_Cp"])
-    (provisional := "The window is the spread of the samples the NIST Chemistry WebBook lists near room temperature, rounded outward. The original papers and their uncertainties have not been opened."),
+    (provisional := "The window is the spread of the samples the NIST Chemistry WebBook lists between 295 and 300 K (6.081 to 6.61 J/(mol·K), re-read Dec 7, 2026), rounded outward. The WebBook gives no uncertainties, DeSorbo's abstract gives one only for the entropy (0.568 ± 0.005 cal per g-atom per kelvin at 298.16 K), and the full papers have not been opened."),
   t "C1" .conservation [.motion] .S "Energy is conserved."
     "In every closed process measured, event by event in Compton scattering; mass and energy balance to 4 parts in 10⁷."
     "raw: Bothe and Geiger 1925; Compton and Simon 1925; Rainville et al. 2005"

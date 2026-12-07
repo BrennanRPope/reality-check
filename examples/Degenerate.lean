@@ -10,7 +10,7 @@ file proves the model does **not** meet it. CI compiles the file on every push; 
 it compiling.
 
 The derived-number goals aren't here: they are false for any model that predicts nothing, and capped at adapted
-for one that writes a number in. The merged targets (M3, L6, Q4, T1) and G7 have no goal at all.
+for one that writes a number in. The merged targets (M3, L6, Q4, T1) have no goal at all.
 -/
 
 namespace RealityCheckDegenerate
@@ -200,10 +200,10 @@ theorem k3 : ¬ Statement .K3 model := fun ⟨h, _⟩ => lt_irr (h 1 1 (by grind
 theorem k5 : ¬ Statement .K5 model := fun ⟨h, _⟩ => lt_irr h
 theorem k6 : ¬ Statement .K6 model := fun ⟨_, _, hH, h, _⟩ => no_hubble hH h
 
-/-! ## Merged targets and G7 have no goal -/
+/-! ## Merged targets have no goal -/
 
-theorem merged : ¬ Statement .M3 model ∧ ¬ Statement .L6 model ∧ ¬ Statement .Q4 model ∧ ¬ Statement .T1 model ∧
-    ¬ Statement .G7 model := ⟨id, id, id, id, id⟩
+theorem merged : ¬ Statement .M3 model ∧ ¬ Statement .L6 model ∧ ¬ Statement .Q4 model ∧ ¬ Statement .T1 model :=
+  ⟨id, id, id, id⟩
 
 /-! ## Old loopholes, kept shut
 

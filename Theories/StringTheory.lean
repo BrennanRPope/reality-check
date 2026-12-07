@@ -101,7 +101,7 @@ def stringTheory : Theory := {
     note := "Through general relativity's limit.",
     origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },
   { id := "G7", evidence := .partly,
-    note := "Through general relativity's limit; black-hole entropy counted for some black holes (Strominger and Vafa). The target can't be met yet: no window is set until the mass and distance of the black hole at our galaxy's centre are confirmed." },
+    note := "Through general relativity's limit; black-hole entropy counted for some black holes (Strominger and Vafa). The shadow's size comes through general relativity's limit; no number is worked out here." },
   { id := "G8", evidence := .established,
     note := "Through general relativity's limit.",
     origin := "Green, Schwarz and Witten, Superstring Theory (1987); Polchinski, String Theory (1998)" },

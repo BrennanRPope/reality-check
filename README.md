@@ -302,12 +302,12 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   written to fit); Q9 (the spreads are declared, so they can be written to fit). What a goal does rule out is
   a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed model
   meets none of the structure and window goals, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed.
-- **G7 can't be met by anyone yet.** Its window (the shadow of the black hole at our galaxy's centre, from its
-  mass and distance) waits until those two givens are confirmed against their source. The target says so.
 - **Some targets are provisional.** Where a tolerance or a source has not been re-opened, the target carries a
-  note saying which part, and no unconfirmed number sets a window that scores a target. Two of the seven targets
-  added on Dec 6, 2026 are provisional in their width only: Q12 (the paper's ± 20% is taken as one standard
-  deviation) and T5 (the window is the spread of samples in a data table, not a quoted uncertainty). G13's window
+  note saying which part, and no unconfirmed number sets a window that scores a target. Eight are provisional
+  after the Dec 7, 2026 pass back to the sources: M2, F1, G2, L1, Q7, T5, K3 and K5 (G7, G4 and Q12 were
+  confirmed, and G7, the shadow of the black hole at our galaxy's centre, now has a goal anyone can meet). T5, one
+  of the targets added on Dec 6, is provisional in its width only (the window is the spread of samples in a data
+  table, not a quoted uncertainty). G13's window
   covers two analyses that differ by more than their errors, and the best runs sit up to 1% below the formula;
   the target says so. One planned clause was
   left out for that reason: L1 does not yet hold the Fizeau window for how speeds compose.
