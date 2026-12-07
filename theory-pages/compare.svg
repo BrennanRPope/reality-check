@@ -79,16 +79,17 @@
 <rect x="620.9" y="348" width="16.2" height="24" fill="#F0E442"><title>Adapted: 2</title></rect>
 <rect x="637.2" y="348" width="478.8" height="24" fill="#FFFFFF" stroke="#aaa" stroke-dasharray="4 3"><title>Outside its domain: 59</title></rect>
 <text x="876.6" y="365" font-size="12" text-anchor="middle" fill="#999">59</text>
-<text x="20" y="404" font-size="14" fill="#222">Standard Model + general relativity (0 of 69)</text>
-<rect x="556.0" y="388" width="381.4" height="24" fill="#009E73"><title>Not yet in Lean: 47</title></rect>
-<text x="746.7" y="405" font-size="12" text-anchor="middle" fill="#ffffff">47</text>
-<rect x="937.4" y="388" width="40.6" height="24" fill="#56B4E9"><title>Partly derived: 5</title></rect>
-<text x="957.7" y="405" font-size="12" text-anchor="middle" fill="#111">5</text>
-<rect x="978.0" y="388" width="56.8" height="24" fill="#CC79A7"><title>Input: 7</title></rect>
-<text x="1006.4" y="405" font-size="12" text-anchor="middle" fill="#111">7</text>
-<rect x="1034.8" y="388" width="56.8" height="24" fill="#F0E442"><title>Adapted: 7</title></rect>
-<text x="1063.2" y="405" font-size="12" text-anchor="middle" fill="#111">7</text>
-<rect x="1091.7" y="388" width="8.1" height="24" fill="#E69F00"><title>Unproven: 1</title></rect>
+<text x="20" y="404" font-size="14" fill="#222">Standard Model + general relativity (36 of 69)</text>
+<rect x="556.0" y="388" width="292.2" height="24" fill="#0072B2"><title>Derived: 36</title></rect>
+<text x="702.1" y="405" font-size="12" text-anchor="middle" fill="#ffffff">36</text>
+<rect x="848.2" y="388" width="105.5" height="24" fill="#009E73"><title>Not yet in Lean: 13</title></rect>
+<text x="900.9" y="405" font-size="12" text-anchor="middle" fill="#ffffff">13</text>
+<rect x="953.7" y="388" width="32.5" height="24" fill="#56B4E9"><title>Partly derived: 4</title></rect>
+<text x="969.9" y="405" font-size="12" text-anchor="middle" fill="#111">4</text>
+<rect x="986.1" y="388" width="56.8" height="24" fill="#CC79A7"><title>Input: 7</title></rect>
+<text x="1014.6" y="405" font-size="12" text-anchor="middle" fill="#111">7</text>
+<rect x="1043.0" y="388" width="56.8" height="24" fill="#F0E442"><title>Adapted: 7</title></rect>
+<text x="1071.4" y="405" font-size="12" text-anchor="middle" fill="#111">7</text>
 <rect x="1099.8" y="388" width="16.2" height="24" fill="#D55E00"><title>Ruled out: 2</title></rect>
 <text x="20" y="444" font-size="14" fill="#222">String theory (0 of 69)</text>
 <rect x="556.0" y="428" width="308.4" height="24" fill="#009E73"><title>Not yet in Lean: 38</title></rect>

@@ -333,7 +333,7 @@ same sheet against all 69 targets, so nothing is hidden. The overlap tier is sho
 | [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **13 of 20** | 3 | 9 | 1 | 13 of 69, 7 | not asked |
 | [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **25 of 49** | 7 | 18 | 1 | 25 of 69, 1 | not asked |
 | [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **2 of 10** | 3 | 5 | 0 | 2 of 69, 0 | not asked |
-| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **0 of 69** | 47 | 7 | 2 | 0 of 69, 2 | not asked |
+| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **36 of 69** | 13 | 38 | 2 | 36 of 69, 2 | not asked |
 | [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 69** | 38 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 unproven, O3 partly derived |
 | [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 69** | 8 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 partly derived, O3 adapted |
 
@@ -355,7 +355,9 @@ targets), and the table says so. String theory and loop quantum gravity claim to
 graded on all 69 and asked for the overlap tier. The Standard Model with general relativity declares all seven
 domains and is graded on all 69, but it is two theories side by side that are known not to agree where gravity and
 quanta meet, so it does not claim to unify and is not asked for the overlap tier
-([docs/DOMAINS.md](docs/DOMAINS.md) says why for each sheet).
+([docs/DOMAINS.md](docs/DOMAINS.md) says why for each sheet). Since Dec 7, 2026 it hands over the Standard Model,
+general relativity and ΛCDM sheets' pieces side by side and meets what each of them meets, 36 of 69, with their
+proofs; nothing couples quanta to gravity, so the two targets where they meet (G13, G14) stay open.
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
   unify, so it is graded on all 69 and asked for the overlap tier. Its answers live in its own repo, it runs this

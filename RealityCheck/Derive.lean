@@ -46,7 +46,7 @@ structure Input where
   sigmaNum : Nat := 0
   /-- Where the value comes from: the experiment or compilation, and the year. -/
   source : String
-  deriving Repr, Inhabited
+  deriving Repr, Inhabited, DecidableEq
 
 /-- A prediction written as an expression in the declared inputs. -/
 inductive Formula where
@@ -197,5 +197,72 @@ theorem Derived.atDeclared {sc : Scalars} {inputs : List Input} {key : String} {
     (h : ∃ x : sc.S, Formula.Eval (inputEnv sc inputs) formula x ∧ InRange key x) :
     ∃ env, InputsWithin sc inputs env ∧ ∃ x : sc.S, Formula.Eval env formula x ∧ InRange key x :=
   ⟨_, within_declared sc inputs, h⟩
+
+/-! ### Putting sheets together
+
+A sheet built from two others (a theory and the theory it builds on, or two theories side by side) declares both
+lists of inputs. A number one of them derived carries over unchanged, as long as every input it declared means
+the same in the longer list. -/
+
+/-- A formula's value doesn't change when the environment gives the same values to more names. -/
+theorem Formula.Eval.mono {sc : Scalars} {env env' : String → Option sc.S}
+    (h : ∀ n v, env n = some v → env' n = some v) {f : Formula} {x : sc.S} (e : Formula.Eval env f x) :
+    Formula.Eval env' f x := by
+  induction e with
+  | input hn => exact .input (h _ _ hn)
+  | nat => exact .nat
+  | add _ _ ha hb => exact .add ha hb
+  | sub _ _ ha hb => exact .sub ha hb
+  | mul _ _ ha hb => exact .mul ha hb
+  | div _ _ hy ha hb => exact .div ha hb hy
+  | neg _ ha => exact .neg ha
+  | pow _ ha => exact .pow ha
+  | sqrt _ hy hyy ha => exact .sqrt ha hy hyy
+  | root _ hy hyy ha => exact .root ha hy hyy
+
+/-- Every input of `small` is found in `big` as itself: the check that lets a derived number carry over. -/
+def Agrees (small big : List Input) : Bool :=
+  small.all fun i => big.find? (fun j => j.name == i.name) == small.find? (fun j => j.name == i.name)
+
+/-- A number derived from `small`'s inputs is derived from `big`'s, when `big` finds every input of `small` as
+itself (check with `by decide`). The values used for `small`'s names stay; every other name of `big` takes its
+declared value. -/
+theorem Derived.widen {sc : Scalars} {small big : List Input} {key : String} {f : Formula}
+    (hag : Agrees small big = true)
+    (d : ∃ env, InputsWithin sc small env ∧ ∃ x : sc.S, Formula.Eval env f x ∧ InRange key x) :
+    ∃ env, InputsWithin sc big env ∧ ∃ x : sc.S, Formula.Eval env f x ∧ InRange key x := by
+  obtain ⟨env, hw, x, he, hr⟩ := d
+  have key_eq : ∀ n i, small.find? (fun j => j.name == n) = some i →
+      big.find? (fun j => j.name == n) = some i := by
+    intro n i hi
+    have hp := List.find?_some hi
+    have hmem := List.mem_of_find?_eq_some hi
+    have hn : i.name = n := by simpa using hp
+    have := (List.all_eq_true.mp hag) i hmem
+    subst hn
+    simpa [hi] using this
+  let env' : String → Option sc.S := fun n =>
+    match small.find? (fun j => j.name == n) with
+    | some _ => env n
+    | none => inputEnv sc big n
+  refine ⟨env', ?_, x, he.mono ?_, hr⟩
+  · intro n
+    cases hs : small.find? (fun j => j.name == n) with
+    | some i =>
+      have hb := key_eq n i hs
+      have hwn := hw n
+      rw [hs] at hwn
+      rw [hb]
+      simp only [env', hs]
+      exact hwn
+    | none =>
+      have := within_declared sc big n
+      simp only [env', hs]
+      exact this
+  · intro n v hv
+    have hwn := hw n
+    cases hs : small.find? (fun j => j.name == n) with
+    | some i => simp only [env', hs]; exact hv
+    | none => rw [hs] at hwn; rw [hwn] at hv; exact absurd hv (by simp)
 
 end RealityCheck

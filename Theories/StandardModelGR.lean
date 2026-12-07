@@ -1,4 +1,8 @@
 import RealityCheck.Basic
+import RealityCheck.Derive
+import Theories.StandardModel
+import Theories.GeneralRelativity
+import Theories.LambdaCDM
 
 /-!
 # Standard Model + general relativity: a first-pass answer sheet
@@ -8,18 +12,30 @@ cosmological constant for the universe as a whole. Sources: the Particle Data Gr
 Physics; Weinberg, The Quantum Theory of Fields; Will, "The Confrontation between General Relativity and
 Experiment", Living Reviews in Relativity (2014); Planck 2018 cosmological parameters.
 
-Almost everything here is derived and computed, often to many digits, but not proved in Lean, so it is
-marked checked. Postulates the theory starts from (relativity, the equivalence principle, the rules of
+What the three sheets prove is met here (below). The rest is derived and computed in the literature, often to
+many digits, but not proved in Lean, so it is marked "not yet in Lean". Postulates the theory starts from (relativity, the equivalence principle, the rules of
 quantum mechanics) are marked checked with a note, since a theory's own starting points count. Measured inputs
 the theory doesn't explain (19 Standard Model parameters, Newton's G, the cosmological constant, three
 generations, which fields feel the weak force) are forced fits. Published Lean: Physlib (formerly HepLean,
 github.com/leanprover-community/Physlib, built on Mathlib) formalizes the CKM matrix, the Standard Model's
 anomaly cancellation conditions and the Higgs potential's minimum, which touch M4 and F5 but prove no target
-here, and this sheet imports nothing beyond Reality Check.
+here, and this sheet imports nothing beyond Reality Check and the three sheets it puts together.
 
-A first pass, written Dec 3, 2026, to show how a mainstream theory fares under the same rule as any other
+A first pass, written Dec 3, 2026, to show how a mainstream theory fares under the same rule as any other.
 Corrections welcome.
-Only a target proved in Lean counts as met, so this sheet meets none.
+
+Filled Dec 7, 2026 (the owner: "Go on"): the sheet now hands over the pieces of the Standard Model, general
+relativity and ΛCDM sheets side by side, and meets what each of them meets, with the same proofs: the particle,
+quantum, light and motion targets through the Standard Model's model, the gravity targets through general
+relativity's, and the matter-era ripples through ΛCDM's. Its derived numbers are theirs, carried over to the
+longer list of inputs by `Derived.widen`, which checks that every input means the same there.
+
+Where the two halves don't fit, the sheet says so rather than hiding it. A model holds one set of constants and one
+spacetime: the constants are the Standard Model's (c = ħ = k = 1), and general relativity's gravity targets use
+only c, which the two agree on; the spacetime handed over for light and motion is special relativity's flat one,
+so the motion targets are met as the Standard Model meets them, and general relativity's curved spacetime enters
+only through its gravity pieces. Nothing couples the two: no target where quanta and gravity meet (G13, G14) is
+met, and the sheet does not claim to unify them.
 
 Domains: all seven, because this sheet is the two leading theories put side by side and between them they
 speak to every domain. It does **not** claim to unify: the two halves are separate theories that are known not
@@ -31,11 +47,127 @@ namespace Theories
 
 open RealityCheck
 
+namespace SMGR
+
+/-- The pieces side by side: the Standard Model's constants, particles, flat spacetime, emission, collision and
+echo; general relativity's gravity; ΛCDM's matter era. Each number is predicted by the sheet that derives it. -/
+def predict (k : String) : Option Int :=
+  match SM.predictSM k with
+  | some x => some x
+  | none => match GR.model.predict k with
+    | some x => some x
+    | none => LCDM.model.predict k
+
+def model : Model :=
+  { consts := some SM.consts, kin := some SR.kin, emission := some SR.emission, quanta := some SM.quanta,
+    conserved := some SR.conserved, thermo := some SR.thermo, grav := some GR.grav,
+    cosmos := some LCDM.matterEra, predict := predict }
+
+/-- Both halves' measured inputs, and ΛCDM's. -/
+def inputs : List Input := SM.inputs ++ GR.inputs ++ LCDM.inputs
+
+/-- Every input of each half means the same in the longer list. -/
+theorem sm_agrees : Agrees SM.inputs inputs = true := by decide +kernel
+theorem gr_agrees : Agrees GR.inputs inputs = true := by decide +kernel
+theorem lcdm_agrees : Agrees LCDM.inputs inputs = true := by decide +kernel
+
+/-! The targets met: each is the proof on the sheet it comes from, about the same pieces. -/
+
+theorem m1 : Statement .M1 model := SM.m1
+theorem m5 : Statement .M5 model := SM.m5
+theorem m6 : Statement .M6 model := SM.m6
+theorem m7 : Statement .M7 model := SM.m7
+theorem m8 : Statement .M8 model := SM.m8
+theorem f1 : Statement .F1 model := SM.f1
+theorem f4 : Statement .F4 model := SM.f4
+theorem f5 : Statement .F5 model := SM.f5
+theorem l1 : Statement .L1 model := SM.l1
+theorem l2 : Statement .L2 model := SM.l2
+theorem l4 : Statement .L4 model := SM.l4
+theorem l5 : Statement .L5 model := SM.l5
+theorem l7 : Statement .L7 model := SM.l7
+theorem q1 : Statement .Q1 model := SM.q1
+theorem q2 : Statement .Q2 model := SM.q2
+theorem q3 : Statement .Q3 model := SM.q3
+theorem q5 : Statement .Q5 model := SM.q5
+theorem q7 : Statement .Q7 model := SM.q7
+theorem q10 : Statement .Q10 model := SM.q10
+theorem t4 : Statement .T4 model := SM.t4
+theorem c1 : Statement .C1 model := SM.c1
+theorem c2 : Statement .C2 model := SM.c2
+theorem c3 : Statement .C3 model := SM.c3
+theorem c4 : Statement .C4 model := SM.c4
+theorem g1 : Statement .G1 model := GR.g1
+theorem g2 : Statement .G2 model := GR.g2
+theorem g5 : Statement .G5 model := GR.g5
+theorem g6 : Statement .G6 model := GR.g6
+theorem k5 : Statement .K5 model := LCDM.k5
+
+theorem q12 : Statement .Q12 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM]
+theorem g3 : Statement .G3 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
+theorem g4 : Statement .G4 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
+theorem g8 : Statement .G8 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
+theorem g10 : Statement .G10 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
+theorem g11 : Statement .G11 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
+theorem k7 : Statement .K7 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model, LCDM.model]
+
+/-- Which sheet each met target's answer comes from. The light and motion targets come from the Standard Model
+sheet, because its flat spacetime is the one handed over. -/
+def smIds : List String :=
+  ["M1", "M5", "M6", "M7", "M8", "F1", "F4", "F5", "L1", "L2", "L4", "L5", "L7", "Q1", "Q2", "Q3", "Q5", "Q7",
+    "Q10", "Q12", "T4", "C1", "C2", "C3", "C4"]
+def grIds : List String := ["G1", "G2", "G3", "G4", "G5", "G6", "G8", "G10", "G11"]
+def lcdmIds : List String := ["K5", "K7"]
+
+/-- A met target's answer is its source sheet's, with a line saying so; every other answer is this sheet's own. -/
+def borrow (own : List Answer) : List Answer :=
+  own.map fun a =>
+    let from_ (th : Theory) (label : String) : Answer :=
+      match th.answers.find? (fun b => b.id == a.id) with
+      | some b => { b with note := b.note ++ " Met here through the " ++ label ++ " sheet's pieces and proof, handed over unchanged." }
+      | none => a
+    if smIds.contains a.id then from_ standardModel "Standard Model"
+    else if grIds.contains a.id then from_ generalRelativity "general relativity"
+    else if lcdmIds.contains a.id then from_ lambdaCDM "ΛCDM"
+    else a
+
+end SMGR
+
 def standardModelGR : Theory := {
   name := "Standard Model + general relativity",
   domains := [.gravity, .light, .quantum, .particles, .thermal, .cosmology, .motion],
-  about := "The Standard Model of particle physics with general relativity and Friedmann cosmology with a cosmological constant: today's mainstream physics. Derived and computed, often to many digits, on most targets, but nothing is proved in Lean. Inputs it does not explain (masses, α, three generations, the cosmological constant) are forced fits. Sources: the Particle Data Group's Review of Particle Physics; Weinberg, The Quantum Theory of Fields; Will, Living Reviews in Relativity (2014); Planck 2018.",
-  answers := [
+  model := SMGR.model, inputs := SMGR.inputs,
+  met := [⟨.M1, SMGR.m1⟩, ⟨.M5, SMGR.m5⟩, ⟨.M6, SMGR.m6⟩, ⟨.M7, SMGR.m7⟩, ⟨.M8, SMGR.m8⟩, ⟨.F1, SMGR.f1⟩,
+    ⟨.F4, SMGR.f4⟩, ⟨.F5, SMGR.f5⟩, ⟨.L1, SMGR.l1⟩, ⟨.L2, SMGR.l2⟩, ⟨.L4, SMGR.l4⟩, ⟨.L5, SMGR.l5⟩, ⟨.L7, SMGR.l7⟩,
+    ⟨.Q1, SMGR.q1⟩, ⟨.Q2, SMGR.q2⟩, ⟨.Q3, SMGR.q3⟩, ⟨.Q5, SMGR.q5⟩, ⟨.Q7, SMGR.q7⟩, ⟨.Q10, SMGR.q10⟩,
+    ⟨.Q12, SMGR.q12⟩, ⟨.T4, SMGR.t4⟩, ⟨.C1, SMGR.c1⟩, ⟨.C2, SMGR.c2⟩, ⟨.C3, SMGR.c3⟩, ⟨.C4, SMGR.c4⟩,
+    ⟨.G1, SMGR.g1⟩, ⟨.G2, SMGR.g2⟩, ⟨.G3, SMGR.g3⟩, ⟨.G4, SMGR.g4⟩, ⟨.G5, SMGR.g5⟩, ⟨.G6, SMGR.g6⟩,
+    ⟨.G8, SMGR.g8⟩, ⟨.G10, SMGR.g10⟩, ⟨.G11, SMGR.g11⟩, ⟨.K5, SMGR.k5⟩, ⟨.K7, SMGR.k7⟩],
+  derived := [
+    { key := "Q12", formula := SM.fluxFormula, note := "h/2e, in units of 10⁻¹⁸ Wb (the Standard Model sheet's)",
+      proof := Derived.widen SMGR.sm_agrees (Derived.atDeclared SM.q12_value) },
+    { key := "G3", formula := GR.bending, note := "4GM/(c²R), in microarcseconds (general relativity's)",
+      proof := Derived.widen SMGR.gr_agrees (Derived.atDeclared GR.g3_value) },
+    { key := "G11", formula := GR.delay, note := "2GM/c³, in picoseconds (general relativity's)",
+      proof := Derived.widen SMGR.gr_agrees (Derived.atDeclared GR.g11_value) },
+    { key := "G4", formula := GR.perihelion, note := "6πGM/(c²a(1 − e²)) an orbit, in 0.01″ per century (general relativity's)",
+      proof := Derived.widen SMGR.gr_agrees (Derived.atDeclared GR.g4_value) },
+    { key := "G8", formula := GR.frameDragging, note := "GJ/(2c²a³) for a polar orbit, in 0.1 mas/yr (general relativity's)",
+      proof := Derived.widen SMGR.gr_agrees (Derived.atDeclared GR.g8_value) },
+    { key := "G10", formula := GR.pulsarPdot,
+      note := "quadrupole formula with the masses from ω̇ and γ, in 10⁻¹⁵ s/s (general relativity's); inputs within 2σ where the roots are rational",
+      proof := Derived.widen SMGR.gr_agrees ⟨GR.pulsarEnv, GR.pulsarEnv_within, GR.g10_value⟩ },
+    { key := "K7", formula := LCDM.earlierTemp, note := "T₀·(1 + z), in millikelvin (ΛCDM's)",
+      proof := Derived.widen SMGR.lcdm_agrees (Derived.atDeclared LCDM.k7_value) } ],
+  about := "The Standard Model of particle physics with general relativity and Friedmann cosmology with a cosmological constant: today's mainstream physics, as two theories side by side. It hands over the Standard Model sheet's pieces, general relativity's gravity and ΛCDM's matter era, and meets what each of those sheets meets, with their proofs; nothing in it couples quanta to gravity, so no target where they meet is met. Inputs it does not explain (masses, α, three generations, the cosmological constant) are forced fits. Sources: the Particle Data Group's Review of Particle Physics; Weinberg, The Quantum Theory of Fields; Will, Living Reviews in Relativity (2014); Planck 2018.",
+  answers := SMGR.borrow [
   { id := "M1", evidence := .established,
     note := "The electron is the lightest charged particle, so charge conservation keeps it; the proton is kept by baryon number, an accidental symmetry.",
     origin := "Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024)" },
@@ -114,7 +246,7 @@ def standardModelGR : Theory := {
     note := "The quadrupole formula gives −2.40263 × 10⁻¹² from the pulsar's timing.",
     origin := "Peters and Mathews (1963); Weisberg and Huang (2016)" },
   { id := "G11", evidence := .established, value := some 9850982,
-    note := "The delay coefficient is 2GM/c³, 9.851 microseconds for the Sun; worked out in Lean on the general relativity sheet, not here.",
+    note := "The delay coefficient is 2GM/c³, 9.851 microseconds for the Sun; worked out in Lean on the general relativity sheet.",
     origin := "Shapiro (1964); Bertotti, Iess and Tortora (2003)" },
   { id := "G13", evidence := .established, value := some 22380,
     note := "Quantum mechanics in Newton's potential, the weak-field limit of general relativity: 2π·λ·m²·g·A/h², 223.80 rad here. The two theories are used side by side at this level without trouble. Not in Lean, and the best runs sit up to 1% below the formula.",
@@ -209,7 +341,7 @@ def standardModelGR : Theory := {
   { id := "K6", evidence := .forcedFit,
     note := "Flatness is set by the starting conditions (the flatness problem); inflation, beyond the theory, would explain it." },
   { id := "K7", evidence := .established, value := some 5151,
-    note := "Radiation in an expanding universe cools as 1 + z: 2.72548 K × 1.89 = 5.151 K. Worked out in Lean on the ΛCDM sheet, not here.",
+    note := "Radiation in an expanding universe cools as 1 + z: 2.72548 K × 1.89 = 5.151 K. Worked out in Lean on the ΛCDM sheet.",
     origin := "Tolman (1934)" },
   { id := "N1", evidence := .input,
     note := "α is a measured input." },

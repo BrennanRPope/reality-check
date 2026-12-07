@@ -3,6 +3,29 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 6, 2026: six loose goals tightened (C1 to C3, T4, M1, M10)
+
+The owner, asked whether to tighten the targets a thin model could pass: "Tighten them". The measured results and
+their windows did not change; only what a model has to show did.
+
+- **C1 to C3 (energy, momentum, angular momentum).** A model now hands over two parts as things, each with its own
+  state and its own motion when alone, not two regions of space. The goal asks that each part moves as if alone
+  until they meet, that a part alone keeps its share, that the total is kept while one part's share changes, and,
+  for energy, that what is held between the parts is zero before and after. Before, any split of a kept total into
+  two pieces passed, so the halves of space around two crossing pulses did.
+- **T4 (no information lost).** An echo: an ordered start (every listed state in one coarse cell) spreads among
+  cells, and the step can still be undone exactly. Before, any invertible step that moved one state passed.
+- **M1 (ordinary matter lasts).** Adds that every kind with a decay is at some time less than certain to survive,
+  so "nothing ever decays" no longer passes.
+- **M10 (quarks never alone).** Asks only for what is seen: free charges are whole multiples of a unit, quarks
+  exist and are never free, and some quark's charge is not a whole multiple. Before, it asked that every free kind
+  be "colourless" and no quark be, the theory's own word, which a model could meet by labels alone, and it never
+  asked that free charges be whole multiples.
+
+What it did to the scores: none of the sample theories' in-domain scores moved. Newton and special relativity now
+meet C1 to C3 with a real collision; Maxwell's two conservation passes, which used the halves of space as parts,
+became "Not yet in Lean" (outside his domain); the toy example passes T4 with a two-bit echo.
+
 ## Dec 6, 2026: seven targets added for the gaps, and the list is 69
 
 The owner, on the gaps the regime grid and its review showed: "Add the gaps first". So measured results were added
