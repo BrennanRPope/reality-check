@@ -51,11 +51,20 @@ what it changes.
 When a theory has several forks, one of them is marked as its **default**: the main line most people mean by the
 theory's name.
 
-- The front-page diagram and score table show only defaults, so the overview stays readable. Every fork still has
-  its own page.
-- The default is one line in a file, so anyone can see it and the history records every change.
+- The default is set **top down**: it is a property of the theory itself, one line in the theory's own folder
+  naming which fork is the default. A fork never declares itself the default.
+- Because it is one line in a file, anyone can see it and the history records every change.
 - Changing a default goes through a pull request, decided by the contributors' consensus or a vote.
 - Whoever first adds a theory picks its first default.
+
+## The main map
+
+The front-page map and score table show a chosen set of theories, not everything in the repo. That set is one
+**list file** at the top of the repo naming the theories the map includes; for each one, the map shows its default
+fork. A single list is easier to manage than a flag on every theory.
+
+- Changing the list goes through a pull request, the same way as changing a default.
+- Theories not on the list stay in the repo, are scored by the same run, have their own pages and can be searched.
 
 ## What this asks of contributors
 
