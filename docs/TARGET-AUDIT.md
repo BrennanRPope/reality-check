@@ -80,12 +80,12 @@ explains are kept on purpose as open: why three generations (M9), the matter exc
 
 ## Still provisional, and still weak
 
-- **Provisional.** M2, F1, G2, L1, Q7, K3 and K5, and of the Dec 6 additions T5, carry a note saying which
+- **Provisional.** M2, F1, G2, L1, K3 and K5, and of the Dec 6 additions T5, carry a note saying which
   tolerance or source has not been re-opened, or what was found when it was. No unconfirmed number sets a window
   that scores a target. On Dec 7, 2026 the sources were re-opened target by target ([CHANGELOG.md](../CHANGELOG.md)):
   G7, G4 and Q12 were confirmed and are no longer provisional. G7 now has a goal (the shadow of the black hole at
   our galaxy's centre, 34 to 63 µas, from its mass and distance given by stellar orbits) and G4's window narrowed to
-  the MESSENGER fit's figure. Q7's 1S–3S figure was confirmed, and its tighter tolerance waits on the quantum sheet.
+  the MESSENGER fit's figure. Q7's 1S–3S figure was confirmed, and on the owner's word its tolerance was tightened to 2 parts in 10⁶.
 - **Weak.** F3, T3, F5, L7, Q5, Q9 and Q10 can be passed with thin pieces, and a derived number's formula is the theory's
   word (K7 and Q12 are one line of arithmetic each). The README's "What it can't do yet" says how.
 

@@ -3,6 +3,19 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 7, 2026: Q7's window tightened to 2 parts in a million
+
+The owner said "Tighten it" when asked whether to tighten hydrogen's window once the quantum sheet was done with
+it. The sheet now meets Q7 on the reals, so the window moved from 1 part in 10⁴ to 2 parts in 10⁶, the rule's
+figure from the confirmed 1S–3S line (Grinin et al., Science 370, 1061, 2020) with Parthey et al.'s 1S–2S: the
+measured ratio sits 1.31 parts in 10⁶ above the series' 32/27. Q7 is no longer provisional, which leaves seven.
+The exact series still lands inside, so every sheet that met Q7 still meets it.
+
+- RealityCheck/Goals.lean: the Q7 goal's tolerance and its doc line.
+- RealityCheck/Hydrogen.lean (`level_ratio`) and RealityCheckCalculus/Lift.lean (`q7_toReals`): the same figure.
+- RealityCheck/Targets.lean and TARGETS.md: the window, the 1S–3S source and the reason; the provisional note removed.
+- README.md and docs/TARGET-AUDIT.md: the provisional list.
+
 ## Dec 7, 2026: the provisional targets taken back to their sources; G7 gets a goal
 
 The owner asked for the targets still marked provisional to be checked against their original sources, starting

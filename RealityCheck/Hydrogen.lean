@@ -109,7 +109,7 @@ theorem level_crowd (ε : Rat) (hε : 0 < ε) : ∃ i, -ε < level i := by
 theorem level_ratio : ∀ n : Nat, 1 ≤ n → n ≤ 5 →
     Near (sc := ratScalars) ((level n - level 0) * ratOfInt (3 * ((n + 1) * (n + 1))))
       ((level 1 - level 0) * ratOfInt (4 * ((n + 1) * (n + 1) - 1)))
-      ((level 1 - level 0) * ratOfInt (4 * ((n + 1) * (n + 1) - 1)) / (10000 : Rat)) := by
+      ((level 1 - level 0) * ratOfInt (4 * ((n + 1) * (n + 1) - 1)) / (500000 : Rat)) := by
   intro n h1 h5
   match n, h1, h5 with
   | 1, _, _ => exact ⟨ratLe _ _ (by decide +kernel), ratLe _ _ (by decide +kernel)⟩

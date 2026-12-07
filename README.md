@@ -303,9 +303,9 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed model
   meets none of the structure and window goals, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed.
 - **Some targets are provisional.** Where a tolerance or a source has not been re-opened, the target carries a
-  note saying which part, and no unconfirmed number sets a window that scores a target. Eight are provisional
-  after the Dec 7, 2026 pass back to the sources: M2, F1, G2, L1, Q7, T5, K3 and K5 (G7, G4 and Q12 were
-  confirmed, and G7, the shadow of the black hole at our galaxy's centre, now has a goal anyone can meet). T5, one
+  note saying which part, and no unconfirmed number sets a window that scores a target. Seven are provisional
+  after the Dec 7, 2026 pass back to the sources: M2, F1, G2, L1, T5, K3 and K5 (G7, G4, Q12 and Q7 were
+  confirmed, Q7's window tightened to 2 parts in 10⁶, and G7, the shadow of the black hole at our galaxy's centre, now has a goal anyone can meet). T5, one
   of the targets added on Dec 6, is provisional in its width only (the window is the spread of samples in a data
   table, not a quoted uncertainty). G13's window
   covers two analyses that differ by more than their errors, and the best runs sit up to 1% below the formula;

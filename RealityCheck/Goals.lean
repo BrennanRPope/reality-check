@@ -530,7 +530,7 @@ def Q6 (q : Quanta sc) : Prop :=
   (∃ o r s, 0 < q.prob o r s ∧ q.prob o r s < 1) ∧ ∀ o r s, q.prob o r s ≠ 0 → q.prob o r (q.after o r s) = 1
 
 /-- Q7 (W). Hydrogen's bound levels rise in steps, are all below zero (the ionized atom) and crowd up to it, and
-are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 1 part in 10⁴ for the first
+are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 2 parts in 10⁶ for the first
 five lines: (Eₙ − E₁)·3n² is (E₂ − E₁)·4(n² − 1). (Level `i` here is n = i + 1.) -/
 def Q7 (q : Quanta sc) : Prop :=
   (∀ n, q.hydrogenLevel n < q.hydrogenLevel (n + 1) ∧ q.hydrogenLevel n < 0) ∧
@@ -539,7 +539,7 @@ def Q7 (q : Quanta sc) : Prop :=
   ∀ n : Nat, 1 ≤ n → n ≤ 5 →
     Near ((q.hydrogenLevel n - q.hydrogenLevel 0) * ofInt (3 * ((n + 1) * (n + 1))))
       ((q.hydrogenLevel 1 - q.hydrogenLevel 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)))
-      ((q.hydrogenLevel 1 - q.hydrogenLevel 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)) / 10000)
+      ((q.hydrogenLevel 1 - q.hydrogenLevel 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)) / 500000)
 
 /-- Q9 (S). ħ > 0, and in every unit state the spreads of position and momentum multiply to at least ħ/2, while
 position alone can be made as sharp as you like (so the bound is a trade, not two fixed spreads). The spreads

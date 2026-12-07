@@ -255,7 +255,7 @@ theorem q7_toReals (h : Q7 q) : Q7 (q.toReals sv co am sg) := by
       exact ⟨(show ℚ from q.hydrogenLevel n), hn.symm, (h3 _).mpr ⟨n, rfl⟩⟩
   · have := h4 n hn1 hn5
     show Near (sc := realScalars) ((toR _ - toR _) * ofInt _) ((toR _ - toR _) * ofInt _)
-      ((toR _ - toR _) * ofInt _ / ofInt 10000)
+      ((toR _ - toR _) * ofInt _ / ofInt 500000)
     rw [← toR_ofInt, ← toR_ofInt, ← toR_ofInt, ← toR_sub, ← toR_sub, ← toR_mul, ← toR_mul, ← toR_div,
       near_toR]
     exact this

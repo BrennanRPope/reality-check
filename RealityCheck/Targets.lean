@@ -240,10 +240,9 @@ def targets : List Target := [
     "raw: Hume et al. 2007; Guerlin et al. 2007"
     "An outcome that can occur has chance 1 in the state it leaves, and some outcome is a real chance, neither certain nor impossible, before the first measurement.",
   t "Q7" .quantum [.quantum] .W "Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n²."
-    "The 1S–2S line is 2 466 061 413 187 035 ± 10 Hz. That absolute frequency is an input for every established theory (the Rydberg constant is fitted to it), so the goal tests the series, which has no free parameter."
-    "raw: Parthey et al. 2011"
-    "Hydrogen's bound levels rise in steps, are all below zero and crowd up to it, and are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 1 part in 10⁴ for the first five lines."
-    (provisional := "The 1 part in 10⁴ is looser than the data. The 1S–3S figure is now confirmed, 2 922 743 278 665.79 (72) kHz (Grinin et al., Science 370, 1061, 2020), and with Parthey et al.'s 1S–2S it puts the ratio 1.31 parts in 10⁶ above the series' 32/27 (fine structure and the Lamb shift), so by the rule the tolerance would be 2 parts in 10⁶. It stays at 10⁻⁴ for now: the quantum sheet that meets Q7 is being reworked, and the tighter tolerance waits until it can be checked against it."),
+    "The 1S–2S line is 2 466 061 413 187 035 ± 10 Hz. That absolute frequency is an input for every established theory (the Rydberg constant is fitted to it), so the goal tests the series, which has no free parameter. With the 1S–3S line, 2 922 743 278 665.79 (72) kHz, the measured ratio sits 1.31 parts in 10⁶ above the series' 32/27 (fine structure and the Lamb shift), so the window is 2 parts in 10⁶."
+    "raw: Parthey et al. 2011; Grinin et al. 2020"
+    "Hydrogen's bound levels rise in steps, are all below zero and crowd up to it, and are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 2 parts in 10⁶ for the first five lines.",
   t "Q8" .quantum [.quantum, .particles] .D "The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13)."
     "Measured in a Penning trap."
     "raw: Fan et al. 2023"
