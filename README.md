@@ -264,6 +264,7 @@ The calculus layer's kits (Mathlib; `import RealityCheckCalculus`):
 | [Airy](RealityCheckCalculus/Airy.lean) | G14 | If f solves Airy's equation f'' = x·f, then f(z/ℓ − a) has the derivatives that make it solve Schrödinger's equation in the potential m·g·z with energy m·g·ℓ·a, when 2m²gℓ³ = ħ². Which solution (Ai) and where its zeros lie are not proved. |
 | [Schwarzschild](RealityCheckCalculus/Schwarzschild.lean) | G1, G2, G5 | A clock's rate √(1 + 2φ) in a weak potential: its derivative, its first-order form, and how far the difference of two clocks' rates is from the difference of their potentials; the Christoffel symbols of g_tt = −f and g_rr = 1/f from Mathlib derivatives, and free fall along a radius at −r_s/(2r²) whatever the body (`radialAccel_eq`); the radii r_s/(1 − s²) where a static clock's rate √f is exactly s (`sqrt_f_place`). |
 | [Waves](RealityCheckCalculus/Waves.lean) | G6 | A plane wave F(t − z/v) under the wave operator with speed c gives (1/c² − 1/v²)·F''; so it solves the wave equation exactly when v² = c² (`plane_solves_iff`). |
+| [Uncertainty](RealityCheckCalculus/Uncertainty.lean) | Q9, Q3 | Waves as Schwartz functions from the line to any complex inner product space. Position and momentum spreads worked out from the wave, and their product at least ħ/2 for every unit wave, by integration by parts and Cauchy–Schwarz (`weyl`, `heisenberg`, Weyl's proof); a unit wave as narrow as you like (`narrow`); no three-way term in the size of a sum (`sorkin`). The continuum only: on a finite grid the exact bound fails. |
 | [Ripples](RealityCheckCalculus/Ripples.lean) | K5 | In the matter era in conformal time, a = η² solves Friedmann's equation for matter alone (`friedmann`), and a ripple δ = c·a solves the linear growth equation δ'' + ℋδ' = (3/2)ℋ²δ (`growing_mode`). |
 
 The kits that restate PhysLean results (`import RealityCheckPhyslib`). **Credit: PhysLean** (HEPLean/PhysLean,
@@ -300,7 +301,8 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   can be written to fit); Q5 (a table of chances passes; what carries the content is the proved classical bound
   in the Bell kit); Q10 (the same: a table of chances for the square passes, and the content is the proved bound
   for fixed results in the Contextual kit); L7 (the masses and the energy given off are declared, so they can be
-  written to fit); Q9 (the spreads are declared, so they can be written to fit). What a goal does rule out is
+  written to fit); Q9 (the spreads are declared, so they can be written to fit; the quantum sheet works them out
+  from the wave, but the goal doesn't ask it to). What a goal does rule out is
   a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed model
   meets none of the structure and window goals, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed.
 - **Some targets are provisional.** Where a tolerance or a source has not been re-opened, the target carries a
@@ -334,7 +336,7 @@ same sheet against all 69 targets, so nothing is hidden. The overlap tier is sho
 | [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **10 of 14** | 1 | 0 | 1 | 10 of 69, 2 | not asked |
 | [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **1 of 20** | 0 | 0 | 1 | 1 of 69, 1 | not asked |
 | [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **13 of 24** | 0 | 18 | 1 | 13 of 69, 1 | not asked |
-| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **14 of 20** | 2 | 9 | 1 | 17 of 69, 7 | not asked |
+| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **15 of 20** | 1 | 9 | 1 | 18 of 69, 7 | not asked |
 | [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **25 of 49** | 7 | 18 | 1 | 25 of 69, 1 | not asked |
 | [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **4 of 10** | 1 | 5 | 0 | 4 of 69, 0 | not asked |
 | [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **36 of 69** | 13 | 38 | 2 | 36 of 69, 2 | not asked |
@@ -375,7 +377,10 @@ is the limit of equal ticks, each losing the same small fraction, and two couple
 (C1) with an evolution that is the limit of first-order steps. The same pair, read as two particles in plane waves,
 trades momentum in a box with its ends joined (C2) and angular momentum on a ring (C3); a sheet may now hand over
 more than one conservation model for this. M2, C2 and C3 are thin: the decay rate and the swapping force are
-written in.
+written in. Then its states became spin and wave together, a spin ½ at each place: the rational core sits inside
+exactly, so its results are proved again on the waves, and the uncertainty principle (Q9) is proved with both spreads
+worked out from the wave. Q9 holds in the continuum only (on a finite grid of places the exact bound fails), so it is
+not proved as a limit of finite steps.
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
   unify, so it is graded on all 69 and asked for the overlap tier. Its answers live in its own repo, it runs this

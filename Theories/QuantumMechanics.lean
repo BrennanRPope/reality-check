@@ -6,6 +6,7 @@ import RealityCheck.Hydrogen
 import RealityCheck.MatterWaves
 import RealityCheckCalculus.Lift
 import RealityCheckCalculus.Decay
+import RealityCheckCalculus.Uncertainty
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -37,8 +38,12 @@ every target the core meets is met again. Two pieces exist only on the reals, an
 of finite steps: an excited atom's decay (M2), the limit of equal ticks, and two coupled spins passing energy
 between them (C1), whose evolution is the limit of first-order steps. The same pair, read as two particles in plane
 waves, trades momentum in a box with its ends joined (C2) and angular momentum on a ring (C3), each handed over as
-a conservation model of its own. Q9 needs states that are wavefunctions; it stays "in the literature, not yet in
-Lean", with the reason in its note.
+a conservation model of its own.
+Dec 7, 2026 (Brennan: "building for the future", not an intermediate step): the scored model's states are spin and
+wave together, a spin value at each place (`Waves.quantaW`). The fraction core sits inside it exactly, so the
+thirteen earlier quantum results are proved again on it, and the uncertainty principle (Q9) is proved with both
+spreads worked out from the wave (RealityCheckCalculus.Uncertainty). Q9 is proved in the continuum only: on a
+finite grid of places the exact bound fails, so it is not proved as a limit of finite steps.
 The fields the model doesn't use (charges, forces) are left empty or zero.
 
 Domain: quantum and atomic. The non-relativistic theory claims quantum behaviour and atoms; it has no
@@ -1011,14 +1016,534 @@ noncomputable def survivalR : Kind → ℝ → ℝ
 noncomputable def quantaR : Quanta realScalars := quanta.toReals survivalR
 noncomputable def thermoR : Thermo realScalars := thermo.toReals (fun _ => 0)
 
+/-! ### Spin and wave together
+
+The model the run scores. A one-particle state is a spin value at each place: a Schwartz function from the line to
+two complex amplitudes. A chance is the size of the state's spin part along the outcome's own state, taken over
+every place (Born), and a measurement leaves that part, rescaled (the projection postulate). The fraction core sits
+inside exactly: a core spinor times one fixed normalized bump g0 has exactly the core's chances (`prob_core`), and
+a measurement or a step keeps it that shape, so every core result carries over. The spreads of position and
+momentum are worked out from the wave (`RealityCheckCalculus.Uncertainty`), not handed over, and their product is at
+least ħ/2 for every unit state (Q9). That bound is proved in the continuum only: on a finite grid of places it
+fails (a state on one site has no position spread), so it is not proved as a limit of finite steps. -/
+
+namespace Waves
+
+open RealityCheck RealityCheck.CalcUncertainty SchwartzMap MeasureTheory
+
+/-- A spin value: two complex amplitudes. -/
+abbrev Sp := EuclideanSpace ℂ (Fin 2)
+/-- A one-particle state: a spin value at each place, a Schwartz wave. -/
+abbrev W := 𝓢(ℝ, Sp)
+
+/-- The fraction core's complex numbers, read as complex numbers. -/
+def castC (z : Cx) : ℂ := ⟨(z.re : ℝ), (z.im : ℝ)⟩
+
+@[simp] theorem castC_re (z : Cx) : (castC z).re = (z.re : ℝ) := rfl
+@[simp] theorem castC_im (z : Cx) : (castC z).im = (z.im : ℝ) := rfl
+
+theorem castC_add (z w : Cx) : castC (z + w) = castC z + castC w := by
+  apply Complex.ext <;> simp [castC]
+theorem castC_mul (z w : Cx) : castC (z * w) = castC z * castC w := by
+  apply Complex.ext <;> simp [castC]
+theorem castC_conj (z : Cx) : castC (Cx.conj z) = (starRingEnd ℂ) (castC z) := by
+  apply Complex.ext <;> simp [castC]
+theorem castC_normSq (z : Cx) : ‖castC z‖ ^ 2 = ((Cx.normSq z : ℚ) : ℝ) := by
+  rw [Complex.sq_norm, Complex.normSq_apply]; simp [castC, Cx.normSq]
+
+/-- A fraction-core spinor as a spin value. -/
+def castS (s : Spinor) : Sp := WithLp.toLp 2 ![castC s.up, castC s.down]
+
+theorem inner_castS (s t : Spinor) : Inner.inner ℂ (castS s) (castS t) = castC (QM.inner s t) := by
+  simp only [castS, PiLp.inner_apply, Fin.sum_univ_two, QM.inner, castC_add, castC_mul, castC_conj]
+  simp [RCLike.inner_apply]
+  ring
+
+local notation "⟪" x ", " y "⟫" => Inner.inner ℂ x y
+
+/-- The spin states each measurement leaves (along z, and along the tilted axis), as spin values. -/
+def eC (o r : Bool) : Sp := castS (eigenAx o r)
+
+theorem eC_unit (o r : Bool) : ⟪eC o r, eC o r⟫ = 1 := by
+  rw [eC, inner_castS]
+  have : QM.inner (eigenAx o r) (eigenAx o r) = 1 := by
+    cases o <;> cases r
+    · exact tiltedDown_unit
+    · exact tilted_unit
+    · simp only [eigenAx]; rw [inner_down]; rfl
+    · simp only [eigenAx]; rw [inner_up]; rfl
+  rw [this]; apply Complex.ext <;> simp [castC] <;> rfl
+
+/-- The amplitude a measurement sees at each place: `x ↦ ⟨e, ψ x⟩`. -/
+noncomputable def probe (o r : Bool) : W →L[ℂ] 𝓢(ℝ, ℂ) := postcompCLM (innerSL ℂ (eC o r))
+
+theorem probe_apply (o r : Bool) (ψ : W) (x : ℝ) : probe o r ψ x = ⟪eC o r, ψ x⟫ := by
+  simp [probe, postcompCLM_apply]
+
+/-- The Born rule over the whole wave: the chance of outcome r is `∫ |⟨e, ψ x⟩|²`. -/
+noncomputable def prob (o r : Bool) (ψ : W) : ℝ := size (probe o r ψ)
+
+/-- The part of the wave in the outcome's spin state: `x ↦ ⟨e, ψ x⟩ e`. -/
+noncomputable def proj (o r : Bool) : W →L[ℂ] W :=
+  postcompCLM ((ContinuousLinearMap.toSpanSingleton ℂ (eC o r)).comp (innerSL ℂ (eC o r)))
+
+theorem proj_apply (o r : Bool) (ψ : W) (x : ℝ) : proj o r ψ x = ⟪eC o r, ψ x⟫ • eC o r := by
+  simp [proj, postcompCLM_apply]
+
+/-- What a measurement leaves: the projected wave, scaled back to size 1 (von Neumann's projection postulate). -/
+noncomputable def after (o r : Bool) (ψ : W) : W := ((√(prob o r ψ) : ℝ) : ℂ)⁻¹ • proj o r ψ
+
+theorem size_csmul (c : ℂ) (g : 𝓢(ℝ, ℂ)) : size (c • g) = ‖c‖ ^ 2 * size g := by
+  unfold size; rw [← integral_const_mul]; congr 1; funext x
+  rw [smul_apply, norm_smul, mul_pow]
+
+theorem probe_proj (o r : Bool) (ψ : W) : probe o r (proj o r ψ) = probe o r ψ := by
+  ext x; rw [probe_apply, proj_apply, inner_smul_right, eC_unit, mul_one, probe_apply]
+
+/-- An ideal measurement repeated at once gives the same result for certain. -/
+theorem prob_after (o r : Bool) (ψ : W) (h : prob o r ψ ≠ 0) : prob o r (after o r ψ) = 1 := by
+  have hp : 0 ≤ prob o r ψ := integral_nonneg fun _ => by positivity
+  unfold after
+  rw [prob, map_smul, probe_proj, size_csmul, ← prob]
+  rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), inv_pow,
+    Real.sq_sqrt hp, inv_mul_cancel₀ h]
+
+/-! ### Spin times wave -/
+
+/-- A spin value carried by a wave profile: `x ↦ g x · s`. -/
+noncomputable def prodW (g : 𝓢(ℝ, ℂ)) (s : Sp) : W := postcompCLM (ContinuousLinearMap.toSpanSingleton ℂ s) g
+
+theorem prodW_apply (g : 𝓢(ℝ, ℂ)) (s : Sp) (x : ℝ) : prodW g s x = g x • s := by
+  simp [prodW, postcompCLM_apply]
+
+theorem probe_prodW (o r : Bool) (g : 𝓢(ℝ, ℂ)) (s : Sp) : probe o r (prodW g s) = ⟪eC o r, s⟫ • g := by
+  ext x; rw [probe_apply, prodW_apply, inner_smul_right, smul_apply, smul_eq_mul, mul_comm]
+
+theorem prob_prodW (o r : Bool) (g : 𝓢(ℝ, ℂ)) (s : Sp) : prob o r (prodW g s) = ‖⟪eC o r, s⟫‖ ^ 2 * size g := by
+  rw [prob, probe_prodW, size_csmul]
+
+theorem prodW_add (g : 𝓢(ℝ, ℂ)) (s t : Sp) : prodW g s + prodW g t = prodW g (s + t) := by
+  ext1 x; simp [prodW_apply, smul_add]
+
+theorem prodW_smul (g : 𝓢(ℝ, ℂ)) (c : ℂ) (s : Sp) : c • prodW g s = prodW g (c • s) := by
+  ext1 x; simp [prodW_apply, smul_comm c]
+
+theorem proj_prodW (o r : Bool) (g : 𝓢(ℝ, ℂ)) (s : Sp) : proj o r (prodW g s) = prodW g (⟪eC o r, s⟫ • eC o r) := by
+  ext1 x; rw [proj_apply, prodW_apply, prodW_apply, inner_smul_right, smul_smul]
+
+/-- The wave profile used for the spin states below: a smooth bump of size 1. -/
+noncomputable def g0 : 𝓢(ℝ, ℂ) := bump (1 : ℂ) 1 one_pos
+
+theorem size_g0 : size g0 = 1 := size_bump 1 one_ne_zero 1 one_pos
+
+/-- The link to the fraction core: for spin state `s` carried by the wave `g0`, every chance is the fraction the
+core computes, read as a real number. -/
+theorem prob_core (o r : Bool) (s : Spinor) : prob o r (prodW g0 (castS s)) = ((probAx o r s : ℚ) : ℝ) := by
+  rw [prob_prodW, size_g0, mul_one, eC, inner_castS, castC_normSq]; rfl
+
+theorem g0_zero : g0 0 ≠ 0 := by
+  have hp := size_bumpRaw_pos (1 : ℂ) one_ne_zero 1 one_pos
+  simp only [g0, bump, smul_apply, bumpRaw_apply]
+  rw [ContDiffBump.one_of_mem_closedBall _ (by simp), one_smul]
+  have : (√(size (bumpRaw (1 : ℂ) 1 one_pos)))⁻¹ ≠ 0 := inv_ne_zero (Real.sqrt_pos.2 hp).ne'
+  simpa using this
+
+theorem castS_add (s t : Spinor) : castS s + castS t = castS (QM.sadd s t) := by
+  ext i; fin_cases i <;> simp [castS, QM.sadd, castC_add]
+
+/-- A measurement leaves a spin state times the same wave: the outcome's state, up to a phase. -/
+theorem after_prodW (o r : Bool) (v : Sp) (h : prob o r (prodW g0 v) ≠ 0) :
+    ∃ c : ℂ, ‖c‖ = 1 ∧ after o r (prodW g0 v) = prodW g0 (c • eC o r) := by
+  have hp : prob o r (prodW g0 v) = ‖⟪eC o r, v⟫‖ ^ 2 := by rw [prob_prodW, size_g0, mul_one]
+  have hn : ‖⟪eC o r, v⟫‖ ≠ 0 := by intro e; apply h; rw [hp, e]; ring
+  refine ⟨((√(prob o r (prodW g0 v)) : ℝ) : ℂ)⁻¹ * ⟪eC o r, v⟫, ?_, ?_⟩
+  · rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), hp,
+      Real.sqrt_sq (norm_nonneg _), inv_mul_cancel₀ hn]
+  · rw [after, proj_prodW, prodW_smul, smul_smul]
+
+theorem prob_prodW_smul (o r : Bool) (c : ℂ) (v : Sp) :
+    prob o r (prodW g0 (c • v)) = ‖c‖ ^ 2 * prob o r (prodW g0 v) := by
+  rw [prob_prodW, prob_prodW, inner_smul_right, norm_mul, mul_pow, mul_assoc]
+
+/-! ### Turns and steps acting on the spin at every place -/
+
+/-- The 2 × 2 matrix [[a, b], [c, d]] acting on a spin value. -/
+noncomputable def mat2 (a b c d : ℂ) : Sp →L[ℂ] Sp :=
+  LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin !![a, b; c, d])
+
+theorem mat2_apply (a b c d : ℂ) (v : Sp) :
+    mat2 a b c d v = WithLp.toLp 2 ![a * v 0 + b * v 1, c * v 0 + d * v 1] := by
+  ext i; fin_cases i <;> simp [mat2, Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+theorem mat2_castS (a b c d : Cx) (s : Spinor) :
+    mat2 (castC a) (castC b) (castC c) (castC d) (castS s) = castS ⟨a * s.up + b * s.down, c * s.up + d * s.down⟩ := by
+  rw [mat2_apply]; ext i; fin_cases i <;> simp [castS, castC_add, castC_mul]
+
+/-- A turn by angle θ about z on a spin ½: the half-angle phases e^(∓iθ/2). -/
+noncomputable def rotZ (θ : ℝ) : Sp →L[ℂ] Sp :=
+  mat2 (Complex.exp (-(θ / 2 : ℝ) * Complex.I)) 0 0 (Complex.exp ((θ / 2 : ℝ) * Complex.I))
+
+/-- A turn by 2π about z sends every spin ½ value to minus itself. -/
+theorem rotZ_two_pi (v : Sp) : rotZ (2 * Real.pi) v = -v := by
+  have h1 : Complex.exp (-((2 * Real.pi / 2 : ℝ) : ℂ) * Complex.I) = -1 := by
+    rw [show ((2 * Real.pi / 2 : ℝ) : ℂ) = Real.pi by push_cast; ring, neg_mul, Complex.exp_neg,
+      Complex.exp_pi_mul_I]; norm_num
+  have h2 : Complex.exp (((2 * Real.pi / 2 : ℝ) : ℂ) * Complex.I) = -1 := by
+    rw [show ((2 * Real.pi / 2 : ℝ) : ℂ) = Real.pi by push_cast; ring, Complex.exp_pi_mul_I]
+  rw [rotZ, mat2_apply, h1, h2]; ext i; fin_cases i <;> simp
+
+/-- The full turn on states: the turn by 2π about z, at every place. -/
+noncomputable def fullTurn : W →L[ℂ] W := postcompCLM (rotZ (2 * Real.pi))
+
+theorem fullTurn_eq (ψ : W) : fullTurn ψ = (-1 : ℂ) • ψ := by
+  ext1 x; simp [fullTurn, postcompCLM_apply, rotZ_two_pi]
+
+/-- One step of the spin echo (the fraction core's `step`), at every place, and the step back. -/
+noncomputable def stepW : W →L[ℂ] W :=
+  postcompCLM (mat2 (castC (Cx.ofRat p)) (castC (Cx.ofRat q)) (castC (-Cx.ofRat q)) (castC (Cx.ofRat p)))
+noncomputable def backW : W →L[ℂ] W :=
+  postcompCLM (mat2 (castC (Cx.ofRat p)) (castC (-Cx.ofRat q)) (castC (Cx.ofRat q)) (castC (Cx.ofRat p)))
+
+theorem stepW_prodW (s : Spinor) : stepW (prodW g0 (castS s)) = prodW g0 (castS (QM.step s)) := by
+  ext1 x
+  simp only [stepW, postcompCLM_apply, prodW_apply, map_smul, mat2_castS]
+  congr 2; simp only [QM.step]; congr 1; grind
+
+theorem castC_ofRat (r : ℚ) : castC (Cx.ofRat r) = ((r : ℝ) : ℂ) := by apply Complex.ext <;> simp [castC]
+theorem castC_neg (z : Cx) : castC (-z) = -castC z := by apply Complex.ext <;> simp [castC]
+
+theorem pq_C : ((p : ℝ) : ℂ) * ((p : ℝ) : ℂ) + ((q : ℝ) : ℂ) * ((q : ℝ) : ℂ) = 1 := by
+  have := congrArg (fun r : ℚ => ((r : ℝ) : ℂ)) pq; push_cast at this; exact this
+
+/-- The spin echo is undone exactly, at every place. -/
+theorem back_stepW (ψ : W) : backW (stepW ψ) = ψ := by
+  ext1 x
+  simp only [backW, stepW, postcompCLM_apply, mat2_apply, castC_ofRat, castC_neg]
+  ext i; fin_cases i
+  · simp; linear_combination (ψ x 0) * pq_C
+  · simp; linear_combination (ψ x 1) * pq_C
+
+theorem step_backW (ψ : W) : stepW (backW ψ) = ψ := by
+  ext1 x
+  simp only [backW, stepW, postcompCLM_apply, mat2_apply, castC_ofRat, castC_neg]
+  ext i; fin_cases i
+  · simp; linear_combination (ψ x 0) * pq_C
+  · simp; linear_combination (ψ x 1) * pq_C
+
+/-! ### Two particles: a spin pair at each pair of places -/
+
+/-- A two-spin value: four amplitudes. -/
+structure PairC where
+  uu : ℂ
+  ud : ℂ
+  du : ℂ
+  dd : ℂ
+
+/-- Spin along a direction (σ·n) on one spin value, with the direction's fractions read as reals. -/
+def alongC (n : Dir) (a b : ℂ) : ℂ × ℂ :=
+  ((n.z : ℝ) * a + ((n.x : ℝ) - Complex.I * (n.y : ℝ)) * b, ((n.x : ℝ) + Complex.I * (n.y : ℝ)) * a - (n.z : ℝ) * b)
+
+def onAC (n : Dir) (t : PairC) : PairC :=
+  ⟨(alongC n t.uu t.du).1, (alongC n t.ud t.dd).1, (alongC n t.uu t.du).2, (alongC n t.ud t.dd).2⟩
+def onBC (n : Dir) (t : PairC) : PairC :=
+  ⟨(alongC n t.uu t.ud).1, (alongC n t.uu t.ud).2, (alongC n t.du t.dd).1, (alongC n t.du t.dd).2⟩
+
+def pinnerC (s t : PairC) : ℂ :=
+  (starRingEnd ℂ) s.uu * t.uu + (starRingEnd ℂ) s.ud * t.ud + (starRingEnd ℂ) s.du * t.du + (starRingEnd ℂ) s.dd * t.dd
+
+/-- Total spin along n, as a density over the pair's places. -/
+noncomputable def totalSpinC (n : Dir) (t : PairC) : ℝ := (pinnerC t (onAC n t)).re + (pinnerC t (onBC n t)).re
+
+def pswapC (t : PairC) : PairC := ⟨t.uu, t.du, t.ud, t.dd⟩
+
+def bothC (s t : Sp) : PairC := ⟨s 0 * t 0, s 0 * t 1, s 1 * t 0, s 1 * t 1⟩
+
+theorem swap_bothC (s t : Sp) : pswapC (bothC s t) = bothC t s := by
+  simp only [pswapC, bothC, PairC.mk.injEq]; refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
+
+theorem totalSpinC_swap (n : Dir) (t : PairC) : totalSpinC n (pswapC t) = totalSpinC n t := by
+  simp only [totalSpinC, pinnerC, onAC, onBC, pswapC, Complex.add_re]; ring
+
+/-- Two-particle states: a pair value at each pair of places. -/
+abbrev PairW := ℝ × ℝ → PairC
+
+noncomputable def bothW (ψ φ : W) : PairW := fun z => bothC (ψ z.1) (φ z.2)
+def swapW (P : PairW) : PairW := fun z => pswapC (P z.swap)
+/-- A pair observable's expected value: total spin along n, summed over all pairs of places. -/
+noncomputable def expectW (n : Dir) (P : PairW) : ℝ := ∫ z, totalSpinC n (P z)
+
+theorem swapW_both (ψ φ : W) : swapW (bothW ψ φ) = bothW φ ψ := by
+  funext z; simp only [swapW, bothW, Prod.fst_swap, Prod.snd_swap, swap_bothC]
+
+theorem expectW_both_swap (n : Dir) (ψ φ : W) : expectW n (bothW φ ψ) = expectW n (bothW ψ φ) := by
+  unfold expectW
+  have : (fun z : ℝ × ℝ => totalSpinC n (bothW φ ψ z)) = fun z => totalSpinC n (bothW ψ φ z.swap) := by
+    funext z; simp only [bothW, Prod.fst_swap, Prod.snd_swap]; rw [← swap_bothC, totalSpinC_swap]
+  rw [this]; exact integral_prod_swap (fun z => totalSpinC n (bothW ψ φ z))
+
+/-! ### The pieces handed over, on the reals -/
+
+/-- The theory's constants in its own units: ħ = 1. It has no light speed, Boltzmann constant or year of its own;
+those are left 0, so no target that needs them is met. -/
+noncomputable def constsW : Constants realScalars := { c := 0, hbar := 1, kB := 0, year := 0 }
+
+def up : Sp := castS (eigen true)
+def down : Sp := castS (eigen false)
+
+theorem prob_sadd_three (o r : Bool) (a b c : W) :
+    prob o r (a + b + c) - prob o r (a + b) - prob o r (a + c) - prob o r (b + c) + prob o r a + prob o r b
+      + prob o r c = 0 := by
+  simp only [prob, map_add]; exact sorkin _ _ _
+
+noncomputable def quantaW : Quanta realScalars :=
+  { quantaR with
+    Amp := ℂ
+    ampRing := inferInstance
+    normSq := fun z => ‖z‖ ^ 2
+    i := Complex.I
+    State := W
+    szero := 0
+    sadd := (· + ·)
+    ssmul := (· • ·)
+    inner := fun ψ φ => ∫ x, ⟪ψ x, φ x⟫
+    Obs := Bool
+    Outcome := Bool
+    prob := prob
+    after := after
+    spreadX := spreadX
+    spreadP := fun ψ => constsW.hbar * spreadK ψ
+    fullTurn := fullTurn
+    Pair := PairW
+    pzero := fun _ => ⟨0, 0, 0, 0⟩
+    both := bothW
+    swap := swapW
+    PairObs := Dir
+    expect := expectW
+    kindOf := fun _ => .spinHalf
+    restMass := fun _ => quantaR.mass .spinHalf }
+
+theorem inner_self_W (ψ : W) : quantaW.inner ψ ψ = ((size ψ : ℝ) : ℂ) := by
+  show (∫ x, ⟪ψ x, ψ x⟫) = _
+  rw [size, ← integral_complex_ofReal]; congr 1; funext x
+  rw [inner_self_eq_norm_sq_to_K]; push_cast; rfl
+
+@[simp] theorem up_zero : up 0 = 1 := by apply Complex.ext <;> simp [up, castS, castC, eigen, Cx.one_re, Cx.one_im]
+@[simp] theorem up_one : up 1 = 0 := by apply Complex.ext <;> simp [up, castS, castC, eigen] <;> rfl
+@[simp] theorem down_zero : down 0 = 0 := by apply Complex.ext <;> simp [down, castS, castC, eigen] <;> rfl
+@[simp] theorem down_one : down 1 = 1 := by
+  apply Complex.ext <;> simp [down, castS, castC, eigen, Cx.one_re, Cx.one_im]
+
+theorem up_ne : up ≠ 0 := by
+  intro h; have := congrArg (fun v : Sp => v 0) h; simp at this
+
+/-- Q9: the uncertainty principle, with both spreads worked out from the wave. -/
+theorem q9W : Goals.Q9 constsW quantaW := by
+  refine ⟨one_pos, fun ε hε => ⟨bump up (ε / 4) (by positivity), ?_, (narrow up up_ne ε hε).2⟩,
+    fun (ψ : W) h => ⟨spreadX_nonneg ψ, mul_nonneg zero_le_one (spreadK_nonneg ψ), ?_⟩⟩
+  · rw [inner_self_W, (narrow up up_ne ε hε).1]; rfl
+  · have hs : size ψ = 1 := by
+      have h' : ((size ψ : ℝ) : ℂ) = (1 : ℂ) := (inner_self_W ψ).symm.trans h
+      exact Complex.ofReal_eq_one.mp h'
+    have := heisenberg ψ hs
+    show (1 : ℝ) ≤ 2 * (spreadX ψ * (1 * spreadK ψ)); rw [one_mul]; exact this
+
+/-- M5: a full turn (the turn by 2π about z) multiplies every state by −1. -/
+theorem m5W : Goals.M5 quantaW := by
+  refine ⟨⟨prodW g0 up, rfl, ?_⟩, fun (ψ : W) _ => ⟨fullTurn_eq ψ, ?_⟩, fun _ h => ?_⟩
+  · show (-1 : ℂ) • prodW g0 up ≠ prodW g0 up
+    intro e
+    have h1 := congrArg (fun φ : W => φ 0 0) e
+    simp only [smul_apply, prodW_apply, PiLp.smul_apply, up_zero, smul_eq_mul, mul_one] at h1
+    exact g0_zero (by linear_combination -h1 / 2)
+  · show fullTurn (fullTurn ψ) = ψ
+    rw [fullTurn_eq ψ, map_smul, fullTurn_eq, smul_smul]; norm_num
+  · have h' : (1 : Nat) % 2 = 0 := h
+    omega
+
+theorem core_pos (o r : Bool) (s : Spinor) (h : (0 : ℚ) < probAx o r s) : 0 < prob o r (prodW g0 (castS s)) := by
+  rw [prob_core]; exact_mod_cast h
+theorem core_lt_one (o r : Bool) (s : Spinor) (h : probAx o r s < 1) : prob o r (prodW g0 (castS s)) < 1 := by
+  rw [prob_core]; exact_mod_cast h
+theorem core_eq_one (o r : Bool) (s : Spinor) (h : probAx o r s = 1) : prob o r (prodW g0 (castS s)) = 1 := by
+  rw [prob_core]; exact_mod_cast h
+theorem core_eq_zero (o r : Bool) (s : Spinor) (h : probAx o r s = 0) : prob o r (prodW g0 (castS s)) = 0 := by
+  rw [prob_core]; exact_mod_cast h
+
+/-- Q6: an ideal measurement repeated gives the same result, and some outcome is a real chance. -/
+theorem q6W : Goals.Q6 quantaW := by
+  obtain ⟨⟨(o : Bool), (r : Bool), (s : Spinor), h1, h2⟩, _⟩ := q6Q
+  exact ⟨⟨o, r, prodW g0 (castS s), core_pos o r s h1, core_lt_one o r s h2⟩, fun o r ψ h => prob_after o r ψ h⟩
+
+/-- A spin state with phase c, times the wave g0: its chances are the fraction core's. -/
+theorem prob_core' (o r : Bool) (c : ℂ) (hc : ‖c‖ = 1) (e : Spinor) :
+    prob o r (prodW g0 (c • castS e)) = ((probAx o r e : ℚ) : ℝ) := by
+  rw [prob_prodW_smul, hc, one_pow, one_mul, prob_core]
+
+theorem after_core (o r : Bool) (c : ℂ) (hc : ‖c‖ = 1) (e : Spinor) (h : (0 : ℚ) < probAx o r e) :
+    ∃ c' : ℂ, ‖c'‖ = 1 ∧ after o r (prodW g0 (c • castS e)) = prodW g0 (c' • castS (eigenAx o r)) := by
+  apply after_prodW
+  rw [prob_core' o r c hc e]; exact_mod_cast h.ne'
+
+theorem one_castS (e : Spinor) : prodW g0 (castS e) = prodW g0 ((1 : ℂ) • castS e) := by rw [one_smul]
+
+/-- Q2: the fraction core's two paths, each times the wave g0, interfere the same way. -/
+theorem q2W : Goals.Q2 quantaW := by
+  obtain ⟨(o : Bool), (r : Bool), (r' : Bool), (s : Spinor), (t : Spinor), h1, h2, h3, h4⟩ := q2Q
+  refine ⟨o, r, r', prodW g0 (castS s), prodW g0 (castS t), core_pos o r s h1, core_pos o r t h2, ?_, ?_⟩
+  · show prob o r (prodW g0 (castS s) + prodW g0 (castS t)) = 0
+    rw [prodW_add, castS_add]; exact core_eq_zero o r _ h3
+  · show 0 < prob o r' (prodW g0 (castS s) + prodW g0 (castS t))
+    rw [prodW_add, castS_add]; exact core_pos o r' _ h4
+
+/-- Q3: the three-path term of waves is exactly zero (chances are sizes of amplitudes that add). -/
+theorem q3W : Goals.Q3 quantaW := by
+  refine ⟨fun (o r : Bool) (a b c : W) x y z hx _ hy _ hz _ => ?_, q2W⟩
+  have h0 : quantaW.third o r a b c = 0 := prob_sadd_three o r a b c
+  rw [h0]; constructor <;> · show _ ≤ (36 : ℝ) * (x + y + z) / 10000; linarith
+
+/-- Q1: the fraction core's disturbance, carried over: a measurement leaves the outcome's spin state (up to a
+phase) times the same wave. -/
+theorem q1W : Goals.Q1 quantaW := by
+  obtain ⟨(o : Bool), (o' : Bool), (r : Bool), (r' : Bool), (s : Spinor), h1, h2, h3, h4⟩ := q1Q
+  have h1' : (0 : ℚ) < probAx o r s := h1
+  obtain ⟨c, hc, e1⟩ := after_core o r 1 (by simp) s h1'
+  have h3' : (0 : ℚ) < probAx o' r' (eigenAx o r) := h3
+  obtain ⟨c', hc', e2⟩ := after_core o' r' c hc (eigenAx o r) h3'
+  refine ⟨o, o', r, r', prodW g0 (castS s), core_pos o r s h1, ?_, ?_, ?_⟩
+  · show prob o r (after o r (prodW g0 (castS s))) = 1
+    rw [one_castS, e1, prob_core' o r c hc]; exact_mod_cast (h2 : probAx o r (eigenAx o r) = 1)
+  · show 0 < prob o' r' (after o r (prodW g0 (castS s)))
+    rw [one_castS, e1, prob_core' o' r' c hc]; exact_mod_cast h3'
+  · show prob o r (after o' r' (after o r (prodW g0 (castS s)))) < 1
+    rw [one_castS, e1, e2, prob_core' o r c' hc']
+    exact_mod_cast (h4 : probAx o r (eigenAx o' r') < 1)
+
+theorem expectW_zero (n : Dir) : expectW n (fun _ => ⟨0, 0, 0, 0⟩) = 0 := by
+  simp [expectW, totalSpinC, pinnerC, onAC, onBC, alongC]
+
+theorem spin_upup (a b : ℂ) : totalSpinC zdir (bothC (a • up) (b • up)) = 2 * (‖a‖ ^ 2 * ‖b‖ ^ 2) := by
+  have hz : ((zdir.z : ℚ) : ℝ) = 1 := by norm_num [zdir]
+  have hx : ((zdir.x : ℚ) : ℝ) = 0 := by norm_num [zdir]
+  have hy : ((zdir.y : ℚ) : ℝ) = 0 := by norm_num [zdir]
+  simp only [totalSpinC, pinnerC, onAC, onBC, alongC, bothC, hz, hx, hy, PiLp.smul_apply, smul_eq_mul,
+    up_zero, up_one, Complex.ofReal_one, Complex.ofReal_zero]
+  simp only [mul_one, mul_zero, zero_mul, add_zero, sub_zero, one_mul, map_mul]
+  have e : ∀ z : ℂ, (starRingEnd ℂ) z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := fun z => by
+    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  have e2 : (starRingEnd ℂ) a * (starRingEnd ℂ) b * (a * b) = ((‖a‖ ^ 2 * ‖b‖ ^ 2 : ℝ) : ℂ) := by
+    rw [show (starRingEnd ℂ) a * (starRingEnd ℂ) b * (a * b) = ((starRingEnd ℂ) a * a) * ((starRingEnd ℂ) b * b) by ring,
+      e, e]; push_cast; ring
+  rw [e2, Complex.ofReal_re]; ring
+
+/-- M7: swapping a pair's two particles exchanges them; total spin can't tell the two orders apart (the
+places are swapped too); every state has the spin-½ mass; up and down waves can share a pair; and total spin
+along z tells "both up" from nothing at all. -/
+theorem m7W : Goals.M7 quantaW := by
+  refine ⟨fun (s t : W) => swapW_both s t, fun (n : Dir) (s t : W) _ => expectW_both_swap n s t, fun _ => rfl,
+    ⟨prodW g0 up, prodW g0 down, ?_, rfl, ?_⟩, ⟨zdir, bothW (prodW g0 up) (prodW g0 up), fun _ => ⟨0, 0, 0, 0⟩, ?_⟩⟩
+  · intro e
+    have h1 := congrArg (fun φ : W => φ 0 1) e
+    simp only [prodW_apply, PiLp.smul_apply, up_one, down_one, smul_eq_mul, mul_zero, mul_one] at h1
+    exact g0_zero h1.symm
+  · show bothW (prodW g0 up) (prodW g0 down) ≠ fun _ => ⟨0, 0, 0, 0⟩
+    intro e
+    have h1 := congrArg (fun P : PairW => (P (0, 0)).ud) e
+    simp only [bothW, bothC, prodW_apply, PiLp.smul_apply, up_zero, down_one, smul_eq_mul, mul_one] at h1
+    exact g0_zero (mul_self_eq_zero.mp h1)
+  · show expectW zdir (bothW (prodW g0 up) (prodW g0 up)) ≠ expectW zdir (fun _ => ⟨0, 0, 0, 0⟩)
+    rw [expectW_zero]
+    have : (fun z : ℝ × ℝ => totalSpinC zdir (bothW (prodW g0 up) (prodW g0 up) z))
+        = fun z => 2 * (‖g0 z.1‖ ^ 2 * ‖g0 z.2‖ ^ 2) := by
+      funext z; simp only [bothW, prodW_apply]; exact spin_upup _ _
+    have hp := integral_prod_mul (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))
+      (fun x : ℝ => ‖g0 x‖ ^ 2) (fun x : ℝ => ‖g0 x‖ ^ 2)
+    unfold expectW; rw [this, integral_const_mul, Measure.volume_eq_prod, hp]
+    have h := size_g0; unfold size at h; rw [h]; norm_num
+
+theorem q5W : Goals.Q5 quantaW := by
+  have h : Goals.Q5 quantaR := q5_toReals _ _ _ _ _ q5Q
+  exact h
+theorem q10W : Goals.Q10 quantaW := by
+  have h : Goals.Q10 quantaR := q10_toReals _ _ _ _ _ q10Q
+  exact h
+theorem q7W : Goals.Q7 quantaW := by
+  have h : Goals.Q7 quantaR := q7_toReals _ _ _ _ _ q7Q
+  exact h
+
+/-! ### Time and information on waves (T4) -/
+
+/-- A spin state times the wave g0. -/
+noncomputable def emb (s : Spinor) : W := prodW g0 (castS s)
+
+/-- The coarse cell: the likelier result of measuring up or down (0 for up, 1 for down). -/
+noncomputable def cellW (ψ : W) : Nat := if prob true false ψ ≤ prob true true ψ then 0 else 1
+
+theorem cellW_emb (s : Spinor) : cellW (emb s) = thermo.cell s := by
+  show (if prob true false (emb s) ≤ prob true true (emb s) then 0 else 1)
+    = if Cx.normSq s.down ≤ Cx.normSq s.up then 0 else 1
+  have hd : prob true false (emb s) = ((Cx.normSq s.down : ℚ) : ℝ) := by
+    rw [emb, prob_core]; show ((Cx.normSq (QM.inner (eigen false) s) : ℚ) : ℝ) = _; rw [inner_down]
+  have hu : prob true true (emb s) = ((Cx.normSq s.up : ℚ) : ℝ) := by
+    rw [emb, prob_core]; show ((Cx.normSq (QM.inner (eigen true) s) : ℚ) : ℝ) = _; rw [inner_up]
+  rw [hd, hu]; simp only [Rat.cast_le]
+
+/-- Time and information on waves: the states are the spin-and-wave states and the step is `stepW`, the same as
+`quantaW`'s. The two starting states are the fraction core's, each times the wave g0. -/
+noncomputable def thermoW : Thermo realScalars where
+  Micro := W
+  step := stepW
+  micros := thermo.micros.map emb
+  cell := cellW
+  startCell := 0
+  eraseHeat := fun _ => 0
+
+theorem iterW_emb (n : Nat) (s : Spinor) : thermoW.iter n (emb s) = emb (thermo.iter n s) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => show stepW (thermoW.iter n (emb s)) = emb (QM.step (thermo.iter n s)); rw [ih]; exact stepW_prodW _
+
+theorem filter_emb (L : List Spinor) :
+    (L.map emb).filter (fun x => cellW x == 0) = (L.filter fun x => thermo.cell x == 0).map emb := by
+  rw [List.filter_map]; congr 1; congr 1; funext x; simp [cellW_emb]
+
+theorem map_iter (L : List Spinor) (n : Nat) : (L.map emb).map (thermoW.iter n) = (L.map (thermo.iter n)).map emb := by
+  induction L with
+  | nil => rfl
+  | cons a L ih =>
+    show thermoW.iter n (emb a) :: (L.map emb).map (thermoW.iter n) = emb (thermo.iter n a) :: (L.map (thermo.iter n)).map emb
+    rw [iterW_emb]; exact congrArg _ ih
+
+theorem together_emb (L : List Spinor) :
+    ((L.map emb).map fun x => ((L.map emb).filter fun y => cellW y == cellW x).length).sum
+      = (L.map fun x => (L.filter fun y => thermo.cell y == thermo.cell x).length).sum := by
+  simp only [List.map_map, List.filter_map, List.length_map, Function.comp_def, cellW_emb]; rfl
+
+theorem startW : thermoW.start = thermo.start.map emb := filter_emb thermo.micros
+
+theorem togetherW (n : Nat) : thermoW.together n = thermo.together n := by
+  unfold Thermo.together
+  rw [startW, map_iter thermo.start n]
+  exact together_emb _
+
+/-- T4 on waves: from two states both likelier up, one step sends them to different cells, and `backW` undoes
+the step exactly. -/
+theorem t4W : Goals.T4 thermoW := by
+  obtain ⟨h1, ⟨n, h2⟩, _⟩ := t4Q
+  refine ⟨?_, ⟨n, ?_⟩, backW, fun x => ⟨back_stepW x, step_backW x⟩⟩
+  · rw [startW]; intro e; exact h1 (List.map_eq_nil_iff.mp e)
+  · rw [togetherW, togetherW]; exact h2
+
+end Waves
+
+
 /-- What the run computes with: the predicted numbers (see `Model.runPart`). -/
 def runModel : Model := { predict := predictQM }
 
 /-- The sheet's model, on the reals. -/
 @[implemented_by runModel]
 noncomputable def model : Model :=
-  { sc := realScalars, quanta := some quantaR, thermo := some thermoR, conserved := some Spins.kit, moreConserved := [Spins.boxKit, Spins.ringKit],
-    predict := predictQM }
+  { sc := realScalars, consts := some Waves.constsW, quanta := some Waves.quantaW, thermo := some Waves.thermoW,
+    conserved := some Spins.kit, moreConserved := [Spins.boxKit, Spins.ringKit], predict := predictQM }
 
 theorem model_runs : model.runPart = runModel := rfl
 
@@ -1026,22 +1551,23 @@ theorem g13 : Statement .G13 model := by simp [Statement, NumGoal, Predicts, TId
 theorem g14 : Statement .G14 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
 theorem q12 : Statement .Q12 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
 
-theorem m5 : Statement .M5 model := by show Goals.M5 quantaR; exact m5_toReals _ _ _ _ _ m5Q
-theorem m7 : Statement .M7 model := by show Goals.M7 quantaR; exact m7_toReals _ _ _ _ _ m7Q
-theorem q1 : Statement .Q1 model := by show Goals.Q1 quantaR; exact q1_toReals _ _ _ _ _ q1Q
-theorem q2 : Statement .Q2 model := by show Goals.Q2 quantaR; exact q2_toReals _ _ _ _ _ q2Q
-theorem q3 : Statement .Q3 model := by show Goals.Q3 quantaR; exact q3_toReals _ _ _ _ _ q3Q
-theorem q5 : Statement .Q5 model := by show Goals.Q5 quantaR; exact q5_toReals _ _ _ _ _ q5Q
-theorem q6 : Statement .Q6 model := by show Goals.Q6 quantaR; exact q6_toReals _ _ _ _ _ q6Q
-theorem q7 : Statement .Q7 model := by show Goals.Q7 quantaR; exact q7_toReals _ _ _ _ _ q7Q
-theorem q10 : Statement .Q10 model := by show Goals.Q10 quantaR; exact q10_toReals _ _ _ _ _ q10Q
-theorem t4 : Statement .T4 model := by show Goals.T4 thermoR; exact t4_toReals _ _ t4Q
+theorem m5 : Statement .M5 model := by show Goals.M5 Waves.quantaW; exact Waves.m5W
+theorem m7 : Statement .M7 model := by show Goals.M7 Waves.quantaW; exact Waves.m7W
+theorem q1 : Statement .Q1 model := by show Goals.Q1 Waves.quantaW; exact Waves.q1W
+theorem q2 : Statement .Q2 model := by show Goals.Q2 Waves.quantaW; exact Waves.q2W
+theorem q3 : Statement .Q3 model := by show Goals.Q3 Waves.quantaW; exact Waves.q3W
+theorem q5 : Statement .Q5 model := by show Goals.Q5 Waves.quantaW; exact Waves.q5W
+theorem q6 : Statement .Q6 model := by show Goals.Q6 Waves.quantaW; exact Waves.q6W
+theorem q7 : Statement .Q7 model := by show Goals.Q7 Waves.quantaW; exact Waves.q7W
+theorem q9 : Statement .Q9 model := by show Goals.Q9 Waves.constsW Waves.quantaW; exact Waves.q9W
+theorem q10 : Statement .Q10 model := by show Goals.Q10 Waves.quantaW; exact Waves.q10W
+theorem t4 : Statement .T4 model := by show Goals.T4 Waves.thermoW; exact Waves.t4W
 
 /-- M2: the excited atom decays to the atom and a photon, and its chance to survive falls by the same factor over
 every lifetime: the limit of equal ticks, each losing the same small fraction. -/
 theorem m2 : Statement .M2 model := by
-  show Goals.M2 quantaR
-  refine ⟨.excited, 1, by simp [quantaR, Quanta.toReals, quanta], one_pos, CalcDecay.survival_zero 1,
+  show Goals.M2 Waves.quantaW
+  refine ⟨.excited, 1, by simp [Waves.quantaW, quantaR, Quanta.toReals, quanta], one_pos, CalcDecay.survival_zero 1,
     CalcDecay.survival_lt_one one_pos one_pos, CalcDecay.survival_pos 1 1,
     fun t s _ h => CalcDecay.survival_antitone zero_le_one h, fun n _ => ?_⟩
   show Near (sc := realScalars) (CalcDecay.survival 1 (ofInt (↑n + 1) * 1))
@@ -1064,9 +1590,9 @@ end QM
 def quantumMechanics : Theory := {
   name := "Quantum mechanics (1925–1932)",
   domains := [.quantum],
-  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. The model is on the reals, built on an exact rational core: an excited atom's decay is proved as the limit of equal ticks, and two coupled spins passing energy between them as the limit of first-order steps; the same pair, read as two particles, trades momentum in a joined box and angular momentum on a ring. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
+  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for states that are spin and wave together, a spin ½ at each place, and pairs of them, each from one of the theory's starting rules, with the uncertainty principle worked out from the wave, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. The model is on the reals, built on an exact rational core: an excited atom's decay is proved as the limit of equal ticks, and two coupled spins passing energy between them as the limit of first-order steps; the same pair, read as two particles, trades momentum in a joined box and angular momentum on a ring. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
   model := QM.model, inputs := QM.inputs,
-  met := [⟨.M2, QM.m2⟩, ⟨.C1, QM.c1⟩, ⟨.C2, QM.c2⟩, ⟨.C3, QM.c3⟩, ⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
+  met := [⟨.M2, QM.m2⟩, ⟨.C1, QM.c1⟩, ⟨.C2, QM.c2⟩, ⟨.C3, QM.c3⟩, ⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q9, QM.q9⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
     ⟨.G13, QM.g13⟩, ⟨.G14, QM.g14⟩, ⟨.Q12, QM.q12⟩],
   derived := [
     { key := "G13", formula := QM.cowFormula, note := "2π·λ·m²·g·A/h², in units of 0.01 rad", proof := derived_toReals (Derived.atDeclared QM.g13_value) },
@@ -1081,14 +1607,14 @@ def quantumMechanics : Theory := {
   { id := "M4", evidence := .forcedFit,
     note := "Charges are put in by hand; nothing here makes them whole steps.",
     origin := "Dirac, The Principles of Quantum Mechanics (1930)" },
-  { id := "M5", evidence := .proved, proofs := [``QM.m5, ``QM.fullTurn_eq],
-    note := "Proved for a spin-½ state of two complex amplitudes: a full turn about z, two half turns diag(−i, i), multiplies it by −1 and two full turns restore it. That a turn acts through half its angle is the theory's rule for spin ½ (Pauli), built into the turn used here.",
+  { id := "M5", evidence := .proved, proofs := [``QM.m5, ``QM.Waves.fullTurn_eq, ``QM.fullTurn_eq],
+    note := "Proved for spin-½ wave states (two complex amplitudes at each place): a full turn about z, the turn exp(−iθσz/2) at θ = 2π, multiplies every state by −1 and two full turns restore it. That a turn acts through half its angle is the theory's rule for spin ½ (Pauli), built into the turn used here.",
     origin := "Pauli (1927); Sakurai, Modern Quantum Mechanics, ch. 3" },
   { id := "M6", evidence := .forcedFit,
     note := "Antisymmetric states for electrons are a rule added to match the periodic table; why spin ½ goes with it needs relativistic field theory.",
     origin := "Pauli (1925); Heisenberg (1926); Dirac (1926)" },
-  { id := "M7", evidence := .proved, proofs := [``QM.m7, ``QM.totalSpin_swap, ``QM.swap_both],
-    note := "Proved for pairs of spin-½ particles of one kind: swapping a pair exchanges the two (s ⊗ t becomes t ⊗ s), and the pair observables, the total spin along any direction, give the same expectation either way round (Lean checks that swapping turns the first particle's spin into the second's). Up and down can share a pair, and the total spin along z tells \"both up\" from nothing. That only observables treating the two alike are allowed is the theory's symmetrization postulate, a starting rule; why particles of one kind are identical is not explained. Every state's mass is its kind's (each pair state is of the spin-½ kind, mass 1 in its own unit).",
+  { id := "M7", evidence := .proved, proofs := [``QM.m7, ``QM.Waves.swapW_both, ``QM.Waves.expectW_both_swap, ``QM.Waves.totalSpinC_swap],
+    note := "Proved for pairs of spin-½ wave states of one kind, a two-spin value at each pair of places: swapping a pair exchanges the two particles, places and spins (ψ ⊗ φ becomes φ ⊗ ψ), and the pair observables, the total spin along any direction summed over all pairs of places, give the same expectation either way round (Lean checks that swapping turns the first particle's spin into the second's, and swaps the places under the integral). Up and down can share a pair, and the total spin along z tells \"both up\" from nothing. That only observables treating the two alike are allowed is the theory's symmetrization postulate, a starting rule; why particles of one kind are identical is not explained. Every state's mass is its kind's (each pair state is of the spin-½ kind, mass 1 in its own unit).",
     origin := "Heisenberg (1926); Dirac (1926); Sakurai, ch. 7" },
   { id := "M8", evidence := .notYet,
     note := "Says nothing about this." },
@@ -1159,20 +1685,20 @@ def quantumMechanics : Theory := {
     note := "Time is absolute here: moving clocks don't run slow." },
   { id := "L7", evidence := .ruledOut,
     note := "Mass is a fixed number for each particle here: a bound system weighs what its parts weigh, whatever energy it gives off." },
-  { id := "Q1", evidence := .proved, proofs := [``QM.q1, ``QM.tilted_along, ``QM.tiltedDown_along],
-    note := "Proved for one spin ½ with two measurements: spin along z, and spin along n = (24/25, 0, −7/25), whose two states (3/5, 4/5) and (−4/5, 3/5) Lean checks are its +1 and −1 states. Up along z repeats for sure; after +1 along n (chance 9/25), z gives up again only with chance 9/25. The projection postulate and the Born rule are the theory's starting rules. The same fact for position and momentum, xp − px = iħ, is proved in PhysLean and restated in RealityCheckPhyslib/Commutator.lean.",
+  { id := "Q1", evidence := .proved, proofs := [``QM.q1, ``QM.Waves.after_prodW, ``QM.Waves.prob_core, ``QM.tilted_along, ``QM.tiltedDown_along],
+    note := "Proved for spin-½ wave states with two measurements; a measurement leaves the outcome's spin state, up to a phase, times the same wave, so the fraction core's chances carry over exactly (Waves.prob_core): spin along z, and spin along n = (24/25, 0, −7/25), whose two states (3/5, 4/5) and (−4/5, 3/5) Lean checks are its +1 and −1 states. Up along z repeats for sure; after +1 along n (chance 9/25), z gives up again only with chance 9/25. The projection postulate and the Born rule are the theory's starting rules. The same fact for position and momentum, xp − px = iħ, is proved in PhysLean and restated in RealityCheckPhyslib/Commutator.lean.",
     origin := "Born and Jordan (1925); Stern and Gerlach (1922); Dirac (1930)" },
-  { id := "Q2", evidence := .proved, proofs := [``QM.q2, ``QM.inner_add],
-    note := "Proved for the two-level states: the paths (1, 1) and (−1, 1) each reach the \"up\" detector, together they give it a dark fringe, and the \"down\" detector still clicks. Superposition is the theory's starting rule.",
+  { id := "Q2", evidence := .proved, proofs := [``QM.q2, ``QM.Waves.prob_core, ``QM.inner_add],
+    note := "Proved for spin-½ wave states: the paths (1, 1) and (−1, 1), each times the same wave, each reach the \"up\" detector, together they give it a dark fringe, and the \"down\" detector still clicks. Superposition is the theory's starting rule.",
     origin := "Dirac (1930), ch. 1" },
-  { id := "Q3", evidence := .proved, proofs := [``QM.q3, ``QM.third_zero],
-    note := "The Born rule is a starting postulate, used here as the definition of the odds: a chance is the squared size of an amplitude, and amplitudes add. A squared size has no three-way term, so the three-path term is exactly zero, inside any window; pairs do interfere (Q2). Deriving the rule from less (Gleason) is not attempted.",
+  { id := "Q3", evidence := .proved, proofs := [``QM.q3, ``CalcUncertainty.sorkin, ``QM.third_zero],
+    note := "The Born rule is a starting postulate, used here as the definition of the odds: a chance is the squared size of an amplitude, summed over all places, and amplitudes add. A squared size has no three-way term (CalcUncertainty.sorkin, for any waves), so the three-path term is exactly zero, inside any window; pairs do interfere (Q2). Deriving the rule from less (Gleason) is not attempted.",
     origin := "Born (1926); Gleason (1957)" },
   { id := "Q5", evidence := .proved, proofs := [``QM.q5, ``QM.corr_eq],
-    note := "Proved for two spin-½ particles in the singlet state: the correlation of spins along unit directions a and b is −a·b, so each joint chance is (1 ± a·b)/4: none is negative, the four add to 1, and each side's own odds are one half whatever the other measures. CHSH squared is at most 8 (Tsirelson), and rational settings from the 20-21-29 triangle reach 82/29 ≈ 2.8276, above the measured 2.8266. The joint chances use the expanded form of the projector average.",
+    note := "Proved for two spin-½ particles in the singlet state: the correlation of spins along unit directions a and b is −a·b, so each joint chance is (1 ± a·b)/4: none is negative, the four add to 1, and each side's own odds are one half whatever the other measures. CHSH squared is at most 8 (Tsirelson), and rational settings from the 20-21-29 triangle reach 82/29 ≈ 2.8276, above the measured 2.8266. The joint chances use the expanded form of the projector average. The table is worked out from the spin part alone; the pair's places don't enter it.",
     origin := "Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980)" },
-  { id := "Q6", evidence := .proved, proofs := [``QM.q6],
-    note := "Proved from the projection postulate: after a result the state is that result's own state, so repeating gives it again. How one result comes about (the measurement problem) is not explained; the postulate is assumed.",
+  { id := "Q6", evidence := .proved, proofs := [``QM.q6, ``QM.Waves.prob_after],
+    note := "Proved from the projection postulate for every spin-½ wave state: after a result the state is its part along that result's own state, rescaled, so repeating gives it again. How one result comes about (the measurement problem) is not explained; the postulate is assumed.",
     origin := "von Neumann, Mathematical Foundations of Quantum Mechanics (1932)" },
   { id := "Q7", evidence := .proved, value := some 13598, proofs := [``QM.q7, ``Hydrogen.schrodingerBound_iff, ``Hydrogen.stops],
     note := "Proved from Schrödinger's radial equation for the Coulomb potential, in atomic units (the goal is about ratios). With E = −κ²/2 and the substitution u = ρ^(ℓ+1)·e^(−κρ)·Σ cₖρᵏ the equation holds term by term when (k+1)(k+2ℓ+2)·cₖ₊₁ = 2(κ(k+ℓ+1) − 1)·cₖ; a bound state is one whose series is a nonzero polynomial, and Lean proves that happens exactly when κ = 1/n, so the bound energies are exactly −1/(2n²). They rise in steps, stay below zero, crowd up to it, and their gaps follow 1 − 1/n². Not in Lean: that a series which runs on grows like e^(2κρ) and so can't be normalized (the textbook step that makes \"bound\" mean \"polynomial\"). The levels are −13.6 eV/n², 13.5983 eV to ionize with the reduced mass; finer digits need relativistic and QED corrections. PhysLean (Physlib) defines these levels but has not yet proved they are the Hamiltonian's spectrum.",
@@ -1180,11 +1706,11 @@ def quantumMechanics : Theory := {
   { id := "Q8", evidence := .ruledOut, value := some 100000000000000,
     note := "Pauli's spin theory puts g = 2 in by hand, so g/2 = 1 exactly; the measured excess needs QED.",
     origin := "Pauli (1927); Schwinger (1948)" },
-  { id := "Q9", evidence := .established,
-    note := "Follows from the commutator by the Cauchy–Schwarz inequality (Robertson's bound). Not in Lean here: the goal is about position and momentum, which need wavefunction states, and this sheet's states are two-level spinors; PhysLean has the commutator and the Robertson bound for operators, which a wavefunction model on the PhysLean layer could use.",
-    origin := "Kennard (1927); Robertson (1929)" },
+  { id := "Q9", evidence := .proved, proofs := [``QM.q9, ``CalcUncertainty.weyl, ``CalcUncertainty.heisenberg, ``CalcUncertainty.narrow],
+    note := "Proved for spin-½ wave states, Schwartz functions from the line to two complex amplitudes. Both spreads are worked out from the wave, not handed over: position's is the size of (x − ⟨x⟩)ψ, momentum's is ħ times the size of ψ′ − i⟨k⟩ψ (the theory's rule that momentum is −iħ d/dx, a starting assumption). Lean proves their product is at least ħ/2 for every unit state, by integration by parts and the Cauchy–Schwarz inequality (Weyl's proof, CalcUncertainty.weyl), and a narrow bump makes the position spread as small as you like. ħ = 1 in the theory's own units. Not proved as a limit of finite steps: on a finite grid of places the exact bound fails (a state on one site has no position spread), so this target rests on the continuum.",
+    origin := "Heisenberg (1927); Kennard (1927); Weyl (1928); Robertson (1929)" },
   { id := "Q10", evidence := .proved, proofs := [``QM.q10],
-    note := "Proved for two spin-½ particles in the singlet state with Peres and Mermin's square (σz and σx on each spin, their products, and σy on both). Each row's and column's chances are the average of its three projectors, multiplied out, and Lean works the table out from the operators and the state: none is negative, each eight add to 1, every measurement's own odds are one half in its row and in its column, and the rows' products are +1 and the third column's −1 for certain, so the sum is 6, above the measured 5.46. The three measurements of a row or column commute; that is used to write the chances and is not itself proved here.",
+    note := "Proved for two spin-½ particles in the singlet state with Peres and Mermin's square (σz and σx on each spin, their products, and σy on both). Each row's and column's chances are the average of its three projectors, multiplied out, and Lean works the table out from the operators and the state: none is negative, each eight add to 1, every measurement's own odds are one half in its row and in its column, and the rows' products are +1 and the third column's −1 for certain, so the sum is 6, above the measured 5.46. The three measurements of a row or column commute; that is used to write the chances and is not itself proved here. The table is worked out from the spin part alone; the pair's places don't enter it.",
     origin := "Kochen and Specker (1967); Peres (1990); Mermin (1990); Cabello (2008)" },
   { id := "Q11", evidence := .ruledOut, value := some 0,
     note := "Pauli's spin theory puts g = 2 in by hand, so the anomaly is exactly 0; the measured excess needs field theory.",
@@ -1198,8 +1724,8 @@ def quantumMechanics : Theory := {
   { id := "T3", evidence := .unproven,
     note := "Landauer's bound comes from statistical mechanics with quantum states counted; not derived here.",
     origin := "Landauer (1961)" },
-  { id := "T4", evidence := .proved, proofs := [``QM.t4, ``QM.back_step, ``QM.step_keeps],
-    note := "Proved for a one-step evolution of the two-level states, a rotation with p² + q² = 1: it sends two states that are both likelier up (the coarse cell is the likelier result of measuring up or down) to different cells, and it is undone exactly by its inverse and keeps total probability, a spin echo in one step. Unitary evolution is the theory's starting rule; measurement (Q6) is the exception it doesn't explain.",
+  { id := "T4", evidence := .proved, proofs := [``QM.t4, ``QM.Waves.back_stepW, ``QM.Waves.togetherW, ``QM.back_step, ``QM.step_keeps],
+    note := "Proved for a one-step evolution of the spin-½ wave states, the same rotation of the spin at every place, with p² + q² = 1: it sends two states that are both likelier up (the coarse cell is the likelier result of measuring up or down) to different cells, and it is undone exactly by its inverse and keeps total probability, a spin echo in one step. Unitary evolution is the theory's starting rule; measurement (Q6) is the exception it doesn't explain.",
     origin := "Schrödinger (1926); Wigner (1931)" },
   { id := "T5", evidence := .established,
     note := "Lattice vibrations come in quanta, so stiff, light solids like diamond hold little heat until they are hot: Einstein's model, then Debye's. Not in Lean: the Debye integral needs the exponential, which the rationals (and the formula language) lack, and no honest input closes it. Debye's model with diamond's elastic Debye temperature (about 2240 K) gives about 4.1 J/(mol·K) at room temperature, below the window, and Einstein's with the 1332 cm⁻¹ Raman line about 1.7; landing in the window takes a temperature fitted to the heat capacity itself (the target's own measurement) or the measured phonon spectrum.",
