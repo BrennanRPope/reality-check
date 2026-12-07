@@ -15,6 +15,7 @@ changed and why; ids never change. Every target was audited against its sources 
 [docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md) says what was kept, restated and merged, and what is still provisional.
 [docs/PREDICTIONS.md](docs/PREDICTIONS.md) records, for each target, whether a theory predicted the result before it was measured, and which theory.
 [docs/REGIMES.md](docs/REGIMES.md) places every target on a grid of regimes of nature (slow or fast, classical or quantum, with or without gravity) and shows the gaps.
+[docs/DESIGN.md](docs/DESIGN.md) is the plan for where Reality Check is going: version tags on every claim, forks of a theory as folders, and a default fork per theory.
 
 **A theory is graded on what it claims to cover.** Every target is tagged with one or more of seven domains
 (gravity, light and electromagnetism, quantum and atomic, particles and nuclei, heat and information, cosmology,
