@@ -32,7 +32,6 @@ momentum (i + 1)·ħ, in atomic units (hartrees), and the bound energies are the
 other field is left empty or zero: the model has no superposition, no measurement rule and no list of kinds. -/
 def quanta : Quanta ratScalars where
   Amp := Cx
-  real := ofRat
   normSq := Cx.normSq
   i := I
   State := Unit

@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import RealityCheckCalculus.Reals
 
 /-!
@@ -7,8 +8,10 @@ import RealityCheckCalculus.Reals
 
 If a sample's survival chance `S` falls at a rate proportional to itself, `S' = −Γ·S` with `S 0 = 1`, then
 `S t = e^(−Γt)`, and nothing else. The curve is positive, never rises, and is memoryless over every step:
-`S (t + s) = S s · S t`. A theory supplies only its own reason for the constant rate. Known mathematics; it hands
-over no model and meets no target.
+`S (t + s) = S s · S t`. A theory supplies only its own reason for the constant rate. The curve is also the limit of
+a finite process (`survival_limit`): split the time into n equal ticks, each losing the fraction Γt/n of what is
+left, and let n grow; at every finite n the chance is a rational when Γt is. Known mathematics; it hands over no
+model and meets no target.
 -/
 
 namespace RealityCheck.CalcDecay
@@ -62,5 +65,15 @@ theorem survival_unique {Γ : ℝ} {S : ℝ → ℝ} (hS : ∀ t, HasDerivAt S (
   rw [exp_neg]
   field_simp
   linarith
+
+/-- The curve is the limit of a finite process: `n` equal ticks, each losing the fraction `Γt/n` of what is left,
+as `n` grows. Nothing continuous goes in; the exponential is what the ticks tend to. -/
+theorem survival_limit (Γ t : ℝ) :
+    Filter.Tendsto (fun n : ℕ => (1 - Γ * t / n) ^ n) Filter.atTop (nhds (survival Γ t)) := by
+  have h := Real.tendsto_one_add_div_pow_exp (-(Γ * t))
+  have e : (fun n : ℕ => (1 + -(Γ * t) / n) ^ n) = fun n : ℕ => (1 - Γ * t / n) ^ n := by
+    funext n; rw [neg_div, ← sub_eq_add_neg]
+  rw [e] at h
+  exact h
 
 end RealityCheck.CalcDecay

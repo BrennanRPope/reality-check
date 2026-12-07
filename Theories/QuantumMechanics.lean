@@ -4,6 +4,10 @@ import RealityCheck.Bell
 import RealityCheck.Undo
 import RealityCheck.Hydrogen
 import RealityCheck.MatterWaves
+import RealityCheckCalculus.Lift
+import RealityCheckCalculus.Decay
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Quantum mechanics (1925–1932): a first-pass answer sheet
@@ -25,9 +29,14 @@ Dec 6, 2026: Q1 (a second measurement axis), M7 (symmetric pair observables) and
 worked out from declared inputs: the neutron's gravity phase (G13) and its lowest state above a mirror (G14),
 from Schrödinger's equation in the potential m·g·z (shared kit RealityCheck.MatterWaves, with the Airy
 derivatives in RealityCheckCalculus.Airy), and the flux step h/2e (Q12), with the carriers' pair charge written in.
-Q9 needs states that are wavefunctions, and M2 and the conservation laws need the exponential and the sine of a
-time, which the rationals lack; they stay "in the literature, not yet in Lean", with the reason in each note.
-The fields the two-level model doesn't use (kinds' charges, decays, forces) are left empty or zero.
+Dec 7, 2026: a finite core with the reals on top. Everything above is exact in the rationals (`modelQ`); the model
+the run scores is on the reals, with each rational reading carried over unchanged (RealityCheckCalculus.Lift), so
+every target the core meets is met again. Two pieces exist only on the reals, and each is proved to be the limit
+of finite steps: an excited atom's decay (M2), the limit of equal ticks, and two coupled spins passing energy
+between them (C1), whose evolution is the limit of first-order steps. Q9 needs states that are wavefunctions, and
+C2 and C3 need a second conservation model; they stay "in the literature, not yet in Lean", with the reason in
+each note.
+The fields the model doesn't use (charges, forces) are left empty or zero.
 
 Domain: quantum and atomic. The non-relativistic theory claims quantum behaviour and atoms; it has no
 relativity, no fields and no gravity, so its Galilean answers on the speed limit are outside its domain. Its
@@ -184,11 +193,11 @@ theorem avg_one : avg (fun t => t) = 1 := by
 
 theorem avg_A (a : Dir) : avg (onA a) = 0 := by
   apply cancel2; rw [avg_mul]
-  simp [pinner, singlet, onA, spinAlong, I, one_re, one_im, zero_re, zero_im]; grind
+  simp [pinner, singlet, onA, spinAlong, I, one_re, one_im, zero_re, zero_im]
 
 theorem avg_B (b : Dir) : avg (onB b) = 0 := by
   apply cancel2; rw [avg_mul]
-  simp [pinner, singlet, onB, spinAlong, I, one_re, one_im, zero_re, zero_im]; grind
+  simp [pinner, singlet, onB, spinAlong, I, one_re, one_im, zero_re, zero_im]
 
 /-! ### Alice's odds, summed over Bob's results -/
 
@@ -332,11 +341,18 @@ theorem totalSpin_swap (n : Dir) (t : Pair) : totalSpin n (pswap t) = totalSpin 
 the radial equation (`RealityCheck.Hydrogen`). -/
 abbrev hLevel : Nat → Rat := Hydrogen.level
 
+/-- The kinds: the spin-½ particle every state here describes, and for decay (M2) an atom, its excited state and
+the photon the excited atom gives off. -/
+inductive Kind
+  | spinHalf
+  | atom
+  | excited
+  | photon
+
 /-! ### The pieces handed over -/
 
 def quanta : Quanta ratScalars where
   Amp := Cx
-  real := ofRat
   normSq := Cx.normSq
   i := I
   State := Spinor
@@ -357,21 +373,21 @@ def quanta : Quanta ratScalars where
   swap := pswap
   PairObs := Dir
   expect := totalSpin
-  Kind := Unit
-  kindOf := fun _ => ()
+  Kind := Kind
+  kindOf := fun _ => .spinHalf
   restMass := fun _ => (1 : Rat)
-  mass := fun _ => (1 : Rat)
+  mass := fun k => match k with | .photon => (0 : Rat) | _ => 1
   charge := fun _ => (0 : Rat)
   baryon := fun _ => 0
-  spin2 := fun _ => 1
+  spin2 := fun k => match k with | .spinHalf => 1 | .photon => 2 | _ => 0
   anti := fun k => k
-  photon := ()
+  photon := .photon
   free := fun _ => False
   composite := fun _ => False
   colourless := fun _ => False
   quark := fun _ => False
   carrier := fun _ => False
-  decays := fun _ => []
+  decays := fun k => match k with | .excited => [[.atom, .photon]] | _ => []
   survival := fun _ _ => (0 : Rat)
   becomes := fun _ _ => False
   coulomb := fun _ _ _ => (0 : Rat)
@@ -516,18 +532,16 @@ theorem g14_gravLength :
 def predictQM (k : String) : Option Int :=
   if k = "G13" then some 22378 else if k = "G14" then some 137 else if k = "Q12" then some 2068 else none
 
-def model : Model := { quanta := some quanta, thermo := some thermo, predict := predictQM }
+/-- The finite core: every piece above, in the rationals. -/
+def modelQ : Model := { quanta := some quanta, thermo := some thermo, predict := predictQM }
 
-theorem g13 : Statement .G13 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
-theorem g14 : Statement .G14 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
-theorem q12 : Statement .Q12 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
 
 def pathA : Spinor := ⟨1, 1⟩
 def pathB : Spinor := ⟨-1, 1⟩
 
 /-- Q2: the paths (1, 1) and (−1, 1) each reach the "up" detector, together they give it a dark fringe, and the
 "down" detector still clicks. -/
-theorem q2 : Statement .Q2 model := by
+theorem q2Q : Statement .Q2 modelQ := by
   show Goals.Q2 quanta
   refine ⟨true, true, false, pathA, pathB, ?_, ?_, ?_, ?_⟩
   · show (0:Rat) < normSq (inner (eigen true) pathA); rw [inner_up]; decide +kernel
@@ -552,9 +566,9 @@ theorem tol_ok (t x y z : Rat) (ht : t = 0) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 
 
 /-- Q3: chances are squared sizes of amplitudes that add (the Born rule), so the three-path term is exactly
 zero, inside any window; and pairs do interfere (Q2). -/
-theorem q3 : Statement .Q3 model := by
+theorem q3Q : Statement .Q3 modelQ := by
   show Goals.Q3 quanta
-  refine ⟨fun (o r : Bool) (a b c : Spinor) x y z hx _ hy _ hz _ => ?_, q2⟩
+  refine ⟨fun (o r : Bool) (a b c : Spinor) x y z hx _ hy _ hz _ => ?_, q2Q⟩
   refine tol_ok _ x y z ?_ hx hy hz
   show normSq (inner (eigenAx o r) (sadd (sadd a b) c)) - normSq (inner (eigenAx o r) (sadd a b))
       - normSq (inner (eigenAx o r) (sadd a c)) - normSq (inner (eigenAx o r) (sadd b c))
@@ -563,7 +577,7 @@ theorem q3 : Statement .Q3 model := by
   exact third_zero _ _ _
 
 /-- Q6: after a result the state is that result's own state, so the same measurement gives it again for sure. -/
-theorem q6 : Statement .Q6 model := by
+theorem q6Q : Statement .Q6 modelQ := by
   show Goals.Q6 quanta
   refine ⟨⟨true, true, tilted, ?_, ?_⟩, fun (o r : Bool) _ _ => ?_⟩
   · show 0 < prob true tilted; rw [prob_tilted]; exact pp_between.1
@@ -577,7 +591,7 @@ theorem q6 : Statement .Q6 model := by
 
 /-- Q1: measure spin along z and get up; it repeats for sure. Measure along n in between and get +1 (chance 9/25);
 then z gives up again only with chance 9/25. The projection postulate, with two axes. -/
-theorem q1 : Statement .Q1 model := by
+theorem q1Q : Statement .Q1 modelQ := by
   show Goals.Q1 quanta
   refine ⟨true, false, true, true, eigen true, ?_, ?_, ?_, ?_⟩
   · show (0 : Rat) < normSq (inner (eigen true) (eigen true)); rw [inner_up]; decide +kernel
@@ -588,7 +602,7 @@ theorem q1 : Statement .Q1 model := by
 /-- M7: swapping a pair's two particles exchanges them; the pair observables (total spin along any direction)
 can't tell the two orders apart; every state of the one kind has its mass; up and down can share a pair; and the
 total spin along z tells "both up" from nothing at all. -/
-theorem m7 : Statement .M7 model := by
+theorem m7Q : Statement .M7 modelQ := by
   show Goals.M7 quanta
   refine ⟨swap_both, fun (n : Dir) s t _ => ?_, fun _ => rfl, ⟨eigen true, eigen false, ?_, rfl, ?_⟩,
     ⟨zdir, both (eigen true) (eigen true), ⟨0, 0, 0, 0⟩, ?_⟩⟩
@@ -606,14 +620,14 @@ theorem m7 : Statement .M7 model := by
 /-- Q7: hydrogen's levels from Schrödinger's radial equation. Its bound energies, the energies at which the
 series solution is a polynomial, are exactly −1/(2n²) (`Hydrogen.schrodingerBound_iff`); they rise in steps, stay
 below zero, crowd up to it, and their gaps follow 1 − 1/n². -/
-theorem q7 : Statement .Q7 model := by
+theorem q7Q : Statement .Q7 modelQ := by
   show Goals.Q7 quanta
   refine ⟨fun n => ⟨Hydrogen.level_steps n, Hydrogen.level_neg n⟩, fun ε hε => Hydrogen.level_crowd ε hε,
     fun x => Hydrogen.schrodingerBound_iff x, Hydrogen.level_ratio⟩
 
 /-- M5: a full turn about z, two half turns diag(−i, i), multiplies a spin-½ state by −1, and two full turns bring
 it back. -/
-theorem m5 : Statement .M5 model := by
+theorem m5Q : Statement .M5 modelQ := by
   show Goals.M5 quanta
   refine ⟨⟨eigen true, rfl, ?_⟩, fun (s : Spinor) _ => ⟨fullTurn_eq s, ?_⟩, fun _ h => ?_⟩
   rotate_right
@@ -648,7 +662,7 @@ theorem reach (w : Rat) (h : w = 2 * pb + 2 * qb) : 28266 ≤ 10000 * w := by
 four add to 1; each side's own odds are one half whatever the other measures; the correlations are minus dot
 products of unit directions, so the CHSH sum squares to at most 8 (Tsirelson, from the Bell kit); and the settings
 x, y against two directions of the 20-21-29 triangle give 82/29 ≈ 2.8276. -/
-theorem q5 : Statement .Q5 model := by
+theorem q5Q : Statement .Q5 modelQ := by
   show Goals.Q5 quanta
   refine ⟨fun (a b : Dir) x y => ?_, fun (a b : Dir) => ?_, fun (a b b' : Dir) => ?_, fun (a a' b : Dir) => ?_,
     fun (a c b d : Dir) => ?_, ⟨xdir, ydir, bdir, ddir, ?_⟩⟩
@@ -698,7 +712,7 @@ are the average of its three projectors, so none is negative and each eight add 
 are one half in its row and in its column; every row's product is +1 for certain and so are the first two
 columns', while the third column's is −1 for certain, so the sum is 6. Lean works the table out from the
 operators and the state. -/
-theorem q10 : Statement .Q10 model := by
+theorem q10Q : Statement .Q10 modelQ := by
   show Goals.Q10 quanta
   have h1 := fun row j x y z => of_decide_eq_true (square_nn row j x y z)
   have h2 := fun row j => of_decide_eq_true (square_total row j)
@@ -708,28 +722,269 @@ theorem q10 : Statement .Q10 model := by
 
 /-- T4: two states that are both likelier up are sent by one step to different cells, and the step is undone
 exactly by `back`. -/
-theorem t4 : Statement .T4 model := by
+theorem t4Q : Statement .T4 modelQ := by
   show Goals.T4 thermo
   refine ⟨by decide +kernel, ⟨1, by decide +kernel⟩, back, fun x => ⟨back_step x, step_back x⟩⟩
+
+/-! ### Two spins that trade energy (C1), on the reals
+
+Two spin-½ particles in a uniform field along z, coupled by exchange: H = B·(S₁z + S₂z) + (J/2)·swap, with ħ = 1 and
+B = J = 1 in the theory's own units. Up-up, down-down, and the symmetric and antisymmetric mixtures are its energy
+states, so the evolution turns each by its own phase e^(−iEt). A spin's energy in the field is B·⟨S z⟩; the
+exchange energy (J/2)·⟨swap⟩ is what is held between them. Started as up-down, the exchange swaps them: after a
+time π the first spin is down, so its field energy has passed to the second, while the total stays put and the
+exchange energy is zero throughout. Each phase is the limit of n small first-order steps 1 − iEt/n
+(`phase_limit`): nothing continuous goes in that the steps don't tend to. -/
+
+namespace Spins
+
+open Complex
+
+/-- The state: amplitudes of up-up and down-down, and the symmetric and antisymmetric parts of the mixed states
+(up-down = `sy + an`, down-up = `sy − an`). -/
+@[ext] structure Sys where
+  uu : ℂ
+  dd : ℂ
+  sy : ℂ
+  an : ℂ
+
+/-- The field and the exchange coupling. -/
+noncomputable def B : ℝ := 1
+noncomputable def J : ℝ := 1
+
+/-- The phase e^(−iEt). -/
+noncomputable def phase (E t : ℝ) : ℂ := exp (((-(E * t) : ℝ) : ℂ) * Complex.I)
+
+theorem phase_zero (E : ℝ) : phase E 0 = 1 := by simp [phase]
+
+theorem phase_add (E s t : ℝ) : phase E (s + t) = phase E s * phase E t := by
+  unfold phase; rw [← exp_add]; congr 1; push_cast; ring
+
+theorem phase_mul (E F t : ℝ) : phase E t * phase F t = phase (E + F) t := by
+  unfold phase; rw [← exp_add]; congr 1; push_cast; ring
+
+theorem conj_phase (E t : ℝ) : (starRingEnd ℂ) (phase E t) = phase (-E) t := by
+  unfold phase; rw [← exp_conj]; congr 1; simp only [map_mul, Complex.conj_ofReal, Complex.conj_I]; push_cast; ring
+
+theorem normSq_phase (E t : ℝ) : Complex.normSq (phase E t) = 1 := by
+  unfold phase; rw [Complex.normSq_eq_norm_sq, norm_exp_ofReal_mul_I]; norm_num
+
+theorem normSq_phase_mul (E t : ℝ) (z : ℂ) : Complex.normSq (phase E t * z) = Complex.normSq z := by
+  rw [Complex.normSq_mul, normSq_phase, one_mul]
+
+/-- Each phase is the limit of `n` small first-order steps `1 − iEt/n`. -/
+theorem phase_limit (E t : ℝ) :
+    Filter.Tendsto (fun n : ℕ => (1 + ((-(E * t) : ℝ) : ℂ) * Complex.I / n) ^ n) Filter.atTop (nhds (phase E t)) :=
+  Complex.tendsto_one_add_div_pow_exp _
+
+/-- The evolution: each energy state turns at its own rate. -/
+noncomputable def evolve (t : ℝ) (x : Sys) : Sys :=
+  ⟨phase (B + J / 2) t * x.uu, phase (-B + J / 2) t * x.dd, phase (J / 2) t * x.sy, phase (-(J / 2)) t * x.an⟩
+
+def ud (x : Sys) : ℂ := x.sy + x.an
+def du (x : Sys) : ℂ := x.sy - x.an
+
+/-- One spin as seen on its own: its transverse spin `w = ⟨σx⟩ + i⟨σy⟩` and its `z = ⟨σz⟩`. -/
+@[ext] structure Part where
+  w : ℂ
+  z : ℝ
+
+/-- The first and second spin's own state. -/
+noncomputable def part (i : Fin 2) (x : Sys) : Part :=
+  if i = 0 then
+    ⟨2 * ((starRingEnd ℂ) x.uu * du x + (starRingEnd ℂ) (ud x) * x.dd),
+      Complex.normSq x.uu + Complex.normSq (ud x) - Complex.normSq (du x) - Complex.normSq x.dd⟩
+  else
+    ⟨2 * ((starRingEnd ℂ) x.uu * ud x + (starRingEnd ℂ) (du x) * x.dd),
+      Complex.normSq x.uu - Complex.normSq (ud x) + Complex.normSq (du x) - Complex.normSq x.dd⟩
+
+theorem part_zero (x : Sys) : part 0 x =
+    ⟨2 * ((starRingEnd ℂ) x.uu * du x + (starRingEnd ℂ) (ud x) * x.dd),
+      Complex.normSq x.uu + Complex.normSq (ud x) - Complex.normSq (du x) - Complex.normSq x.dd⟩ := by
+  unfold part; exact if_pos rfl
+
+theorem part_one (x : Sys) : part 1 x =
+    ⟨2 * ((starRingEnd ℂ) x.uu * ud x + (starRingEnd ℂ) (du x) * x.dd),
+      Complex.normSq x.uu - Complex.normSq (ud x) + Complex.normSq (du x) - Complex.normSq x.dd⟩ := by
+  unfold part; exact if_neg (by decide)
+
+/-- A spin alone in the field turns about it (Larmor), keeping its z part. -/
+noncomputable def alone (t : ℝ) (p : Part) : Part := ⟨phase (-B) t * p.w, p.z⟩
+
+/-- The pieces handed over: a spin's energy in the field, and the exchange energy held between them. -/
+noncomputable def kit : Conserved realScalars where
+  Sys := Sys
+  evolve := evolve
+  Part := Part
+  part := part
+  alone := alone
+  energyOf p := B * p.z / 2
+  momentumOf _ _ := 0
+  angMomOf _ _ := 0
+  between x := J / 2 * (Complex.normSq x.uu + Complex.normSq x.dd + 2 * Complex.normSq x.sy
+    - 2 * Complex.normSq x.an)
+
+theorem energy_eq (x : Sys) : kit.energy x = B * (Complex.normSq x.uu - Complex.normSq x.dd)
+    + J / 2 * (Complex.normSq x.uu + Complex.normSq x.dd + 2 * Complex.normSq x.sy - 2 * Complex.normSq x.an) := by
+  show B * (part 0 x).z / 2 + B * (part 1 x).z / 2 + J / 2 * (Complex.normSq x.uu + Complex.normSq x.dd
+    + 2 * Complex.normSq x.sy - 2 * Complex.normSq x.an) = _
+  rw [part_zero, part_one]; simp only [ud, du]
+  ring
+
+theorem flow : kit.flow := by
+  refine ⟨fun x => ?_, fun s t x _ _ => ?_⟩
+  · show evolve 0 x = x
+    ext <;> simp [evolve, phase_zero]
+  · show evolve (s + t) x = evolve s (evolve t x)
+    ext <;> simp only [evolve, phase_add] <;> ring
+
+/-- Both spins along x: the exchange only adds a common phase, so each turns in the field as if alone. -/
+noncomputable def bothX : Sys := ⟨1 / 2, 1 / 2, 1 / 2, 0⟩
+
+/-- Started as up-down. -/
+noncomputable def upDown : Sys := ⟨0, 0, 1 / 2, 1 / 2⟩
+
+theorem parts : kit.parts := by
+  refine ⟨⟨fun p => ?_, fun s t p _ _ => ?_⟩, Real.pi, bothX, Real.pi_pos.le, fun i => ?_, ?_⟩
+  · show alone 0 p = p
+    ext <;> simp [alone, phase_zero]
+  · show alone (s + t) p = alone s (alone t p)
+    ext <;> simp only [alone, phase_add] <;> ring
+  · show part i (evolve Real.pi bothX) = alone Real.pi (part i bothX)
+    have h1 : phase (-(B + J / 2)) Real.pi * phase (J / 2) Real.pi = phase (-B) Real.pi := by
+      rw [phase_mul]; congr 1; ring
+    have h2 : phase (-(J / 2)) Real.pi * phase (-B + J / 2) Real.pi = phase (-B) Real.pi := by
+      rw [phase_mul]; congr 1; ring
+    obtain rfl | rfl : i = 0 ∨ i = 1 := by fin_cases i <;> decide
+    · rw [part_zero, part_zero]
+      ext
+      · simp only [evolve, bothX, ud, du, alone, map_mul, conj_phase, map_div₀, map_one, map_ofNat,
+          add_zero, mul_zero, sub_zero]
+        linear_combination (1 / 2 : ℂ) * h1 + (1 / 2 : ℂ) * h2
+      · simp only [evolve, bothX, ud, du, alone, normSq_phase_mul]
+        simp
+    · rw [part_one, part_one]
+      ext
+      · simp only [evolve, bothX, ud, du, alone, map_mul, conj_phase, map_div₀, map_one, map_ofNat,
+          add_zero, mul_zero, sub_zero]
+        linear_combination (1 / 2 : ℂ) * h1 + (1 / 2 : ℂ) * h2
+      · simp only [evolve, bothX, ud, du, alone, normSq_phase_mul]
+        simp
+  · show alone Real.pi (part 0 bothX) ≠ part 0 bothX
+    intro e
+    have hw := congrArg Part.w e
+    simp only [alone, part_zero, bothX, ud, du, B, map_div₀, map_one, map_ofNat] at hw
+    rw [show phase (-1) Real.pi = -1 by
+      unfold phase; rw [show (((-(-1 * Real.pi)) : ℝ) : ℂ) = Real.pi by push_cast; ring]; exact exp_pi_mul_I] at hw
+    have h2 : (starRingEnd ℂ) (2 : ℂ) = 2 := map_ofNat _ 2
+    simp only [add_zero, sub_zero, map_div₀, map_one, h2] at hw
+    norm_num at hw
+
+theorem c1 : Goals.C1 kit := by
+  refine ⟨flow, parts, fun t p => rfl, fun t x => ?_, ⟨⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ?_⟩, Real.pi, upDown, ?_, ?_, ?_⟩
+  · show kit.energy (evolve t x) = kit.energy x
+    rw [energy_eq (evolve t x), energy_eq x]; simp only [evolve, normSq_phase_mul]
+  · show kit.energy (⟨0, 0, 0, 0⟩ : Sys) ≠ kit.energy (⟨1, 0, 0, 0⟩ : Sys)
+    rw [energy_eq, energy_eq]; norm_num [B, J]
+  · show J / 2 * (Complex.normSq upDown.uu + Complex.normSq upDown.dd + 2 * Complex.normSq upDown.sy
+      - 2 * Complex.normSq upDown.an) = 0
+    simp [upDown]
+  · show J / 2 * (Complex.normSq (evolve Real.pi upDown).uu + Complex.normSq (evolve Real.pi upDown).dd
+      + 2 * Complex.normSq (evolve Real.pi upDown).sy - 2 * Complex.normSq (evolve Real.pi upDown).an) = 0
+    simp only [evolve, normSq_phase_mul, upDown]; simp
+  · show B * (part 0 (evolve Real.pi upDown)).z / 2 ≠ B * (part 0 upDown).z / 2
+    have hp : phase (-(J / 2)) Real.pi = Complex.I := by
+      unfold phase J; rw [show (((-(-(1 / 2 : ℝ) * Real.pi)) : ℝ) : ℂ) = Real.pi / 2 by push_cast; ring]
+      exact exp_pi_div_two_mul_I
+    have hm : phase (J / 2) Real.pi = -Complex.I := by
+      have := conj_phase (-(J / 2)) Real.pi
+      rw [hp, neg_neg, Complex.conj_I] at this; exact this.symm
+    rw [part_zero, part_zero]
+    simp only [evolve, upDown, ud, du, hp, hm, B]
+    norm_num [Complex.normSq_apply]
+
+end Spins
+
+/-! ### The same pieces on the reals
+
+The finite core above is exact in the rationals. The reals sit on top of it: every reading the rational kit hands
+over is the same rational, read as a real (`Quanta.toReals`), so each target the core meets is met again here
+(RealityCheckCalculus.Lift). Two pieces exist only on the reals, and each is the limit of finite steps: the
+excited atom's survival (M2), the limit of n ticks each losing the fraction t/n (`CalcDecay.survival_limit`), and
+the two spins' evolution (C1), the limit of n first-order steps (`Spins.phase_limit`). -/
+
+/-- The excited atom's chance to survive a time, in units of its lifetime; the other kinds don't decay. -/
+noncomputable def survivalR : Kind → ℝ → ℝ
+  | .excited, t => CalcDecay.survival 1 t
+  | _, _ => 1
+
+noncomputable def quantaR : Quanta realScalars := quanta.toReals survivalR
+noncomputable def thermoR : Thermo realScalars := thermo.toReals (fun _ => 0)
+
+/-- What the run computes with: the predicted numbers (see `Model.runPart`). -/
+def runModel : Model := { predict := predictQM }
+
+/-- The sheet's model, on the reals. -/
+@[implemented_by runModel]
+noncomputable def model : Model :=
+  { sc := realScalars, quanta := some quantaR, thermo := some thermoR, conserved := some Spins.kit,
+    predict := predictQM }
+
+theorem model_runs : model.runPart = runModel := rfl
+
+theorem g13 : Statement .G13 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
+theorem g14 : Statement .G14 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
+theorem q12 : Statement .Q12 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
+
+theorem m5 : Statement .M5 model := by show Goals.M5 quantaR; exact m5_toReals _ _ _ _ _ m5Q
+theorem m7 : Statement .M7 model := by show Goals.M7 quantaR; exact m7_toReals _ _ _ _ _ m7Q
+theorem q1 : Statement .Q1 model := by show Goals.Q1 quantaR; exact q1_toReals _ _ _ _ _ q1Q
+theorem q2 : Statement .Q2 model := by show Goals.Q2 quantaR; exact q2_toReals _ _ _ _ _ q2Q
+theorem q3 : Statement .Q3 model := by show Goals.Q3 quantaR; exact q3_toReals _ _ _ _ _ q3Q
+theorem q5 : Statement .Q5 model := by show Goals.Q5 quantaR; exact q5_toReals _ _ _ _ _ q5Q
+theorem q6 : Statement .Q6 model := by show Goals.Q6 quantaR; exact q6_toReals _ _ _ _ _ q6Q
+theorem q7 : Statement .Q7 model := by show Goals.Q7 quantaR; exact q7_toReals _ _ _ _ _ q7Q
+theorem q10 : Statement .Q10 model := by show Goals.Q10 quantaR; exact q10_toReals _ _ _ _ _ q10Q
+theorem t4 : Statement .T4 model := by show Goals.T4 thermoR; exact t4_toReals _ _ t4Q
+
+/-- M2: the excited atom decays to the atom and a photon, and its chance to survive falls by the same factor over
+every lifetime: the limit of equal ticks, each losing the same small fraction. -/
+theorem m2 : Statement .M2 model := by
+  show Goals.M2 quantaR
+  refine ⟨.excited, 1, by simp [quantaR, Quanta.toReals, quanta], one_pos, CalcDecay.survival_zero 1,
+    CalcDecay.survival_lt_one one_pos one_pos, CalcDecay.survival_pos 1 1,
+    fun t s _ h => CalcDecay.survival_antitone zero_le_one h, fun n _ => ?_⟩
+  show Near (sc := realScalars) (CalcDecay.survival 1 (ofInt (↑n + 1) * 1))
+    (CalcDecay.survival 1 1 * CalcDecay.survival 1 (ofInt ↑n * 1))
+    (CalcDecay.survival 1 1 * CalcDecay.survival 1 (ofInt ↑n * 1) / 20)
+  rw [near_real, ofInt_real, ofInt_real]
+  have e : CalcDecay.survival 1 (((↑n + 1 : Int) : ℝ) * 1) = CalcDecay.survival 1 1 * CalcDecay.survival 1 ((n : Int) * 1) := by
+    rw [← CalcDecay.survival_add]; congr 1; push_cast; ring
+  rw [e, sub_self, abs_zero]
+  have := CalcDecay.survival_pos 1 1
+  have := CalcDecay.survival_pos 1 ((n : Int) * 1)
+  positivity
+
+theorem c1 : Statement .C1 model := Spins.c1
 
 end QM
 
 def quantumMechanics : Theory := {
   name := "Quantum mechanics (1925–1932)",
   domains := [.quantum],
-  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
+  about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for one spin ½ and a pair of them, each from one of the theory's starting rules, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. The model is on the reals, built on an exact rational core: an excited atom's decay is proved as the limit of equal ticks, and two coupled spins passing energy between them as the limit of first-order steps. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
   model := QM.model, inputs := QM.inputs,
-  met := [⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
+  met := [⟨.M2, QM.m2⟩, ⟨.C1, QM.c1⟩, ⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
     ⟨.G13, QM.g13⟩, ⟨.G14, QM.g14⟩, ⟨.Q12, QM.q12⟩],
   derived := [
-    { key := "G13", formula := QM.cowFormula, note := "2π·λ·m²·g·A/h², in units of 0.01 rad", proof := Derived.atDeclared QM.g13_value },
-    { key := "G14", formula := QM.bounceFormula, note := "a₁·(h²/(8π²m²g))^(1/3), in units of 0.1 µm, at a g within two standard deviations of the declared one", proof := ⟨_, QM.g14_within, QM.g14_value⟩ },
-    { key := "Q12", formula := QM.fluxFormula, note := "h/2e, in units of 10⁻¹⁸ Wb", proof := Derived.atDeclared QM.q12_value } ],
+    { key := "G13", formula := QM.cowFormula, note := "2π·λ·m²·g·A/h², in units of 0.01 rad", proof := derived_toReals (Derived.atDeclared QM.g13_value) },
+    { key := "G14", formula := QM.bounceFormula, note := "a₁·(h²/(8π²m²g))^(1/3), in units of 0.1 µm, at a g within two standard deviations of the declared one", proof := derived_toReals ⟨_, QM.g14_within, QM.g14_value⟩ },
+    { key := "Q12", formula := QM.fluxFormula, note := "h/2e, in units of 10⁻¹⁸ Wb", proof := derived_toReals (Derived.atDeclared QM.q12_value) } ],
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "M2", evidence := .established,
-    note := "Tunnelling gives alpha decay (Gamow) and a state coupled to a continuum decays exponentially to a good approximation (Weisskopf and Wigner). Not in Lean here: this sheet's numbers are the rationals, which have no exponential; the calculus layer has one (RealityCheckCalculus/Decay.lean), and the run takes models on the reals since Dec 7, 2026, so what stands in the way is moving this sheet's spinors to complex amplitudes over the reals, with a coupled-continuum model there.",
+  { id := "M2", evidence := .proved, proofs := [``QM.m2, ``CalcDecay.survival_limit],
+    note := "Proved for an excited atom that decays to the atom and a photon: its chance to survive a time t is e^(−t/τ), the same factor over every lifetime, and Lean checks that this curve is the limit of n equal ticks, each losing the fraction t/(nτ), as n grows (CalcDecay.survival_limit). A thin pass: the constant loss per tick is written in, as Weisskopf and Wigner's constant rate; it is not derived here from a state coupled to a continuum, and the small departures from the exponential at very short and very long times are not in the model.",
     origin := "Gamow (1928); Weisskopf and Wigner (1930)" },
   { id := "M4", evidence := .forcedFit,
     note := "Charges are put in by hand; nothing here makes them whole steps.",
@@ -741,7 +996,7 @@ def quantumMechanics : Theory := {
     note := "Antisymmetric states for electrons are a rule added to match the periodic table; why spin ½ goes with it needs relativistic field theory.",
     origin := "Pauli (1925); Heisenberg (1926); Dirac (1926)" },
   { id := "M7", evidence := .proved, proofs := [``QM.m7, ``QM.totalSpin_swap, ``QM.swap_both],
-    note := "Proved for pairs of spin-½ particles of one kind: swapping a pair exchanges the two (s ⊗ t becomes t ⊗ s), and the pair observables, the total spin along any direction, give the same expectation either way round (Lean checks that swapping turns the first particle's spin into the second's). Up and down can share a pair, and the total spin along z tells \"both up\" from nothing. That only observables treating the two alike are allowed is the theory's symmetrization postulate, a starting rule; why particles of one kind are identical is not explained. Every state's mass is its kind's (the one kind, mass 1 in its own unit).",
+    note := "Proved for pairs of spin-½ particles of one kind: swapping a pair exchanges the two (s ⊗ t becomes t ⊗ s), and the pair observables, the total spin along any direction, give the same expectation either way round (Lean checks that swapping turns the first particle's spin into the second's). Up and down can share a pair, and the total spin along z tells \"both up\" from nothing. That only observables treating the two alike are allowed is the theory's symmetrization postulate, a starting rule; why particles of one kind are identical is not explained. Every state's mass is its kind's (each pair state is of the spin-½ kind, mass 1 in its own unit).",
     origin := "Heisenberg (1926); Dirac (1926); Sakurai, ch. 7" },
   { id := "M8", evidence := .notYet,
     note := "Says nothing about this." },
@@ -857,14 +1112,14 @@ def quantumMechanics : Theory := {
   { id := "T5", evidence := .established,
     note := "Lattice vibrations come in quanta, so stiff, light solids like diamond hold little heat until they are hot: Einstein's model, then Debye's. Not in Lean: the Debye integral needs the exponential, which the rationals (and the formula language) lack, and no honest input closes it. Debye's model with diamond's elastic Debye temperature (about 2240 K) gives about 4.1 J/(mol·K) at room temperature, below the window, and Einstein's with the 1332 cm⁻¹ Raman line about 1.7; landing in the window takes a temperature fitted to the heat capacity itself (the target's own measurement) or the measured phonon spectrum.",
     origin := "Einstein (1907); Debye (1912)" },
-  { id := "C1", evidence := .established,
-    note := "Evolution commutes with the Hamiltonian, so energy's average and spread stay fixed. Not in Lean here: the goal asks for a continuous flow in time, and this sheet's numbers are the rationals, over which a two-level system with rational amplitudes has no evolution in time but the trivial one (a group homomorphism from ℚ to the rational points of the circle is trivial, since ℚ is divisible and they are not); the run takes models on the reals since Dec 7, 2026, so what stands in the way is moving this sheet's spinors to complex amplitudes over the reals, with exp(−iHt).",
-    origin := "Ehrenfest (1927); Sakurai, ch. 2" },
+  { id := "C1", evidence := .proved, proofs := [``QM.c1, ``QM.Spins.c1, ``QM.Spins.energy_eq, ``QM.Spins.phase_limit],
+    note := "Proved for two spins ½ in a field along z, coupled by exchange (H = B(σz₁ + σz₂)/2 + J σ₁·σ₂/4, with B = J = 1): the total energy, each spin's energy in the field plus the exchange energy held between them, stays the same at every time, and started up-down, after a time π the first spin is down, its field energy handed to the second while the exchange energy is zero at both ends. Each part alone turns about the field (Larmor), and both spins along x move as if alone. The evolution exp(−iHt) is the limit of n first-order steps 1 − iHt/n (QM.Spins.phase_limit). The Hamiltonian is written in, a starting rule of the theory; the rationals admit no such flow (a homomorphism from ℚ to the rational points of the circle is trivial, since ℚ is divisible and they are not), so this part of the sheet is on the reals.",
+    origin := "Heisenberg (1926), exchange; Ehrenfest (1927); Sakurai, ch. 2" },
   { id := "C2", evidence := .established,
-    note := "Follows from translation symmetry of the Hamiltonian (Noether's argument in its quantum form). Not in Lean here: it needs states on a line, which this sheet's spinors are not, and a continuous flow over real times (see C1).",
+    note := "Follows from translation symmetry of the Hamiltonian (Noether's argument in its quantum form). Not in Lean here: spins carry no momentum, so it needs states on a line and a scattering solution, and a model holds one conservation kit, which C1's two spins use.",
     origin := "Wigner (1931)" },
   { id := "C3", evidence := .established,
-    note := "Follows from rotation symmetry of the Hamiltonian. Not in Lean here: it needs a continuous flow over real times (see C1); the sheet's turns of a spinor are exact only at chosen angles.",
+    note := "Follows from rotation symmetry of the Hamiltonian. Not in Lean here: in C1's model the field breaks the x and y parts of angular momentum, and without the field the two spins don't move as if alone; a model holds one conservation kit.",
     origin := "Wigner (1931)" },
   { id := "C4", evidence := .partly,
     note := "Particle number is fixed and probability obeys a continuity equation, so total charge can't change; but nothing here lets charge move between kinds.",

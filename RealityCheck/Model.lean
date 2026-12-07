@@ -110,10 +110,9 @@ A **kind** is a whole particle (both handednesses together); `prob` is a rate, d
 too; only ideal, discrete measurements are handed over; the full turn is declared, not built from a family of
 rotations. -/
 structure Quanta (sc : Scalars) where
-  /-- Amplitudes: a commutative ring with the theory's numbers inside (`real`), a squared size and a unit `i`. -/
+  /-- Amplitudes: a commutative ring with a squared size and a unit `i`. -/
   Amp : Type
   [ampRing : Lean.Grind.CommRing Amp]
-  real : sc.S → Amp
   normSq : Amp → sc.S
   i : Amp
   /-- One-particle states, with their vector operations and inner product. -/

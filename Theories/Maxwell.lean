@@ -53,7 +53,6 @@ abbrev LightWave := PlaneWave 1 1
 particles or quanta, so everything else is empty or false. -/
 def quanta : Quanta ratScalars where
   Amp := Rat
-  real := fun x => x
   normSq := fun x => x * x
   i := 0
   State := Unit

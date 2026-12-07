@@ -199,7 +199,7 @@ theorem sumQ_nil (f : Kind → Rat) : sumQ f [] = 0 := rfl
 
 theorem sumQ_append (f : Kind → Rat) (l m : List Kind) : sumQ f (l ++ m) = sumQ f l + sumQ f m := by
   induction l with
-  | nil => simp [sumQ_nil]; show sumQ f m = 0 + sumQ f m; grind
+  | nil => simp [sumQ_nil]
   | cons k l ih => rw [List.cons_append, sumQ_cons, sumQ_cons, ih]; grind
 
 theorem sumQ_perm (f : Kind → Rat) {l m : List Kind} (h : l.Perm m) : sumQ f l = sumQ f m := by
@@ -543,7 +543,6 @@ def weakR : Kind → Rat
 
 abbrev quanta : Quanta ratScalars where
   Amp := Cx
-  real := ofRat
   normSq := Cx.normSq
   i := I
   State := St
@@ -644,9 +643,9 @@ theorem l4 : Statement .L4 model := SR.l4
 theorem l5 : Statement .L5 model := SR.l5
 theorem l7 : Statement .L7 model := SR.l7
 theorem f1 : Statement .F1 model := SR.f1
-theorem q5 : Statement .Q5 model := QM.q5
-theorem q7 : Statement .Q7 model := QM.q7
-theorem q10 : Statement .Q10 model := QM.q10
+theorem q5 : Statement .Q5 model := QM.q5Q
+theorem q7 : Statement .Q7 model := QM.q7Q
+theorem q10 : Statement .Q10 model := QM.q10Q
 theorem q12 : Statement .Q12 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictSM]
 
 theorem c1 : Statement .C1 model := (SR.c1 : Goals.C1 SR.conserved)

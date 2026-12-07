@@ -256,7 +256,6 @@ abbrev LightWave := Light.PlaneWave 1 1
 quanta, so everything else is empty or false. -/
 def quanta : Quanta ratScalars where
   Amp := Rat
-  real := fun x => x
   normSq := fun x => x * x
   i := 0
   State := Unit

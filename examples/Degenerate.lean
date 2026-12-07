@@ -31,7 +31,7 @@ def grav : Gravity ratScalars :=
     msmul := fun _ _ => (), turnMode := fun _ _ w => w }
 
 def quanta : Quanta ratScalars :=
-  { Amp := Int, real := fun _ => 0, normSq := fun _ => 0, i := 0, State := Unit, szero := (),
+  { Amp := Int, normSq := fun _ => 0, i := 0, State := Unit, szero := (),
     sadd := fun _ _ => (), ssmul := fun _ _ => (), inner := fun _ _ => 0, Obs := Unit, Outcome := Unit,
     prob := fun _ _ _ => 0, after := fun _ _ s => s, spreadX := fun _ => 0,
     spreadP := fun _ => 0, fullTurn := fun s => s, Pair := Unit, pzero := (), both := fun _ _ => (),
