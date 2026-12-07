@@ -1,5 +1,9 @@
 import RealityCheck.Basic
 import RealityCheckCalculus.Ripples
+import RealityCheckCalculus.Planck
+import RealityCheckCalculus.Growth
+import Mathlib.Analysis.SpecialFunctions.Arsinh
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # ΛCDM, the standard model of cosmology: a first-pass answer sheet
@@ -10,16 +14,18 @@ Collaboration, 2018 results VI (2020); Peebles, Principles of Physical Cosmology
 Cosmology (2003); Weinberg, Cosmology (2008).
 
 A first pass, written Dec 5, 2026. Corrections welcome.
-Only a target proved in Lean counts as met, and this sheet meets two: the afterglow's temperature at redshift 0.89
-(K7), worked out in Lean as today's temperature times 1 + z from declared inputs (that formula is the model's own
-result for light in an expanding universe, written in and not derived in Lean); and the growth of ripples in step
-with the scale factor in the matter era (K5), from the matter-only solution of Friedmann's equation and the linear
-growth equation, checked with Mathlib's derivatives in `RealityCheckCalculus.Ripples` (added Dec 6, 2026). ΛCDM is a model built on two other
+Only a target proved in Lean counts as met, and this sheet meets four. Since Dec 7, 2026 its numbers are Mathlib's
+reals (the run reads only its predicted numbers, `Model.runPart`), so its scale factor is ΛCDM's own for matter and
+the cosmological constant, `a ∝ sinh^(2/3)`. It meets: the expansion now at the rate galaxies recede (K1), with
+Mathlib's derivatives; Planck's spectrum (K3), with Mathlib's exponential; the growth of ripples in step with the
+scale factor from redshift 99 to 3 (K5), with the matter era's growing mode (the cosmological constant's small
+correction to the ripple left out); and the afterglow's temperature at redshift 0.89 (K7), worked out in Lean as
+today's temperature times 1 + z from declared inputs (that formula is the model's own result for light in an
+expanding universe, written in and not derived in Lean). ΛCDM is a model built on two other
 theories, so most of what it leans on is marked unproven here (taken as given from general relativity or the
 Standard Model), and its own six numbers are forced fits. What it derives itself, the expansion history, the
 afterglow and the light elements, is worked out with differential equations and simulations, not in Lean, so
-those are marked checked; the expansion today and the afterglow's spectrum need the exponential and its
-relatives, which the rationals lack. Dark matter and the cosmological constant are named
+those are marked checked. Dark matter and the cosmological constant are named
 but not explained.
 
 Domain: cosmology. It claims the universe as a whole and leans on general relativity and the Standard Model
@@ -50,12 +56,11 @@ to `η = 1/2`, so `a` from 1/100 to 1/4 (redshift 99 to 3), where radiation (abo
 the cosmological constant (about 3% at the end) are left out. `δ₀ = 10⁻⁵`, the ripples' size, is one of the model's
 fitted numbers.
 
-Only K5 is claimed from this kit. The scale factor is matter's alone at every time, so it is not ΛCDM's today, when
-the cosmological constant dominates: its rate today (`recession`, with `H = 2` in these units) is
-Einstein–de Sitter's, and K1 and K2 are not claimed from it. The slowing of distant events is `a₀/a`, true in any
-even expanding universe. Planck's spectrum needs the exponential, which the rationals lack, so the occupancy is
-left at 0 and K3 is not claimed; the afterglow is set to one even temperature, 2.725 K. Space is flat, the
-model's assumption (K6). -/
+This kit is on the rationals and is no longer the sheet's own model (that is `model`, on the reals, below); the
+combined Standard Model and gravity sheet, whose numbers are the rationals, hands it over for K5. Only K5 is
+claimed from it. The scale factor is matter's alone at every time, so it is not ΛCDM's today, when the
+cosmological constant dominates, and K1 and K2 are not claimed from it. The occupancy is left at 0 and the
+afterglow at one even temperature, 2.725 K, so K3 is not claimed from it either. -/
 def matterEra : Cosmos ratScalars :=
   { scale := fun η => η * η, now := 1,
     recession := fun d => 2 * d,
@@ -66,9 +71,12 @@ def matterEra : Cosmos ratScalars :=
     matterStart := 1 / 10, matterEnd := 1 / 2,
     angleExcess := fun _ => 0 }
 
-def model : Model :=
-  { cosmos := some matterEra,
-    predict := fun k => if k = "K7" then some 5151 else none }
+/-- The one number this sheet predicts: K7's, in millikelvin. -/
+def predictLCDM : String → Option Int := fun k => if k = "K7" then some 5151 else none
+
+/-- The matter era alone, on the rationals. The combined Standard Model and gravity sheet hands this over (its
+numbers are the rationals); this sheet's own model, below, is on the reals. -/
+def matterModel : Model := { cosmos := some matterEra, predict := predictLCDM }
 
 /-- The sheet's scale factor is the calculus kit's `a(η) = η²`, at every rational time. -/
 theorem scale_from_friedmann (q : Rat) :
@@ -84,8 +92,8 @@ theorem contrast_from_growth (q : Rat) (hq : q ≠ 0) :
   refine ⟨?_, Ripples.growing_mode _ _ (by exact_mod_cast hq)⟩
   push_cast; simp [Ripples.scale]; ring
 
-/-- K5: from redshift 99 to 3 the ripple keeps growing, in step with the scale factor. -/
-theorem k5 : Statement .K5 model := by
+/-- K5 for the matter era alone: from redshift 99 to 3 the ripple keeps growing, in step with the scale factor. -/
+theorem k5_matter : Statement .K5 matterModel := by
   show Goals.K5 matterEra
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · show (1 / 10 : Rat) < 1 / 2; norm_num
@@ -110,13 +118,207 @@ open Formula in
 wavelengths. -/
 def earlierTemp : Formula := .mul (.input "T0") (.add (.nat 1) (.input "z"))
 
-theorem k7_number : Statement .K7 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model]
 
 theorem k7_value :
     ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) earlierTemp x ∧ InRange (sc := ratScalars) "K7" x := by
   refine ⟨_, .mul (.input rfl) (.add .nat (.input rfl)), ?_⟩
   exact InRange.of (4880, 5280) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+
+/-! ### The sheet's model, on the reals
+
+With matter and the cosmological constant (radiation left out, as it is after redshift a few thousand) and space
+flat, Friedmann's equation has the solution `a(t) ∝ sinh^(2/3)(3√Ω_Λ·H₀t/2)` (Peebles 1993, §13). Time is read
+here in units of `2/(3√Ω_Λ·H₀)`, about 11.6 billion years, so `a(u) = (sinh u / sinh u₀)^(2/3)`, with `a = 1`
+now. Now is the time `u₀` at which the rate is today's: `tanh u₀ = √Ω_Λ`, so `u₀ = ½·ln((1 + √Ω_Λ)/(1 − √Ω_Λ))`,
+with Ω_Λ = 0.685, one of the model's fitted numbers (Planck 2018: 0.6847 ± 0.0073). That `a` solves Friedmann's
+equation is general relativity's result, taken as given here and not checked in Lean. -/
+
+/-- √Ω_Λ. -/
+noncomputable def lam : ℝ := Real.sqrt (685 / 1000)
+
+/-- Now, in the sheet's unit of time. -/
+noncomputable def u0 : ℝ := Real.log ((1 + lam) / (1 - lam)) / 2
+
+/-- The scale factor, 1 now. -/
+noncomputable def scaleR (u : ℝ) : ℝ := (Real.sinh u / Real.sinh u0) ^ (2 / 3 : ℝ)
+
+/-- The rate of expansion now, `ȧ/a` at `u₀`: `(2/3)·coth u₀`, in the sheet's unit. -/
+noncomputable def H0 : ℝ := 2 / 3 * Real.cosh u0 / Real.sinh u0
+
+/-- The afterglow's temperature today, in kelvin: the declared input `T0`. -/
+noncomputable def T0K : ℝ := 272548 / 100000
+
+theorem lam_pos : 0 < lam := Real.sqrt_pos.mpr (by norm_num)
+theorem lam_lt_one : lam < 1 := by
+  unfold lam; rw [Real.sqrt_lt' (by norm_num)]; norm_num
+
+theorem u0_pos : 0 < u0 := by
+  unfold u0
+  have h1 : 0 < 1 - lam := by linarith [lam_lt_one]
+  have h2 : 1 < (1 + lam) / (1 - lam) := by rw [one_lt_div h1]; linarith [lam_pos]
+  have := Real.log_pos h2
+  positivity
+
+theorem sinh_u0_pos : 0 < Real.sinh u0 := Real.sinh_pos_iff.mpr u0_pos
+
+theorem H0_pos : 0 < H0 := by
+  unfold H0; have := sinh_u0_pos; have := Real.cosh_pos u0; positivity
+
+theorem scaleR_now : scaleR u0 = 1 := by
+  unfold scaleR; rw [div_self sinh_u0_pos.ne', Real.one_rpow]
+
+theorem scaleR_nonneg {u : ℝ} (hu : 0 ≤ u) : 0 ≤ scaleR u := by
+  unfold scaleR
+  exact Real.rpow_nonneg (div_nonneg (Real.sinh_nonneg_iff.mpr hu) sinh_u0_pos.le) _
+
+theorem scaleR_pos {u : ℝ} (hu : 0 < u) : 0 < scaleR u := by
+  unfold scaleR
+  exact Real.rpow_pos_of_pos (div_pos (Real.sinh_pos_iff.mpr hu) sinh_u0_pos) _
+
+/-- The scale factor grows with time (after the start). -/
+theorem scaleR_lt {u v : ℝ} (hu : 0 ≤ u) (h : u < v) : scaleR u < scaleR v := by
+  unfold scaleR
+  apply Real.rpow_lt_rpow (div_nonneg (Real.sinh_nonneg_iff.mpr hu) sinh_u0_pos.le) _ (by norm_num)
+  exact div_lt_div_of_pos_right (Real.sinh_lt_sinh.mpr h) sinh_u0_pos
+
+/-- Its rate now is `H₀`: the derivative of `a` at `u₀` is `H₀·a(u₀)`, worked out with Mathlib's derivatives. -/
+theorem scaleR_hasDerivAt : HasDerivAt scaleR (H0 * scaleR u0) u0 := by
+  have hf : HasDerivAt (fun u => Real.sinh u / Real.sinh u0) (Real.cosh u0 / Real.sinh u0) u0 :=
+    (Real.hasDerivAt_sinh u0).div_const _
+  have hne : Real.sinh u0 / Real.sinh u0 ≠ 0 := by rw [div_self sinh_u0_pos.ne']; norm_num
+  have := hf.rpow_const (p := 2 / 3) (Or.inl hne)
+  rw [div_self sinh_u0_pos.ne', Real.one_rpow, mul_one] at this
+  rw [scaleR_now, mul_one]
+  show HasDerivAt (fun y => (Real.sinh y / Real.sinh u0) ^ (2 / 3 : ℝ)) H0 u0
+  unfold H0
+  convert this using 1
+  ring
+
+/-- The universe from the matter era to now. Recession speeds are `H₀·d` (exactly so in an even, expanding
+universe, for distances measured today); the slowing of a distant event is `a(now)/a(t)`; the heat radiation is
+Planck's occupancy `1/(e^(ν/T) − 1)` with frequencies in units of `k_B·(1 K)/h` and temperatures in kelvin; the
+afterglow is today's 2.72548 K in one direction and one part in 10⁵ warmer in another, the size of the model's
+fitted starting ripples (its unevenness in full needs those ripples carried to the last scattering, not done here);
+a small ripple's contrast is `10⁻⁵·a`, the matter era's growing mode; the matter era runs from `a = 1/100` to
+`a = 1/4` (redshift 99 to 3), the times where `sinh u` is `sinh u₀/1000` and `sinh u₀/8`; space is flat, the
+model's assumption. -/
+noncomputable def cosmosR : Cosmos realScalars :=
+  { scale := scaleR, now := u0,
+    recession := fun d => H0 * d,
+    stretch := fun t => scaleR u0 / scaleR t,
+    occupancyT := fun T ν => Planck.occupancy (1 / T) ν,
+    Dir := Bool, afterglowTemp := fun d => if d then T0K * (1 + 1 / 100000) else T0K,
+    contrast := fun t => scaleR t / 100000,
+    matterStart := Real.arsinh (Real.sinh u0 / 1000), matterEnd := Real.arsinh (Real.sinh u0 / 8),
+    angleExcess := fun _ => 0 }
+
+/-- What the run computes with (`Model.runPart`). -/
+def runModel : Model := { predict := predictLCDM }
+
+/-- The sheet's model: the universe on the reals, and the one predicted number. -/
+@[implemented_by runModel]
+noncomputable def model : Model := { sc := realScalars, cosmos := some cosmosR, predict := predictLCDM }
+
+/-- The run uses the model's own predicted numbers. -/
+theorem model_runs : model.runPart = runModel := rfl
+
+/-- K1: the scale factor grows now at the rate `H₀` at which nearby galaxies recede, and an event from when the
+universe was up to 2.2 times smaller is seen slowed by the factor it has grown since. -/
+theorem k1 : Statement .K1 model := by
+  show Goals.K1 cosmosR
+  refine ⟨show 0 < scaleR u0 by rw [scaleR_now]; norm_num, ⟨H0, H0_pos, ?_, ?_⟩, ?_⟩
+  · intro ε hε
+    obtain ⟨δ, hδ, h⟩ := Growth.near_rate_of_hasDerivAt scaleR_hasDerivAt
+      (mul_pos H0_pos (by rw [scaleR_now]; norm_num)) ε hε
+    refine ⟨δ, hδ, fun e he heδ => ?_⟩
+    obtain ⟨h1, h2⟩ := h e he heδ
+    refine ⟨near_real.mpr ?_, near_real.mpr ?_⟩
+    · show |scaleR (u0 + e) - scaleR u0 - H0 * scaleR u0 * e| ≤ ε * H0 * scaleR u0 * e
+      calc _ = |scaleR (u0 + e) - scaleR u0 - H0 * scaleR u0 * e| := rfl
+        _ ≤ ε * (H0 * scaleR u0) * e := h1
+        _ = _ := by ring
+    · show |scaleR u0 - scaleR (u0 - e) - H0 * scaleR u0 * e| ≤ ε * H0 * scaleR u0 * e
+      calc _ ≤ ε * (H0 * scaleR u0) * e := h2
+        _ = _ := by ring
+  · intro ε hε
+    refine ⟨1, one_pos, fun d hd _ => near_real.mpr ?_⟩
+    show |H0 * d - H0 * d| ≤ ε * H0 * d
+    rw [sub_self, abs_zero]; have := H0_pos; positivity
+  · intro t _ ht _
+    apply near_real.mpr
+    have ht' : 0 < scaleR t := ht
+    show |scaleR u0 / scaleR t * scaleR t - scaleR u0| ≤ 2 * scaleR u0 / 100
+    rw [div_mul_cancel₀ _ ht'.ne', sub_self, abs_zero, scaleR_now]; norm_num
+
+/-- K3: the heat radiation is Planck's at every temperature, and the afterglow is even to a part in 10³ but not
+perfectly even. -/
+theorem k3 : Statement .K3 model := by
+  show Goals.K3 cosmosR
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro (T : ℝ) (ν : ℝ) hT hν
+    exact Planck.occupancy_pos (one_div_pos.mpr hT) hν
+  · intro (T : ℝ) (ν : ℝ) (ν' : ℝ) hT hν h
+    exact Planck.occupancy_antitone (one_div_pos.mpr hT) hν h
+  · intro (T : ℝ) hT
+    refine ⟨1, one_pos, fun (ν : ℝ) hν => ?_⟩
+    exact Planck.one_add_inv_occupancy_add (one_div_pos.mpr hT) hν one_pos
+  · intro (l : ℝ) (T : ℝ) (ν : ℝ) hl hT _
+    show Planck.occupancy (1 / (l * T)) (l * ν) = Planck.occupancy (1 / T) ν
+    unfold Planck.occupancy
+    congr 2
+    field_simp
+  · have hT : ∀ d : Bool, cosmosR.afterglowTemp d = (if d then T0K * (1 + 1 / 100000) else T0K) :=
+      fun _ => rfl
+    intro (d : Bool) (d' : Bool)
+    rw [hT d, hT d']
+    cases d <;> cases d' <;> (refine ⟨?_, near_real.mpr ?_⟩ <;> norm_num [cosmosR, T0K, abs_le])
+  · refine ⟨true, false, ?_⟩
+    show T0K * (1 + 1 / 100000) ≠ T0K
+    norm_num [T0K]
+
+/-- K5 on the reals: from redshift 99 to 3 the ripple keeps growing, in step with the scale factor. -/
+theorem k5 : Statement .K5 model := by
+  show Goals.K5 cosmosR
+  have hs := sinh_u0_pos
+  have hms : 0 < Real.arsinh (Real.sinh u0 / 1000) := Real.arsinh_pos_iff.mpr (by positivity)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · show Real.arsinh (Real.sinh u0 / 1000) < Real.arsinh (Real.sinh u0 / 8)
+    exact Real.arsinh_lt_arsinh.mpr (by linarith)
+  · show (0 : ℝ) < scaleR (Real.arsinh (Real.sinh u0 / 1000)) / 100000
+    have := scaleR_pos hms; positivity
+  · exact scaleR_pos hms
+  · intro (t : ℝ) (t' : ℝ) h1 h2 _
+    show scaleR t / 100000 < scaleR t' / 100000
+    have := scaleR_lt (le_trans hms.le h1) h2
+    linarith
+  · intro (t : ℝ) h1 _
+    apply near_real.mpr
+    have := scaleR_nonneg (le_trans hms.le h1)
+    have := (scaleR_pos hms).le
+    show |scaleR t / 100000 * scaleR (Real.arsinh (Real.sinh u0 / 1000)) -
+        scaleR (Real.arsinh (Real.sinh u0 / 1000)) / 100000 * scaleR t| ≤
+      scaleR (Real.arsinh (Real.sinh u0 / 1000)) / 100000 * scaleR t / 10
+    rw [show scaleR t / 100000 * scaleR (Real.arsinh (Real.sinh u0 / 1000)) -
+        scaleR (Real.arsinh (Real.sinh u0 / 1000)) / 100000 * scaleR t = 0 by ring, abs_zero]
+    positivity
+
+/-- At the start of the matter era the scale factor is 1/100 (redshift 99). -/
+theorem scaleR_matterStart : scaleR (Real.arsinh (Real.sinh u0 / 1000)) = 1 / 100 := by
+  unfold scaleR
+  have h : Real.sinh (Real.arsinh (Real.sinh u0 / 1000)) / Real.sinh u0 = (1 / 10 : ℝ) ^ (3 : ℕ) := by
+    rw [Real.sinh_arsinh, div_right_comm, div_self sinh_u0_pos.ne']; norm_num
+  rw [h, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
+  norm_num [Real.rpow_two]
+
+theorem k7_number : Statement .K7 model := by
+  simp [Statement, NumGoal, Predicts, TId.name, range, model, predictLCDM]
+
+/-- K7's number on the reals: the same formula at the same declared inputs. -/
+theorem k7_valueR :
+    ∃ x : ℝ, Formula.Eval (inputEnv realScalars inputs) earlierTemp x ∧ InRange (sc := realScalars) "K7" x := by
+  refine ⟨_, .mul (.input rfl) (.add .nat (.input rfl)), ?_⟩
+  refine InRange.of (4880, 5280) (by decide) ?_ ?_ <;>
+    simp only [Input.value, ofInt_real] <;> norm_num [inputs]
 
 end LCDM
 
@@ -124,10 +326,10 @@ def lambdaCDM : Theory := {
   name := "ΛCDM, the standard model of cosmology",
   domains := [.cosmology],
   model := LCDM.model, inputs := LCDM.inputs,
-  met := [⟨.K5, LCDM.k5⟩, ⟨.K7, LCDM.k7_number⟩],
+  met := [⟨.K1, LCDM.k1⟩, ⟨.K3, LCDM.k3⟩, ⟨.K5, LCDM.k5⟩, ⟨.K7, LCDM.k7_number⟩],
   derived := [
-    { key := "K7", formula := LCDM.earlierTemp, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared LCDM.k7_value } ],
-  about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, not in Lean, but for two: the afterglow's temperature at an earlier time, worked out in Lean from declared inputs, and ripples growing in step with the scale factor in the matter era, from the matter-only expansion and the growth equation checked with Mathlib's calculus. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
+    { key := "K7", formula := LCDM.earlierTemp, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared LCDM.k7_valueR } ],
+  about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, and four are proved in Lean on Mathlib's reals: the expansion now at the rate galaxies recede, from ΛCDM's own scale factor; Planck's spectrum; ripples growing in step with the scale factor in the matter era; and the afterglow's temperature at an earlier time, worked out from declared inputs. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
   answers := [
   { id := "M1", evidence := .unproven,
     note := "Takes the Standard Model's particle physics as given." },
@@ -260,25 +462,25 @@ def lambdaCDM : Theory := {
     note := "Says nothing about this." },
   { id := "C4", evidence := .unproven,
     note := "Takes the Standard Model's particle physics as given." },
-  { id := "K1", evidence := .established,
-    note := "Friedmann's equations with its contents give the expansion; the rate today is fitted, and the two ways of measuring it disagree. Not in Lean here: with matter and the cosmological constant the scale factor is a(t) ∝ sinh^(2/3)(3√Ω_Λ·H₀t/2), and the slowing of distant events needs it from today back to a universe 2.2 times smaller, where the cosmological constant matters. The rationals lack that function, and a model built on Mathlib's reals can't yet go through the runner (Lean can't compile it). The matter-era scale factor this sheet uses for K5 is not ΛCDM's today.",
-    origin := "Friedmann (1922); Planck Collaboration, 2018 results VI: cosmological parameters (2020); Riess et al. (2022)" },
+  { id := "K1", evidence := .proved, proofs := [``LCDM.k1, ``LCDM.scaleR_hasDerivAt, ``RealityCheck.Growth.near_rate_of_hasDerivAt],
+    note := "Proved in Lean on the reals with ΛCDM's own scale factor for matter and the cosmological constant, a(t) ∝ sinh^(2/3)(3√Ω_Λ·H₀t/2) with the fitted Ω_Λ = 0.685: Mathlib's derivatives show it grows now at the rate H₀ = (2/3)·coth u₀, and nearby galaxies recede at H₀ times their distance. Thin in places: recession at H·d and the slowing by a(now)/a(t) hold in any even, expanding universe, so the substance is the scale factor's own rate today. Taken as given: that this a(t) solves Friedmann's equation (general relativity's result, not checked here). No value of H₀ is asked; its fitted value and the two ways of measuring it disagree.",
+    origin := "Friedmann (1922); Lemaître (1927); Planck Collaboration, 2018 results VI: cosmological parameters (2020)" },
   { id := "K2", evidence := .input,
-    note := "The cosmological constant is fitted to make it so.",
+    note := "The cosmological constant is fitted to make it so. On the reals the sheet's scale factor would bend upward now (in flat space the expansion speeds up once Ω_Λ is above a third), but Ω_Λ is fitted to the expansion's history, supernovae included, so this is not claimed as met and not proved here.",
     origin := "Riess et al. (1998); Perlmutter et al. (1999)" },
-  { id := "K3", evidence := .established,
-    note := "A hot early universe leaves blackbody light, even to a part in 10⁵; its temperature today is measured, not predicted. Not in Lean here: Planck's occupancy 1/(e^(hν/kT) − 1) needs the exponential, which the rationals lack. The calculus layer has it over Mathlib's reals (RealityCheckCalculus.Planck), but a model built on the reals can't yet go through the runner. The afterglow's unevenness would also need the fitted starting ripples carried to the last scattering.",
-    origin := "Alpher and Herman (1948); Fixsen (2009)" },
+  { id := "K3", evidence := .proved, proofs := [``LCDM.k3, ``RealityCheck.Planck.occupancy_pos, ``RealityCheck.Planck.occupancy_antitone, ``RealityCheck.Planck.one_add_inv_occupancy_add],
+    note := "Proved in Lean on the reals: heat radiation is Planck's occupancy 1/(e^(hν/kT) − 1) at every temperature (positive, falling with frequency, 1 + 1/n multiplying as frequencies add, a function of ν/T alone), with Mathlib's exponential. Thin in places: the afterglow is handed over as two directions, today's 2.72548 K and one part in 10⁵ warmer, the size of the model's fitted starting ripples; the pattern of its unevenness (the ripples carried to the last scattering) is not worked out here, and its temperature today is measured, not predicted. That a hot early universe leaves blackbody light is the model's result, taken as given.",
+    origin := "Planck (1900); Alpher and Herman (1948); Fixsen (2009)" },
   { id := "K4", evidence := .established, value := some 2470,
     note := "Given the baryon density, standard nucleosynthesis gives 24.7% helium by mass. Not in Lean here: the share comes from a network of nuclear reaction rates followed numerically through the first minutes (the neutrons' freeze-out, their decay, the wait for deuterium). A one-line freeze-out estimate needs the exponential, which the formula language lacks, and a fitted freeze-out temperature, and is too rough for a window 5% wide.",
     origin := "Cyburt, Fields, Olive and Yeh (2016)" },
-  { id := "K5", evidence := .proved, proofs := [``LCDM.k5, ``LCDM.contrast_from_growth, ``LCDM.scale_from_friedmann, ``RealityCheck.Ripples.growing_mode, ``RealityCheck.Ripples.friedmann],
-    note := "In the matter era a ripple grows in step with the scale factor: proved in Lean for redshift 99 to 3, in conformal time, with a = η² and δ = 10⁻⁵·a. The calculus layer checks with Mathlib's derivatives that a = η² solves Friedmann's equation for matter alone and that δ ∝ a solves the linear growth equation; the sheet proves its rational pieces are those, then the goal. Taken as given: Friedmann's equation and the growth equation (general relativity's results), and leaving out radiation and the cosmological constant inside the era (each about 3% at its ends). The starting ripples' size is fitted, and the later, non-linear growth into galaxies is simulations', not Lean's.",
-    origin := "Peebles (1980); Dodelson, Modern Cosmology (2003)" },
+  { id := "K5", evidence := .proved, proofs := [``LCDM.k5, ``LCDM.scaleR_matterStart, ``LCDM.k5_matter, ``RealityCheck.Ripples.growing_mode, ``RealityCheck.Ripples.friedmann],
+    note := "Proved in Lean on the reals for redshift 99 to 3, with ΛCDM's own scale factor (matter and the cosmological constant) and the ripple δ = 10⁻⁵·a, the matter era's growing mode. That δ ∝ a solves the linear growth equation is checked with Mathlib's derivatives for matter alone (RealityCheckCalculus.Ripples, used by the matter-era kit on the rationals, which the combined Standard Model and gravity sheet hands over). A weak spot: with the cosmological constant in the expansion the exact growing mode lags δ ∝ a slightly, under 1% by redshift 3 (Heath 1977), and that correction is left out, not derived. Taken as given: Friedmann's equation and the growth equation (general relativity's results). The starting ripples' size is fitted, and the later, non-linear growth into galaxies is simulations', not Lean's.",
+    origin := "Heath (1977); Peebles (1980); Dodelson, Modern Cosmology (2003)" },
   { id := "K6", evidence := .forcedFit, value := some 0,
     note := "Flat space is assumed in the six-parameter model; inflation, outside it, is the usual reason given.",
     origin := "Guth (1981); Planck Collaboration, 2018 results VI: cosmological parameters (2020)" },
-  { id := "K7", evidence := .proved, value := some 5151, proofs := [``LCDM.k7_value],
+  { id := "K7", evidence := .proved, value := some 5151, proofs := [``LCDM.k7_valueR],
     note := "5.151 K: today's 2.72548 K times 1 + z = 1.89, worked out in Lean from declared inputs and proved to lie in the measured window. That radiation cools as 1 + z is the model's own result for light in an expanding universe, written in as the formula, not yet derived in Lean from the expansion. It is one multiplication, so this is a thin pass.",
     origin := "Tolman (1934); Muller et al. (2013)" },
   { id := "N1", evidence := .notYet,

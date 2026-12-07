@@ -72,7 +72,7 @@ sheet doesn't yet, its page says which case it is.
 | Quantum mechanics | M2, M5, M7, Q1, Q2, Q3, Q5, Q6, Q7, Q9, T4; G13, G14, Q12, T5 | M5, Q2, Q3, Q5, Q6, T4 | not yet in Lean (Q1 needs a second measurement on the sheet's model; Q7 and Q9 need the calculus layer; G13 needs a checked local g, G14 a cube root, Q12 the pairing theory, T5 an integral) |
 | General relativity | G1 to G6, G8; K1 | G3 | not yet in Lean (differential geometry). G7 can't be met by anyone yet |
 | Standard Model | M1, M2, M4, M7, M8, M10, F1 to F5, C4, Q8 given α | none | not yet in Lean (quantum field theory). M12 is a real failure: too little matter excess. M14 and F6 are inputs: it holds neutrino mixing and the matter-antimatter difference and predicts the size of neither |
-| ΛCDM | K1, K3, K4, K5, K7 | K7 | not yet in Lean, but for K7, a one-step derived number. K2, N5, M12 are inputs; K6 is assumed; G9 is a fitted halo |
+| ΛCDM | K1, K3, K4, K5, K7 | K1, K3, K5, K7 | K4 is not yet in Lean (a nuclear network). K1 and K3 are proved on the reals but thin in places (recession and slowing hold in any expanding universe; the afterglow's unevenness is handed over, not worked out); K5 leaves out the cosmological constant's small correction to the ripple; K7 is a one-step derived number. K2, N5, M12 are inputs; K6 is assumed; G9 is a fitted halo |
 
 No established theory fails a target in its own domain because of how the target is worded. Targets nobody
 explains are kept on purpose as open: why three generations (M9), the matter excess (M12), flat rotation curves

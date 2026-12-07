@@ -930,7 +930,7 @@ def generalRelativity : Theory := {
   { id := "C4", evidence := .unproven,
     note := "Comes from Maxwell's equations, added as matter." },
   { id := "K1", evidence := .established,
-    note := "Friedmann's and Lemaître's expanding solutions; the rate is measured, not predicted. Not in Lean here: with matter in it the scale factor grows as a power of time like t^(2/3), which the rationals lack, and a model built on Mathlib's reals can't yet go through the runner (Lean can't compile it). Outside this sheet's domains either way.",
+    note := "Friedmann's and Lemaître's expanding solutions; the rate is measured, not predicted. Not in Lean here: with matter in it the scale factor grows as a power of time like t^(2/3), which the rationals lack, and this sheet's numbers are still the rationals (the run takes models on Mathlib's reals since Dec 7, 2026, as the ΛCDM sheet does; moving this sheet over is what stands in the way). Outside this sheet's domains either way.",
     origin := "Friedmann (1922); Lemaître (1927)" },
   { id := "K2", evidence := .forcedFit,
     note := "Possible with a cosmological constant chosen to match.",

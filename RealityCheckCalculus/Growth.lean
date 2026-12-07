@@ -75,4 +75,26 @@ theorem bends_up_of_deriv2_pos {f : ℝ → ℝ} {a b x : ℝ} (hc : ContinuousO
   bends_up_of_strictConvexOn
     (strictConvexOn_of_deriv2_pos (convex_Ioo a b) hc (by rwa [interior_Ioo])) hx
 
+/-- A function with a positive derivative `f'` at `x` changes by `f'·e` over a short step `e`, either side of `x`,
+to within any fraction `ε` of that change once the step is small enough. -/
+theorem near_rate_of_hasDerivAt {f : ℝ → ℝ} {f' x : ℝ} (hf : HasDerivAt f f' x) (hpos : 0 < f') :
+    ∀ ε, 0 < ε → ∃ δ, 0 < δ ∧ ∀ e, 0 < e → e < δ →
+      |f (x + e) - f x - f' * e| ≤ ε * f' * e ∧ |f x - f (x - e) - f' * e| ≤ ε * f' * e := by
+  intro ε hε
+  have hc : 0 < ε * f' := mul_pos hε hpos
+  have h := hf.isLittleO.def hc
+  rw [Metric.eventually_nhds_iff] at h
+  obtain ⟨δ, hδ, hball⟩ := h
+  refine ⟨δ, hδ, fun e he heδ => ⟨?_, ?_⟩⟩
+  · have := hball (y := x + e) (by rw [Real.dist_eq, show x + e - x = e by ring, abs_of_pos he]; exact heδ)
+    simp only [smul_eq_mul, Real.norm_eq_abs, show x + e - x = e by ring, abs_of_pos he] at this
+    calc |f (x + e) - f x - f' * e| = |f (x + e) - f x - e * f'| := by ring_nf
+      _ ≤ ε * f' * e := this
+  · have := hball (y := x - e) (by
+      rw [Real.dist_eq, show x - e - x = -e by ring, abs_neg, abs_of_pos he]; exact heδ)
+    simp only [smul_eq_mul, Real.norm_eq_abs, show x - e - x = -e by ring, abs_neg, abs_of_pos he] at this
+    calc |f x - f (x - e) - f' * e| = |f (x - e) - f x - -e * f'| := by
+          rw [← abs_neg]; ring_nf
+      _ ≤ ε * f' * e := this
+
 end RealityCheck.Growth

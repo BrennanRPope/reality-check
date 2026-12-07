@@ -56,7 +56,7 @@ def predict (k : String) : Option Int :=
   | some x => some x
   | none => match GR.model.predict k with
     | some x => some x
-    | none => LCDM.model.predict k
+    | none => LCDM.predictLCDM k
 
 def model : Model :=
   { consts := some SM.consts, kin := some SR.kin, emission := some SR.emission, quanta := some SM.quanta,
@@ -101,7 +101,7 @@ theorem g1 : Statement .G1 model := GR.g1
 theorem g2 : Statement .G2 model := GR.g2
 theorem g5 : Statement .G5 model := GR.g5
 theorem g6 : Statement .G6 model := GR.g6
-theorem k5 : Statement .K5 model := LCDM.k5
+theorem k5 : Statement .K5 model := LCDM.k5_matter
 
 theorem q12 : Statement .Q12 model := by
   simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM]
@@ -116,7 +116,7 @@ theorem g10 : Statement .G10 model := by
 theorem g11 : Statement .G11 model := by
   simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
 theorem k7 : Statement .K7 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model, LCDM.model]
+  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model, LCDM.predictLCDM]
 
 /-- Which sheet each met target's answer comes from. The light and motion targets come from the Standard Model
 sheet, because its flat spacetime is the one handed over. -/
@@ -124,7 +124,7 @@ def smIds : List String :=
   ["M1", "M5", "M6", "M7", "M8", "F1", "F4", "F5", "L1", "L2", "L4", "L5", "L7", "Q1", "Q2", "Q3", "Q5", "Q7",
     "Q10", "Q12", "T4", "C1", "C2", "C3", "C4"]
 def grIds : List String := ["G1", "G2", "G3", "G4", "G5", "G6", "G8", "G10", "G11"]
-def lcdmIds : List String := ["K5", "K7"]
+def lcdmIds : List String := ["K7"]
 
 /-- A met target's answer is its source sheet's, with a line saying so; every other answer is this sheet's own. -/
 def borrow (own : List Answer) : List Answer :=
@@ -336,8 +336,9 @@ def standardModelGR : Theory := {
   { id := "K4", evidence := .established,
     note := "Big Bang nucleosynthesis gives about 25% helium.",
     origin := "Weinberg, The Quantum Theory of Fields (1995); Misner, Thorne and Wheeler, Gravitation (1973); Particle Data Group, Review of Particle Physics (2024)" },
-  { id := "K5", evidence := .unproven,
-    note := "Needs dark matter and an early ripple spectrum (from inflation), both beyond the theory." },
+  { id := "K5", evidence := .proved, proofs := [``LCDM.k5_matter, ``LCDM.contrast_from_growth, ``LCDM.scale_from_friedmann, ``RealityCheck.Ripples.growing_mode, ``RealityCheck.Ripples.friedmann],
+    note := "In the matter era a ripple grows in step with the scale factor: proved in Lean for redshift 99 to 3, in conformal time, with a = η² and δ = 10⁻⁵·a. The calculus layer checks with Mathlib's derivatives that a = η² solves Friedmann's equation for matter alone and that δ ∝ a solves the linear growth equation; the sheet proves its rational pieces are those, then the goal. Taken as given: Friedmann's equation and the growth equation (general relativity's results), and leaving out radiation and the cosmological constant inside the era (each about 3% at its ends). The matter in it is mostly dark matter, which this theory lacks, and the starting ripples' size is fitted. Met here through the ΛCDM sheet's matter-era pieces on the rationals (ΛCDM's own sheet is now on the reals), handed over unchanged.",
+    origin := "Peebles (1980); Dodelson, Modern Cosmology (2003)" },
   { id := "K6", evidence := .forcedFit,
     note := "Flatness is set by the starting conditions (the flatness problem); inflation, beyond the theory, would explain it." },
   { id := "K7", evidence := .established, value := some 5151,
