@@ -29,9 +29,14 @@ an exact bound that holds at every `N`.
 * `heisenberg_limit`: for a wave of size 1 the finite bounds pass to the limit and give
   `1 ≤ 2 spreadX spreadK` (ħ = 1), the bound `CalcUncertainty.heisenberg` proves directly.
 
-Limits: the finite spreads here are measured about the continuum wave's means `x̄`, `k̄`; the finite bound
-holds for any centres, so this is exact, but the convergence of the segment's own means to `x̄` and `k̄` is
-not proved here. The wave is Schwartz (smooth, fast decaying); rougher waves are not covered.
+* `means_tendsto`: the segment's own averages `Re ⟪ψ_N, X ψ_N⟫` and `Re ⟪ψ_N, P ψ_N⟫` tend to the wave's
+  means `meanX f` and `meanK f` (by sampled pairings, `inner_samp_tendsto`); `avgs_tendsto` divides by the
+  length, as the segment itself would.
+* `own_spreads_tendsto` and `heisenberg_limit_own`: for a wave of size 1, the finite spreads taken about
+  the segment's own averages also tend to `spreadX f` and `spreadK f`, and the finite bounds about those
+  centres pass to the same limit. Nothing in the limit uses the continuum's means.
+
+Limits: the wave is Schwartz (smooth, fast decaying); rougher waves are not covered.
 -/
 
 namespace RealityCheck.CalcFiniteUncertainty
@@ -797,8 +802,135 @@ theorem spike_no_spread (N : ℕ) (hN : 0 < N) (a : ℝ) (s : F) (hs : ‖s‖ =
 
 end Assembly
 
+section Means
 
+open CalcFiniteWeyl CalcUncertainty
 
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
 
+attribute [local instance] InnerProductSpace.complexToReal
+
+local notation "⟪" x ", " y "⟫" => @inner ℂ _ _ x y
+local notation "⟪" x ", " y "⟫ᵣ" => @inner ℝ _ _ x y
+
+theorem samp_add (N : ℕ) (g₁ g₂ : ℝ → F) :
+    samp N (fun x => g₁ x + g₂ x) = samp N g₁ + samp N g₂ := by
+  ext j; simp [samp, smul_add]
+
+/-- Sampled pairings tend to the wave's pairing: `Re ⟪samp f, samp g⟫ → ∫ Re ⟪f, g⟫`. -/
+theorem inner_samp_tendsto (f g : 𝓢(ℝ, F)) :
+    Tendsto (fun N => (⟪samp N f, samp N g⟫).re) atTop (𝓝 (∫ x, ⟪f x, g x⟫ᵣ)) := by
+  have hs : Tendsto (fun N => (‖samp N (f + g)‖ ^ 2 - ‖samp N f‖ ^ 2 - ‖samp N g‖ ^ 2) / 2) atTop
+      (𝓝 ((size (f + g) - size f - size g) / 2)) :=
+    (((norm_samp_sq_tendsto (f + g)).sub (norm_samp_sq_tendsto f)).sub
+      (norm_samp_sq_tendsto g)).div_const 2
+  have e1 : (size (f + g) - size f - size g) / 2 = ∫ x, ⟪f x, g x⟫ᵣ := by
+    rw [size_add]; ring
+  have e2 : ∀ N, (‖samp N (f + g)‖ ^ 2 - ‖samp N f‖ ^ 2 - ‖samp N g‖ ^ 2) / 2 =
+      (⟪samp N f, samp N g⟫).re := by
+    intro N
+    have : samp N (⇑(f + g)) = samp N f + samp N g := by
+      rw [← samp_add]; congr 1
+    rw [this, norm_add_sq (𝕜 := ℂ), RCLike.re_to_complex]; ring
+  rw [e1] at hs
+  simpa only [e2] using hs
+
+theorem pos_samp_zero (N : ℕ) (f : 𝓢(ℝ, F)) : pos (spacing N) (samp N f) = samp N (xOp f) := by
+  simpa [xOp] using pos_samp N 0 f
+
+theorem meanX_eq (f : 𝓢(ℝ, F)) : (∫ x, ⟪f x, xOp f x⟫ᵣ) = meanX f := by
+  unfold meanX; congr 1; funext x
+  rw [xOp_apply, real_inner_smul_right, real_inner_self_eq_norm_sq]
+
+theorem meanK_eq (f : 𝓢(ℝ, F)) : (∫ x, ⟪f x, pOp f x⟫ᵣ) = meanK f := by
+  unfold meanK; congr 1; funext x
+  rw [pOp_apply, im_eq_rinner]
+
+/-- **The finite averages approach the wave's.** Sample a Schwartz wave `f` on `N` points. Then
+`Re ⟪ψ_N, X ψ_N⟫ → meanX f` and `Re ⟪ψ_N, P ψ_N⟫ → meanK f` as `N` grows. -/
+theorem means_tendsto (f : 𝓢(ℝ, F)) :
+    Tendsto (fun N => (⟪samp N f, pos (spacing N) (samp N f)⟫).re) atTop (𝓝 (meanX f)) ∧
+      Tendsto (fun N => (⟪samp N f, mom (spacing N) (samp N f)⟫).re) atTop (𝓝 (meanK f)) := by
+  refine ⟨?_, ?_⟩
+  · simp only [pos_samp_zero]
+    rw [← meanX_eq]
+    exact inner_samp_tendsto f (xOp f)
+  · have hp : Tendsto (fun N => (⟪samp N f, samp N (pOp f)⟫).re) atTop (𝓝 (meanK f)) := by
+      rw [← meanK_eq]; exact inner_samp_tendsto f (pOp f)
+    have e : ∀ N, samp N (⇑(pOp f)) = samp N (fun x => (-Complex.I) • deriv f x) := by
+      intro N; congr 1
+    have hb : Tendsto (fun N => ‖samp N f‖ *
+        ‖mom (spacing N) (samp N f) - samp N (fun x => (-Complex.I) • deriv f x)‖) atTop
+        (𝓝 0) := by
+      simpa using (norm_samp_tendsto f).mul (mom_samp f)
+    have hd : Tendsto (fun N => (⟪samp N f, mom (spacing N) (samp N f)⟫).re -
+        (⟪samp N f, samp N (pOp f)⟫).re) atTop (𝓝 0) := by
+      refine squeeze_zero_norm (fun N => ?_) hb
+      rw [e, ← Complex.sub_re, ← inner_sub_right, Real.norm_eq_abs]
+      exact (Complex.abs_re_le_norm _).trans (norm_inner_le_norm _ _)
+    simpa using hd.add hp
+
+/-- The averages divided by the length, as the segment itself would compute them. -/
+theorem avgs_tendsto (f : 𝓢(ℝ, F)) (h : size f ≠ 0) :
+    Tendsto (fun N => (⟪samp N f, pos (spacing N) (samp N f)⟫).re / ‖samp N f‖ ^ 2) atTop
+        (𝓝 (meanX f / size f)) ∧
+      Tendsto (fun N => (⟪samp N f, mom (spacing N) (samp N f)⟫).re / ‖samp N f‖ ^ 2) atTop
+        (𝓝 (meanK f / size f)) :=
+  ⟨(means_tendsto f).1.div (norm_samp_sq_tendsto f) h,
+    (means_tendsto f).2.div (norm_samp_sq_tendsto f) h⟩
+
+/-- Moving the centre by a vanishing amount doesn't change the limit of a spread. -/
+theorem recentre {E : ℕ → Type*} [∀ N, NormedAddCommGroup (E N)] [∀ N, InnerProductSpace ℂ (E N)]
+    (u v : ∀ N, E N)
+    (c : ℕ → ℝ) (m s L : ℝ) (hc : Tendsto c atTop (𝓝 m))
+    (hv : Tendsto (fun N => ‖v N‖) atTop (𝓝 s))
+    (hu : Tendsto (fun N => ‖u N - (m : ℂ) • v N‖) atTop (𝓝 L)) :
+    Tendsto (fun N => ‖u N - (c N : ℂ) • v N‖) atTop (𝓝 L) := by
+  have hb : Tendsto (fun N => |c N - m| * ‖v N‖) atTop (𝓝 0) := by
+    simpa using ((hc.sub_const m).abs).mul hv
+  have hd : Tendsto (fun N => ‖u N - (c N : ℂ) • v N‖ - ‖u N - (m : ℂ) • v N‖) atTop (𝓝 0) := by
+    refine squeeze_zero_norm (fun N => ?_) hb
+    rw [Real.norm_eq_abs]
+    refine (abs_norm_sub_norm_le _ _).trans (le_of_eq ?_)
+    rw [show u N - (c N : ℂ) • v N - (u N - (m : ℂ) • v N) = ((m - c N : ℝ) : ℂ) • v N by
+      push_cast; rw [sub_smul]; abel]
+    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
+  simpa using hd.add hu
+
+/-- **The segment's own spreads approach the wave's.** For a wave of size 1, centre each finite
+spread at the segment's own average (worked out on the `N` points); the spreads still tend to
+`spreadX f` and `spreadK f`. -/
+theorem own_spreads_tendsto (f : 𝓢(ℝ, F)) (h : size f = 1) :
+    Tendsto (fun N => ‖pos (spacing N) (samp N f) -
+        (((⟪samp N f, pos (spacing N) (samp N f)⟫).re / ‖samp N f‖ ^ 2 : ℝ) : ℂ) • samp N f‖)
+        atTop (𝓝 (spreadX f)) ∧
+      Tendsto (fun N => ‖mom (spacing N) (samp N f) -
+        (((⟪samp N f, mom (spacing N) (samp N f)⟫).re / ‖samp N f‖ ^ 2 : ℝ) : ℂ) • samp N f‖)
+        atTop (𝓝 (spreadK f)) := by
+  have h0 : size f ≠ 0 := by rw [h]; norm_num
+  obtain ⟨hx, hk⟩ := avgs_tendsto f h0
+  rw [h, div_one] at hx hk
+  obtain ⟨sx, sk, -⟩ := spreads_tendsto f
+  exact ⟨recentre (fun N => pos (spacing N) (samp N f)) (fun N => samp N f) _ _ _ _ hx
+      (norm_samp_tendsto f) sx,
+    recentre (fun N => mom (spacing N) (samp N f)) (fun N => samp N f) _ _ _ _ hk
+      (norm_samp_tendsto f) sk⟩
+
+/-- **The bound as a limit, with the segment's own centres.** Each finite bound is taken about the
+averages the segment itself works out on its `N` points; the limit is still `1 ≤ 2 spreadX spreadK`. -/
+theorem heisenberg_limit_own (f : 𝓢(ℝ, F)) (h : size f = 1) :
+    1 ≤ 2 * (spreadX f * spreadK f) := by
+  obtain ⟨hx, hp⟩ := own_spreads_tendsto f h
+  obtain ⟨-, -, hr⟩ := spreads_tendsto f
+  rw [h] at hr
+  have hl : Tendsto (fun N => |(⟪samp N f, up (samp N f)⟫).re|) atTop (𝓝 |(1 : ℝ)|) :=
+    (continuous_abs.tendsto _).comp hr
+  have hrhs := (hx.mul hp).const_mul 2
+  have := le_of_tendsto_of_tendsto hl hrhs (by
+    filter_upwards [eventually_gt_atTop 0] with N hN
+    exact finite_heisenberg (spacing N) (spacing_pos N hN).ne' (samp N f) _ _)
+  simpa using this
+
+end Means
 
 end RealityCheck.CalcFiniteUncertainty
