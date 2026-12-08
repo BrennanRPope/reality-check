@@ -185,6 +185,7 @@ def bohrModel : Theory := {
   { id := "Q6", evidence := .notYet,
     note := "Says nothing about this." },
   { id := "Q7", evidence := .proved, proofs := [``Bohr.q7, ``Hydrogen.bohr_energy, ``Hydrogen.bohrBound_iff],
+    built := "the levels are the energies of Bohr's circular orbits, solved in Lean from his two conditions (the theory's starting postulates) in Hydrogen.bohr_energy",
     note := "Proved from Bohr's two conditions on a circular orbit: the Coulomb pull is the centripetal force (m·v²/r = k/r²) and the angular momentum is a whole number of ħ (m·v·r = n·ħ). Lean solves them, v = k/(nħ) and r = n²ħ²/(mk), so the orbit's energy m·v²/2 − k/r is −m·k²/(2n²ħ²); the model's bound energies are the energies of these orbits, and they are exactly the levels. The levels then rise in steps, stay below zero, crowd up to it, and their gaps follow 1 − 1/n² exactly. Atomic units (m = k = ħ = 1, hartrees): the goal is about ratios. The two conditions are Bohr's postulates, not derived from anything deeper.",
     origin := "Bohr, Philosophical Magazine 26 (1913)" },
   { id := "Q8", evidence := .notYet,

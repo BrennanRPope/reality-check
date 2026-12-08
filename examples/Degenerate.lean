@@ -68,7 +68,7 @@ theorem lt_irr (h : (0:Rat) < 0) : False := by grind
 
 /-! ## Matter and particles -/
 
-theorem m1 : ¬ Statement .M1 model := fun ⟨_, _, _, _, _, ⟨_, _, h, _⟩, _⟩ => List.not_mem_nil h
+theorem m1 : ¬ Statement .M1 model := fun ⟨_, _, _, _, _, _, ⟨_, _, h, _⟩, _⟩ => List.not_mem_nil h
 theorem m2 : ¬ Statement .M2 model := fun ⟨_, _, h, _⟩ => h rfl
 theorem m4 : ¬ Statement .M4 model := fun ⟨_, _, _, _, _, h⟩ => h rfl
 theorem m5 : ¬ Statement .M5 model := fun ⟨⟨_, _, h⟩, _⟩ => h rfl

@@ -463,6 +463,7 @@ def lambdaCDM : Theory := {
   { id := "C4", evidence := .unproven,
     note := "Takes the Standard Model's particle physics as given." },
   { id := "K1", evidence := .proved, proofs := [``LCDM.k1, ``LCDM.scaleR_hasDerivAt, ``RealityCheck.Growth.near_rate_of_hasDerivAt],
+    built := "the scale factor is ΛCDM's own matter-plus-Λ curve, a(t) ∝ sinh^(2/3), with the rate today and the recession worked out from it with Mathlib's derivatives; that this curve solves Friedmann's equation is taken as given",
     note := "Proved in Lean on the reals with ΛCDM's own scale factor for matter and the cosmological constant, a(t) ∝ sinh^(2/3)(3√Ω_Λ·H₀t/2) with the fitted Ω_Λ = 0.685: Mathlib's derivatives show it grows now at the rate H₀ = (2/3)·coth u₀, and nearby galaxies recede at H₀ times their distance. Thin in places: recession at H·d and the slowing by a(now)/a(t) hold in any even, expanding universe, so the substance is the scale factor's own rate today. Taken as given: that this a(t) solves Friedmann's equation (general relativity's result, not checked here). No value of H₀ is asked; its fitted value and the two ways of measuring it disagree.",
     origin := "Friedmann (1922); Lemaître (1927); Planck Collaboration, 2018 results VI: cosmological parameters (2020)" },
   { id := "K2", evidence := .input,

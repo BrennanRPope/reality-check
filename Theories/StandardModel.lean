@@ -293,6 +293,10 @@ def decays (k : Kind) : List (List Kind) :=
 theorem decays_downhill : ∀ k, (decays k).all (fun ch => decide (sumQ mass ch < mass k)) = true := by
   intro k; cases k <;> decide +kernel
 
+/-- A kind's chance of surviving to time t: 1 throughout for a kind with no decay. For a kind that decays it is 1
+at time 0 and 0 after it: lifetimes aren't modelled on this sheet, so those chances are written in, not derived. -/
+def survival (k : Kind) (t : Rat) : Rat := if decays k = [] then 1 else if t ≤ 0 then 1 else 0
+
 instance (a b : List Kind) : Decidable (Vertex a b) := by unfold Vertex; infer_instance
 
 /-- A one-vertex step, with the vertex and the permutations checked by computation. -/
@@ -576,7 +580,7 @@ abbrev quanta : Quanta ratScalars where
   quark := fun k => isQuark k = true
   carrier := fun k => isCarrier k = true
   decays := decays
-  survival := fun k _ => if decays k = [] then (1 : Rat) else 0
+  survival := SM.survival
   becomes := Becomes
   coulomb := Light.coulomb 1
   ampere := Light.ampere 1
@@ -673,17 +677,19 @@ theorem one_sub_le (t X : Rat) (ht : 0 ≤ t) (hX : 0 < X) : 1 - t / X ≤ 1 := 
 the neutron decays; and the proton, which has no decay, survives every time with certainty. -/
 theorem m1 : Statement .M1 model := by
   show Goals.M1 consts quanta
-  refine ⟨ratLt _ _ (by decide +kernel), fun k => mass_nn k, fun k ch hch => ?_, fun k hk t => ?_,
-    fun k hk => ⟨0, show (0 : Rat) ≤ 0 by decide, ?_⟩,
+  refine ⟨ratLt _ _ (by decide +kernel), fun k => mass_nn k, fun k ch hch => ?_, fun k => ?_, fun k hk t => ?_,
+    fun k hk => ⟨1, show (0 : Rat) ≤ 1 by decide, ?_⟩,
     ⟨n, [p, eM, nuEbar], by decide +kernel, by decide +kernel⟩, ⟨p, rfl, by decide +kernel, fun t ht => ?_⟩⟩
   · exact (of_decide_eq_true (List.all_eq_true.mp (decays_downhill k) ch hch) : sumQ mass ch < mass k)
-  · show (if decays k = [] then (1 : Rat) else 0) = 1
-    simp only [show decays k = [] from hk, ↓reduceIte]
-  · show (if decays k = [] then (1 : Rat) else 0) < 1
-    simp only [show ¬ decays k = [] from hk, ↓reduceIte]; decide
+  · show survival k 0 = 1
+    unfold survival; split <;> decide
+  · show survival k t = 1
+    unfold survival; simp only [hk, ↓reduceIte]
+  · show survival k 1 < 1
+    unfold survival; simp only [hk, ↓reduceIte]; decide
   · have hp : decays p = [] := by decide +kernel
-    show _ ≤ (if decays p = [] then (1 : Rat) else 0)
-    simp only [hp, ↓reduceIte]
+    show _ ≤ survival p t
+    unfold survival; simp only [hp, ↓reduceIte]
     exact one_sub_le t _ ht (ratLt _ _ (by decide +kernel))
 
 /-- M5: a full turn, two turns by π that act on m = ±j/2 by e^(∓iπj/2), multiplies a half-odd-spin state by −1
@@ -836,10 +842,10 @@ def standardModel : Theory := {
     { key := "Q12", formula := SM.fluxFormula, note := "h/2e, in units of 10⁻¹⁸ Wb", proof := Derived.atDeclared SM.q12_value } ],
   answers := [
   { id := "M1", evidence := .proved, proofs := [``SM.m1, ``SM.proton_stable, ``SM.becomes_quark, ``SM.electron_stable, ``SM.decays_downhill],
-    note := "Proved from the interaction terms. Every term has as many quark lines in as out, so quark number (three times baryon number) is kept by every chain of vertices, and every term is neutral, so charge is kept; Lean checks that whatever a proton turns into, if every product is a colour singlet, weighs at least the proton (the lightest free kind with quark number is the proton), and likewise for the electron and charge. So neither has a decay, and the sheet's survival for them is 1 at every time. The neutron decays (n → p e⁻ ν̄ₑ, through d → u W⁻), and every decay in the table is a chain of vertices going downhill in mass. That only colour singlets are free is the confinement hypothesis (M10), and baryon number is an accidental symmetry of the terms: the theory's sphaleron processes break it, unobservably slowly at today's energies. Decaying kinds are handed over with survival 0 (their lifetimes are not modelled here), which meets the clause, added Dec 6, 2026, that a kind with a decay is at some time less than certain to survive."
+    note := "Proved from the interaction terms. Every term has as many quark lines in as out, so quark number (three times baryon number) is kept by every chain of vertices, and every term is neutral, so charge is kept; Lean checks that whatever a proton turns into, if every product is a colour singlet, weighs at least the proton (the lightest free kind with quark number is the proton), and likewise for the electron and charge. So neither has a decay, and the sheet's survival for them is 1 at every time. The neutron decays (n → p e⁻ ν̄ₑ, through d → u W⁻), and every decay in the table is a chain of vertices going downhill in mass. That only colour singlets are free is the confinement hypothesis (M10), and baryon number is an accidental symmetry of the terms: the theory's sphaleron processes break it, unobservably slowly at today's energies. Decaying kinds are handed over with survival 1 at time 0 and 0 after it (their lifetimes are not modelled here, so the survival chances are written in), which meets the clause, added Dec 6, 2026, that a kind with a decay is at some time less than certain to survive, and the clause, added Dec 8, 2026, that every survival chance starts at 1."
     origin := "Weinberg, The Quantum Theory of Fields (1995–96); Weyl (1929); Stueckelberg (1938)" },
   { id := "M2", evidence := .established,
-    note := "Decay rates are computed from the couplings (the muon's from the Fermi constant); exponential decay is the standard approximation (Weisskopf and Wigner). Not in Lean: this sheet's numbers are the rationals, which have no exponential, and it hands over survival only for kinds that never decay (1 throughout), with decaying kinds marked 0 as unmodelled. A decay rate from the vertices (the Fermi theory's Γ ∝ G_F² m⁵) on the reals is what stands in the way."
+    note := "Decay rates are computed from the couplings (the muon's from the Fermi constant); exponential decay is the standard approximation (Weisskopf and Wigner). Not in Lean: this sheet's numbers are the rationals, which have no exponential, and it hands over survival only for kinds that never decay (1 throughout), with decaying kinds marked 1 at time 0 and 0 after it, as unmodelled. A decay rate from the vertices (the Fermi theory's Γ ∝ G_F² m⁵) on the reals is what stands in the way."
     origin := "Weisskopf and Wigner (1930); Particle Data Group, Review of Particle Physics (2024)" },
   { id := "M4", evidence := .forcedFit,
     note := "Hypercharges are chosen to match; anomaly cancellation ties them together (formalized in Physlib, on Mathlib, not used here).",
@@ -930,6 +936,7 @@ def standardModel : Theory := {
     note := "Unstable particles' lifetimes stretch as computed (muons in storage rings). The Standard Model's spacetime is Minkowski's, so this is special relativity's own result; the kit and proof are the special relativity sheet's, reused as they stand."
     origin := "Bailey et al. (1977)" },
   { id := "L7", evidence := .proved, proofs := [``SM.l7],
+    built := "the special relativity sheet's four-momentum kit, reused as it stands: masses read off conserved four-momenta",
     note := "A bound system's mass is its total energy over c², so a nucleus that gives off gamma rays of energy E loses mass E/c². The Standard Model's spacetime is Minkowski's, so this is special relativity's own result; the kit and proof are the special relativity sheet's, reused as they stand."
     origin := "Einstein (1905)" },
   { id := "Q1", evidence := .proved, proofs := [``SM.q1],

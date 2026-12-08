@@ -12,6 +12,12 @@ number is also derived in Lean from the theory's declared inputs (`RealityCheck/
 inputs is the target's own measurement; a number written into `predict` shows as adapted. Until every target is met
 the run fails, on purpose.
 
+Some goals can be proved by writing the answer into a piece (`Target.writable`: a weak target, or a derived number,
+whose formula is typed in). Since the review of Dec 8, 2026, a proof of one of those counts as Derived only when
+the answer also says where its pieces are built from the theory's own starting points (`Answer.built`); without
+that it shows as "met in Lean, pieces written in", labelled partly derived (adapted for a number), and doesn't
+count. Lean can't check the `built` sentence, so the score page prints it for readers to judge.
+
 A theory is graded on the targets in the domains it declares (`Theory.scope`): its headline is met out of that
 count, and the targets outside are shown as "outside its domain", counted neither for nor against it. The
 whole-list figure is always printed beside it. A theory that declares no domain, or that claims to unify, is
@@ -75,14 +81,25 @@ def derivedProblem (th : Theory) (tg : Target) : String :=
   "; ".intercalate problems
 
 /-- The coloured fit label an answer is shown with: `derived` only when the target is met, so the derived count is
-always the score. A proved answer to a number goal whose number isn't derived from declared inputs shows as
-adapted; "does not apply" on a target that was measured raw shows as not yet. -/
+always the score. A proved answer that doesn't count shows as partly derived, or as adapted on a number goal (its
+number isn't derived from declared inputs, or its formula is written in with no `built`); "does not apply" on a
+target that was measured raw shows as not yet. -/
 def fitOf (met : Bool) (a : Answer) (capped : Bool := false) (inferred : Bool := true) : Fit :=
   if a.evidence == Evidence.proved && capped && !met then .adapted
   else if a.evidence == Evidence.proved && !met then .partlyDerived
   else if a.evidence == Evidence.established && a.origin.isEmpty then .partlyDerived
   else if a.evidence == Evidence.notApplicable && !inferred then .notYet
   else a.evidence.fit
+
+/-- A proof of this goal can be had by writing the answer in (`Target.writable`) and the answer doesn't say where
+its pieces are built: the goal is met in Lean, but it shows as partly derived (adapted on a number goal) and doesn't
+count. -/
+def writtenIn (tg : Target) (a : Answer) : Bool := tg.writable && a.built.isEmpty
+
+/-- Why a writable target's proof alone isn't Derived. -/
+def writtenWhy (tg : Target) : String :=
+  if tg.weak.isEmpty then "a derived number's formula is typed in, and Lean checks the arithmetic, not where the formula came from."
+  else tg.weak
 
 /-- Whether a theory meets one target, and a line saying where it stands. -/
 def verdict (th : Theory) (tg : Target) (a? : Option Answer) : Bool × String :=
@@ -109,10 +126,21 @@ def verdict (th : Theory) (tg : Target) (a? : Option Answer) : Bool × String :=
           (th.derived.find? (fun d => d.key == key)).map (fun d => d.formula.text)))
       else ""
     let credit := if a.origin.isEmpty then "" else "originally from " ++ a.origin
-    let met := proved && pf && !capped
-    let parts := [(fitOf met a (proved && capped) tg.inferred).label ++ " (" ++ a.evidence.label ++ ")" ++ names, flag, how, numberText tg.goal (shownValue th tg a?), a.note, credit].filter
+    let goalMet := proved && pf && !capped
+    let written := goalMet && writtenIn tg a
+    let met := goalMet && !written
+    let flag := if written then
+        "met in Lean, pieces written in: " ++ writtenWhy tg ++ " It counts as Derived only when the answer says where its pieces are built from the theory's own starting points"
+      else flag
+    let built := if met && tg.writable then "pieces built: " ++ a.built else ""
+    let parts := [(fitOf met a tg.goal.isNumber tg.inferred).label ++ " (" ++ a.evidence.label ++ ")" ++ names, flag, how, built, numberText tg.goal (shownValue th tg a?), a.note, credit].filter
       (fun s => !s.isEmpty)
     (met, "; ".intercalate parts)
+
+/-- The target's goal is proved for the model, with the number derived from declared inputs where there is one,
+whether or not that counts: true for a met target and for one "met, pieces written in". -/
+def goalMet (th : Theory) (tg : Target) (a : Answer) : Bool :=
+  a.evidence == Evidence.proved && hasProof th tg && !(tg.goal.isNumber && !(derivedProblem th tg).isEmpty)
 
 /-! ## The JSON report (read by scripts/report.py) -/
 
@@ -197,7 +225,7 @@ def answerJson (v? : Option Int) : Option Answer → String
       | some x => toString x
     jobj [("evidence", jstr a.evidence.key), ("value", v),
           ("proofs", jlist (a.proofs.map (fun n => jstr n.toString))), ("note", jstr a.note),
-          ("origin", jstr a.origin)]
+          ("origin", jstr a.origin), ("built", jstr a.built)]
 
 def targetJson (th : Theory) (tg : Target) : String :=
   let a? := th.answers.find? (fun a => a.id == tg.id)
@@ -205,6 +233,10 @@ def targetJson (th : Theory) (tg : Target) : String :=
   jobj [("id", jstr tg.id), ("area", jstr tg.area.key), ("observed", jstr tg.observed),
         ("measured", jstr tg.measured), ("via", jstr tg.via), ("test", jstr tg.test), ("goal", goalJson tg.goal),
         ("met", if r.1 then "true" else "false"), ("verdict", jstr r.2),
+        ("goalMet", match a? with | some a => if goalMet th tg a then "true" else "false" | none => "false"),
+        ("piecesWrittenIn", match a? with
+          | some a => if goalMet th tg a && writtenIn tg a then "true" else "false" | none => "false"),
+        ("weak", jstr tg.weak), ("writable", if tg.writable then "true" else "false"),
         ("fit", match a? with | none => "null" | some a => jstr (fitOf r.1 a tg.goal.isNumber tg.inferred).key),
         ("form", jstr tg.form.key), ("provisional", jstr tg.provisional),
         ("domains", jlist (tg.domains.map (fun d => jstr d.key))),

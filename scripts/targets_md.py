@@ -34,6 +34,7 @@ HEAD = re.compile(r'\(?t "(\w+)" \.(\w+) \[([^\]]*)\] \.([SWD]) ' + STR + r'\s*'
 GOAL = re.compile(r'\(goal := \.interval "([^"]*)" \(?(-?\d+)\)? \(?(-?\d+)\)?\)')
 OWN = re.compile(r'\(own := \[([^\]]*)\]\)')
 PROV = re.compile(r'\(provisional := ' + STR + r'\)')
+WEAK = re.compile(r'\(weak := ' + STR + r'\)')
 RETIRE = re.compile(r'\)\.retire\s*' + STR)
 
 FORMS = {"S": "structure", "W": "window", "D": "derived number"}
@@ -161,7 +162,7 @@ def read_targets():
         if not doms:
             sys.exit(f"target {tid} has no domain: tag it with at least one (docs/DOMAINS.md)")
         rest = chunk[m.end():]
-        g, o, pv, rt = GOAL.search(rest), OWN.search(rest), PROV.search(rest), RETIRE.search(rest)
+        g, o, pv, rt, wk = GOAL.search(rest), OWN.search(rest), PROV.search(rest), RETIRE.search(rest), WEAK.search(rest)
         unit, lo, hi = g.groups() if g else ("", "", "")
         if tid not in goal_ids:
             sys.exit(f"target {tid} has no Lean goal in {GOALS.name} (add it to TId and Statement)")
@@ -178,6 +179,7 @@ def read_targets():
                          via=unq(via), test=unq(test), unit=unit, lo=lo, hi=hi,
                          own=re.findall(r'"([^"]*)"', o.group(1)) if o else [],
                          provisional=unq(pv.group(1)) if pv else "",
+                         weak=unq(wk.group(1)) if wk else "",
                          retired=unq(rt.group(1)) if rt else ""))
     missing = [i for i in goal_ids if i not in ids]
     if missing:
@@ -224,7 +226,11 @@ def render(rows):
         "**How it was got** opens with `raw:` (read off the experiment), `bound:` (a limit, nothing seen) or "
         "`inferred through …:` (the number passed through another theory's model on the way, so a different "
         "theory may refit the raw data and answer \"does not apply\"). A note marked **Provisional** says which "
-        "part of the target still waits on a source being re-opened.",
+        "part of the target still waits on a source being re-opened. A note marked **Weak** (review of Dec 8, 2026) "
+        "says how the goal can be passed by writing the answer into a piece: a proof of a weak goal, or of a derived "
+        "number, counts only when the answer says where its pieces are built from the theory's own starting points, "
+        "and the lookup table in [examples/Cheater.lean](examples/Cheater.lean) checks in CI that every goal it can "
+        "meet that way is marked.",
         "",
         "**Domains** says which domains of physics the target belongs to; a target can sit in more than one. A "
         "theory is graded on the targets in the domains it declares, and the rest are shown as outside its domain "
@@ -255,6 +261,8 @@ def render(rows):
                 test += " Can't be used as inputs: " + ", ".join(f"`{x}`" for x in r["own"]) + "."
             if r["provisional"]:
                 test += " **Provisional:** " + r["provisional"]
+            if r["weak"]:
+                test += " **Weak:** " + r["weak"]
             out.append(f"| {r['id']} | {', '.join(dtitle[k] for k in r['domains'])} | {FORMS[r['form']]} | {r['observed']} | {r['measured']} | {r['via']} | "
                        f"{test} | {rng} |")
     out += ["", "## Merged targets", "",

@@ -270,6 +270,12 @@ def answer_note(t, a):
     note = a["note"] if a else ""
     if a and a.get("origin"):
         note = (note + " " if note else "") + f"Originally from {a['origin'].rstrip('.')}."
+    if a and a.get("built") and t.get("met"):
+        note = (note + " " if note else "") + f"Pieces built: {a['built'].rstrip('.')}."
+    if t.get("piecesWrittenIn"):
+        why = t.get("weak") or "a derived number's formula is typed in, and Lean checks the arithmetic, not where it came from."
+        note = (note + " " if note else "") + (f"*Met in Lean, pieces written in: {why.rstrip('.')}. It counts only "
+                                               f"when the answer says where its pieces are built.*")
     if a and a["proofs"]:
         note = (note + " " if note else "") + "Lean: " + ", ".join(f"`{n}`" for n in a["proofs"]) + "."
     if a and a["value"] is not None and t.get("goal", {}).get("kind") == "interval":
@@ -318,7 +324,10 @@ def page(data, labels):
             "",
             f"Only the first figure is the score: a target is met only when the theory proves "
             f"its goal in Lean from its own starting points (for a derived number: a formula in declared measured "
-            f"inputs, proved to land in the measured range). \"True but not yet in Lean\" counts answers the "
+            f"inputs, proved to land in the measured range). On a goal that can be passed by writing the answer into a "
+            f"piece (marked weak in TARGETS.md, and every derived number), the answer must also say where its "
+            f"pieces are built, or it shows as \"met in Lean, pieces written in\" and doesn't count; Lean can't "
+            f"check that sentence, so it is printed for readers to judge. \"True but not yet in Lean\" counts answers the "
             f"published literature derives and nobody has formalized here; \"inputs needed\" counts the measured "
             f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. A theory "
             f"is graded on the domains it claims to cover ([how domains work]({DOMAINS_URL})). The targets "
@@ -331,7 +340,10 @@ def page(data, labels):
         lines += [
             f"**{headline(data)}.** Only the first figure is the score: a target is met only when the theory proves "
             f"its goal in Lean from its own starting points (for a derived number: a formula in declared measured "
-            f"inputs, proved to land in the measured range). \"True but not yet in Lean\" counts answers the "
+            f"inputs, proved to land in the measured range). On a goal that can be passed by writing the answer into a "
+            f"piece (marked weak in TARGETS.md, and every derived number), the answer must also say where its "
+            f"pieces are built, or it shows as \"met in Lean, pieces written in\" and doesn't count; Lean can't "
+            f"check that sentence, so it is printed for readers to judge. \"True but not yet in Lean\" counts answers the "
             f"published literature derives and nobody has formalized here; \"inputs needed\" counts the measured "
             f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. The targets "
             f"and their sources are in [TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow "

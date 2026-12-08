@@ -67,6 +67,13 @@ def main():
         "interiors, the very early universe, black hole entropy). Those are not measurements, none has a Lean goal "
         "yet, and they are never counted in a score.",
         "",
+        "**Read the gaps with care.** The distance between string theory or loop quantum gravity (0) and the "
+        "Standard Model is mostly formalization effort, not physics: their results are established in the "
+        "literature (\"Not yet in Lean\") and nobody has built them in Lean here. The score measures what has been "
+        "formalized under one rule, not which theory is right. Since the review of Dec 8, 2026, a goal that can be "
+        "passed by typing the answer into a piece (marked weak in TARGETS.md, and every derived number) counts only "
+        "when the answer says where its pieces are built; the sample scores dropped when that rule came in.",
+        "",
         "These answer sheets are a first pass with sources named in each, written Dec 3 to 5, 2026, and re-scored "
         "on Dec 5 against the audited targets ([docs/TARGET-AUDIT.md](../docs/TARGET-AUDIT.md)) and again by "
         "domain, and on Dec 6 with seven targets added and the results each theory is known to give proved in Lean "

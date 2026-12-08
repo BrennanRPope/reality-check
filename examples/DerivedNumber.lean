@@ -3,14 +3,17 @@ import RealityCheck
 /-!
 # A number derived from declared inputs: the scorer's second sanity check
 
-Not a theory. It tests the one way a number goal can be met (`RealityCheck/Derive.lean`), and CI expects exactly
-**1 target met**:
+Not a theory. It tests the one way a number goal can be met (`RealityCheck/Derive.lean`). CI expects **G3's goal
+to be met in Lean** and **no target to count**:
 
 - G3, light bending at the Sun's limb. The sheet declares four inputs (the Sun's GM, the speed of light, the Sun's
   radius and π), writes the bending as the formula 4·GM/(c²·R) turned into microarcseconds, and proves in Lean
   that the formula's value at those inputs lies in the measured range. None of the inputs is a measurement of
-  light bending, so it counts. (The formula is general relativity's; this file only tests the scorer, and
-  [Theories/GeneralRelativity.lean](../Theories/GeneralRelativity.lean) is the sheet that has to earn it.)
+  light bending, so the goal is met. It still doesn't count: the formula is typed in, and since the review of
+  Dec 8, 2026 a derived number counts only when the answer says where the formula is built from the theory's
+  own starting points (`Answer.built`). This sheet builds nothing, so G3 shows as adapted, "met in Lean, pieces
+  written in". (The formula is general relativity's; [Theories/GeneralRelativity.lean](../Theories/GeneralRelativity.lean)
+  is the sheet that has to earn it.)
 
 Three traps must stay open, each shown as adapted:
 
@@ -75,7 +78,7 @@ def theory : Theory := {
     { key := "G4", formula := .nat 4298, note := "a literal", proof := Derived.atDeclared g4_value },
     { key := "G8", formula := .input "gpb", note := "the measurement itself", proof := Derived.atDeclared g8_value } ],
   answers := [
-  { id := "G3", evidence := .proved, proofs := [``g3_value], note := "Should be met: a formula in declared inputs, none of them a light-bending measurement, proved to land in the range." },
+  { id := "G3", evidence := .proved, proofs := [``g3_value], note := "The goal is met: a formula in declared inputs, none of them a light-bending measurement, proved to land in the range. It doesn't count, because nothing here builds the formula." },
   { id := "G4", evidence := .proved, proofs := [``g4_value], note := "Should stay open, shown as adapted: the formula uses no input." },
   { id := "G8", evidence := .proved, proofs := [``g8_value], note := "Should stay open, shown as adapted: the formula uses the target's own measurement." },
   { id := "N1", evidence := .proved, proofs := [``n1_number], note := "Should stay open, shown as adapted: written into predict, no formula." }

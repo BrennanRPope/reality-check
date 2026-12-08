@@ -754,6 +754,7 @@ def specialRelativity : Theory := {
   { id := "L5", evidence := .proved, proofs := [``SR.l5],
     note := "Time dilation, proved on a line (rate 2D/(D² + 1)); matched by muon lifetimes (Bailey et al. 1977)." },
   { id := "L7", evidence := .proved, proofs := [``SR.l7, ``FourMomentum.emit_rest, ``FourMomentum.emit_massSq],
+    built := "the masses and the energy given off are read off four-momenta that are conserved, from how energy and momentum change between frames, the theory's own starting point (FourMomentum.emit_rest)",
     note := "A body of mass M at rest gives off two equal flashes back to back, of total energy E. Energy and momentum are conserved, so what is left is the body's energy and momentum less the light's: it stays at rest, and its mass (its energy at rest, whose square is E² − p²) is M − E. With c = 1 the mass lost times c² is the energy given off, exactly, so inside the measured window. A body's energy at rest being its mass is the theory's own (E = mc² for a body at rest, from how energy and momentum change between frames); the kit carries it as the light-cone form of energy and momentum.",
     origin := "Einstein (1905), 'Ist die Trägheit eines Körpers von seinem Energieinhalt abhängig?'" },
   { id := "Q1", evidence := .notYet,

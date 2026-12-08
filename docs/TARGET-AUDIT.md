@@ -88,7 +88,11 @@ explains are kept on purpose as open: why three generations (M9), the matter exc
   the MESSENGER fit's figure. Q7's 1S–3S figure was confirmed, and on the owner's word its tolerance was tightened to 2 parts in 10⁶.
 - **Weak.** F3, T3, F5, L7, Q5 and Q10 can be passed with thin pieces (Q9 left this list on Dec 7, 2026, when its
   spreads came to be worked out from the theory's own position and momentum), and a derived number's formula is the theory's
-  word (K7 and Q12 are one line of arithmetic each). The README's "What it can't do yet" says how.
+  word (K7 and Q12 are one line of arithmetic each). The README's "What it can't do yet" says how. On Dec 8, 2026,
+  after an outside review, the list grew to 19 targets marked **weak** in [TARGETS.md](../TARGETS.md) (M1, M2, M5,
+  F1, F3, F5, G1, G2, G5, L7, Q5, Q7, Q10, T3, K1, K2, K3, K5, K6), each with the reason. A proof of a weak goal, or of
+  a derived number, now counts only when the answer says where its pieces are built; the lookup table in
+  [examples/Cheater.lean](../examples/Cheater.lean) checks in CI that every goal it can pass is marked.
 
 ## Proposed, awaiting approval
 

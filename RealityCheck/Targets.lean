@@ -3,7 +3,7 @@ import RealityCheck.Basic
 /-!
 # Reality Check: the targets
 
-One entry per target: `t id area domains form observed measured via test (goal) (own) (provisional)`. Each target
+One entry per target: `t id area domains form observed measured via test (goal) (own) (provisional) (weak)`. Each target
 is stated about what is observed, never about a theory.
 
 - `domains` lists the domains of physics the target belongs to (docs/DOMAINS.md has the rule). A theory is graded
@@ -18,6 +18,11 @@ is stated about what is observed, never about a theory.
   result; the hull of both where two routes disagree. `provisional` says when a tolerance's source has not been
   re-opened.
 - `own` lists the quantities that are a derived-number target's own measurement: a formula for it can't use them.
+- `weak` (review of Dec 8, 2026) says how a goal can be passed by writing the observed answer into a piece that
+  only it reads. A met answer to a weak target, or to a derived number, counts as Derived only when the answer says
+  where its pieces are built (`Answer.built`); otherwise it shows as partly derived, "met, pieces written in".
+  `examples/Cheater.lean` is a lookup table with no physics in it: CI checks that every goal it meets is weak or a
+  derived number.
 
 Ids are permanent: a merged or retired target keeps its id, is still listed, and no longer counts.
 The list was audited target by target in December 2026 (docs/TARGET-AUDIT.md, docs/audit/).
@@ -29,12 +34,14 @@ def targets : List Target := [
   t "M1" .matter [.particles] .W "Ordinary matter lasts. The proton has never been seen to decay."
     "No proton decay seen: its partial lifetime to a positron and a pion is above 2.4 × 10³⁴ years, and to anything invisible above 9 × 10²⁹ years (90% confidence)."
     "bound: Super-Kamiokande 2020; Particle Data Group"
-    "Masses are not negative and decays go downhill in mass; a kind with no decay survives for certain and one with a decay is at some time less than certain to; some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone survives a time t with chance at least 1 − t/(9 × 10²⁹ years). An exponential with a longer lifetime passes, and so does \"never decays\".",
+    "Masses are not negative and decays go downhill in mass; every kind's survival chance starts at 1; a kind with no decay survives for certain and one with a decay is at some time less than certain to; some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone survives a time t with chance at least 1 − t/(9 × 10²⁹ years). An exponential with a longer lifetime passes, and so does \"never decays\"."
+    (weak := "The survival chances can be typed in as a table (1 for every kind with no decay); nothing asks that they come from the theory's own evolution."),
   t "M2" .matter [.particles, .quantum] .W "Unstable particles decay at random with a fixed half-life: a sample falls off exponentially, as far as it has been followed."
     "Manganese-56 decays exponentially from about 0.3 to about 45 half-lives. Departures are known very early and very late, and quantum theory predicts them."
     "raw: Norman et al. 1988"
     "Some kind decays with a survival chance that starts at 1, never rises, and is exponential within 1 part in 20 over 40 steps of some time τ: S((n+1)τ) is S(τ)·S(nτ) within a twentieth."
-    (provisional := "The tolerance 1/20 is looser than every limit Norman et al. list for manganese-56 (their Table II, read on Dec 7, 2026 in the Berkeley preprint of the letter, LBL-24562: bounds of 0.0068 to 0.035 over 0.3 to 45 half-lives). The scan loses the form of their Eq. 2, which those bounds are stated in, and the published letter (Phys. Rev. Lett. 60, 2246) was not opened, so the tolerance is not yet set by the rule."),
+    (provisional := "The tolerance 1/20 is looser than every limit Norman et al. list for manganese-56 (their Table II, read on Dec 7, 2026 in the Berkeley preprint of the letter, LBL-24562: bounds of 0.0068 to 0.035 over 0.3 to 45 half-lives). The scan loses the form of their Eq. 2, which those bounds are stated in, and the published letter (Phys. Rev. Lett. 60, 2246) was not opened, so the tolerance is not yet set by the rule.")
+    (weak := "The survival curve can be typed in as an exponential; nothing asks that it come from the theory's own evolution."),
   (t "M3" .matter [.particles] .S "Particles come in a few discrete kinds, and every particle of a kind has the same mass."
     "Particle Data Group tables; every electron 0.51099895 MeV."
     "raw: Particle Data Group"
@@ -47,7 +54,8 @@ def targets : List Target := [
   t "M5" .matter [.quantum, .particles] .S "Matter particles have spin one half: a full turn flips their sign and only two full turns bring them back."
     "Neutron interferometry sees the sign flip at 360° and the return at 720° (the 4π period at 62 ± 2 gauss)."
     "raw: Werner et al. 1975; Rauch et al. 1975"
-    "A full turn multiplies every half-odd-spin state by −1, two full turns bring it back, such a state exists that −1 changes, and a full turn leaves every whole-spin state alone.",
+    "A full turn multiplies every half-odd-spin state by −1, two full turns bring it back, such a state exists that −1 changes, and a full turn leaves every whole-spin state alone."
+    (weak := "The full turn can be written in as multiplying half-odd-spin states by −1; nothing asks that it come from the theory's own rotations."),
   t "M6" .matter [.quantum, .particles] .S "Two identical spin-½ particles never share a state (exclusion), while whole-spin particles bunch."
     "In one apparatus helium-4 atoms (whole spin) bunch and helium-3 atoms (half spin) antibunch; searches for exclusion-breaking transitions see none."
     "raw: Jeltes et al. 2007; VIP-2"
@@ -90,7 +98,8 @@ def targets : List Target := [
     "The force goes as 1/r^(2+q) with q = (2.7 ± 3.1) × 10⁻¹⁶; the photon's mass is below 10⁻¹⁸ eV; the ratio of the electric and magnetic units equals light's speed (Weber and Kohlrausch 1856): Rosa and Dorsey found 2.9971 × 10¹⁰ cm/s, which they give as right to 1 part in 10,000 \"barring any uncertainty in the value of the international ohm\"."
     "raw: Williams, Faller and Hill, Phys. Rev. Lett. 26, 721 (1971); Rosa and Dorsey, Bull. Bur. Stand. 3, 433 (1907); Particle Data Group"
     "With c > 0: for charges up to some size and distances over a band of at least a factor 10, the electric force is ke·q₁q₂/r² to 3 parts in 10¹⁵; the magnetic force per length between two currents is 2·km·i₁i₂/r; light waves exist, and their speed squared times km is ke to 1 part in 10⁴ and equals c to 1 part in 10⁸."
-    (provisional := "The 3 × 10⁻¹⁵ is confirmed (Williams, Faller and Hill's q ± 2σ is −3.5 to +8.9 × 10⁻¹⁶, which over a factor 10 in distance moves the force by up to 2.0 × 10⁻¹⁵, rounded outward). The 10⁻⁴ is not: it is Rosa and Dorsey's own claimed accuracy, and their value lies 2.7 parts in 10⁴ below today's c, so the tolerance waits on a corrected figure for the ratio of the units."),
+    (provisional := "The 3 × 10⁻¹⁵ is confirmed (Williams, Faller and Hill's q ± 2σ is −3.5 to +8.9 × 10⁻¹⁶, which over a factor 10 in distance moves the force by up to 2.0 × 10⁻¹⁵, rounded outward). The 10⁻⁴ is not: it is Rosa and Dorsey's own claimed accuracy, and their value lies 2.7 parts in 10⁴ below today's c, so the tolerance waits on a corrected figure for the ratio of the units.")
+    (weak := "The electric and magnetic forces and the wave speed are pieces only this goal reads, so the known laws can be typed in."),
   t "F2" .forces [.particles] .S "The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only."
     "Electrons from polarized cobalt-60 come out against the spin; the shape of muon decay gives ρ = 0.74979 ± 0.00026 and δ = 0.75047 ± 0.00034 against 3/4 for pure left-handed coupling."
     "raw: Wu et al. 1957; TWIST"
@@ -98,7 +107,8 @@ def targets : List Target := [
   t "F3" .forces [.particles] .W "The strong force weakens at short range: its strength falls as the energy rises, over every range measured."
     "The hadronic-to-electronic rate of τ decays is 3.6343 ± 0.0082 and of Z decays 20.77 ± 0.03; read through QCD these give a strength of about 0.31 at 1.78 GeV and 0.1180 ± 0.0009 at 91 GeV."
     "raw: the two rate ratios (Particle Data Group); the strengths are inferred through QCD"
-    "Over a range of energies of a factor 1000 the strong coupling is positive and falls as the energy rises, and it at least halves over a factor 51.",
+    "Over a range of energies of a factor 1000 the strong coupling is positive and falls as the energy rises, and it at least halves over a factor 51."
+    (weak := "The strong coupling is a piece only this goal reads, so a falling curve can be typed in."),
   t "F4" .forces [.particles] .S "Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons."
     "The W at 80.3692 ± 0.0133 GeV and the Z at 91.1880 ± 0.0020 GeV, spin 1 from decay angles; gluons with spin 1."
     "raw: Particle Data Group"
@@ -106,7 +116,8 @@ def targets : List Target := [
   t "F5" .forces [.particles] .S "There is a spin-0 boson that couples to other particles in proportion to their mass."
     "Spin 0; couplings as mass/v to within 5% for fermions together (κ_F = 0.94 ± 0.05) and 2.6% for the W and Z (κ_V = 1.023 ± 0.026); seen for the W, Z, top, bottom, tau and (3σ) the muon. Its mass is its own target, N6. Raw data: event rates per channel."
     "inferred through the Standard Model's rate formulas: ATLAS and CMS 2022"
-    "A neutral spin-0 kind that is not made of others exists, with a mass; there is a value v > 0 such that every charged spin-½ kind that is not made of others has mass equal to its coupling times v within 16%; and a charged carrier's mass is half the weak strength times v.",
+    "A neutral spin-0 kind that is not made of others exists, with a mass; there is a value v > 0 such that every charged spin-½ kind that is not made of others has mass equal to its coupling times v within 16%; and a charged carrier's mass is half the weak strength times v."
+    (weak := "The couplings are a piece only this goal reads, so each mass over v can be typed in."),
   t "F6" .forces [.particles] .D "The weak force tells matter from antimatter: the long-lived neutral kaon decays to two pions, which an exact mirror symmetry between matter and antimatter forbids."
     "|ε| = (2.228 ± 0.011) × 10⁻³, the size of the symmetry-breaking mixing, from the measured ratios of the long-lived to the short-lived kaon's two-pion decay amplitudes. First seen in 1964 by Christenson, Cronin, Fitch and Turlay."
     "raw: Particle Data Group 2024, review of CP violation in K_L decays (a fit to the measured decay ratios)"
@@ -116,12 +127,14 @@ def targets : List Target := [
   t "G1" .gravity [.gravity] .W "Everything falls the same way, whatever it is made of."
     "Titanium and platinum fall toward Earth alike to (−1.5 ± 2.3 ± 1.5) × 10⁻¹⁵."
     "raw: MICROSCOPE 2022"
-    "Bodies of different makeup exist, something does fall, and from the same start any two bodies' accelerations agree to 7 parts in 10¹⁵.",
+    "Bodies of different makeup exist, something does fall, and from the same start any two bodies' accelerations agree to 7 parts in 10¹⁵."
+    (weak := "Free-fall acceleration is a piece only the gravity goals read, so one value for every body can be typed in."),
   t "G2" .gravity [.gravity] .W "Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system."
     "Newtonian gravity fits torsion-balance data at separations from 52 µm to 3 mm: a force as strong as gravity of Yukawa form is excluded for ranges above 38.6 µm (95% confidence), so the very shortest separations allow departures of order one and the tight limits start further out; planetary and lunar ranging bound departures between 10⁸ and 10¹² m (through ephemeris fits). The far limit is not measured, and the target doesn't ask for it."
     "raw: Lee et al., Phys. Rev. Lett. 124, 101101 (2020); ranging bounds are inferred through ephemeris fits"
     "Over a band of distances of a factor 10¹⁵ and a range of accelerations of a factor 1000, both chosen by the theory, the pull is G·m₁m₂/r² to 1 part in 100."
-    (provisional := "The 1 part in 100 across the band is deliberately loose. Lee et al. 2020 was read on Dec 7, 2026 (abstract): it bounds a Yukawa force as strong as gravity, not a percentage at each distance, so the band tolerances still wait on the bounds over the whole range (Adelberger et al. 2003), which have not been re-opened."),
+    (provisional := "The 1 part in 100 across the band is deliberately loose. Lee et al. 2020 was read on Dec 7, 2026 (abstract): it bounds a Yukawa force as strong as gravity, not a percentage at each distance, so the band tolerances still wait on the bounds over the whole range (Adelberger et al. 2003), which have not been re-opened.")
+    (weak := "The pull is a piece only this goal reads, so G·m₁m₂/r² can be typed in."),
   t "G3" .gravity [.gravity] .D "Light passing the Sun bends, by twice what Newton's gravity would give a particle."
     "γ = 0.99984, known to 2 × 10⁻⁴: 1.75″ for a ray at the nominal solar radius, 695,700 km, which is given as data. Raw data: VLBI group delays."
     "inferred through the PPN delay model: VLBI of radio sources (Lambert and Le Poncin-Lafitte)"
@@ -137,7 +150,8 @@ def targets : List Target := [
   t "G5" .gravity [.gravity] .W "Clocks run slower lower down in a gravitational field."
     "Galileo satellites 5 and 6: the shift is (1 + α)·ΔU/c² with α = (0.19 ± 2.48) × 10⁻⁵."
     "raw: Delva et al. 2018"
-    "With c > 0, clock rates at two places differ by the potential difference over c², to 52 parts in 10⁶ of that difference plus an allowance of second order in the potentials; some place has potential 0 and there are places with a potential as weak as you like but not 0.",
+    "With c > 0, clock rates at two places differ by the potential difference over c², to 52 parts in 10⁶ of that difference plus an allowance of second order in the potentials; some place has potential 0 and there are places with a potential as weak as you like but not 0."
+    (weak := "Clock rates and potentials are pieces only this goal reads, so the known relation can be typed in."),
   t "G6" .gravity [.gravity] .W "Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave."
     "GW170817 and its gamma-ray burst arrived 1.74 ± 0.05 s apart after 130 million years: the speeds are equal within −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ (an emission delay is assumed). Pure vector and pure scalar patterns are disfavoured, a bound and not a measurement of \"exactly two\". The binary pulsar's shrinking orbit is its own target, G10."
     "raw: LIGO, Virgo, Fermi and INTEGRAL 2017"
@@ -213,7 +227,8 @@ def targets : List Target := [
   t "L7" .light [.motion, .particles] .W "Mass lost against energy given off: when a silicon or sulfur nucleus gives off gamma rays after taking in a neutron, the mass it loses (weighed in a Penning trap) times c² matches the gamma rays' energy (measured by crystal diffraction)."
     "1 − Δmc²/E = (−1.4 ± 4.4) × 10⁻⁷."
     "raw: Rainville et al., Nature 438, 1096 (2005)"
-    "With c > 0: some system at rest gives off energy, and whenever one gives off an energy E > 0 and stays at rest, the mass it loses times c² is E to within −1.02 and +0.74 parts in 10⁶. (The masses and the energy are declared pieces for now.)",
+    "With c > 0: some system at rest gives off energy, and whenever one gives off an energy E > 0 and stays at rest, the mass it loses times c² is E to within −1.02 and +0.74 parts in 10⁶. (The masses and the energy are declared pieces for now.)"
+    (weak := "The masses and the energy given off are declared pieces, so Δm·c² = E can be written in."),
   t "Q1" .quantum [.quantum] .S "Some measurements disturb each other: measure A, then B, then A again, and the second A need not repeat the first, though A straight after A always does."
     "Sequential Stern–Gerlach and polarizer experiments; neutron-spin error and disturbance. No single number."
     "raw: Erhart et al. 2012"
@@ -234,7 +249,8 @@ def targets : List Target := [
   t "Q5" .quantum [.quantum] .W "Entangled pairs beat Bell's limit of 2 and still send no signal."
     "S = 2.82759 ± 0.00051 (fair sampling assumed); loophole-free: 2.42 ± 0.20 and the 2015 photon tests. 2√2 has never been seen exceeded."
     "raw: Poh et al. 2015; Hensen et al. 2015; Giustina et al. 2015; Shalm et al. 2015"
-    "The table of joint chances is a table of chances; neither side's own odds depend on the other's setting; the CHSH sum's square is never above 8; and some settings reach at least 2.8266.",
+    "The table of joint chances is a table of chances; neither side's own odds depend on the other's setting; the CHSH sum's square is never above 8; and some settings reach at least 2.8266."
+    (weak := "The table of joint chances is itself a piece, so sixteen chosen chances pass with no quantum theory behind them."),
   t "Q6" .quantum [.quantum] .S "An ideal measurement, repeated at once, gives the same result; before the first, the result was a matter of chance."
     "Repeated non-demolition readout: 99.94% repeatability."
     "raw: Hume et al. 2007; Guerlin et al. 2007"
@@ -242,7 +258,8 @@ def targets : List Target := [
   t "Q7" .quantum [.quantum] .W "Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n²."
     "The 1S–2S line is 2 466 061 413 187 035 ± 10 Hz. That absolute frequency is an input for every established theory (the Rydberg constant is fitted to it), so the goal tests the series, which has no free parameter. With the 1S–3S line, 2 922 743 278 665.79 (72) kHz, the measured ratio sits 1.31 parts in 10⁶ above the series' 32/27 (fine structure and the Lamb shift), so the window is 2 parts in 10⁶."
     "raw: Parthey et al. 2011; Grinin et al. 2020"
-    "Hydrogen's bound levels rise in steps, are all below zero and crowd up to it, and are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 2 parts in 10⁶ for the first five lines.",
+    "Hydrogen's bound levels rise in steps, are all below zero and crowd up to it, and are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 2 parts in 10⁶ for the first five lines."
+    (weak := "Hydrogen's levels are a piece only this goal reads, so −1/(2n²) can be typed in."),
   t "Q8" .quantum [.quantum, .particles] .D "The electron's magnetic moment is g/2 = 1.001 159 652 180 59 (13)."
     "Measured in a Penning trap."
     "raw: Fan et al. 2023"
@@ -256,7 +273,8 @@ def targets : List Target := [
   t "Q10" .quantum [.quantum] .W "The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality)."
     "Two trapped calcium ions: the three row products plus the first two column products, less the third column's, come to 5.46 ± 0.04. Values fixed in advance give at most 4; quantum theory gives 6."
     "raw: Kirchmair et al. 2009"
-    "Every row and column of the square has a table of chances; a measurement's own odds are the same in its row as in its column; and the three row products plus the first two column products less the third column's come to at least 5.38. Fixed values, and any mix of them, stay within 4 (proved in the Contextual kit).",
+    "Every row and column of the square has a table of chances; a measurement's own odds are the same in its row as in its column; and the three row products plus the first two column products less the third column's come to at least 5.38. Fixed values, and any mix of them, stay within 4 (proved in the Contextual kit)."
+    (weak := "The square's table of chances is itself a piece, so a chosen table passes."),
   t "Q11" .quantum [.particles] .D "The muon's magnetic anomaly, (g − 2)/2, is 0.001 165 920 715 (145)."
     "World average 1 165 920 715 (145) × 10⁻¹², set by Fermilab's final result from all its runs, 1 165 920 705 (148) × 10⁻¹². This is the measured value only. The Standard Model's own value depends on which hadronic input is used (measured electron–positron cross-sections or lattice calculations), so a gap between theory and experiment is not part of this target."
     "raw: muons in a storage ring (Fermilab Muon g − 2, final result)"
@@ -281,7 +299,8 @@ def targets : List Target := [
   t "T3" .time [.thermal] .W "Erasing one bit costs heat: on average at least kT·ln 2, and that floor can be approached."
     "0.71 ± 0.03 kT against ln 2 = 0.693 (the work is computed from the bead's path)."
     "raw: Jun et al. 2014; Bérut et al. 2012"
-    "Boltzmann's constant is positive, and erasing a bit at temperature T > 0 releases between 0.65 and 0.77 kT of heat.",
+    "Boltzmann's constant is positive, and erasing a bit at temperature T > 0 releases between 0.65 and 0.77 kT of heat."
+    (weak := "The heat of erasing a bit is a piece only this goal reads, so 0.7·kT can be typed in."),
   t "T4" .time [.thermal, .quantum, .motion] .S "No loss of information has been seen in an isolated system: evolutions that have been reversed come back, and any built-in loss is below the measured limits."
     "Spin echoes; interference of molecules above 25,000 Da; entangled kaons give a loss parameter γ = (0.13 ± 0.94 ± 0.42) × 10⁻²¹ GeV, consistent with zero. A theory with a built-in loss inside −1.93 to +2.19 × 10⁻²¹ GeV may answer \"does not apply (refit)\" with its own rate."
     "inferred through a decoherence model (the kaon bound): KLOE-2 2022; raw: spin echoes"
@@ -312,16 +331,19 @@ def targets : List Target := [
   t "K1" .cosmos [.cosmology] .W "The universe expands: farther galaxies recede faster, and distant events are seen slowed by the same factor that stretches their light."
     "Redshift is proportional to distance; supernova light curves are slowed as (1 + z)^b with b = 1.003 ± 0.005 ± 0.010. No value of the Hubble constant is asked: 73.04 ± 1.04 locally against 67.4 ± 0.5 from the CMB through ΛCDM is an open dispute."
     "raw: Hubble 1929; the distance ladder (Riess et al. 2022); DES 2024"
-    "The scale factor is positive and growing now at a rate H > 0, the same H at which nearby galaxies recede in proportion to distance; and an event seen from when the universe was up to 2.2 times smaller is seen slowed by the factor the universe has grown since, to 2%.",
+    "The scale factor is positive and growing now at a rate H > 0, the same H at which nearby galaxies recede in proportion to distance; and an event seen from when the universe was up to 2.2 times smaller is seen slowed by the factor the universe has grown since, to 2%."
+    (weak := "The scale factor and the slowing of distant events are pieces only the cosmology goals read, so a growing curve and its stretch can be typed in."),
   t "K2" .cosmos [.cosmology] .S "Over the last few billion years the expansion has been speeding up."
     "Distant supernovae are fainter than a coasting universe allows; a kinematic fit gives q₀ = −0.51 ± 0.024. Raw data to refit: the Pantheon+ distance table."
     "inferred through a kinematic fit that assumes an even universe: Riess et al. 1998; Perlmutter et al. 1999; Pantheon+"
-    "The scale factor grows now at a rate H > 0, and near now it bends upward.",
+    "The scale factor grows now at a rate H > 0, and near now it bends upward."
+    (weak := "The scale factor can be typed in as any curve that bends upward now."),
   t "K3" .cosmos [.cosmology, .thermal, .light] .W "Space is filled with heat radiation with a blackbody spectrum, the same in every direction to better than 1 part in 1000 once our own motion is removed."
     "Planck's curve; T = 2.72548 ± 0.00057 K (an input, not a goal); ripples of a few parts in 10⁵."
     "raw: COBE FIRAS; Fixsen 2009"
     "Heat radiation is a blackbody at every temperature (photons per mode positive, never rising with frequency, 1 + 1/n multiplying when a frequency step is added, and depending on frequency over temperature only); the afterglow's temperature is positive, even in every direction to 1 part in 10³, and not perfectly even."
-    (provisional := "The evenness bound of 1 part in 10³ is safe on an estimate of the sky's extremes that has not been checked against the Planck map."),
+    (provisional := "The evenness bound of 1 part in 10³ is safe on an estimate of the sky's extremes that has not been checked against the Planck map.")
+    (weak := "Planck's occupancy and the afterglow's temperatures are pieces only this goal reads, so they can be typed in."),
   t "K4" .cosmos [.cosmology] .D "The light elements formed in the first minutes: about a quarter of ordinary matter is helium."
     "Helium-4 is 0.245 ± 0.003 by mass. The given input is the baryon-to-photon ratio from the CMB."
     "inferred through emission-line physics and an extrapolation to zero metals (nucleosynthesis is the prediction, not the measurement): Particle Data Group"
@@ -332,11 +354,13 @@ def targets : List Target := [
     "CMB ripples against order-one clumping today; growth rates from galaxy surveys. Raw data to refit: redshift-space galaxy correlations and lensing shear."
     "inferred through ΛCDM: Planck 2018; galaxy surveys"
     "In the matter era a small positive ripple keeps growing, in step with the scale factor to 10%."
-    (provisional := "The 10% is from growth-rate figures not re-opened."),
+    (provisional := "The 10% is from growth-rate figures not re-opened.")
+    (weak := "The ripples' contrast is a piece only this goal reads, so contrast in step with the scale factor can be typed in."),
   t "K6" .cosmos [.cosmology] .W "Space is flat on the largest scales, to within 1%."
     "The curvature fraction is below 0.01 in size once distances are added to the CMB. Raw data to refit: the acoustic scale 100θ* = 1.0411 ± 0.0003 and BAO distances."
     "inferred through Friedmann models: Planck 2018 with BAO"
-    "With H > 0 the Hubble rate, a triangle of side L up to c/H has angles adding to 180° within 0.0044·(H·L/c)² radians (1% of its area in units of (c/H)²).",
+    "With H > 0 the Hubble rate, a triangle of side L up to c/H has angles adding to 180° within 0.0044·(H·L/c)² radians (1% of its area in units of (c/H)²)."
+    (weak := "The angle excess is a piece only this goal reads, so 0 passes."),
   t "K7" .cosmos [.cosmology] .D "The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today's 2.7 K."
     "Molecules in a galaxy in front of the quasar PKS 1830−211 are excited as by radiation at 5.08 ± 0.10 K at redshift 0.89, which is given as data. Today's 2.72548 K times 1.89 is 5.15 K (the paper quotes 5.14 K)."
     "inferred through a model of how the molecules are excited: Muller et al., Astron. Astrophys. 551, A109 (2013)"

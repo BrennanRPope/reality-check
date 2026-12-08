@@ -159,7 +159,8 @@ variable {sc : Scalars}
 
 /-! ## Matter and particles -/
 
-/-- M1 (W). Masses are not negative and decays go downhill in mass; a kind with no decay survives for certain and
+/-- M1 (W). Masses are not negative and decays go downhill in mass; every kind's survival chance starts at 1
+(added Dec 8, 2026: a survival of 0 at time 0 used to pass); a kind with no decay survives for certain and
 a kind with a decay is at some time less than certain to survive (tightened Dec 6, 2026, so survival is tied to
 the decays); some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone (the proton) survives a
 time `t` with chance at least `1 − t/(9 × 10²⁹ years)`, the measured bound. An exponential with a longer
@@ -167,6 +168,7 @@ lifetime meets the last clause, and so does "never decays". -/
 def M1 (cs : Constants sc) (q : Quanta sc) : Prop :=
   0 < cs.year ∧ (∀ k, 0 ≤ q.mass k) ∧
   (∀ k ch, ch ∈ q.decays k → (ch.map q.mass).sum < q.mass k) ∧
+  (∀ k, q.survival k 0 = 1) ∧
   (∀ k, q.decays k = [] → ∀ t, q.survival k t = 1) ∧
   (∀ k, q.decays k ≠ [] → ∃ t, 0 ≤ t ∧ q.survival k t < 1) ∧
   (∃ k ch, ch ∈ q.decays k ∧ q.baryon k ≠ 0) ∧

@@ -5,8 +5,11 @@
 A theory of everything has to give back the world we already measure: particles that last, charge in whole
 steps, spin one half, light bending round the Sun, entanglement that beats Bell's limit, an expanding universe.
 Reality Check lists those facts in one place, states each one about **observations**, never about a theory,
-and gives any theory a way to plug in and see how far it gets. The run fails until every target is met, so
-passing it is a way to tell people a theory has made it.
+and gives any theory a way to plug in and see how far it gets. The run fails until every target is met.
+Passing is a consistency check on a model someone built: it shows that the pieces a sheet hands over meet every
+goal in Lean, not that the pieces are the theory's own. Where a goal can be passed by typing the answer into a
+piece, the run says so, and that goal counts only when the answer says where its pieces are built
+([the rule](#the-rule)).
 
 The full list is [TARGETS.md](TARGETS.md): 69 targets in nine areas (matter and particles, forces, gravity,
 light and moving frames, quantum behaviour, time and information, what is conserved, the universe as a
@@ -55,7 +58,10 @@ about the world should say where.
 Every target has a goal a theory can prove in Lean ([RealityCheck/Goals.lean](RealityCheck/Goals.lean)), about
 the pieces the theory hands over (its numbers, its rule for adding speeds, its particle kinds, its states and
 probabilities, its evolution, its expansion: [RealityCheck/Model.lean](RealityCheck/Model.lean)). Every goal is
-about the same model, so pieces chosen to pass one goal have to pass the rest too. A goal takes one of three forms:
+about the same model, but that ties the goals together less than it sounds. Of the 93 pieces a model hands over,
+51 are read by one goal only and 24 by two; ten (the speed of light, mass, charge, spin, probability, distance,
+time, boosts, speed and which kinds are free) are read by four or more (counted Dec 8, 2026). A piece read by one
+goal can be chosen for that goal alone. A goal takes one of three forms:
 
 - a **structure** goal: an exact statement about the theory's pieces;
 - a **window** goal: a statement that holds a measured tolerance or bound (the published value ± 2 standard
@@ -70,16 +76,24 @@ A target is **met** only when a theory:
 
 1. marks its answer **proved**, meaning derived from the theory's own starting points and proved in Lean; and
 2. gives a proof of that target's goal for its own model, in its `met` list. Lean checks the proof's type when the
-   sheet compiles, so a theorem about anything else is rejected ([examples/WrongProof.lean](examples/WrongProof.lean)).
+   sheet compiles, so a theorem about anything else is rejected ([examples/WrongProof.lean](examples/WrongProof.lean));
+   and
+3. on a goal that can be passed by writing the answer in, says where its pieces are built (`built` in the answer).
+   These are the 19 targets marked **weak** in [TARGETS.md](TARGETS.md), each with the reason, and every derived
+   number, whose formula is typed in. Without `built`, the goal is "met in Lean, pieces written in": shown as
+   Partly derived (Adapted for a number) and not counted. Lean can't check the `built` sentence, so the score page
+   prints it for readers to judge. [examples/Cheater.lean](examples/Cheater.lean), a lookup table with no physics in
+   it, meets nine goals in Lean and scores 0, and CI checks that every goal it meets is marked weak (added after the
+   review of Dec 8, 2026).
 
 Anything less is reported honestly but doesn't count. Every answer carries one coloured **label** for how much of it
 is the theory's own, and the score page shows a progress bar split by these labels next to the score:
 
 | Label | Colour | Means | Evidence it covers |
 |---|---|---|---|
-| **Derived** | blue | fully proved in Lean from the theory's own starting points; the only label that counts | `.proved`, with a typed proof in `met` |
+| **Derived** | blue | fully proved in Lean from the theory's own starting points; the only label that counts | `.proved`, with a typed proof in `met`, and on a weak target or a derived number a `built` sentence |
 | **Not yet in Lean** | green | true of the theory: derived in the published literature (the answer's `origin` says where), not formalized here. This is a statement about the formalizing, not about the theory | `.established` with an `origin` |
-| **Partly derived** | sky blue | some steps are the theory's own (in Lean, or checked by a script); the rest is open | `.checked`, `.partly` (and `.proved` without its typed proof) |
+| **Partly derived** | sky blue | some steps are the theory's own (in Lean, or checked by a script); the rest is open | `.checked`, `.partly` (and `.proved` without its typed proof, or met in Lean with its pieces written in) |
 | **Input** | pink | a measured constant the theory takes as given and does not claim to predict; not a failure and not a prediction | `.input` |
 | **Adapted** | yellow | made to fit: a parameter or form chosen to match this target's own measurement, or a number written in | `.adapted`, `.forcedFit` |
 | **Unproven** | orange | leaned on without proof here: another theory's result, data already processed through another theory, or the theory's own unproved guess | `.unproven` (or the older `.borrowed`) |
@@ -298,12 +312,14 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   times 1.89, so ΛCDM's sheet meets it with one multiplication, and any theory that writes T₀·(1 + z) passes. Q12
   is as thin (h/2e from two defined constants); no sample sheet claims it, because the 2 rests on the pairing
   theory of superconductors, which no sheet's model holds.
-- **Some goals are easy to pass with thin pieces.** These are known and kept in view:
-  F3 (the strong coupling over a window of scales: `1/μ` passes); T3 and F5 (a declared function or coupling
-  can be written to fit); Q5 (a table of chances passes; what carries the content is the proved classical bound
-  in the Bell kit); Q10 (the same: a table of chances for the square passes, and the content is the proved bound
-  for fixed results in the Contextual kit); L7 (the masses and the energy given off are declared, so they can be
-  written to fit). What a goal does rule out is
+- **Some goals are easy to pass with thin pieces.** Since the review of Dec 8, 2026 these are marked **weak** in
+  [TARGETS.md](TARGETS.md), 19 of them, and a proof of one counts only with a `built` sentence (see
+  [the rule](#the-rule)). Among them: F3 (the strong coupling over a window of scales: `1/μ` passes); T3 and F5
+  (a declared function or coupling can be written to fit); Q5 (a table of chances passes; what carries the content is the proved classical
+  bound in the Bell kit); Q10 (the same for the square, with the proved bound for fixed results in the Contextual
+  kit); L7 (the masses and the energy given off are declared, so they can be written to fit); Q7, K5 and K6 (a
+  piece only that goal reads). [examples/Cheater.lean](examples/Cheater.lean) passes nine of them with a lookup
+  table. What a goal does rule out is
   a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed model
   meets none of the structure and window goals, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed.
 - **Some targets are provisional.** Where a tolerance or a source has not been re-opened, the target carries a
@@ -343,6 +359,11 @@ same sheet against all 69 targets, so nothing is hidden. The overlap tier is sho
 | [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **36 of 69** | 13 | 38 | 2 | 36 of 69, 2 | not asked |
 | [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 69** | 38 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 unproven, O3 partly derived |
 | [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 69** | 8 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 partly derived, O3 adapted |
+
+Read the gaps with care: the distance between string theory or loop quantum gravity (0) and the Standard Model is
+mostly formalization effort, not physics. String theory has 38 answers established in the literature and not yet
+proved here, and nobody has built either sheet's results in Lean; the score measures what has been formalized under
+one rule, not which theory is right.
 
 Reading it: only a target proved in Lean counts. On Dec 6, 2026 most of the results the theories are known to give
 were proved here (the owner: "Can we work on proving the things we know are true in Lean"): the Standard Model now

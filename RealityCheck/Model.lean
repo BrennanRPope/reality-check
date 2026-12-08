@@ -9,8 +9,10 @@ proving that statement for its own pieces.
 The pieces come in kits. A theory fills in only the kits it has; a kit it leaves out is `none`, and every goal that
 needs it is `False`, so it can't be met by accident. Kits hold data only, never claims: every claim lives in a goal.
 
-All the goals are about **one** model per theory. That is the main safeguard: a theory can always invent a toy
-piece that passes one goal, but the same pieces have to pass every other goal it claims.
+All the goals are about **one** model per theory, so a piece several goals read has to pass all of them. That ties
+the goals together less than it sounds: many pieces are read by one goal only, and a toy piece can pass that goal.
+Those goals are marked weak (`Target.weak`), and a proof of one counts only when the answer says where its pieces
+are built (`Answer.built`; review of Dec 8, 2026).
 
 What Lean can't check: that the pieces a theory hands over really are its own (its real velocity rule, its real
 particle list). Readers judge that from the theory's definitions, as with any formal statement of a physical theory.

@@ -116,6 +116,12 @@ structure Target where
   form : Form := .S
   /-- Whether a window or tolerance in the goal is provisional (its source is not yet re-opened), and why. -/
   provisional : String := ""
+  /-- Non-empty for a **weak** target: its goal can be passed by writing the observed answer into a piece that only
+  this goal reads, so a proof of it shows the model holds the answer, not that the theory produces it (review of
+  Dec 8, 2026). Says how. A met answer to a weak target counts as Derived only when the answer says where its
+  pieces are built (`Answer.built`); otherwise it shows as partly derived, "met, pieces written in". Every
+  derived-number target is treated the same way, since its formula is typed in. -/
+  weak : String := ""
   deriving Repr, Inhabited
 
 /-- Whether the measured value was inferred through another theory's model (`via` starts "inferred"). Only such
@@ -125,9 +131,13 @@ def Target.inferred (tg : Target) : Bool := tg.via.startsWith "inferred"
 
 /-- Shorthand for writing the target list one target per entry. -/
 def t (id : String) (area : Area) (domains : List Domain) (form : Form) (observed measured via test : String)
-    (goal : Goal := .words) (own : List String := []) (provisional : String := "") : Target :=
+    (goal : Goal := .words) (own : List String := []) (provisional : String := "") (weak : String := "") : Target :=
   { id := id, area := area, domains := domains, observed := observed, measured := measured, via := via,
-    test := test, goal := goal, own := own, form := form, provisional := provisional }
+    test := test, goal := goal, own := own, form := form, provisional := provisional, weak := weak }
+
+/-- Whether a proof of the target's goal can be had by writing the answer in: a weak target, or a derived number
+(whose formula is typed in). On these a met answer needs `Answer.built` to count. -/
+def Target.writable (tg : Target) : Bool := !tg.weak.isEmpty || tg.goal matches .interval ..
 
 /-- One requirement of the **overlap tier**: a consistency requirement for where domains meet and data is scarce
 or absent. It is not a measurement, it is not one of the experimental targets, and it never counts toward the
@@ -209,7 +219,10 @@ def Evidence.label : Evidence → String
 
 /-- The coloured label each answer gets on the score page: how much of it is the theory's own, from unproven to
 derived. Only `derived` counts towards the score, and an answer is shown as derived only when the target is met
-(proved, with a typed proof of its goal); a `proved` answer without that proof is shown as partly derived. -/
+(proved, with a typed proof of its goal); a `proved` answer without that proof is shown as partly derived. On a goal
+that can be met by writing the answer in (`Target.writable`), the proof counts only when the answer also says where
+its pieces are built (`Answer.built`); otherwise it is "met in Lean, pieces written in", shown as partly derived
+(adapted on a number goal). -/
 inductive Fit where
   /-- Fully proved in Lean from the theory's own starting points: the target is met. The only one that counts. -/
   | derived
@@ -247,10 +260,10 @@ def Fit.label : Fit → String
   | .ruledOut => "Ruled out"
 
 def Fit.means : Fit → String
-  | .derived => "fully proved in Lean from the theory's own starting points; the only label that counts"
+  | .derived => "fully proved in Lean from the theory's own starting points (on a goal that can be met by writing the answer in, only when the answer says where its pieces are built); the only label that counts"
   | .notInLean => "true of the theory: derived in the published literature (the answer says where), not yet proved in Lean here"
   | .input => "a measured constant the theory takes as given, not claimed as a prediction"
-  | .partlyDerived => "some steps are the theory's own (in Lean, or checked by a script); the rest is open"
+  | .partlyDerived => "some steps are the theory's own (in Lean, or checked by a script); the rest is open. Includes a goal met in Lean with its pieces written in"
   | .adapted => "made to fit: an outside idea reworked into the theory's terms, or a piece chosen to match"
   | .unproven => "leaned on without proof here: another theory's result, data processed through another theory, or an unproved guess"
   | .doesNotApply => "the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit"
@@ -287,6 +300,12 @@ structure Answer where
   elsewhere can still be `proved` (Derived) once it is proved in Lean from this theory's own starting points; it
   stays `unproven` while it is put in by hand or rests on outside results. -/
   origin : String := ""
+  /-- Where the pieces this answer's proof reads are built from the theory's own starting points: the starting
+  points, and the Lean definitions or theorems that build the pieces from them (`"the levels are the energies of
+  Bohr's orbits, solved in RealityCheck.Hydrogen.bohr_energy"`). Needed for Derived on a weak target and on a
+  derived-number target (`Target.writable`); without it a met answer there shows as partly derived, "met, pieces
+  written in". Lean can't check this sentence: it is shown on the score page for readers to judge, like `origin`. -/
+  built : String := ""
   deriving Inhabited
 
 /-- A theory plugged into the check: its answers, the pieces it hands over, and a typed proof for each target it

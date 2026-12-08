@@ -3,6 +3,39 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 8, 2026: weak goals marked, and a written-in answer no longer counts
+
+Two outside reviews of Reality Check, read the same day, found that many goals pass if the known answer is typed
+into a piece only that goal reads, so "Derived" overstated those passes. The owner: "I need to take these as things
+that are reviewed as findings and we need to fix them." No goal's statement changes except M1's (below); what changes
+is how a proof of a weak goal is counted.
+
+- **Weak targets.** 19 targets carry a `weak` note saying how the answer can be written in: M1, M2, M5, F1, F3, F5,
+  G1, G2, G5, L7, Q5, Q7, Q10, T3, K1, K2, K3, K5 and K6 (the review's 18, and F5, already on the audit's weak list).
+- **Built, or written in.** On a weak target or a derived number (`Target.writable`), a proof counts as Derived only
+  when the answer says where its pieces are built from the theory's own starting points (`Answer.built`). Without it
+  the target shows as "met in Lean, pieces written in", labelled Partly derived (Adapted for a number), and doesn't
+  count. Lean can't check the sentence; the score page prints it. The labels themselves are unchanged, and only
+  Derived counts.
+- **A lookup table in CI.** [examples/Cheater.lean](examples/Cheater.lean) hands over the answers as tables with no
+  physics behind them and meets nine goals in Lean (G1, L7, T3, Q5, Q7, Q10, F3, K5, K6). CI checks that every goal it
+  meets is marked weak, and that it scores 0.
+- **M1.** Every kind's survival chance must start at 1. A survival of 0 at time 0 used to pass. The Standard Model
+  sheet now hands over 1 at time 0 and 0 after it for decaying kinds (lifetimes aren't modelled there).
+- **Sample scores dropped.** Each sample sheet's answers on weak targets and derived numbers were read against their
+  own notes, and a `built` sentence was added only where the note says the piece is worked out in Lean from the
+  theory's starting points. Answers whose notes say the piece is written in (the force laws in F1, fitted couplings,
+  formulas typed in for numbers) were left without one, so they no longer count.
+
+- RealityCheck/Basic.lean: `Target.weak`, `Target.writable`, `Answer.built`; the label texts.
+- RealityCheck/Run.lean: the count (`writtenIn`, `goalMet`) and the JSON fields `goalMet`, `piecesWrittenIn`, `weak`,
+  `writable` and `built`.
+- RealityCheck/Targets.lean and TARGETS.md: the weak notes and M1's words; RealityCheck/Goals.lean: M1.
+- examples/Cheater.lean (new), examples/DerivedNumber.lean and examples/Degenerate.lean; the CI checks for both.
+- Theories/: `built` sentences; Theories/StandardModel.lean: survival and the M1 proof.
+- README.md, docs/TARGET-AUDIT.md, scripts/report.py, scripts/theory_pages.py and scripts/targets_md.py: the rule
+  in words.
+
 ## Dec 7, 2026: Q9's spreads are worked out from position and momentum
 
 Asked whether to tighten the uncertainty target so a theory has to work its spreads out from the wave, instead of
