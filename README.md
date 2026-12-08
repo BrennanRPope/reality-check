@@ -265,6 +265,7 @@ The calculus layer's kits (Mathlib; `import RealityCheckCalculus`):
 | [Schwarzschild](RealityCheckCalculus/Schwarzschild.lean) | G1, G2, G5 | A clock's rate √(1 + 2φ) in a weak potential: its derivative, its first-order form, and how far the difference of two clocks' rates is from the difference of their potentials; the Christoffel symbols of g_tt = −f and g_rr = 1/f from Mathlib derivatives, and free fall along a radius at −r_s/(2r²) whatever the body (`radialAccel_eq`); the radii r_s/(1 − s²) where a static clock's rate √f is exactly s (`sqrt_f_place`). |
 | [Waves](RealityCheckCalculus/Waves.lean) | G6 | A plane wave F(t − z/v) under the wave operator with speed c gives (1/c² − 1/v²)·F''; so it solves the wave equation exactly when v² = c² (`plane_solves_iff`). |
 | [Uncertainty](RealityCheckCalculus/Uncertainty.lean) | Q9, Q3 | Waves as Schwartz functions from the line to any complex inner product space. Position (`xOp`, multiply by x) and momentum (`pOp`, −i d/dx) acting on waves, both symmetric and obeying x p − p x = i (`canonical`); the spreads Q9 asks for worked out from them, and their product at least ħ/2 for every unit wave, by integration by parts and Cauchy–Schwarz (`weyl`, `heisenberg`, Weyl's proof); a unit wave as narrow as you like (`narrow`); no three-way term in the size of a sum (`sorkin`). The continuum only: on a finite grid the exact bound fails. |
+| [FiniteWeyl](RealityCheckCalculus/FiniteWeyl.lean) | Q9 | Weyl's finite model: a wave on a ring of N points, a clock (position as a phase) and a shift (momentum). Shifting after clocking picks up the phase ω^(mn), exactly, over any commutative ring (`weyl_finite_pow`); with ω = e^{2πi/N} and spacing √(2π/N) that phase is the line's e^{ist} at the grid points (`weyl_ring`), and it tends to e^{ist} for every s and t as N grows (`phase_limit`), so the line's rule (`weyl_line`) is the limit of the ring's. Bounding result: no N × N matrices have X P − P X = c with c ≠ 0 (`no_canonical`, by traces). The uncertainty bound itself is not proved as a limit: it fails at every N. |
 | [Ripples](RealityCheckCalculus/Ripples.lean) | K5 | In the matter era in conformal time, a = η² solves Friedmann's equation for matter alone (`friedmann`), and a ripple δ = c·a solves the linear growth equation δ'' + ℋδ' = (3/2)ℋ²δ (`growing_mode`). |
 
 The kits that restate PhysLean results (`import RealityCheckPhyslib`). **Credit: PhysLean** (HEPLean/PhysLean,
@@ -378,8 +379,8 @@ trades momentum in a box with its ends joined (C2) and angular momentum on a rin
 more than one conservation model for this. M2, C2 and C3 are thin: the decay rate and the swapping force are
 written in. Then its states became spin and wave together, a spin ½ at each place: the rational core sits inside
 exactly, so its results are proved again on the waves, and the uncertainty principle (Q9) is proved with both spreads
-worked out from the wave. Q9 holds in the continuum only (on a finite grid of places the exact bound fails), so it is
-not proved as a limit of finite steps.
+worked out from the wave. The rule behind it, in Weyl's form, is proved as a limit of finite steps (a clock and a
+shift on a ring of N points, FiniteWeyl); the bound itself is not, since on a finite grid of places it fails.
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
   unify, so it is graded on all 69 and asked for the overlap tier. Its answers live in its own repo, it runs this

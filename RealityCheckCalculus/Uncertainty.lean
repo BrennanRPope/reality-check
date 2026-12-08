@@ -25,7 +25,8 @@ at each place, say). Everything a theory needs to compute spreads from the wave 
   `xOp_center`, `pOp_center`, `spreadX_sq`, `spreadK_sq`). This is what lets Q9 work spreads out from the wave.
 
 Limits: this is the continuum. On a finite grid of places the exact bound fails (a wave on one site has no
-position spread), so nothing here is a limit of finite steps.
+position spread), so the bound is not a limit of finite steps. The commutation rule is, in Weyl's form: see
+RealityCheckCalculus.FiniteWeyl, which also proves the plain rule `x p − p x = i` never holds on finitely many points.
 -/
 
 namespace RealityCheck.CalcUncertainty
