@@ -80,7 +80,7 @@ A target is **met** only when a theory:
    and
 3. on a goal that can be passed by writing the answer in, says where its pieces are built (`built` in the answer).
    These are the 19 targets marked **weak** in [TARGETS.md](TARGETS.md), each with the reason, and every derived
-   number, whose formula is typed in. Without `built`, the goal is "met in Lean, pieces written in": shown as
+   number, whose formula is typed in (Lean then checks only the arithmetic on that formula, not where it came from). Without `built`, the goal is "met in Lean, pieces written in": shown as
    Partly derived (Adapted for a number) and not counted. Lean can't check the `built` sentence, so the score page
    prints it for readers to judge. [examples/Cheater.lean](examples/Cheater.lean), a lookup table with no physics in
    it, meets nine goals in Lean and scores 0, and CI checks that every goal it meets is marked weak (added after the
