@@ -297,6 +297,15 @@ theorem decays_downhill : ∀ k, (decays k).all (fun ch => decide (sumQ mass ch 
 at time 0 and 0 after it: lifetimes aren't modelled on this sheet, so those chances are written in, not derived. -/
 def survival (k : Kind) (t : Rat) : Rat := if decays k = [] then 1 else if t ≤ 0 then 1 else 0
 
+theorem survival_zero (k : Kind) : survival k 0 = 1 := by
+  unfold survival; split <;> decide
+
+theorem survival_stable (k : Kind) (hk : decays k = []) (t : Rat) : survival k t = 1 := by
+  unfold survival; simp only [hk, ↓reduceIte]
+
+theorem survival_one (k : Kind) (hk : decays k ≠ []) : survival k 1 = 0 := by
+  unfold survival; simp only [hk, ↓reduceIte]; decide
+
 instance (a b : List Kind) : Decidable (Vertex a b) := by unfold Vertex; infer_instance
 
 /-- A one-vertex step, with the vertex and the permutations checked by computation. -/
@@ -681,15 +690,13 @@ theorem m1 : Statement .M1 model := by
     fun k hk => ⟨1, show (0 : Rat) ≤ 1 by decide, ?_⟩,
     ⟨n, [p, eM, nuEbar], by decide +kernel, by decide +kernel⟩, ⟨p, rfl, by decide +kernel, fun t ht => ?_⟩⟩
   · exact (of_decide_eq_true (List.all_eq_true.mp (decays_downhill k) ch hch) : sumQ mass ch < mass k)
-  · show survival k 0 = 1
-    unfold survival; split <;> decide
-  · show survival k t = 1
-    unfold survival; simp only [hk, ↓reduceIte]
+  · exact survival_zero k
+  · exact survival_stable k hk t
   · show survival k 1 < 1
-    unfold survival; simp only [hk, ↓reduceIte]; decide
+    rw [survival_one k hk]; decide
   · have hp : decays p = [] := by decide +kernel
     show _ ≤ survival p t
-    unfold survival; simp only [hp, ↓reduceIte]
+    rw [survival_stable p hp t]
     exact one_sub_le t _ ht (ratLt _ _ (by decide +kernel))
 
 /-- M5: a full turn, two turns by π that act on m = ±j/2 by e^(∓iπj/2), multiplies a half-odd-spin state by −1
