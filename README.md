@@ -349,21 +349,24 @@ same sheet against all 69 targets, so nothing is hidden. The overlap tier is sho
 | Theory | Domains it declares | Met in its own domains | True but not yet in Lean | Inputs needed | Ruled out | Whole list (met, ruled out) | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|
 | [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **6 of 24** | 0 | 0 | 16 | 6 of 69, 22 | not asked |
-| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **1 of 5** | 1 | 0 | 1 | 2 of 69, 2 | not asked |
-| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **10 of 14** | 1 | 0 | 1 | 10 of 69, 2 | not asked |
+| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 1 | 0 | 1 | 1 of 69, 2 | not asked |
+| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **9 of 14** | 1 | 0 | 1 | 9 of 69, 2 | not asked |
 | [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **1 of 20** | 0 | 0 | 1 | 1 of 69, 1 | not asked |
-| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **13 of 24** | 0 | 18 | 1 | 13 of 69, 1 | not asked |
-| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **15 of 20** | 1 | 9 | 1 | 18 of 69, 7 | not asked |
-| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **25 of 49** | 7 | 18 | 1 | 25 of 69, 1 | not asked |
-| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **4 of 10** | 1 | 5 | 0 | 4 of 69, 0 | not asked |
-| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **36 of 69** | 13 | 38 | 2 | 36 of 69, 2 | not asked |
+| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **8 of 24** | 0 | 18 | 1 | 8 of 69, 1 | not asked |
+| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **12 of 20** | 1 | 9 | 1 | 15 of 69, 7 | not asked |
+| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **17 of 49** | 7 | 18 | 1 | 17 of 69, 1 | not asked |
+| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **1 of 10** | 1 | 5 | 0 | 1 of 69, 0 | not asked |
+| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **22 of 69** | 13 | 38 | 2 | 22 of 69, 2 | not asked |
 | [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 69** | 38 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 unproven, O3 partly derived |
 | [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 69** | 8 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 partly derived, O3 adapted |
 
 Read the gaps with care: the distance between string theory or loop quantum gravity (0) and the Standard Model is
 mostly formalization effort, not physics. String theory has 38 answers established in the literature and not yet
 proved here, and nobody has built either sheet's results in Lean; the score measures what has been formalized under
-one rule, not which theory is right.
+one rule, not which theory is right. The scores dropped on Dec 8, 2026, when a proof of a weak goal or a derived
+number began to count only with a sentence saying where its pieces are built ([the rule](#the-rule)): general
+relativity's five derived numbers, the Standard Model's fitted pieces and every sheet's typed-in force laws for F1
+no longer count. The history below gives the scores as they stood on each date.
 
 Reading it: only a target proved in Lean counts. On Dec 6, 2026 most of the results the theories are known to give
 were proved here (the owner: "Can we work on proving the things we know are true in Lean"): the Standard Model now
