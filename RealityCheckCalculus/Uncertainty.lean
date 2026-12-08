@@ -24,9 +24,12 @@ at each place, say). Everything a theory needs to compute spreads from the wave 
   `x p − p x = i` (`canonical`), and their means and spreads are the ones above (`ip_xOp_self`, `ip_pOp_self`,
   `xOp_center`, `pOp_center`, `spreadX_sq`, `spreadK_sq`). This is what lets Q9 work spreads out from the wave.
 
-Limits: this is the continuum. On a finite grid of places the exact bound fails (a wave on one site has no
-position spread), so the bound is not a limit of finite steps. The commutation rule is, in Weyl's form: see
-RealityCheckCalculus.FiniteWeyl, which also proves the plain rule `x p − p x = i` never holds on finitely many points.
+Limits: this is the continuum proof. The bound is also proved as a limit of finite steps in
+RealityCheckCalculus.FiniteUncertainty: on a segment of N points an exact bound holds for every N, with
+`Re ⟪ψ, S ψ⟫` (S one step along) in place of the wave's size, and for a sampled wave the finite spreads tend to
+these. In its plain form the bound fails at every N (a wave on one site has no position spread). The commutation
+rule is a limit in Weyl's form: see RealityCheckCalculus.FiniteWeyl, which also proves the plain rule
+`x p − p x = i` never holds on finitely many points.
 -/
 
 namespace RealityCheck.CalcUncertainty

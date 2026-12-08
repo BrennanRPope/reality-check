@@ -28,10 +28,10 @@ value at each of N points around a ring, `ZMod N → R` for any commutative ring
   (take traces: the left side has trace 0, the right `N c`). So the rule in its plain form never holds on finitely
   many points; only the Weyl form has a finite version.
 
-Limits: this makes the commutation rule a limit of finite steps, in Weyl's form. It does not make the uncertainty
-bound (spreads multiplying to at least ħ/2) one: on N points a wave on one point has no position spread, so the
-bound fails at every N, and a proof that finite spreads approach the line's would need the sampled wave and its
-discrete Fourier transform to approach the wave and its Fourier transform, which is not proved here.
+Limits: this makes the commutation rule a limit of finite steps, in Weyl's form. The uncertainty bound (spreads
+multiplying to at least ħ/2) fails at every N in its plain form (a wave on one point has no position spread); its
+exact finite form, with position and momentum on a segment of N points, and the continuum bound as its limit are in
+RealityCheckCalculus.FiniteUncertainty.
 -/
 
 namespace RealityCheck.CalcFiniteWeyl

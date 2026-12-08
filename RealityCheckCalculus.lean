@@ -9,3 +9,4 @@ import RealityCheckCalculus.Ripples
 import RealityCheckCalculus.Lift
 import RealityCheckCalculus.Uncertainty
 import RealityCheckCalculus.FiniteWeyl
+import RealityCheckCalculus.FiniteUncertainty

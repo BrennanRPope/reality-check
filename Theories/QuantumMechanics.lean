@@ -8,6 +8,7 @@ import RealityCheckCalculus.Lift
 import RealityCheckCalculus.Decay
 import RealityCheckCalculus.Uncertainty
 import RealityCheckCalculus.FiniteWeyl
+import RealityCheckCalculus.FiniteUncertainty
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -45,8 +46,9 @@ wave together, a spin value at each place (`Waves.quantaW`). The fraction core s
 thirteen earlier quantum results are proved again on it, and the uncertainty principle (Q9) is proved with both
 spreads worked out from the wave (RealityCheckCalculus.Uncertainty). Dec 8, 2026 (Brennan: "Let's prove the known
 finite version"): the commutation rule behind Q9, in Weyl's form, is the limit of a clock and a shift on a ring of N
-points (RealityCheckCalculus.FiniteWeyl). The bound itself is proved in the continuum only: on a finite grid of
-places it fails, so it is not a limit of finite steps.
+points (RealityCheckCalculus.FiniteWeyl). Dec 8, 2026 (Brennan: "Go for it"): the bound itself is the limit of an
+exact bound on a segment of N points, the finite spreads of a sampled wave tending to the wave's
+(RealityCheckCalculus.FiniteUncertainty); Q9 is proved through that limit.
 The fields the model doesn't use (charges, forces) are left empty or zero.
 
 Domain: quantum and atomic. The non-relativistic theory claims quantum behaviour and atoms; it has no
@@ -1025,8 +1027,9 @@ every place (Born), and a measurement leaves that part, rescaled (the projection
 inside exactly: a core spinor times one fixed normalized bump g0 has exactly the core's chances (`prob_core`), and
 a measurement or a step keeps it that shape, so every core result carries over. The spreads of position and
 momentum are worked out from the wave (`RealityCheckCalculus.Uncertainty`), not handed over, and their product is at
-least ħ/2 for every unit state (Q9). That bound is proved in the continuum only: on a finite grid of places it
-fails (a state on one site has no position spread), so it is not proved as a limit of finite steps. -/
+least ħ/2 for every unit state (Q9). That bound is proved as the limit of an exact bound on a segment of N places
+(`CalcFiniteUncertainty.heisenberg_limit`); in its plain form it fails on every finite segment (a state on one
+place has no position spread), so the finite form carries a factor that tends to 1. -/
 
 namespace Waves
 
@@ -1363,7 +1366,7 @@ theorem q9W : Goals.Q9 constsW quantaW := by
     have hs : size ψ = 1 := by
       have h' : ((size ψ : ℝ) : ℂ) = (1 : ℂ) := (inner_self_W ψ).symm.trans h
       exact Complex.ofReal_eq_one.mp h'
-    have hb := heisenberg ψ hs
+    have hb := CalcFiniteUncertainty.heisenberg_limit ψ hs
     rw [spread4_x, spread4_p]
     show (1 : ℝ) * 1 * (1 * 1) ≤ 16 * (spreadX ψ ^ 4 * spreadK ψ ^ 4)
     have h4 := one_le_pow₀ (n := 4) hb
@@ -1732,8 +1735,10 @@ def quantumMechanics : Theory := {
     origin := "Pauli (1927); Schwinger (1948)" },
   { id := "Q9", evidence := .proved, proofs := [``QM.q9, ``CalcUncertainty.weyl, ``CalcUncertainty.heisenberg, ``CalcUncertainty.narrow,
       ``CalcUncertainty.canonical, ``CalcUncertainty.ip_pOp, ``CalcFiniteWeyl.weyl_ring, ``CalcFiniteWeyl.phase_limit,
-      ``CalcFiniteWeyl.weyl_line, ``CalcFiniteWeyl.no_canonical],
-    note := "Proved for spin-½ wave states, Schwartz functions from the line to two complex amplitudes. The sheet gives position (multiply by x) and momentum (−iħ d/dx, the theory's rule and a starting assumption) acting on states; Lean proves both are symmetric, momentum by integration by parts, and that x p − p x = iħ. The goal works both spreads out from these: position's is the size of (x − ⟨x⟩)ψ, momentum's is ħ times the size of ψ′ − i⟨k⟩ψ. Lean proves their product is at least ħ/2 for every unit state, by integration by parts and the Cauchy–Schwarz inequality (Weyl's proof, CalcUncertainty.weyl), and a narrow bump makes the position spread as small as you like. ħ = 1 in the theory's own units. The rule x p − p x = iħ, in Weyl's form (moving by t after multiplying by e^{isx} picks up e^{ist}), is proved as a limit of finite steps: on a ring of N points a clock and a shift pick up ω^(mn), exactly, and with grid spacing √(2π/N) those phases tend to e^{ist} as N grows (CalcFiniteWeyl.phase_limit). The plain rule never holds on finitely many points (CalcFiniteWeyl.no_canonical, by traces), and the bound itself is not a limit of finite steps: on a finite grid a state on one site has no position spread, so the bound fails at every N. This target's bound rests on the continuum.",
+      ``CalcFiniteWeyl.weyl_line, ``CalcFiniteWeyl.no_canonical, ``CalcFiniteUncertainty.heisenberg_limit,
+      ``CalcFiniteUncertainty.finite_heisenberg, ``CalcFiniteUncertainty.spreads_tendsto,
+      ``CalcFiniteUncertainty.spike_no_spread],
+    note := "Proved for spin-½ wave states, Schwartz functions from the line to two complex amplitudes. The sheet gives position (multiply by x) and momentum (−iħ d/dx, the theory's rule and a starting assumption) acting on states; Lean proves both are symmetric, momentum by integration by parts, and that x p − p x = iħ. The goal works both spreads out from these: position's is the size of (x − ⟨x⟩)ψ, momentum's is ħ times the size of ψ′ − i⟨k⟩ψ. Lean proves their product is at least ħ/2 for every unit state, by integration by parts and the Cauchy–Schwarz inequality (Weyl's proof, CalcUncertainty.weyl), and a narrow bump makes the position spread as small as you like. ħ = 1 in the theory's own units. The rule x p − p x = iħ, in Weyl's form (moving by t after multiplying by e^{isx} picks up e^{ist}), is proved as a limit of finite steps: on a ring of N points a clock and a shift pick up ω^(mn), exactly, and with grid spacing √(2π/N) those phases tend to e^{ist} as N grows (CalcFiniteWeyl.phase_limit). The plain rule never holds on finitely many points (CalcFiniteWeyl.no_canonical, by traces). The bound is proved as a limit of finite steps too: on a segment of N places, with position as multiplication and momentum as the central difference, an exact bound holds for every N, with Re⟨ψ, Sψ⟩ (S one step along) in place of 1 (CalcFiniteUncertainty.finite_heisenberg); for the wave sampled on the segment, the finite spreads tend to the wave's spreads and that factor tends to 1, so the bound is their limit (CalcFiniteUncertainty.heisenberg_limit). In its plain form the bound fails at every N, since a state on one place has no position spread (CalcFiniteUncertainty.spike_no_spread). The finite spreads are taken about the wave's own means; the segment's means are not shown to converge.",
     origin := "Heisenberg (1927); Kennard (1927); Weyl (1928); Robertson (1929)" },
   { id := "Q10", evidence := .proved, proofs := [``QM.q10],
     note := "Proved for two spin-½ particles in the singlet state with Peres and Mermin's square (σz and σx on each spin, their products, and σy on both). Each row's and column's chances are the average of its three projectors, multiplied out, and Lean works the table out from the operators and the state: none is negative, each eight add to 1, every measurement's own odds are one half in its row and in its column, and the rows' products are +1 and the third column's −1 for certain, so the sum is 6, above the measured 5.46. The three measurements of a row or column commute; that is used to write the chances and is not itself proved here. The table is worked out from the spin part alone; the pair's places don't enter it.",
