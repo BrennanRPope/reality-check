@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="946" height="682" viewBox="0 0 946 682" font-family="Helvetica, Arial, sans-serif">
 <rect width="946" height="682" fill="#ffffff"/>
-<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">Maxwell&#x27;s electromagnetism (1865): 1 of 5 targets met in its own domains (derived)</text>
+<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">Maxwell&#x27;s electromagnetism (1865): 0 of 5 targets met in its own domains (derived)</text>
 <text x="20" y="62.0" font-size="14" fill="#222">Progress, by label</text>
 <rect x="250" y="44" width="676" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
-<rect x="250.0" y="44" width="135.2" height="26" fill="#0072B2"><title>Derived: 1 of 5</title></rect>
+<rect x="250.0" y="44" width="135.2" height="26" fill="#009E73"><title>Not yet in Lean: 1 of 5</title></rect>
 <text x="317.6" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">1</text>
-<rect x="385.2" y="44" width="135.2" height="26" fill="#009E73"><title>Not yet in Lean: 1 of 5</title></rect>
-<text x="452.8" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">1</text>
-<rect x="520.4" y="44" width="135.2" height="26" fill="#56B4E9"><title>Partly derived: 1 of 5</title></rect>
-<text x="588.0" y="62.0" font-size="13" text-anchor="middle" fill="#111">1</text>
+<rect x="385.2" y="44" width="270.4" height="26" fill="#56B4E9"><title>Partly derived: 2 of 5</title></rect>
+<text x="520.4" y="62.0" font-size="13" text-anchor="middle" fill="#111">2</text>
 <rect x="655.6" y="44" width="135.2" height="26" fill="#F0E442"><title>Adapted: 1 of 5</title></rect>
 <text x="723.2" y="62.0" font-size="13" text-anchor="middle" fill="#111">1</text>
 <rect x="790.8" y="44" width="135.2" height="26" fill="#D55E00"><title>Ruled out: 1 of 5</title></rect>
@@ -28,7 +26,7 @@
 <g><title>M12 (Outside its domain): The universe holds far more matter than antimatter.</title><rect x="770" y="104" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="793.0" y="132.0" font-size="13" text-anchor="middle" fill="#999">M12</text></g>
 <g><title>M14 (Outside its domain): Neutrinos change kind in flight: only about a third of the neutrinos reaching us from the Sun are still the electron kind they were made as.</title><rect x="822" y="104" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="845.0" y="132.0" font-size="13" text-anchor="middle" fill="#999">M14</text></g>
 <text x="20" y="184.0" font-size="14" fill="#222">Forces</text>
-<g><title>F1 (Derived): Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants.</title><rect x="250" y="156" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="273.0" y="184.0" font-size="13" text-anchor="middle" fill="#ffffff">F1</text></g>
+<g><title>F1 (Partly derived): Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants.</title><rect x="250" y="156" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="273.0" y="184.0" font-size="13" text-anchor="middle" fill="#111">F1</text></g>
 <g><title>F2 (Outside its domain): The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only.</title><rect x="302" y="156" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="325.0" y="184.0" font-size="13" text-anchor="middle" fill="#999">F2</text></g>
 <g><title>F3 (Outside its domain): The strong force weakens at short range: its strength falls as the energy rises, over every range measured.</title><rect x="354" y="156" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="377.0" y="184.0" font-size="13" text-anchor="middle" fill="#999">F3</text></g>
 <g><title>F4 (Outside its domain): Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons.</title><rect x="406" y="156" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="429.0" y="184.0" font-size="13" text-anchor="middle" fill="#999">F4</text></g>
@@ -92,9 +90,9 @@
 <g><title>N4 (Outside its domain): Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push.</title><rect x="406" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="429.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N4</text></g>
 <g><title>N5 (Outside its domain): The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation.</title><rect x="458" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="481.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N5</text></g>
 <g><title>N6 (Outside its domain): The Higgs boson is 1.373 times as heavy as the Z boson.</title><rect x="510" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="533.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N6</text></g>
-<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (1)</text>
+<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (0)</text>
 <rect x="133.2" y="584" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Not yet in Lean (1)</text>
-<rect x="304.0" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="324.0" y="596" font-size="13" fill="#222">Partly derived (1)</text>
+<rect x="304.0" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="324.0" y="596" font-size="13" fill="#222">Partly derived (2)</text>
 <rect x="467.6" y="584" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="487.6" y="596" font-size="13" fill="#222">Input (0)</text>
 <rect x="566.4" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="586.4" y="596" font-size="13" fill="#222">Adapted (1)</text>
 <rect x="679.6" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="699.6" y="596" font-size="13" fill="#222">Unproven (0)</text>

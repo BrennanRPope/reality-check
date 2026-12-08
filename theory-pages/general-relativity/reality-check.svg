@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="946" height="682" viewBox="0 0 946 682" font-family="Helvetica, Arial, sans-serif">
 <rect width="946" height="682" fill="#ffffff"/>
-<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">General relativity (1915): 13 of 24 targets met in its own domains (derived)</text>
+<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">General relativity (1915): 8 of 24 targets met in its own domains (derived)</text>
 <text x="20" y="62.0" font-size="14" fill="#222">Progress, by label</text>
 <rect x="250" y="44" width="676" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
-<rect x="250.0" y="44" width="366.2" height="26" fill="#0072B2"><title>Derived: 13 of 24</title></rect>
-<text x="433.1" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">13</text>
-<rect x="616.2" y="44" width="169.0" height="26" fill="#56B4E9"><title>Partly derived: 6 of 24</title></rect>
-<text x="700.7" y="62.0" font-size="13" text-anchor="middle" fill="#111">6</text>
-<rect x="785.2" y="44" width="28.2" height="26" fill="#CC79A7"><title>Input: 1 of 24</title></rect>
-<text x="799.3" y="62.0" font-size="13" text-anchor="middle" fill="#111">1</text>
-<rect x="813.3" y="44" width="28.2" height="26" fill="#F0E442"><title>Adapted: 1 of 24</title></rect>
-<text x="827.4" y="62.0" font-size="13" text-anchor="middle" fill="#111">1</text>
+<rect x="250.0" y="44" width="225.3" height="26" fill="#0072B2"><title>Derived: 8 of 24</title></rect>
+<text x="362.7" y="62.0" font-size="13" text-anchor="middle" fill="#ffffff">8</text>
+<rect x="475.3" y="44" width="169.0" height="26" fill="#56B4E9"><title>Partly derived: 6 of 24</title></rect>
+<text x="559.8" y="62.0" font-size="13" text-anchor="middle" fill="#111">6</text>
+<rect x="644.3" y="44" width="28.2" height="26" fill="#CC79A7"><title>Input: 1 of 24</title></rect>
+<text x="658.4" y="62.0" font-size="13" text-anchor="middle" fill="#111">1</text>
+<rect x="672.5" y="44" width="169.0" height="26" fill="#F0E442"><title>Adapted: 6 of 24</title></rect>
+<text x="757.0" y="62.0" font-size="13" text-anchor="middle" fill="#111">6</text>
 <rect x="841.5" y="44" width="28.2" height="26" fill="#D55E00"><title>Ruled out: 1 of 24</title></rect>
 <text x="855.6" y="62.0" font-size="13" text-anchor="middle" fill="#111">1</text>
 <rect x="869.7" y="44" width="56.3" height="26" fill="#D4D4D4"><title>Not yet: 2 of 24</title></rect>
@@ -39,15 +39,15 @@
 <text x="20" y="236.0" font-size="14" fill="#222">Gravity</text>
 <g><title>G1 (Derived): Everything falls the same way, whatever it is made of.</title><rect x="250" y="208" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="273.0" y="236.0" font-size="13" text-anchor="middle" fill="#ffffff">G1</text></g>
 <g><title>G2 (Derived): Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system.</title><rect x="302" y="208" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="325.0" y="236.0" font-size="13" text-anchor="middle" fill="#ffffff">G2</text></g>
-<g><title>G3 (Derived): Light passing the Sun bends, by twice what Newton&#x27;s gravity would give a particle.</title><rect x="354" y="208" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="377.0" y="236.0" font-size="13" text-anchor="middle" fill="#ffffff">G3</text></g>
-<g><title>G4 (Derived): Mercury&#x27;s orbit turns faster than Newton&#x27;s pull from the other planets explains.</title><rect x="406" y="208" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="429.0" y="236.0" font-size="13" text-anchor="middle" fill="#ffffff">G4</text></g>
+<g><title>G3 (Adapted): Light passing the Sun bends, by twice what Newton&#x27;s gravity would give a particle.</title><rect x="354" y="208" width="46" height="46" rx="6" fill="#F0E442" stroke="#888" stroke-width="1"/><text x="377.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G3</text></g>
+<g><title>G4 (Adapted): Mercury&#x27;s orbit turns faster than Newton&#x27;s pull from the other planets explains.</title><rect x="406" y="208" width="46" height="46" rx="6" fill="#F0E442" stroke="#888" stroke-width="1"/><text x="429.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G4</text></g>
 <g><title>G5 (Derived): Clocks run slower lower down in a gravitational field.</title><rect x="458" y="208" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="481.0" y="236.0" font-size="13" text-anchor="middle" fill="#ffffff">G5</text></g>
 <g><title>G6 (Derived): Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave.</title><rect x="510" y="208" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="533.0" y="236.0" font-size="13" text-anchor="middle" fill="#ffffff">G6</text></g>
 <g><title>G7 (Partly derived): There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size.</title><rect x="562" y="208" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="585.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G7</text></g>
-<g><title>G8 (Derived): A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin.</title><rect x="614" y="208" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="637.0" y="236.0" font-size="13" text-anchor="middle" fill="#ffffff">G8</text></g>
+<g><title>G8 (Adapted): A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin.</title><rect x="614" y="208" width="46" height="46" rx="6" fill="#F0E442" stroke="#888" stroke-width="1"/><text x="637.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G8</text></g>
 <g><title>G9 (Ruled out): The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton&#x27;s law. Whether unseen matter or a different law is the cause is open.</title><rect x="666" y="208" width="46" height="46" rx="6" fill="#D55E00" stroke="#888" stroke-width="1"/><text x="689.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G9</text></g>
-<g><title>G10 (Derived): The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away.</title><rect x="718" y="208" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="741.0" y="236.0" font-size="13" text-anchor="middle" fill="#ffffff">G10</text></g>
-<g><title>G11 (Derived): A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give.</title><rect x="770" y="208" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="793.0" y="236.0" font-size="13" text-anchor="middle" fill="#ffffff">G11</text></g>
+<g><title>G10 (Adapted): The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away.</title><rect x="718" y="208" width="46" height="46" rx="6" fill="#F0E442" stroke="#888" stroke-width="1"/><text x="741.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G10</text></g>
+<g><title>G11 (Adapted): A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give.</title><rect x="770" y="208" width="46" height="46" rx="6" fill="#F0E442" stroke="#888" stroke-width="1"/><text x="793.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G11</text></g>
 <g><title>G13 (Not yet): Earth&#x27;s gravity shifts the phase of a neutron&#x27;s wave: two paths at different heights arrive out of step, by an amount that holds both g and Planck&#x27;s constant.</title><rect x="822" y="208" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="845.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G13</text></g>
 <g><title>G14 (Not yet): A neutron held above a mirror by Earth&#x27;s gravity has discrete states: none get through a slit lower than the lowest state, though a classical ball would.</title><rect x="874" y="208" width="46" height="46" rx="6" fill="#D4D4D4" stroke="#888" stroke-width="1"/><text x="897.0" y="236.0" font-size="13" text-anchor="middle" fill="#111">G14</text></g>
 <text x="20" y="288.0" font-size="14" fill="#222">Light, the speed limit and moving frames</text>
@@ -94,12 +94,12 @@
 <g><title>N4 (Input): Gravity is extremely weak: between two protons it is about 10³⁶ times weaker than their electric push.</title><rect x="406" y="520" width="46" height="46" rx="6" fill="#CC79A7" stroke="#888" stroke-width="1"/><text x="429.0" y="548.0" font-size="13" text-anchor="middle" fill="#111">N4</text></g>
 <g><title>N5 (Outside its domain): The dark energy today, written as a cosmological constant in Planck units: Λ times the Planck length squared, about 3 × 10⁻¹²². It is the size of K2, not a separate observation.</title><rect x="458" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="481.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N5</text></g>
 <g><title>N6 (Outside its domain): The Higgs boson is 1.373 times as heavy as the Z boson.</title><rect x="510" y="520" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="533.0" y="548.0" font-size="13" text-anchor="middle" fill="#999">N6</text></g>
-<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (13)</text>
-<rect x="140.4" y="584" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="160.4" y="596" font-size="13" fill="#222">Not yet in Lean (0)</text>
-<rect x="311.20000000000005" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="331.20000000000005" y="596" font-size="13" fill="#222">Partly derived (6)</text>
-<rect x="474.80000000000007" y="584" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="494.80000000000007" y="596" font-size="13" fill="#222">Input (1)</text>
-<rect x="573.6" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="593.6" y="596" font-size="13" fill="#222">Adapted (1)</text>
-<rect x="686.8000000000001" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="706.8000000000001" y="596" font-size="13" fill="#222">Unproven (0)</text>
+<rect x="20" y="584" width="14" height="14" rx="3" fill="#0072B2" stroke="#888"/><text x="40" y="596" font-size="13" fill="#222">Derived (8)</text>
+<rect x="133.2" y="584" width="14" height="14" rx="3" fill="#009E73" stroke="#888"/><text x="153.2" y="596" font-size="13" fill="#222">Not yet in Lean (0)</text>
+<rect x="304.0" y="584" width="14" height="14" rx="3" fill="#56B4E9" stroke="#888"/><text x="324.0" y="596" font-size="13" fill="#222">Partly derived (6)</text>
+<rect x="467.6" y="584" width="14" height="14" rx="3" fill="#CC79A7" stroke="#888"/><text x="487.6" y="596" font-size="13" fill="#222">Input (1)</text>
+<rect x="566.4" y="584" width="14" height="14" rx="3" fill="#F0E442" stroke="#888"/><text x="586.4" y="596" font-size="13" fill="#222">Adapted (6)</text>
+<rect x="679.6" y="584" width="14" height="14" rx="3" fill="#E69F00" stroke="#888"/><text x="699.6" y="596" font-size="13" fill="#222">Unproven (0)</text>
 <rect x="20" y="606" width="14" height="14" rx="3" fill="#999999" stroke="#888"/><text x="40" y="618" font-size="13" fill="#222">Does not apply (refit) (0)</text>
 <rect x="241.20000000000002" y="606" width="14" height="14" rx="3" fill="#D55E00" stroke="#888"/><text x="261.20000000000005" y="618" font-size="13" fill="#222">Ruled out (1)</text>
 <rect x="368.8" y="606" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="388.8" y="618" font-size="13" fill="#222">Not yet (2)</text>
