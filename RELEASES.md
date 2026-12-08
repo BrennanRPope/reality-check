@@ -2,9 +2,9 @@
 
 [CHANGELOG.md](CHANGELOG.md) records every change to a target's statement. This page records releases.
 
-## v0.1.0 (draft, not yet released)
+## v0.1.0 (Dec 8, 2026)
 
-The first release. It goes out alongside Root Composition v0.9.0.
+The first release, out alongside Root Composition v0.9.0.
 
 **What's in it**
 
