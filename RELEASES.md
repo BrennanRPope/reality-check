@@ -4,7 +4,7 @@
 
 ## v0.1.0 (Dec 8, 2026)
 
-The first release, out alongside Root Composition v0.9.0.
+The first release, out alongside Root Composition v0.9.0. DOI: [10.5281/zenodo.24965709](https://doi.org/10.5281/zenodo.24965709).
 
 **What's in it**
 
