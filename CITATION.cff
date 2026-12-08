@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Reality Check"
+type: software
+version: 0.1.0
+authors:
+  - family-names: Pope
+    given-names: Brennan R.
+    orcid: "https://orcid.org/0009-0001-7248-7300"
+license: Apache-2.0
+repository-code: "https://github.com/BrennanRPope/reality-check"
+abstract: >-
+  What any theory of everything has to match, written as Lean goals you can
+  run. Sixty-nine targets, each stated about observations rather than about a
+  theory, graded by domain, with shared proof kits in core Lean, a calculus
+  layer on Mathlib and kits that credit PhysLean. Any theory can plug in an
+  answer sheet; the run fails until every target is met.
+keywords:
+  - Lean 4
+  - formal verification
+  - physics
+  - theory of everything
+  - benchmark
