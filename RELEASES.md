@@ -1,6 +1,6 @@
 # Releases
 
-[CHANGELOG.md](CHANGELOG.md) records every change to a target's statement. This page records releases.
+[CHANGELOG.md](CHANGELOG.md) records every change to a target's statement. This page records releases. A release is made by itself (`.github/workflows/release.yml`) when VERSION names a version with no tag yet; its notes are that version's section here.
 
 ## v0.1.0 (Dec 8, 2026)
 
