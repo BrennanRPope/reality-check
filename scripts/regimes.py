@@ -772,7 +772,7 @@ def page(doms, live, overlap, ths, cells):
           "## A first target for Root Composition",
           "",
           "**Update, Dec 6, 2026:** the recommendation was taken. Root Composition derived the speed ruler and, on the "
-          "owner's yes, widened its axiom 2 to the relativity principle, so L1 and L5 now count as met (2 targets, both in "
+          "owner's yes, widened its axiom 2 to the relativity principle (with one observed fact, a finite invariant speed, picking Einstein's case over Galileo's), so L1 and L5 now count as met (2 targets, both in "
           "the c cell). The rest of this section is kept as written on Dec 5.",
           "",
           "[Root Composition](https://github.com/BrennanRPope/root-composition) is the owner's own theory, built on "
