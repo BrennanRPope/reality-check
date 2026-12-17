@@ -31,6 +31,12 @@ Cleanups with it:
   the generated pages.
 - `scripts/predictions.py` reads the target list itself, so the history page lists the targets still without a
   history instead of a hand-kept list. The proposals sections of TARGETS.md and REGIMES.md were updated to match.
+- Later the same day every new target got its history in [docs/PREDICTIONS.md](docs/PREDICTIONS.md), each row
+  written from a source that was read. The page's measured-first, mixed and still-unconfirmed lists are now worked out
+  from the rows, and `predictions.py --check` fails if the list of what explains each measured-first result names a
+  different set of targets than the rows do.
+- **M18.** Its statement said Moseley's steps left three gaps; they left four, at 43, 61, 72 and 75 (hafnium, 72,
+  was found in 1923). The text is corrected; the goal itself is unchanged.
 
 ## Dec 17, 2026: nine goals ask only for what was measured
 

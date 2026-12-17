@@ -120,7 +120,7 @@ def targets : List Target := [
     (own := ["GM_ratio_15_150"])
     (provisional := "The paper gives no error bars. The window takes 20% at 1σ, from the authors' own corrections of up to 20% to the counts, and has not been checked against a modern reanalysis."),
   t "M18" .matter [.quantum, .particles] .D "The elements can be counted: the square root of each element's sharpest X-ray frequency rises by the same step from one element to the next."
-    "Moseley's Q = √(ν/(¾ν₀)) for the Kα line runs from 19.00 for calcium to 29.01 for zinc over ten steps, 1.001 a step. The steps left three gaps, at 43, 61 and 75, filled later by elements found afterwards."
+    "Moseley's Q = √(ν/(¾ν₀)) for the Kα line runs from 19.00 for calcium to 29.01 for zinc over ten steps, 1.001 a step. The steps left four gaps, at 43, 61, 72 and 75, filled later by elements found afterwards."
     "raw: Moseley, Phil. Mag. 26, 1024 (1913) and 27, 703 (1914)"
     "Derive the step in Moseley's Q for the Kα line from one element to the next, in hundredths, from declared inputs, inside the measured window."
     (goal := .interval "hundredths" 98 102)

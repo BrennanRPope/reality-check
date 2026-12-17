@@ -9,6 +9,7 @@ predicted the result before it was measured, or the measurement came first. Edit
 rows here, not the two files this writes. Documentation only: nothing here is scored.
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -144,7 +145,73 @@ SRC = {
     "w-dp": ("Wikipedia, Dulong–Petit law", W + "Dulong%E2%80%93Petit_law"),
     "muller": ("Muller et al., arXiv:1212.5456", "https://arxiv.org/abs/1212.5456"),
     "bcb": ("Bertotti, Ciufolini and Bender, Phys. Rev. Lett. 58 (1987)", "https://ntrs.nasa.gov/citations/19870048215"),
-}
+
+    "w-neutron-decay": ("Wikipedia, Free neutron decay", "https://en.wikipedia.org/wiki/Free_neutron_decay"),
+    "w-neutron": ("Wikipedia, Neutron", "https://en.wikipedia.org/wiki/Neutron"),
+    "ornl-neutron": ("ORNL, The short life of a neutron", "https://www.ornl.gov/blog/short-life-neutron"),
+    "w-ni62": ("Wikipedia, Nickel-62", "https://en.wikipedia.org/wiki/Nickel-62"),
+    "w-binding": ("Wikipedia, Nuclear binding energy", "https://en.wikipedia.org/wiki/Nuclear_binding_energy"),
+    "w-semf": ("Wikipedia, Semi-empirical mass formula", "https://en.wikipedia.org/wiki/Semi-empirical_mass_formula"),
+    "w-aston": ("Wikipedia, Francis William Aston", "https://en.wikipedia.org/wiki/Francis_William_Aston"),
+    "w-geiger-marsden": ("Wikipedia, Geiger–Marsden experiment", "https://en.wikipedia.org/wiki/Geiger%E2%80%93Marsden_experiment"),
+    "w-moseley": ("Wikipedia, Moseley's law", "https://en.wikipedia.org/wiki/Moseley%27s_law"),
+    "w-henry-moseley": ("Wikipedia, Henry Moseley", "https://en.wikipedia.org/wiki/Henry_Moseley"),
+    "w-periodic": ("Wikipedia, Periodic table", "https://en.wikipedia.org/wiki/Periodic_table"),
+    "w-noble": ("Wikipedia, Noble gas", "https://en.wikipedia.org/wiki/Noble_gas"),
+    "w-ionization": ("Wikipedia, Ionization energy", "https://en.wikipedia.org/wiki/Ionization_energy"),
+    "w-gay-lussac": ("Wikipedia, Gay-Lussac's law", "https://en.wikipedia.org/wiki/Gay-Lussac%27s_law"),
+    "w-helium-atom": ("Wikipedia, Helium atom", "https://en.wikipedia.org/wiki/Helium_atom"),
+    "rspa-1919": ("An experimental determination of the ionisation potential for electrons in helium, Proc. R. Soc. A, doi 10.1098/rspa.1919.0019", "https://www.sciencegate.app/document/10.1098/rspa.1919.0019"),
+    "davies-1921": ("Davies, The minimum electron energies associated with the excitation of the spectra of helium (1921)", "https://repository.royalholloway.ac.uk/items/b9d12e4a-74b3-4d1e-9990-481e28216a7c/1"),
+    "hoelsch": ("Hölsch et al., arXiv:1902.09471", "https://arxiv.org/pdf/1902.09471"),
+    "w-kolos": ("Wikipedia, Włodzimierz Kołos", "https://en.wikipedia.org/wiki/W%C5%82odzimierz_Ko%C5%82os"),
+    "w-triple": ("Wikipedia, Triple point", "https://en.wikipedia.org/wiki/Triple_point"),
+    "w-phase-rule": ("Wikipedia, Phase rule", "https://en.wikipedia.org/wiki/Phase_rule"),
+    "oup-bragg": ("OUP blog, 100th anniversary of the first crystal structure determinations", "https://blog.oup.com/2013/08/100th-anniversary-first-crystal-structure-determinations-bragg/"),
+    "yin-cohen": ("Yin and Cohen, LBL-14835 preprint (1982)", "https://scispace.com/pdf/theory-of-static-structural-properties-crystal-stability-and-14fsdbifo4.pdf"),
+    "prb-1982": ("Phys. Rev. B 26, 5668 (1982), Scilit record", "https://scilit.com/publications/a0d7cd761bde482a6753f4cf01e25cf9"),
+    "decremps": ("Decremps et al., arXiv:1007.2730", "https://arxiv.org/abs/1007.2730"),
+    "w-charles": ("Wikipedia, Charles's law", "https://en.wikipedia.org/wiki/Charles%27s_law"),
+    "w-ideal-gas": ("Wikipedia, Ideal gas law", "https://en.wikipedia.org/wiki/Ideal_gas_law"),
+    "w-kinetic": ("Wikipedia, Kinetic theory of gases", "https://en.wikipedia.org/wiki/Kinetic_theory_of_gases"),
+    "w-nedm": ("Wikipedia, Neutron electric dipole moment", "https://en.wikipedia.org/wiki/Neutron_electric_dipole_moment"),
+    "w-strong-cp": ("Wikipedia, Strong CP problem", "https://en.wikipedia.org/wiki/Strong_CP_problem"),
+    "w-ckm": ("Wikipedia, Cabibbo–Kobayashi–Maskawa matrix", "https://en.wikipedia.org/wiki/Cabibbo%E2%80%93Kobayashi%E2%80%93Maskawa_matrix"),
+    "w-eedm": ("Wikipedia, Electron electric dipole moment", "https://en.wikipedia.org/wiki/Electron_electric_dipole_moment"),
+    "w-casimir": ("Wikipedia, Casimir effect", "https://en.wikipedia.org/wiki/Casimir_effect"),
+    "w-nordtvedt": ("Wikipedia, Nordtvedt effect", "https://en.wikipedia.org/wiki/Nordtvedt_effect"),
+    "ntrs-williams76": ("Williams et al., Phys. Rev. Lett. 36 (1976)", "https://ntrs.nasa.gov/citations/19760041363"),
+    "pt-llr76": ("Physics Today, 1 May 1976", "https://physicstoday.aip.org/news/lunar-ranging-confirms-equivalence-principle"),
+    "w-j0337": ("Wikipedia, PSR J0337+1715", "https://en.wikipedia.org/wiki/PSR_J0337%2B1715"),
+    "w-s2": ("Wikipedia, S2 (star)", "https://en.wikipedia.org/wiki/S2_(star)"),
+    "arx-2004.07187": ("GRAVITY Collaboration, arXiv:2004.07187", "https://arxiv.org/abs/2004.07187"),
+    "arx-1807.09409": ("GRAVITY Collaboration, arXiv:1807.09409", "https://arxiv.org/abs/1807.09409"),
+    "w-eht": ("Wikipedia, Event Horizon Telescope", "https://en.wikipedia.org/wiki/Event_Horizon_Telescope"),
+    "w-m87": ("Wikipedia, Messier 87", "https://en.wikipedia.org/wiki/Messier_87"),
+    "arx-1906.11238": ("Event Horizon Telescope Collaboration, arXiv:1906.11238", "https://arxiv.org/abs/1906.11238"),
+    "arx-astro-ph-0512211": ("Broderick and Narayan, arXiv:astro-ph/0512211", "https://arxiv.org/abs/astro-ph/0512211v2"),
+    "arx-0903.1105": ("Broderick, Loeb and Narayan, arXiv:0903.1105", "https://www.arxiv.org/abs/0903.1105"),
+    "arx-0906.4817": ("Milgrom, arXiv:0906.4817", "https://arxiv.org/abs/0906.4817"),
+    "arx-1010.1349": ("Blanchet and Novak, arXiv:1010.1349", "https://arxiv.org/abs/1010.1349"),
+    "arx-1402.6950": ("Hees, Folkner, Jacobson and Park, arXiv:1402.6950", "https://arxiv.org/abs/1402.6950"),
+    "w-mond": ("Wikipedia, Modified Newtonian dynamics", "https://en.wikipedia.org/wiki/Modified_Newtonian_dynamics"),
+    "nat-vishveshwara": ("Vishveshwara, Nature 227, 936 (1970)", "https://www.nature.com/articles/227936a0"),
+    "w-vishveshwara": ("Wikipedia, C. V. Vishveshwara", "https://en.wikipedia.org/wiki/C._V._Vishveshwara"),
+    "w-qnm": ("Wikipedia, Quasinormal mode", "https://en.wikipedia.org/wiki/Quasinormal_mode"),
+    "arx-1602.03841": ("LIGO and Virgo Collaborations, arXiv:1602.03841", "https://arxiv.org/abs/1602.03841"),
+    "arx-2509.08054": ("LIGO, Virgo and KAGRA Collaborations, arXiv:2509.08054", "https://arxiv.org/abs/2509.08054"),
+    "w-gw250114": ("Wikipedia, GW250114", "https://en.wikipedia.org/wiki/GW250114"),
+    "arx-1609.05917": ("McGaugh, Lelli and Schombert, arXiv:1609.05917", "https://arxiv.org/abs/1609.05917"),
+    "w-photoelectric": ("Wikipedia, Photoelectric effect", "https://en.wikipedia.org/wiki/Photoelectric_effect"),
+    "w-compton": ("Wikipedia, Compton scattering", "https://en.wikipedia.org/wiki/Compton_scattering"),
+    "grangier": ("Grangier, Roger and Aspect, Europhys. Lett. 1, 173 (1986)", "https://www.scilit.com/publications/718ca6a449181768a8ad9d13b40254fe"),
+    "w-antibunch": ("Wikipedia, Photon antibunching", "https://en.wikipedia.org/wiki/Photon_antibunching"),
+    "w-lamb": ("Wikipedia, Lamb shift", "https://en.wikipedia.org/wiki/Lamb_shift"),
+    "w-hydrogen": ("Wikipedia, Hydrogen atom", "https://en.wikipedia.org/wiki/Hydrogen_atom"),
+    "biraben": ("Biraben, arXiv:0809.2985", "https://arxiv.org/pdf/0809.2985"),
+    "mpq-1s2s": ("Max Planck Institute of Quantum Optics, The hydrogen 1S-2S transition", "https://www.mpq.mpg.de/6512419/1s2stransition"),
+    "w-qhe": ("Wikipedia, Quantum Hall effect", "https://en.wikipedia.org/wiki/Quantum_Hall_effect"),
+    "w-stefan": ("Wikipedia, Stefan–Boltzmann law", "https://en.wikipedia.org/wiki/Stefan%E2%80%93Boltzmann_law"),}
 
 # Theory groups for the figure and the summary: key -> (name, colour).
 THEORY = {
@@ -153,7 +220,7 @@ THEORY = {
     "QM": ("Quantum mechanics", "#009E73"),
     "PT": ("Particle theory (QED, electroweak, Higgs)", "#CC79A7"),
     "BB": ("Big bang cosmology", "#B8860B"),
-    "OT": ("Other (wave optics, thermodynamics)", "#5B5B5B"),
+    "OT": ("Other (wave optics, thermodynamics, modified gravity)", "#5B5B5B"),
 }
 ORDER = ["GR", "SR", "QM", "PT", "BB", "OT"]
 
@@ -447,6 +514,174 @@ ROWS = [
   "General relativity: de Sitter 1916.",
   "The Moon's orbit by laser ranging: Bertotti, Ciufolini and Bender 1987, to about 10%. Gravity Probe B, to better than 0.5%.",
   ["w-geodetic", "bcb"]),
+ ("M15", 1, "The free neutron decays in about 15 minutes", X, None, 1935, 1948,
+  "Fermi explained beta decay in 1934, and Chadwick and Goldhaber speculated in 1935 that the free neutron, being heavier than a hydrogen atom, would be unstable. The lifetime's value was not predicted, and the gap between bottle and beam measurements is unexplained.",
+  "Snell and Miller at Clinton Laboratories saw the decay, reported in April 1948. Snell's and Robson's teams published the first lifetimes together in 1950, with half-lives of 10 to 30 and 9 to 25 minutes.",
+  ["w-neutron-decay", "w-neutron", "ornl-neutron"]),
+ ("M16", 1, "Nickel-62 binds hardest of all nuclei", M, None, 1935, None,
+  "Explained only roughly afterwards. Weizsäcker's liquid drop mass formula (1935), with coefficients fitted to measured masses, puts the peak at mass 63, close to the measured nickel-62 and iron-58. Which nucleus tops the curve is read from the masses, not derived; a 1995 paper by Fewell addressed the nickel-62 against iron-56 question.",
+  "Read from measured nuclear masses, which began with Aston's mass spectrograph, reported in 1919. The year the peak was first placed at nickel-62 is unconfirmed.",
+  ["w-ni62", "w-binding", "w-semf", "w-aston"]),
+ ("M17", 1, "A tiny, heavy nucleus at the atom's centre", X, None, 1911, 1909,
+  "The bounce back came first and was a surprise. Rutherford's nuclear model (1911) explained it and gave a formula for how many alpha particles should scatter at each angle, which was then a prediction.",
+  "Geiger and Marsden 1909: some alpha particles are turned back by more than 90°. Their 1913 paper measured the full pattern and confirmed Rutherford's formula.",
+  ["w-geiger-marsden"]),
+ ("M18", 1, "Atomic number counts the elements", X, None, 1913, 1913,
+  "Van den Broek proposed in January 1913 that an element's chemical and X-ray properties follow from its place in the table, its atomic number. The square root rule itself was found by fitting the data, and Kossel explained it with Bohr's model in 1914 and 1916.",
+  "Moseley's X-ray spectra, 1913 and 1914. The steps left gaps that elements found later filled, among them hafnium (1923) and rhenium (1925).",
+  ["w-moseley", "w-henry-moseley"]),
+ ("M19", 1, "The elements repeat in periods", M, None, 1925, 1869,
+  "Explained afterwards by quantum mechanics. Bohr put electrons in shells (1913), and Pauli's exclusion principle (1925), prompted by Stoner's 1924 paper, gave the number of electrons in each closed shell.",
+  "Mendeleev's periodic table, 1869, from chemical properties. The noble gases were found between 1868 and 1898, radon in 1898, and added as a group in 1902. Who first measured ionization energies, and when, is unconfirmed.",
+  ["w-periodic", "w-noble", "w-ionization", "w-pauli"]),
+ ("M20", 1, "Gases combine in whole-number volumes", M, None, 1811, 1808,
+  "Explained afterwards by Avogadro's hypothesis (1811) that equal volumes of gas hold equal numbers of molecules. Few chemists accepted it until Cannizzaro argued for it in 1860.",
+  "Gay-Lussac announced the law of combining volumes on the last day of 1808 and published it in 1809.",
+  ["w-gay-lussac"]),
+ ("M21", 1, "Helium holds its electrons hardest", M, None, 1929, None,
+  "Bohr's early formula gave about 29 volts, too high. Hylleraas computed helium's energy accurately with wave mechanics in 1929, one of the earliest signs that the new theory was right.",
+  "Electron impact experiments in the 1910s gave values that disagreed (first year unconfirmed). Davies (1921) put the ionisation voltage at 25.2 volts; laser spectroscopy now gives 24.587 eV.",
+  ["w-helium-atom", "rspa-1919", "davies-1921"]),
+ ("M22", 1, "The hydrogen molecule's bond energy", X, None, 1927, 1912,
+  "Measured first, then explained by quantum mechanics (Heitler and London 1927; James and Coolidge 1933). Later the theory led: Kołos and Wolniewicz's calculations (1960s) disagreed with Herzberg's best value, and his improved measurement then matched them.",
+  "Experiments from Langmuir (1912), Witmer (1926) and Beutler (1934); Herzberg and Monfils 1961 and Herzberg 1969. Agreement and disagreement between theory and experiment have alternated since.",
+  ["hoelsch", "w-kolos"]),
+ ("M23", 1, "Ice, water and vapour meet at one pressure", M, None, 1875, None,
+  "Explained afterwards by Gibbs's phase rule (1875 to 1878): one substance can hold three phases together at only one temperature and pressure. The value of the pressure has never been derived from theory.",
+  "James Thomson named the triple point in 1871. Who first measured water's triple point pressure, and when, is unconfirmed; Guildner, Johnson and Jones gave 611.657 Pa in 1976.",
+  ["w-triple", "w-phase-rule"]),
+ ("M24", 1, "Silicon's crystal lattice", M, None, 1982, None,
+  "Calculated afterwards from quantum mechanics. Yin and Cohen's pseudopotential calculation (1982), with only the atomic number as input, gave 5.451 Å against the measured 5.429 Å.",
+  "X-ray crystallography: the Braggs published diamond's structure on 30 July 1913. When silicon's lattice was first measured, and by whom, is unconfirmed.",
+  ["oup-bragg", "yin-cohen", "prb-1982"]),
+ ("M25", 1, "Silicon's resistance to squeezing", M, None, 1982, None,
+  "Calculated afterwards from quantum mechanics. Yin and Cohen (1982) gave a bulk modulus of 0.98 Mbar against a measured 0.99 Mbar.",
+  "The first measurement is unconfirmed. Ultrasound gave silicon's elastic constants by 1964 (McSkimin and Andreatch), and phonon imaging under pressure followed in 2010 (Decremps and others).",
+  ["yin-cohen", "prb-1982", "decremps"]),
+ ("M26", 1, "Silicon's cohesive energy", M, None, 1982, None,
+  "Calculated afterwards from quantum mechanics. Yin and Cohen (1982) gave 4.84 eV per atom against a measured 4.63 eV per atom, about 4% high.",
+  "From vapour pressures over the solid; the first measurement is unconfirmed. The CODATA key value of 450 kJ/mol dates from 1989.",
+  ["yin-cohen", "prb-1982"]),
+ ("M27", 1, "Every dilute gas obeys one gas law", M, None, 1856, 1801,
+  "Explained afterwards by the kinetic theory of gases: Krönig (1856) and Clausius (1857) derived the ideal gas law from molecules in motion.",
+  "Dalton (1801) and Gay-Lussac (1802) found that all gases expand alike when heated. Clapeyron combined the empirical gas laws in 1834.",
+  ["w-charles", "w-ideal-gas", "w-kinetic"]),
+ ("F7", 1, "The neutron has no electric dipole", M, None, None, 1957,
+  "Not explained. The Standard Model's quark mixing gives a moment near 10⁻³¹ e·cm, far out of reach, but QCD also allows a term set by an angle θ that would give a large one; the limit forces θ below 10⁻¹⁰, and why it is so small is the strong CP problem. Peccei and Quinn (1977) proposed a fix with a new particle, the axion, not yet seen.",
+  "Smith, Purcell and Ramsey, begun in 1951 and published in 1957: below 5 × 10⁻²⁰ e·cm. Ultracold neutrons from 1980; the Paul Scherrer Institute, 2020: below 1.8 × 10⁻²⁶ e·cm.",
+  ["w-nedm", "w-strong-cp", "w-ckm"]),
+ ("F8", 1, "The electron has no electric dipole", M, None, 1973, 1958,
+  "Explained afterwards by the Standard Model, where the only known breaking of the matter and antimatter mirror sits in quark mixing (Kobayashi and Maskawa 1973); it gives the electron a moment of at most about 10⁻³⁸ e·cm, far below any reach. Some extensions, such as some supersymmetric models, predicted moments above 10⁻²⁶ e·cm that the limits now rule out.",
+  "Salpeter 1958, from the Lamb shift in hydrogen. Molecules took over from 2011; JILA's trapped hafnium fluoride ions (Cornell and Ye), 2022: below 4.1 × 10⁻³⁰ e·cm.",
+  ["w-eedm", "w-ckm"]),
+ ("F9", 1, "Bare metal plates attract (Casimir force)", P, "PT", 1948, 1958,
+  "Casimir 1948, from the zero-point energy of the field between the plates, after Casimir and Polder's 1947 force between atoms and a plate.",
+  "Sparnaay 1958 at Philips: parallel plates, not in contradiction with the theory but with large errors. Lamoreaux 1997, a plate and a sphere, within 5%. Parallel plates: Bressi, Carugno, Onofrio and Ruoso, published 2002.",
+  ["w-casimir"]),
+ ("G15", 1, "Earth and Moon fall alike toward the Sun", P, "GR", 1968, 1976,
+  "General relativity is thought to be the only theory of gravity in which bodies held together by their own gravity still fall alike (the strong equivalence principle). Nordtvedt (1968) showed that other theories predict a difference, which would shift the Moon's orbit toward or away from the Sun.",
+  "Lunar laser ranging to the Apollo reflectors, six years of data: Williams and others, and separately Shapiro, Counselman and King, both in Physical Review Letters of 15 March 1976, found no such term to about 3%.",
+  ["w-nordtvedt", "w-ep", "ntrs-williams76", "pt-llr76", "w-tests-gr"]),
+ ("G16", 1, "A neutron star and a white dwarf fall alike", P, "GR", 1968, 2018,
+  "General relativity, as for G15: bodies fall alike however much of their mass is the energy that binds them. Nordtvedt (1968) showed that other theories predict a difference, which a tightly bound neutron star would show most.",
+  "The pulsar in the triple system PSR J0337+1715 was found in a Green Bank survey from 2007 and its triple nature reported in 2014. Archibald and others, July 2018: no difference above three parts per million; Voisin and others 2020: two parts per million.",
+  ["w-j0337", "w-ep", "w-nordtvedt", "w-tests-gr"]),
+ ("G17", 1, "S2's orbit turns forward each lap", P, "GR", 1915, 2020,
+  "General relativity, Einstein 1915: the same turning of the ellipse that explained Mercury's orbit, about 12 arcminutes per orbit for S2.",
+  "Monitoring of S2 began in 1995. GRAVITY Collaboration, April 2020: the turn is 1.10 ± 0.19 times general relativity's value.",
+  ["w-tests-gr", "w-s2", "arx-2004.07187"]),
+ ("G18", 1, "Light from S2 is redshifted near closest pass", P, "GR", 1907, 2018,
+  "Gravitational redshift, Einstein 1907, added to the slowing of the moving star's clock that special relativity gives; general relativity fixes the sum at about 200 km/s for S2's closest pass.",
+  "Closest pass in May 2018. GRAVITY Collaboration, July 2018: 0.90 ± 0.09 ± 0.15 times the predicted shift. Keck (Do and others), August 2019, agreed.",
+  ["w-redshift", "w-s2", "arx-1807.09409"]),
+ ("G19", 1, "M87's black hole casts a shadow in a ring", P, "GR", 1973, 2019,
+  "General relativity: light circling the hole outlines a dark shadow; worked out by Bardeen (1973) and first drawn by Luminet (1979). The size expected for M87 was not one number, since mass estimates ranged from 3.5 to 6.6 billion Suns (a published size for M87 before the image unconfirmed).",
+  "Event Horizon Telescope: data taken in April 2017, image published 10 April 2019, a ring 42 ± 3 µas across. The mass read from it, 6.5 billion Suns, sits at the top of the earlier range.",
+  ["w-eht", "w-m87", "arx-1906.11238", "falcke"]),
+ ("G20", 1, "Sgr A* has no glowing surface", P, "GR", 1916, 2006,
+  "General relativity: Schwarzschild's solution (1916) has a horizon, not a surface, and Finkelstein (1958) showed it is a one-way membrane, so infalling gas should vanish without a glow.",
+  "Broderick and Narayan, 2006: the faint near-infrared light of Sgr A* rules out a hard surface. Broderick, Loeb and Narayan, 2009: such a surface could give back at most 0.4% of the accretion power.",
+  ["w-bh", "arx-astro-ph-0512211", "arx-0903.1105"]),
+ ("G21", 1, "No extra tidal pull in the solar system", X, None, 2009, 2014,
+  "Newton's gravity and general relativity add nothing beyond the known bodies. MOND predicted the opposite: Milgrom (2009) found that the galaxy's pull would give the Sun a small quadrupole field, and Blanchet and Novak (2010) worked out its effect on the planets. The null result was expected by standard gravity and goes against that MOND prediction.",
+  "Hees, Folkner, Jacobson and Park 2014, from nine years of Cassini ranging to Saturn: no such field, which excludes a large part of relativistic MOND theories.",
+  ["arx-0906.4817", "arx-1010.1349", "arx-1402.6950", "w-mond"]),
+ ("G22", 1, "A new black hole rings down like a bell", P, "GR", 1970, 2016,
+  "General relativity: a disturbed black hole settles in damped tones whose pitch and fading are set by its mass and spin. Vishveshwara found these modes for a non-spinning hole (1970); Teukolsky's equation (1973) gives them for a spinning one.",
+  "GW150914, the 2015 merger: in February 2016 LIGO and Virgo reported the signal after the peak consistent with the predicted slowest-fading tone. GW250114, 14 January 2025, was loud enough to show a second tone as well.",
+  ["nat-vishveshwara", "w-vishveshwara", "w-qnm", "arx-1602.03841", "arx-2509.08054", "w-gw250114"]),
+ ("G23", 1, "A merged black hole rings at a set pitch", P, "GR", 1973, 2016,
+  "General relativity: the ringing pitch is fixed by the hole's mass and spin, through Teukolsky's equation (1973), building on Vishveshwara's modes (1970).",
+  "GW150914: the ringing reported in February 2016 matched the tone expected from the remnant's mass and spin. GW250114 (2025): the main tone and the first overtone match a spinning black hole's spectrum to within about 30%.",
+  ["w-qnm", "nat-vishveshwara", "arx-1602.03841", "arx-2509.08054", "w-gw250114"]),
+ ("G24", 1, "A merged black hole's ringing fades at a set rate", P, "GR", 1973, 2016,
+  "General relativity: how fast the ringing fades is fixed by the hole's mass and spin, through Teukolsky's equation (1973), building on Vishveshwara's modes (1970).",
+  "GW150914: the fading signal reported in February 2016 matched the slowest-fading tone expected. GW250114 (2025): the pitch and decay of two tones were measured and fit a spinning black hole.",
+  ["w-qnm", "nat-vishveshwara", "arx-1602.03841", "w-gw250114"]),
+ ("G25", 1, "One curve links galaxies' pull to visible matter", P, "OT", 1983, 2016,
+  "Modified Newtonian dynamics, Milgrom 1983: below a fixed acceleration a₀ gravity is stronger than Newton's, so the pull felt follows from the visible matter by one curve. Fits to rotation curves set a₀ near 1.2 × 10⁻¹⁰ m/s² (Begeman and others 1991).",
+  "McGaugh, Lelli and Schombert, September 2016: 2693 points in 153 galaxies on one curve, with scatter mostly from measurement error. Earlier forms of the relation, as the mass discrepancy against acceleration, were reported before that (year unconfirmed).",
+  ["w-mond", "arx-1609.05917"]),
+ ("L8", 1, "Light's speed is the same in every direction", M, None, 1905, 1887,
+  "Not expected: the ether picture of the time looked for a difference. Explained afterwards by a contraction (FitzGerald 1889, Lorentz 1892), then by special relativity (Einstein 1905), which takes the same speed in every direction as a starting postulate.",
+  "Michelson 1881, too coarse to settle it; Michelson and Morley 1887, a clear null result. Kennedy and Thorndike 1932; lasers and resonators since, from about 10⁻¹⁵ (Brillet and Hall 1979) to about 10⁻¹⁸ (Nagel and others 2015).",
+  ["w-mm"]),
+ ("Q13", 1, "Photoelectron energy rises with frequency", X, None, 1905, 1887,
+  "The effect was seen first, and the energy was known to rise with frequency and not with brightness before any theory. Einstein's light quanta (1905) explained it and predicted the exact form: a straight line in frequency with the same slope, h, for every metal.",
+  "Hertz 1887. Lenard 1902: the energy does not depend on brightness. Millikan, 1914 to 1916: the straight line, as Einstein predicted.",
+  ["w-photoelectric"]),
+ ("Q14", 1, "Scattered X-rays come back longer", M, None, 1923, 1923,
+  "Not predicted: classical waves keep the same wavelength when scattered. Compton explained it in 1923 by giving each light quantum momentum and letting it strike one electron, which fixes the shift by the angle alone.",
+  "Earlier X-ray experiments had found longer scattered wavelengths (who and when unconfirmed). Compton measured the angle law in 1923, in the same paper as his explanation.",
+  ["w-compton"]),
+ ("Q15", 1, "Silver atoms split into two beams", X, None, 1925, 1922,
+  "Stern and Gerlach set out to test the Bohr and Sommerfeld idea that an atom's direction is quantized, and the split fit it; classical physics gave a smear. The true cause, electron spin one half, came only afterwards (Uhlenbeck and Goudsmit 1925).",
+  "Stern conceived it in 1921; Gerlach and Stern ran it in early 1922. Hydrogen atoms: Phipps and Taylor 1927.",
+  ["w-sg"]),
+ ("Q16", 1, "One photon takes one exit of a beam splitter", P, "QM", 1976, 1986,
+  "Quantum theory of light: a single photon cannot be split, so the two exits should almost never fire together, while any classical wave says they should. Carmichael and Walls (1976) set out the sub-Poissonian light from a single emitter (when the beam splitter case was first written down is unconfirmed).",
+  "Grangier, Roger and Aspect 1986, with photons from an atomic cascade. Earlier, light from single atoms was seen to be antibunched by Kimble, Dagenais and Mandel (year unconfirmed).",
+  ["grangier", "w-antibunch"]),
+ ("Q17", 1, "Hydrogen's 2S and 2P levels are split", M, None, 1947, 1947,
+  "Not predicted: Dirac's theory puts the two levels at exactly the same energy. Bethe explained the shift in 1947 with the first renormalized calculation, the start of modern quantum electrodynamics. Pasternack had proposed such a shift in 1938 to account for the earlier hints.",
+  "Hints in the fine structure from 1933 (Houston and Hsieh; Gibbs and Williams). Lamb and Retherford measured it with microwaves in 1947: about 1000 MHz.",
+  ["w-lamb"]),
+ ("Q18", 1, "Hydrogen's 1S to 2S line", X, None, 1947, 1975,
+  "The line's energy follows from Dirac's equation (1928) with the quantum electrodynamics corrections that began with Bethe's Lamb shift (1947), all before the line was measured. At 15 digits it is not a test of a prediction: the Rydberg constant and the proton's radius are fitted to this line and others, using the calculated Lamb shifts.",
+  "First seen by two-photon spectroscopy, Hänsch and others 1975. Measured directly against an atomic clock from 2000; Parthey and others 2011, Matveev and others 2013.",
+  ["w-hydrogen", "w-lamb", "biraben", "mpq-1s2s"]),
+ ("Q19", 1, "Quantized Hall resistance is universal", X, None, 1981, 1980,
+  "Ando, Matsumoto and Uemura (1975) found whole-number steps in an approximate calculation, but did not believe the result themselves. That the steps are exact, whatever the material, was a surprise; Laughlin explained it in 1981 from gauge invariance, and Thouless followed in 1983.",
+  "Wakabayashi and Kawaji saw the effect in 1978. Von Klitzing found in 1980 that the resistance is exactly quantized.",
+  ["w-qhe"]),
+ ("T6", 1, "Heat radiation goes as temperature to the 4th", M, None, 1884, 1879,
+  "Read off data first. Boltzmann derived the fourth power from thermodynamics in 1884, building on Bartoli's radiation pressure. Planck's law (1900) gave the constant σ from Boltzmann's constant, Planck's constant and light's speed.",
+  "Stefan deduced the fourth power from Tyndall's 1864 measurements on a glowing platinum wire (paper 1879). Confirmed within measurement error up to 1535 K by 1897.",
+  ["w-stefan"]),
+ ("K8", 1, "The expansion rate, about 70 km/s/Mpc", X, None, 1927, 1929,
+  "Lemaître derived the proportion of speed to distance in 1927, from the expanding solutions of general relativity (Friedmann 1922), two years before Hubble. The rate itself is not predicted: it is a measured input, and the value read through the CMB (about 67.7) disagrees with the distance ladder (about 73), the Hubble tension, which is unexplained.",
+  "Hubble 1929, about 500 km/s/Mpc, much too high because of distance errors. Values near 70 came in the 2000s (Hubble Space Telescope Key Project, 72 ± 8).",
+  ["w-hubble"]),
+]
+
+# The "measured first" table: who explained each measured-first row afterwards. check_rows() fails if a
+# measured-first row is missing here or an id here isn't one.
+EXPLAINED = [
+    ("Newton's gravity (1687)", "G2"),
+    ("General relativity (1915)", "G4. G1 is its starting assumption, not something it derives"),
+    ("Special relativity (1905)", "L2, L3, L8"),
+    ("Avogadro's hypothesis (1811)", "M20"),
+    ("The kinetic theory of gases (1856)", "M27"),
+    ("Gibbs's phase rule (1875), which gives the triple point but not its pressure", "M23"),
+    ("Thermodynamics (Boltzmann 1884), with Planck's law (1900) for the constant", "T6"),
+    ("Quantum mechanics", "M2 (1928), M19 (Pauli 1925), M21 (Hylleraas 1929), Q7 (Bohr's atom, 1913), Q14 (Compton 1923), "
+     "T5 (Einstein's quantum solid, 1907), and M24, M25, M26 (Yin and Cohen's calculation for silicon, 1982)"),
+    ("Quantum electrodynamics (1947 to 1948)", "Q8, Q17"),
+    ("The liquid drop model of the nucleus (1935), roughly, with fitted coefficients", "M16"),
+    ("The mixing of three quark families (Kobayashi and Maskawa 1973), which holds the effect and does not give its size",
+     "F6, and F8, where it puts the electron's dipole far below any reach"),
+    ("Noether's theorem (1918): each conserved quantity follows from a symmetry", "C1, C2, C4"),
+    ("Nothing yet", "M1, M4, M11, M12, M13, F7, G9, K2, N1, N2, N3, N4, N5"),
 ]
 
 STRIKING = [
@@ -480,12 +715,18 @@ def check_rows(live):
     bad = [r[0] for r in ROWS if bool(r[1]) != (r[0] in live)]
     if bad:
         sys.exit("rows whose counted flag disagrees with RealityCheck/Targets.lean: " + ", ".join(bad))
+    named = set(re.findall(r"\b[A-Z]\d+\b", " ".join(ids for _, ids in EXPLAINED)))
+    measured = {r[0] for r in ROWS if r[3] == M}
+    if named != measured:
+        sys.exit("EXPLAINED and the measured-first rows differ: missing %s, extra %s"
+                 % (sorted(measured - named), sorted(named - measured)))
 
 
 def render_md():
     live = target_ids()
     check_rows(live)
-    counted = [r for r in ROWS if r[1]]
+    rows = sorted(ROWS, key=lambda r: live.index(r[0]) if r[0] in live else len(live))  # in list order
+    counted = [r for r in rows if r[1]]
     proposed = [r for r in ROWS if not r[1]]
     unwritten = [i for i in live if i not in {r[0] for r in ROWS}]
     cb, cth = counts(counted)
@@ -562,22 +803,16 @@ def render_md():
         "",
         "| Explained afterwards by | Targets |",
         "|---|---|",
-        "| Newton's gravity (1687) | G2 |",
-        "| General relativity (1915) | G4. G1 is its starting assumption, not something it derives |",
-        "| Special relativity (1905) | L2, L3 |",
-        "| Quantum mechanics | M2 (1928), Q7 (Bohr's atom, 1913), T5 (Einstein's quantum solid, 1907) |",
-        "| Quantum electrodynamics (1948) | Q8 |",
-        "| The mixing of three quark families (Kobayashi and Maskawa 1973), which holds the effect and does not give its size | F6 |",
-        "| Noether's theorem (1918): each conserved quantity follows from a symmetry | C1, C2, C4 |",
-        "| Nothing yet | M1, M4, M11, M12, M13, G9, K2, N1, N2, N3, N4, N5 |",
+    ]
+    for who, ids in EXPLAINED:
+        out.append("| %s | %s |" % (who, ids))
+    out += [
         "",
-        "The last row is the open list: the proton's stability and size, whole charges, the excess of matter, fast-turning "
-        "galaxies, the speeding expansion, and the five numbers nature picked. No theory predicted any of them and none "
-        "explains them now.",
+        "The last row is the open list: results no theory predicted and none explains now.",
         "",
         "### Mixed",
         "",
-        "M6, M9, M10, M14, F1, F3, Q1, Q6, Q12, T2, T4, C3, K1, K4, N6. In most of these an effect was seen first, a "
+        ", ".join(r[0] for r in rows if r[3] == X) + ". In most of these an effect was seen first, a "
         "theory explained it, and the theory then predicted something further that was found (Maxwell's waves after the "
         "electric force law; the falling strong force after the SLAC scattering; the third family of quarks after the muon).",
         "",
@@ -590,12 +825,8 @@ def render_md():
         "",
         "### Still unconfirmed",
         "",
-        "Rows with a date or name that was not checked against a source: M10 (year of the first quark jets), M11 (whether a "
-        "calculation has since matched the radius), M12 and N2 (year of the first measurement), F3 (year the falling "
-        "strength was first measured), Q6 (first repeated readout), T4 (first kaon bound), K4 (whether helium was measured "
-        "before it was calculated), K5 (the ripple size predicted before COBE), G13 and G14 (the years the two neutron "
-        "experiments were proposed), K7 (Tolman's formula, and the year of the first measurement), M13 (year of LEP's "
-        "first count).",
+        "Rows with a date or name that was not checked against a source; each row says which: "
+        + ", ".join(r[0] for r in rows if "unconfirmed" in r[7] + r[8]) + ".",
         "",
         "## Targets whose history isn't written yet",
         "",
