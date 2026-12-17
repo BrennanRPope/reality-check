@@ -29,7 +29,7 @@ namespace RealityCheck
 
 /-- Every target id. -/
 def TId.all : List TId :=
-  [.M1, .M2, .M3, .M4, .M5, .M6, .M7, .M8, .M9, .M10, .M11, .M12, .M14, .F1, .F2, .F3, .F4, .F5, .F6, .G1, .G2, .G3, .G4, .G5, .G6, .G7, .G8, .G9, .G10, .G11, .G13, .G14, .L1, .L2, .L3, .L4, .L5, .L6, .L7, .Q1, .Q2, .Q3, .Q4, .Q5, .Q6, .Q7, .Q8, .Q9, .Q10, .Q11, .Q12, .T1, .T2, .T3, .T4, .T5, .C1, .C2, .C3, .C4, .K1, .K2, .K3, .K4, .K5, .K6, .K7, .N1, .N2, .N3, .N4, .N5, .N6]
+  [.M1, .M2, .M3, .M4, .M5, .M6, .M7, .M8, .M9, .M10, .M11, .M12, .M13, .M14, .M15, .M16, .M17, .M18, .M19, .M20, .M21, .M22, .M23, .M24, .M25, .M26, .M27, .F1, .F2, .F3, .F4, .F5, .F6, .F7, .F8, .F9, .G1, .G2, .G3, .G4, .G5, .G6, .G7, .G8, .G9, .G10, .G11, .G12, .G13, .G14, .G15, .G16, .G17, .G18, .G19, .G20, .G21, .G22, .G23, .G24, .G25, .L1, .L2, .L3, .L4, .L5, .L6, .L7, .L8, .Q1, .Q2, .Q3, .Q4, .Q5, .Q6, .Q7, .Q8, .Q9, .Q10, .Q11, .Q12, .Q13, .Q14, .Q15, .Q16, .Q17, .Q18, .Q19, .T1, .T2, .T3, .T4, .T5, .T6, .C1, .C2, .C3, .C4, .K1, .K2, .K3, .K4, .K5, .K6, .K7, .K8, .N1, .N2, .N3, .N4, .N5, .N6]
 
 /-- A measured constant the theory takes as given. The value is `num / den` in `unit`. -/
 structure Input where

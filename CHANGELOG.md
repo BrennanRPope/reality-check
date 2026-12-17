@@ -3,6 +3,35 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 17, 2026: thirty-nine observations added
+
+The owner: "I want to add anything to reality check that is a strong observation that physicists actually use. To
+check their theories", and on the list put to him, "I approve all of those." Each new target is a derived-number goal
+with a measured window (±2σ, rounded outward); [docs/CURATION.md](docs/CURATION.md) says what each lets a theory prove
+and lists what was left out. No existing goal changed, so every sample theory meets what it met before; only the
+number of targets grew.
+
+- **Matter and chemistry:** M13 (three light neutrinos), M15 (neutron lifetime), M16 (nickel-62 binds hardest), M17
+  (gold foil), M18 (Moseley), M19 (the periods), M20 (Gay-Lussac's volumes), M21 (helium's ionization energy), M22
+  (the hydrogen molecule's bond), M23 (water's triple point), M24 (silicon's lattice), M25 (silicon's bulk modulus),
+  M26 (silicon's cohesive energy), M27 (one gas constant).
+- **Forces:** F7 (no neutron dipole), F8 (no electron dipole), F9 (Casimir).
+- **Gravity:** G12 (Gravity Probe B's geodetic turn), G15 (the Earth and Moon fall alike), G16 (the same for a neutron
+  star), G17 and G18 (S2's precession and redshift), G19 (M87's ring), G20 (no surface on Sgr A*), G21 (no extra
+  tide), G22 to G24 (GW250114's ringdown: cycle count, tone, fading time), G25 (one curve for disc galaxies).
+- **Light:** L8 (light's speed the same every way). **Quantum:** Q13 (photoelectric), Q14 (Compton), Q15
+  (Stern–Gerlach), Q16 (one photon goes one way), Q17 (Lamb shift), Q18 (hydrogen 1S–2S), Q19 (quantum Hall in every
+  material). **Heat:** T6 (Stefan–Boltzmann). **Cosmos:** K8 (the local expansion rate).
+
+Cleanups with it:
+
+- `RealityCheck/Ids.lean` (new): a target id is written in four places (the id list, the target, its goal and its
+  window); three theorems now fail the build if one is left behind or a window differs.
+- The README and [docs/DOMAINS.md](docs/DOMAINS.md) no longer copy counts or score tables that go stale; they link to
+  the generated pages.
+- `scripts/predictions.py` reads the target list itself, so the history page lists the targets still without a
+  history instead of a hand-kept list. The proposals sections of TARGETS.md and REGIMES.md were updated to match.
+
 ## Dec 17, 2026: nine goals ask only for what was measured
 
 The owner, asked whether to reword the goals still phrased in one theory's terms: "Reword them." Each goal below

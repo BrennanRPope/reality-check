@@ -56,8 +56,30 @@ PLACE = {
                     "(the Lamb shift) is zero without c."),
     "M14": (["ch"], "Neutrinos made in the Sun's core and caught one at a time: particles made and destroyed, "
                     "moving at very nearly c. The Sun's size and density matter, but its gravity does not."),
+    "M15": (["ch"], "Slow neutrons, but the decay is a weak-force process that makes an electron and a neutrino, as "
+                    "in M2."),
+    "M16": (["ch"], "Read from masses at rest, but a binding energy is a mass difference times c², and the strong "
+                    "force behind it needs ħ."),
+    "M17": (["0"], "Slow alpha particles and a classical count. The scattering law that fits it holds no ħ and no "
+                   "c, though the nucleus it reveals is a quantum object."),
+    "M18": (["h"], "Inner electrons of slow atoms; the step holds ħ through the Rydberg frequency and needs no c at "
+                   "this precision."),
+    "M19": (["h"], "Slow electrons in atoms; the periods come from ħ and the exclusion of identical electrons, not "
+                   "from c."),
+    "M20": (["N"], "Bulk gases: the whole numbers come from counting very many molecules in equal volumes."),
+    "M21": (["ch"], "Slow electrons, but at this precision the value holds relativistic and radiative corrections "
+                    "that are zero without c."),
+    "M22": (["ch"], "Slow nuclei and electrons, but at this precision the value holds relativistic and radiative "
+                    "corrections that are zero without c."),
+    "M23": (["N"], ""),
+    "M24": (["h", "N"], "A crystal is very many atoms at a temperature, and its spacing is set by ħ and the "
+                        "electron's charge and mass, with no c."),
+    "M25": (["h", "N"], "As M24: a property of very many atoms, set by ħ and no c."),
+    "M26": (["h", "N"], "As M24: a property of very many atoms, set by ħ and no c."),
+    "M27": (["N"], ""),
     "M12": (["U"], "Read from the sky as a whole (the afterglow and primordial deuterium). The cause lies in "
                    "c ħ, but no experiment there measures it."),
+    "M13": (["ch"], ""),
     "F1": (["c"], "The 1/r² test is a slow laboratory one. The target also says light is the field's wave at a "
                   "speed fixed by the force constants, which is a statement about c with no ħ in it."),
     "F2": (["ch"], ""),
@@ -65,6 +87,10 @@ PLACE = {
     "F4": (["ch"], ""),
     "F5": (["ch"], ""),
     "F6": (["ch"], ""),
+    "F7": (["ch"], "Slow neutrons, but the bound tests the mismatch of matter and antimatter in the strong force, a "
+                   "particle-physics question."),
+    "F8": (["ch"], "Slow molecules, but the bound tests particles' self-energy loops, which are zero without c."),
+    "F9": (["ch"], "Slow plates, but the pull per area holds both ħ and c."),
     "G1": (["G"], ""),
     "G2": (["G"], ""),
     "G3": (["cG"], ""),
@@ -78,10 +104,22 @@ PLACE = {
                   "is not placed in the cosmic box, though its domain tags include cosmology."),
     "G10": (["cG"], ""),
     "G11": (["cG"], ""),
+    "G12": (["cG"], "Slow satellite, but the turning is of order GM/rc² and vanishes without c."),
     "G13": (["hG"], "Slow neutrons, and the phase measured holds ħ and g together: 2π·λ·m²·g·A/h². Nothing in it "
                     "needs c."),
     "G14": (["hG"], "Neutrons slower than a walking pace. The height of the lowest state is set by ħ, g and the "
                     "neutron's mass."),
+    "G15": (["cG"], "Slow bodies, but the binding energy tested is a mass of order GM²/(rc²)."),
+    "G16": (["cG"], "Slow orbits, but the binding energy tested is a large fraction of the neutron star's mass c²."),
+    "G17": (["cG"], ""),
+    "G18": (["cG"], ""),
+    "G19": (["cG"], ""),
+    "G20": (["cG"], ""),
+    "G21": (["G"], "Slow planets in weak gravity; the field tested is Newtonian in form."),
+    "G22": (["cG"], ""),
+    "G23": (["cG"], ""),
+    "G24": (["cG"], ""),
+    "G25": (["G"], "As G9: slow gas in weak gravity at the size of galaxies."),
     "L1": (["c"], "The source is a fast pion, but what is measured is a speed, with no quantum effect in it."),
     "L2": (["c"], ""),
     "L3": (["c", "ch"], "Three directions come from the classical inverse-square tests; the rotation left by two "
@@ -90,6 +128,7 @@ PLACE = {
     "L5": (["c"], "Fast ions and stored muons used as clocks; the slowing itself has no ħ in it."),
     "L7": (["ch"], "The statement is about c alone, but it was measured on nuclei, with gamma rays counted one "
                    "wavelength at a time."),
+    "L8": (["c"], ""),
     "Q1": (["h"], ""),
     "Q2": (["h"], "The electrons are quick, but their speed plays no part in the fringes."),
     "Q3": (["h"], "Single photons; light's speed plays no part in the result."),
@@ -104,6 +143,15 @@ PLACE = {
     "Q12": (["h", "N"], "Slow electrons, and the step holds ħ and no c in SI units (the paper writes hc/2e in "
                         "Gaussian units). It shows only because very many electrons pair up and act as one "
                         "state, so it also sits in the many-body box."),
+    "Q13": (["h"], ""),
+    "Q14": (["ch"], ""),
+    "Q15": (["h"], ""),
+    "Q16": (["h"], "Single photons; light's speed plays no part in the result, as in Q3."),
+    "Q17": (["ch"], "A slow atom, but the shift comes from the electron making and taking back light and is zero "
+                    "without c."),
+    "Q18": (["ch"], "Q7's ratios hold without c; the absolute frequency to 15 digits needs relativity and radiative "
+                    "corrections."),
+    "Q19": (["h", "N"], "As Q12: slow electrons, and very many of them acting as one state."),
     "T2": (["N"], ""),
     "T3": (["N"], "One bead, but in a bath of very many molecules at a temperature; the result is in units of kT."),
     "T4": (["h", "ch"], "Molecule interference and spin echoes are slow quantum tests; the kaon bound is a "
@@ -112,6 +160,7 @@ PLACE = {
                         "to \"has met targets\" through quantum mechanics' proof of T4."),
     "T5": (["N", "h"], "A heat capacity is a property of very many atoms at a temperature. What is measured is how "
                        "far it falls below the classical value, which is zero without ħ."),
+    "T6": (["N", "ch"], "Heat radiation in balance at a temperature; the constant holds ħ and c."),
     "C1": (["ch"], "Tested event by event in the scattering of X-ray quanta off electrons, and by weighing "
                    "nuclei. The statement holds in every cell; the cited measurements are here."),
     "C2": (["ch"], "As C1: tested event by event in Compton scattering."),
@@ -126,6 +175,7 @@ PLACE = {
     "K6": (["U"], ""),
     "K7": (["U"], "Gas in one galaxy, but what is read is the temperature of the radiation that fills all of "
                   "space, at an earlier time."),
+    "K8": (["U"], ""),
     "N1": (["h"], "Slow atoms kicked by single photons in an atom interferometer. The constant itself contains "
                   "c, and a little c ħ theory is used on the way."),
     "N2": (["h"], "Single slow ions in a trap. The number is a property of particles, measured without making "
@@ -183,18 +233,13 @@ PROPOSED = [
      "the citation is from memory; that the transitions were seen was checked against Abele and Leeb, New J. "
      "Phys. 14, 055010 (2012)",
      "The same question as G14, which is the older and simpler statement"),
-    ("ch", "Two uncharged metal plates attract",
-     "The Casimir force between a plate and a sphere, as the quantum theory of light gives it.",
-     "Lamoreaux, Phys. Rev. Lett. 78, 5 (1997)",
-     "unconfirmed: cited from memory, not opened",
-     "c ħ is already the fullest cell, and the source was not opened"),
     ("h", "The Hall resistance of a thin layer comes in exact steps",
      "In a strong magnetic field the Hall resistance of a two-dimensional electron gas sits on plateaus at "
      "h/e² divided by whole numbers.",
      "von Klitzing, Dorda and Pepper, Phys. Rev. Lett. 45, 494 (1980)",
      "unconfirmed: cited from memory, not opened",
-     "It needs pieces for a material that no kit has, and since 2019 the ohm is defined through it, so no free "
-     "number is left to measure"),
+     "Since 2019 the ohm is defined through it, so the step's size is no longer a free number. The part left to "
+     "measure, that the step is the same in every material, is Q19 since Dec 17, 2026"),
     ("h", "A magnetic field an electron never touches shifts its fringes",
      "Electrons passing on either side of a shielded magnet interfere with a phase set by the enclosed flux.",
      "Tonomura et al., Phys. Rev. Lett. 56, 792 (1986)",
@@ -246,12 +291,14 @@ PROPOSED = [
      "checked against NIST's announcement (authors, journal, DOI, the millimetre and 10⁻¹⁹); volume 602, page "
      "420 is unconfirmed",
      "A near-duplicate of G5"),
-    ("cG", "Four more results in strong or fast gravity",
-     "The first gravitational wave caught directly (GW150914), the star S2 circling the black hole at our "
-     "galaxy's centre, the redshift of gamma rays climbing a tower (Pound and Rebka), and the double pulsar.",
-     "LIGO 2016; GRAVITY 2018 to 2020; Pound and Rebka 1960; Kramer et al. 2006 and 2021",
+    ("cG", "Three more results in strong or fast gravity",
+     "The first gravitational wave caught directly (GW150914), the redshift of gamma rays climbing a tower (Pound "
+     "and Rebka), and the double pulsar. (The star S2 circling the black hole at our galaxy's centre, once in this "
+     "row, is G17 and G18 since Dec 17, 2026.)",
+     "LIGO 2016; Pound and Rebka 1960; Kramer et al. 2006 and 2021",
      "unconfirmed: none was opened for this pass",
-     "Near-duplicates of G6, G7, G5 and G10, in a cell that is not thin"),
+     "Near-duplicates of G6, G5 and G10, in a cell that is not thin. GW150914's masses are read through general "
+     "relativity's waveforms"),
     ("U", "The afterglow's ripples have peaks at fixed angular sizes",
      "The acoustic peaks in the afterglow and the matching bump in how galaxies cluster.",
      "Planck 2018; Eisenstein et al. 2005",

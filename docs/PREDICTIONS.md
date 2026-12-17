@@ -4,7 +4,7 @@
 
 Written by `scripts/predictions.py`; edit the rows in that file, not this page.
 
-The owner asked (Dec 5, 2026) to "show where experimental results were predicted before, like where theory predicted experimental results and which theory predicted it." This page is that record: one row for each of the 69 counted targets in [TARGETS.md](../TARGETS.md), then one for each proposal. It is history only. It changes no target, goal or score.
+The owner asked (Dec 5, 2026) to "show where experimental results were predicted before, like where theory predicted experimental results and which theory predicted it." This page is that record: one row for each target in [TARGETS.md](../TARGETS.md) whose history has been written, then one for each proposal; the targets still waiting for theirs are listed at the end. It is history only. It changes no target, goal or score.
 
 How to read it:
 
@@ -88,6 +88,8 @@ How to read it:
 | N4 | Gravity is very weak | **measurement** | Not explained: no agreed reason why gravity is so much weaker than the other forces. | Cavendish 1797 to 1798. | [Wikipedia, Cavendish experiment](https://en.wikipedia.org/wiki/Cavendish_experiment); [Wikipedia, Hierarchy problem](https://en.wikipedia.org/wiki/Hierarchy_problem) |
 | N5 | The size of the dark energy | **measurement** | Not explained. Field theory estimates miss by 50 to 122 powers of ten. Weinberg (1987) gave only an upper limit, from the need for galaxies to form. | With K2, 1998. | [Wikipedia, Cosmological constant problem](https://en.wikipedia.org/wiki/Cosmological_constant_problem); [Wikipedia, Cosmological constant](https://en.wikipedia.org/wiki/Cosmological_constant) |
 | N6 | The Higgs boson's mass | **mixed** | The Standard Model leaves it free. Disputed: Shaposhnikov and Wetterich (2009) got 126 GeV from a conjecture about gravity. | ATLAS and CMS 2012: about 125 GeV. | [Wikipedia, Higgs boson](https://en.wikipedia.org/wiki/Higgs_boson); [Shaposhnikov and Wetterich, arXiv:0912.0208](https://arxiv.org/abs/0912.0208) |
+| M13 | Three light neutrino kinds | **measurement** | Not explained. The Standard Model takes three families as an input. | LEP, which started in August 1989 (year of the first result unconfirmed): 2.982 ± 0.013 on Wikipedia's page. | [Wikipedia, Large Electron–Positron Collider](https://en.wikipedia.org/wiki/Large_Electron%E2%80%93Positron_Collider); [Wikipedia, Neutrino](https://en.wikipedia.org/wiki/Neutrino); [Wikipedia, Generation (particle physics)](https://en.wikipedia.org/wiki/Generation_(particle_physics)) |
+| G12 | Geodetic drift of a gyroscope | **prediction** | General relativity: de Sitter 1916. | The Moon's orbit by laser ranging: Bertotti, Ciufolini and Bender 1987, to about 10%. Gravity Probe B, to better than 0.5%. | [Wikipedia, Geodetic effect](https://en.wikipedia.org/wiki/Geodetic_effect); [Bertotti, Ciufolini and Bender, Phys. Rev. Lett. 58 (1987)](https://ntrs.nasa.gov/citations/19870048215) |
 
 ## Proposed, awaiting approval
 
@@ -95,18 +97,17 @@ Not targets. Recorded so the history is ready if the owner approves them.
 
 | Proposed id | Result | Which came first | Theory and year | First measurement and year | Sources |
 |---|---|---|---|---|---|
-| M13 | Three light neutrino kinds | **measurement** | Not explained. The Standard Model takes three families as an input. | LEP, which started in August 1989 (year of the first result unconfirmed): 2.982 ± 0.013 on Wikipedia's page. | [Wikipedia, Large Electron–Positron Collider](https://en.wikipedia.org/wiki/Large_Electron%E2%80%93Positron_Collider); [Wikipedia, Neutrino](https://en.wikipedia.org/wiki/Neutrino); [Wikipedia, Generation (particle physics)](https://en.wikipedia.org/wiki/Generation_(particle_physics)) |
-| G12 | Geodetic drift of a gyroscope | **prediction** | General relativity: de Sitter 1916. | The Moon's orbit by laser ranging: Bertotti, Ciufolini and Bender 1987, to about 10%. Gravity Probe B, to better than 0.5%. | [Wikipedia, Geodetic effect](https://en.wikipedia.org/wiki/Geodetic_effect); [Bertotti, Ciufolini and Bender, Phys. Rev. Lett. 58 (1987)](https://ntrs.nasa.gov/citations/19870048215) |
+| none at present | | | | | |
 
 ## Summary
 
-Of the 69 counted targets, **30 were predicted first**, **24 were measured first** and **15 are mixed**. Of the 2 proposals: 1 predicted first, 1 measured first, 0 mixed.
+Of the 71 counted targets with a history, **31 were predicted first**, **25 were measured first** and **15 are mixed**.
 
 ### Predicted in advance, by theory
 
 | Theory | Counted targets | Proposals |
 |---|---|---|
-| General relativity | 7: G3, G5, G6, G7, G8, G10, G11 | 1: G12 |
+| General relativity | 8: G3, G5, G6, G7, G8, G10, G11, G12 | none |
 | Special relativity | 3: L4, L5, L7 | none |
 | Quantum mechanics | 10: M5, M7, M8, G13, G14, Q2, Q3, Q5, Q9, Q10 | none |
 | Particle theory (QED, electroweak, Higgs) | 4: F2, F4, F5, Q11 | none |
@@ -126,7 +127,7 @@ Three notes on that table. M8 (antiparticles) sits under quantum mechanics, thou
 | Quantum electrodynamics (1948) | Q8 |
 | The mixing of three quark families (Kobayashi and Maskawa 1973), which holds the effect and does not give its size | F6 |
 | Noether's theorem (1918): each conserved quantity follows from a symmetry | C1, C2, C4 |
-| Nothing yet | M1, M4, M11, M12, G9, K2, N1, N2, N3, N4, N5, and proposed M13 |
+| Nothing yet | M1, M4, M11, M12, M13, G9, K2, N1, N2, N3, N4, N5 |
 
 The last row is the open list: the proton's stability and size, whole charges, the excess of matter, fast-turning galaxies, the speeding expansion, and the five numbers nature picked. No theory predicted any of them and none explains them now.
 
@@ -143,3 +144,9 @@ M6, M9, M10, M14, F1, F3, Q1, Q6, Q12, T2, T4, C3, K1, K4, N6. In most of these 
 ### Still unconfirmed
 
 Rows with a date or name that was not checked against a source: M10 (year of the first quark jets), M11 (whether a calculation has since matched the radius), M12 and N2 (year of the first measurement), F3 (year the falling strength was first measured), Q6 (first repeated readout), T4 (first kaon bound), K4 (whether helium was measured before it was calculated), K5 (the ripple size predicted before COBE), G13 and G14 (the years the two neutron experiments were proposed), K7 (Tolman's formula, and the year of the first measurement), M13 (year of LEP's first count).
+
+## Targets whose history isn't written yet
+
+Added to the list before their row here was written, so they are not in the counts above. Each needs a row in `scripts/predictions.py` with sources that were read for it; nothing goes in from memory.
+
+M15, M16, M17, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, F7, F8, F9, G15, G16, G17, G18, G19, G20, G21, G22, G23, G24, G25, L8, Q13, Q14, Q15, Q16, Q17, Q18, Q19, T6, K8.

@@ -11,6 +11,9 @@ rows here, not the two files this writes. Documentation only: nothing here is sc
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import targets_md  # noqa: E402  the one reader of RealityCheck/Targets.lean
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MD = os.path.join(ROOT, "docs", "PREDICTIONS.md")
 SVG = os.path.join(ROOT, "docs", "predictions-timeline.svg")
@@ -436,11 +439,11 @@ ROWS = [
   "The Standard Model leaves it free. Disputed: Shaposhnikov and Wetterich (2009) got 126 GeV from a conjecture about gravity.",
   "ATLAS and CMS 2012: about 125 GeV.",
   ["w-higgs", "sw"]),
- ("M13", 0, "Three light neutrino kinds", M, None, None, 1989,
+ ("M13", 1, "Three light neutrino kinds", M, None, None, 1989,
   "Not explained. The Standard Model takes three families as an input.",
   "LEP, which started in August 1989 (year of the first result unconfirmed): 2.982 ± 0.013 on Wikipedia's page.",
   ["w-lep", "w-neutrino", "w-generation"]),
- ("G12", 0, "Geodetic drift of a gyroscope", P, "GR", 1916, 1987,
+ ("G12", 1, "Geodetic drift of a gyroscope", P, "GR", 1916, 1987,
   "General relativity: de Sitter 1916.",
   "The Moon's orbit by laser ranging: Bertotti, Ciufolini and Bender 1987, to about 10%. Gravity Probe B, to better than 0.5%.",
   ["w-geodetic", "bcb"]),
@@ -467,9 +470,24 @@ def counts(rows):
     return by, th
 
 
+def target_ids():
+    """The live target ids, in list order, read from RealityCheck/Targets.lean."""
+    return [t["id"] for t in targets_md.read_targets() if not t["retired"]]
+
+
+def check_rows(live):
+    """A counted row must be a live target, and a proposal must not be one."""
+    bad = [r[0] for r in ROWS if bool(r[1]) != (r[0] in live)]
+    if bad:
+        sys.exit("rows whose counted flag disagrees with RealityCheck/Targets.lean: " + ", ".join(bad))
+
+
 def render_md():
+    live = target_ids()
+    check_rows(live)
     counted = [r for r in ROWS if r[1]]
     proposed = [r for r in ROWS if not r[1]]
+    unwritten = [i for i in live if i not in {r[0] for r in ROWS}]
     cb, cth = counts(counted)
     pb, pth = counts(proposed)
     out = [
@@ -480,9 +498,9 @@ def render_md():
         "Written by `scripts/predictions.py`; edit the rows in that file, not this page.",
         "",
         "The owner asked (Dec 5, 2026) to \"show where experimental results were predicted before, like where theory "
-        "predicted experimental results and which theory predicted it.\" This page is that record: one row for each of the "
-        "%d counted targets in [TARGETS.md](../TARGETS.md), then one for each proposal. It is history only. It changes no "
-        "target, goal or score." % len(counted),
+        "predicted experimental results and which theory predicted it.\" This page is that record: one row for each "
+        "target in [TARGETS.md](../TARGETS.md) whose history has been written, then one for each proposal; the targets "
+        "still waiting for theirs are listed at the end. It is history only. It changes no target, goal or score.",
         "",
         "How to read it:",
         "",
@@ -509,16 +527,20 @@ def render_md():
         "| Proposed id | Result | Which came first | Theory and year | First measurement and year | Sources |",
         "|---|---|---|---|---|---|",
     ]
-    for r in proposed:
-        out.append("| %s | %s | **%s** | %s | %s | %s |" % (r[0], r[2], r[3], r[7], r[8], src(r[9])))
+    for r in proposed or [None]:
+        if r is None:
+            out.append("| none at present | | | | | |")
+        else:
+            out.append("| %s | %s | **%s** | %s | %s | %s |" % (r[0], r[2], r[3], r[7], r[8], src(r[9])))
 
     out += [
         "",
         "## Summary",
         "",
-        "Of the %d counted targets, **%d were predicted first**, **%d were measured first** and **%d are mixed**. "
-        "Of the %d proposals: %d predicted first, %d measured first, %d mixed."
-        % (len(counted), cb[P], cb[M], cb[X], len(proposed), pb[P], pb[M], pb[X]),
+        "Of the %d counted targets with a history, **%d were predicted first**, **%d were measured first** and **%d are mixed**."
+        % (len(counted), cb[P], cb[M], cb[X])
+        + (" Of the %d proposals: %d predicted first, %d measured first, %d mixed." % (len(proposed), pb[P], pb[M], pb[X])
+           if proposed else ""),
         "",
         "### Predicted in advance, by theory",
         "",
@@ -547,7 +569,7 @@ def render_md():
         "| Quantum electrodynamics (1948) | Q8 |",
         "| The mixing of three quark families (Kobayashi and Maskawa 1973), which holds the effect and does not give its size | F6 |",
         "| Noether's theorem (1918): each conserved quantity follows from a symmetry | C1, C2, C4 |",
-        "| Nothing yet | M1, M4, M11, M12, G9, K2, N1, N2, N3, N4, N5, and proposed M13 |",
+        "| Nothing yet | M1, M4, M11, M12, M13, G9, K2, N1, N2, N3, N4, N5 |",
         "",
         "The last row is the open list: the proton's stability and size, whole charges, the excess of matter, fast-turning "
         "galaxies, the speeding expansion, and the five numbers nature picked. No theory predicted any of them and none "
@@ -574,6 +596,13 @@ def render_md():
         "before it was calculated), K5 (the ripple size predicted before COBE), G13 and G14 (the years the two neutron "
         "experiments were proposed), K7 (Tolman's formula, and the year of the first measurement), M13 (year of LEP's "
         "first count).",
+        "",
+        "## Targets whose history isn't written yet",
+        "",
+        "Added to the list before their row here was written, so they are not in the counts above. Each needs a row in "
+        "`scripts/predictions.py` with sources that were read for it; nothing goes in from memory.",
+        "",
+        (", ".join(unwritten) + ".") if unwritten else "None.",
         "",
     ]
     return "\n".join(out)

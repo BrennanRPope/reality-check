@@ -16,18 +16,18 @@ Seven domains, defined in Lean as `Domain` ([RealityCheck/Basic.lean](../Reality
 carries one or more of them, written on the target in [RealityCheck/Targets.lean](../RealityCheck/Targets.lean)
 and shown as a column in [TARGETS.md](../TARGETS.md).
 
-| Domain | In Lean | Targets | What belongs in it |
-|---|---|---|---|
-| Gravity | `.gravity` | 14 | how masses attract, fall and bend light and time: G1 to G11, the two neutron results in Earth's gravity (G13, G14), and the strength of gravity (N4) |
-| Light and electromagnetism | `.light` | 5 | electric and magnetic forces, light as their wave, electric charge, the spectrum of heat radiation, the strength of the electric force: F1, L1, C4, K3, N1 |
-| Quantum and atomic | `.quantum` | 20 | chance, interference, entanglement, contextuality, spin, identical particles, atoms, and quantum matter in bulk: Q1 to Q10, Q12, M2, M5, M6, M7, M11, G13, G14, T4, T5, N1 |
-| Particles and nuclei | `.particles` | 25 | which particles exist, their charges and masses, how they decay and change kind, and the weak and strong forces: M1 to M12, M14, F2 to F6, L7, Q8, Q11, C4, N2, N3, N4, N6 |
-| Heat and information | `.thermal` | 5 | entropy, the cost of erasing, whether information is kept, heat radiation, heat capacity: T2, T3, T4, T5, K3 |
-| Cosmology | `.cosmology` | 10 | the universe as a whole: K1 to K7, the matter excess (M12), galaxy rotation (G9), dark energy (N5) |
-| Spacetime and motion | `.motion` | 10 | moving frames, the speed limit, what motion conserves, whether motion can be undone: L1 to L5, L7, C1, C2, C3, T4 |
+| Domain | In Lean | What belongs in it |
+|---|---|---|
+| Gravity | `.gravity` | how masses attract, fall and bend light and time, from the lab to merging black holes, and the strength of gravity |
+| Light and electromagnetism | `.light` | electric and magnetic forces, light as their wave, electric charge, the spectrum of heat radiation, the strength of the electric force |
+| Quantum and atomic | `.quantum` | chance, interference, entanglement, contextuality, spin, identical particles, atoms and molecules, the periodic table, and quantum matter in bulk |
+| Particles and nuclei | `.particles` | which particles exist, their charges, masses and lifetimes, nuclei and how tightly they hold, how particles decay and change kind, and the weak and strong forces |
+| Heat and information | `.thermal` | entropy, the cost of erasing, whether information is kept, heat radiation, gases, phases and the bulk properties of materials |
+| Cosmology | `.cosmology` | the universe as a whole: its expansion, its afterglow, the matter excess, dark energy, and galaxy rotation |
+| Spacetime and motion | `.motion` | moving frames, the speed limit, what motion conserves, whether motion can be undone |
 
-The counts add up to more than 69 because 18 targets sit in more than one domain. TARGETS.md has the same table,
-written from the Lean file, so it can't drift.
+Which targets sit in each domain, and how many, is in the table at the top of [TARGETS.md](../TARGETS.md), written
+from the Lean file so it can't drift; this page doesn't repeat it. Many targets sit in more than one domain.
 
 ## The rule for choosing a target's domains
 
@@ -77,14 +77,14 @@ def theory : Theory := {
   sheet's own answer is still printed beside each, so nothing is removed from view. Newton's ruled-out answers
   on quantum targets no longer show as failures. His ruled-out answers on light bending, Mercury, clocks and the
   speed limit still do, because those are in his own domains.
-- **The whole-list figure is always shown too**, labelled "Whole list": the same sheet against all 69 targets.
+- **The whole-list figure is always shown too**, labelled "Whole list": the same sheet against all the targets.
 - **Met still needs a typed Lean proof**, and the axiom audit is unchanged. Domains change what is counted, never
   what counts as met.
 
 ### Why this can't be gamed
 
 - **An empty declaration is the whole list.** A sheet that declares no domain is graded on every target, so
-  leaving `domains` out can't shrink the test. A new theory's blank sheet starts at 0 of 69.
+  leaving `domains` out can't shrink the test. A new theory's blank sheet starts at 0 of the whole list.
 - **A small domain shows as a small test.** The number of targets is in the headline (`0 of 5`), the page says
   how many of the seven domains are declared, and the comparison table has a column for it.
 - **A domain has to be a real tag.** `domains` is a list of `Domain`, so a made-up domain does not compile. CI
@@ -138,7 +138,7 @@ Which sample sheets claim it, and why:
 |---|---|---|
 | String theory | yes | it presents itself as one quantum theory of gravity, the forces and matter |
 | Loop quantum gravity | yes, for this purpose | it does not claim to unify the forces, and its sheet says so. It claims a quantum theory of gravity with the Standard Model's matter put on it, so it claims every domain, and its headline results are exactly the places where domains meet (black hole interiors, the first moments, black hole entropy) |
-| Standard Model + general relativity | no | it declares all seven domains, because the two theories side by side speak to all of them, and is graded on all 69 targets. But it is two theories, known not to fit together where gravity and quanta meet, and nobody presents the pair as one theory. It is not asked for the overlap tier |
+| Standard Model + general relativity | no | it declares all seven domains, because the two theories side by side speak to all of them, and is graded on every target. But it is two theories, known not to fit together where gravity and quanta meet, and nobody presents the pair as one theory. It is not asked for the overlap tier |
 | Every other sample sheet | no | each declares the domains it covers |
 
 [Root Composition](https://github.com/BrennanRPope/root-composition) claims to unify, so its sheet, in its own
@@ -146,21 +146,22 @@ repo, sets `unifies := true` and answers the overlap tier.
 
 ## Each sample theory's domains
 
-| Theory | Declares | Targets in them |
-|---|---|---|
-| Newton's mechanics and gravity | gravity; spacetime and motion | 24 |
-| Maxwell's electromagnetism | light and electromagnetism | 5 |
-| Special relativity with Maxwell's electromagnetism | spacetime and motion; light and electromagnetism | 14 |
-| Bohr's atom | quantum and atomic | 20 |
-| General relativity | gravity; spacetime and motion | 24 |
-| Quantum mechanics | quantum and atomic | 20 |
-| The Standard Model | particles and nuclei; quantum and atomic; light and electromagnetism; spacetime and motion | 49 |
-| ΛCDM | cosmology | 10 |
-| Standard Model + general relativity | all seven | 69 |
-| String theory | all seven (claims to unify) | 69 |
-| Loop quantum gravity | all seven (claims to unify) | 69 |
+| Theory | Declares |
+|---|---|
+| Newton's mechanics and gravity | gravity; spacetime and motion |
+| Maxwell's electromagnetism | light and electromagnetism |
+| Special relativity with Maxwell's electromagnetism | spacetime and motion; light and electromagnetism |
+| Bohr's atom | quantum and atomic |
+| General relativity | gravity; spacetime and motion |
+| Quantum mechanics | quantum and atomic |
+| The Standard Model | particles and nuclei; quantum and atomic; light and electromagnetism; spacetime and motion |
+| ΛCDM | cosmology |
+| Standard Model + general relativity | all seven |
+| String theory | all seven (claims to unify) |
+| Loop quantum gravity | all seven (claims to unify) |
 
-The scores are on [theory-pages/README.md](../theory-pages/README.md).
+How many targets each one is graded on, and its score, are on [theory-pages/README.md](../theory-pages/README.md), written from the answer sheets on every change.
+
 
 ## What is not done
 

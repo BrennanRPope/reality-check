@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Write TARGETS.md from RealityCheck/Targets.lean, so the list people read is the list Lean runs.
+"""Write TARGETS.md and data/targets.json from RealityCheck/Targets.lean, so the list people and agents read is
+the list Lean runs.
 
-    python3 scripts/targets_md.py          # rewrite TARGETS.md
-    python3 scripts/targets_md.py --check  # fail if TARGETS.md is out of date (CI runs this)
+    python3 scripts/targets_md.py          # rewrite TARGETS.md and data/targets.json
+    python3 scripts/targets_md.py --check  # fail if either is out of date (CI runs this)
 """
+import json
 import pathlib
 import re
 import sys
@@ -14,6 +16,7 @@ OVERLAP = ROOT / "RealityCheck" / "Overlap.lean"
 BASIC = ROOT / "RealityCheck" / "Basic.lean"
 THEORIES = ROOT / "Theories"
 OUT = ROOT / "TARGETS.md"
+DATA = ROOT / "data" / "targets.json"
 
 AREAS = [
     ("matter", "Matter and particles"),
@@ -39,12 +42,9 @@ RETIRE = re.compile(r'\)\.retire\s*' + STR)
 
 FORMS = {"S": "structure", "W": "window", "D": "derived number"}
 
-# Proposed, awaiting approval: not targets, not counted, no ids taken until approved.
-PROPOSED = [
-    ("M13", "New; the audit says hold", "The number of light neutrino kinds, 2.996 ± 0.007, inferred through the "
-     "Standard Model's Z line shape."),
-    ("G12", "New; the audit says hold", "Gravity Probe B's geodetic drift, −6601.8 ± 18.3 milliarcseconds a year."),
-]
+# Proposed, awaiting approval: not targets, not counted, no ids taken until approved. Empty since Dec 17, 2026, when
+# the two held here (M13, G12) were added as targets; a new proposal goes here as (id, kind, words).
+PROPOSED = []
 
 
 # Proposed overlap requirements, awaiting approval: not in the tier, not counted, no ids taken until approved.
@@ -209,8 +209,9 @@ def render(rows):
         f"{len(live)} targets count. Each has a goal a theory can prove in Lean: **To pass** says it in words, and "
         "[RealityCheck/Goals.lean](RealityCheck/Goals.lean) states it exactly, about the pieces a theory hands "
         "over ([RealityCheck/Model.lean](RealityCheck/Model.lean)). A target counts as met only with a proof of "
-        "that goal, which Lean checks. Every target was audited in December 2026: see "
-        "[docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md).",
+        "that goal, which Lean checks. The targets were audited against their sources in December 2026 "
+        "([docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md)); those added on Dec 17 were each read in the source named on "
+        "them, and [docs/CURATION.md](docs/CURATION.md) says why each is here.",
         "",
         "Which results a theory predicted before they were measured, and which were measured first: "
         "[docs/PREDICTIONS.md](docs/PREDICTIONS.md).",
@@ -271,14 +272,15 @@ def render(rows):
     for r in gone:
         out.append(f"| {r['id']} | {r['observed']} | {r['retired']} |")
     out += ["", "## Proposed, awaiting approval", "",
-            "Not targets. None of these counts, and no id is taken until the owner says yes. The reasons are in "
-            "[docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md). The ids M13 and G12 are held for these two, so the "
-            "targets added on Dec 6, 2026 took M14, G13 and G14. The measured results that were looked at for the "
-            "regime gaps that day and not added are listed, each with its reason, in "
-            "[docs/REGIMES.md](docs/REGIMES.md#still-proposed-with-the-reason-each-was-not-added).", "",
-            "| Proposed id | Kind | What it would say |", "|---|---|---|"]
-    for pid, kind, words in PROPOSED:
-        out.append(f"| {pid} | {kind} | {words} |")
+            "Not targets. None of these counts, and no id is taken until the owner says yes. The measured results "
+            "looked at and not added are listed, each with its reason, in [docs/CURATION.md](docs/CURATION.md) and "
+            "[docs/REGIMES.md](docs/REGIMES.md#still-proposed-with-the-reason-each-was-not-added).", ""]
+    if PROPOSED:
+        out += ["| Proposed id | Kind | What it would say |", "|---|---|---|"]
+        for pid, kind, words in PROPOSED:
+            out.append(f"| {pid} | {kind} | {words} |")
+    else:
+        out.append("None at present.")
     out += ["", "## Overlap tier: consistency requirements, not measurements", "",
             "Written from [RealityCheck/Overlap.lean](RealityCheck/Overlap.lean). **Nothing in this section is an "
             "experimental target, and nothing in it counts toward any experimental score.** These are consistency "
@@ -297,15 +299,41 @@ def render(rows):
     return "\n".join(out) + "\n"
 
 
+def via_kind(via):
+    """How the number was got: raw, bound or inferred (the word the via line opens with)."""
+    for k in ("raw", "bound", "inferred"):
+        if via.startswith(k):
+            return k
+    return "other"
+
+
+def render_json(rows):
+    """The same list as one JSON file, for a program or an agent to load. Text is as written in Targets.lean."""
+    keep = []
+    for r in rows:
+        d = {k: v.replace("\\|", "|") if isinstance(v, str) else v for k, v in r.items()}
+        d["via_kind"] = via_kind(d["via"])
+        d["window"] = {"unit": d.pop("unit"), "lo": int(d.pop("lo")), "hi": int(d.pop("hi"))} if r["unit"] else None
+        if not r["unit"]:
+            d.pop("unit"), d.pop("lo"), d.pop("hi")
+        keep.append(d)
+    head = {"source": "RealityCheck/Targets.lean", "written_by": "scripts/targets_md.py", "targets": keep}
+    return json.dumps(head, ensure_ascii=False, indent=1) + "\n"
+
+
 def main():
-    text = render(read_targets())
+    rows = read_targets()
+    outs = [(OUT, render(rows)), (DATA, render_json(rows))]
     if "--check" in sys.argv:
-        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
-            sys.exit("TARGETS.md is out of date: run python3 scripts/targets_md.py")
-        print("TARGETS.md is current")
+        stale = [p.relative_to(ROOT).as_posix() for p, t in outs if not p.exists() or p.read_text(encoding="utf-8") != t]
+        if stale:
+            sys.exit(", ".join(stale) + " out of date: run python3 scripts/targets_md.py")
+        print("TARGETS.md and data/targets.json are current")
         return
-    OUT.write_text(text, encoding="utf-8")
-    print(f"wrote {OUT.name}")
+    for p, t in outs:
+        p.parent.mkdir(exist_ok=True)
+        p.write_text(t, encoding="utf-8")
+        print(f"wrote {p.relative_to(ROOT).as_posix()}")
 
 
 if __name__ == "__main__":

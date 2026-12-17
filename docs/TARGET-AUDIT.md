@@ -100,8 +100,9 @@ The owner approved six of the audit's eight proposals on Dec 5, 2026 ("Add all s
 targets now: the two splits (G10 out of G6, N6 out of F5) and four new targets (L7, G11, Q10, Q11).
 [CHANGELOG.md](../CHANGELOG.md) says how each is stated.
 
-Two are still proposed, on the audit's advice to hold: M13 and G12. Neither is a target, and no id is taken, until
-the owner says yes. They are listed at the end of [TARGETS.md](../TARGETS.md).
+The audit advised holding the last two, M13 and G12. Both were added on Dec 17, 2026, with the other new observations
+below: M13 read through the Standard Model's Z line shape, as the audit's own row suggested, and G12 because a theory
+other than general relativity can pass G3 and G11 and still fail Gravity Probe B's geodetic turn.
 
 ## Added after the audit, Dec 6, 2026
 
@@ -111,3 +112,11 @@ that is named on the target, the goal is a derived number in the measured window
 number its value was compared with the window (G13, G14, Q12, T5, K7 all land inside). M14 and F6 are numbers the
 Standard Model takes in through measured inputs and does not predict. [CHANGELOG.md](../CHANGELOG.md) has the sources and windows, and
 [REGIMES.md](REGIMES.md) lists the results that were looked at and not added, each with its reason.
+
+## Added Dec 17, 2026
+
+The owner asked for "anything ... that is a strong observation that physicists actually use. To check their
+theories", and approved the list on a call ("I approve all of those"). Thirty-nine targets were added, M13 and G12
+among them. They were not checked by the three-reader audit above; each was read in the source named on it, and the
+ones whose source wasn't re-opened for the window are marked provisional. [CURATION.md](CURATION.md) gives the reason
+for each, and the observations looked at and left out.

@@ -85,7 +85,7 @@
 <circle cx="768.5" cy="211" r="4" fill="#0072B2"/>
 <text x="436.8" y="215" text-anchor="end" fill="#0072B2">1916</text>
 <text x="776.5" y="215" fill="#111">1978  The binary pulsar's orbit shrinks</text>
-<text x="20" y="232" font-weight="bold" fill="#111">G12*</text>
+<text x="20" y="232" font-weight="bold" fill="#111">G12</text>
 <line x1="444.8" y1="228" x2="815.5" y2="228" stroke="#0072B2" stroke-width="3"/>
 <circle cx="444.8" cy="228" r="4" fill="#fff" stroke="#0072B2" stroke-width="2"/>
 <circle cx="815.5" cy="228" r="4" fill="#0072B2"/>
@@ -328,7 +328,7 @@
 <text x="20" y="1031" font-weight="bold" fill="#111">G9</text>
 <path d="M752.8 1022 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
 <text x="762.8" y="1031" fill="#111">1975  Galaxies turn too fast at the edge  (not explained)</text>
-<text x="20" y="1048" font-weight="bold" fill="#111">M13*</text>
+<text x="20" y="1048" font-weight="bold" fill="#111">M13</text>
 <path d="M825.9 1039 l5 5 l-5 5 l-5 -5 z" fill="#111"/>
 <text x="835.9" y="1048" fill="#111">1989  Three light neutrino kinds  (not explained)</text>
 <text x="20" y="1065" font-weight="bold" fill="#111">K2</text>

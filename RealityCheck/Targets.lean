@@ -88,12 +88,101 @@ def targets : List Target := [
     "Derive the number of baryons per 10¹² photons from declared inputs, inside the measured window."
     (goal := .interval "baryons per 10¹² photons" 580 628)
     (own := ["eta", "eta_CMB", "eta_BBN", "Omega_b"]),
+  t "M13" .matter [.particles] .D "There are three kinds of light neutrino, no more."
+    "The Z boson's decay width, read from the shape of its resonance at LEP, leaves room for 2.996 ± 0.007 kinds of light neutrino (Particle Data Group 2025, the fit of Janot and Jadach 2020)."
+    "inferred through the Standard Model's Z line shape: the four LEP experiments, as combined by the Particle Data Group (2025) with the luminosity correction of Janot and Jadach, Phys. Lett. B 803, 135319 (2020)"
+    "Derive the number of light neutrino kinds the Z decays to, in units of 10⁻³, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻³" 2982 3010)
+    (own := ["N_nu", "Gamma_inv"]),
   t "M14" .matter [.particles] .D "Neutrinos change kind in flight: only about a third of the neutrinos reaching us from the Sun are still the electron kind they were made as."
     "SNO counted the Sun's boron-8 neutrinos two ways in heavy water: (1.68 ± 0.06 +0.08/−0.09) × 10⁶ per cm² per second by a reaction only electron neutrinos cause, and (4.94 ± 0.21 +0.38/−0.34) × 10⁶ by one every kind causes. The ratio is 0.340 ± 0.023 (statistical) +0.029/−0.031 (systematic)."
     "raw: SNO Collaboration, Phys. Rev. C 72, 055502 (2005), the 391-day salt phase (fluxes from event counts and the deuteron cross sections)"
     "Derive the share of the Sun's boron-8 neutrinos that arrive as electron neutrinos (SNO's charged-current flux over its neutral-current flux), in units of 10⁻³, from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻³" 262 415)
     (own := ["SNO_CC_NC", "P_ee_solar", "theta12_solar"]),
+  t "M15" .matter [.particles] .D "A free neutron lives about a quarter of an hour on average before it decays."
+    "Neutrons stored in a magnetic bottle: 877.75 ± 0.28 (stat) +0.22/−0.16 (sys) s (UCNτ). Neutrons counted as they decay in a beam: 887.7 ± 1.2 (stat) ± 1.9 (sys) s. The two methods disagree by about 4σ, an open question; the window covers both."
+    "raw: Gonzalez et al. (UCNτ), Phys. Rev. Lett. 127, 162501 (2021), bottle; Yue et al., Phys. Rev. Lett. 111, 222501 (2013), beam"
+    "Derive the free neutron's mean lifetime, in tenths of a second, from declared inputs, inside the measured window."
+    (goal := .interval "tenths of a second" 8770 8922)
+    (own := ["tau_n"]),
+  t "M16" .matter [.particles] .D "Of all nuclei, nickel-62 holds its parts most tightly: no other nucleus has a larger binding energy per nucleon."
+    "From measured atomic masses: nickel-62 8794.5555 ± 0.0069 keV per nucleon, ahead of iron-58 (8792.2534) and iron-56 (8790.3563)."
+    "raw: the Atomic Mass Evaluation 2020, Wang et al., Chinese Phys. C 45, 030003 (2021), from Penning-trap and storage-ring mass measurements"
+    "Derive the largest binding energy per nucleon of any nucleus, in eV, from declared inputs, inside the measured window."
+    (goal := .interval "eV" 8794541 8794570)
+    (own := ["B_per_A_max", "m_Ni62"]),
+  t "M17" .matter [.particles] .D "Almost all of an atom's mass and positive charge sit in a tiny centre: alpha particles fired at gold foil mostly pass straight through, and a few bounce back."
+    "Geiger and Marsden counted scintillations behind gold foil at angles from 5° to 150°: 132,000 at 15° against 33.1 at 150° (same source and foil), a ratio of about 3990. The count times sin⁴ of half the angle stays between 28 and 39 over the whole range. No error bars are given."
+    "raw: Geiger and Marsden, Phil. Mag. 25, 604 (1913), Table II (gold)"
+    "Derive the ratio of alpha particles scattered by gold foil at 15° to those at 150°, per unit solid angle as Geiger and Marsden counted them, from declared inputs, inside the measured window."
+    (goal := .interval "ratio" 2390 5590)
+    (own := ["GM_ratio_15_150"])
+    (provisional := "The paper gives no error bars. The window takes 20% at 1σ, from the authors' own corrections of up to 20% to the counts, and has not been checked against a modern reanalysis."),
+  t "M18" .matter [.quantum, .particles] .D "The elements can be counted: the square root of each element's sharpest X-ray frequency rises by the same step from one element to the next."
+    "Moseley's Q = √(ν/(¾ν₀)) for the Kα line runs from 19.00 for calcium to 29.01 for zinc over ten steps, 1.001 a step. The steps left three gaps, at 43, 61 and 75, filled later by elements found afterwards."
+    "raw: Moseley, Phil. Mag. 26, 1024 (1913) and 27, 703 (1914)"
+    "Derive the step in Moseley's Q for the Kα line from one element to the next, in hundredths, from declared inputs, inside the measured window."
+    (goal := .interval "hundredths" 98 102)
+    (own := ["Moseley_step", "Z"])
+    (provisional := "Moseley gives no error bars; the window of ±2% is set from the scatter of his steps and has not been checked against a modern table."),
+  t "M19" .matter [.quantum] .D "The elements repeat in periods: the energy to pull one electron off a neutral atom falls by more than half from certain elements to the next one, and the sixth such element is number 86."
+    "First ionization energies (eV): helium 24.587, neon 21.565, argon 15.760, krypton 14.000, xenon 12.130, radon 10.749; the next elements, lithium 5.392, sodium 5.139, potassium 4.341, rubidium 4.177, caesium 3.894 and francium 4.073, have under half as much. Nowhere else in the table does the energy fall by half from one element to the next (the largest other fall, mercury 10.44 to thallium 6.11, is 41%)."
+    "raw: NIST Atomic Spectra Database, ground-state ionization energies"
+    "Derive the atomic number of the sixth element after which the first ionization energy falls by more than half to the next element, from declared inputs, inside the measured window."
+    (goal := .interval "atomic number" 86 86)
+    (own := ["Z_period_6"]),
+  t "M20" .matter [.thermal, .quantum] .D "Gases combine in whole-number volumes: two volumes of hydrogen join one of oxygen to make water."
+    "Gay-Lussac (1809), from Humboldt's and his own eudiometer work: 200 volumes of hydrogen to 100 of oxygen, within about 1%."
+    "raw: Gay-Lussac, Mémoires de la Société d'Arcueil 2, 207 (1809)"
+    "Derive the ratio of hydrogen's volume to oxygen's when they combine into water, at the same temperature and pressure, in hundredths, from declared inputs, inside the measured window."
+    (goal := .interval "hundredths" 198 202)
+    (own := ["V_H2_over_V_O2"])
+    (provisional := "The 1% is the measurement's spread as Gay-Lussac reports it, read as 1σ; it has not been checked against a modern gas analysis."),
+  t "M21" .matter [.quantum] .D "It takes 24.587 electronvolts to pull one electron off a helium atom, more than for any other atom."
+    "24.587 389 011(25) eV, from laser spectroscopy of helium's levels and their extrapolation to the series limit."
+    "raw: NIST Atomic Spectra Database; Kandula et al., Phys. Rev. A 84, 062512 (2011)"
+    "Derive helium's first ionization energy, in µeV, from declared inputs, inside the measured window."
+    (goal := .interval "µeV" 24587388 24587390)
+    (own := ["IE_He"]),
+  t "M22" .matter [.quantum] .D "The hydrogen molecule takes 4.478 electronvolts to break into two atoms: chemistry's simplest bond."
+    "D₀ = 35 999.582 834(11) cm⁻¹, from laser and microwave spectroscopy of the molecule's levels."
+    "raw: Hölsch et al., Phys. Rev. Lett. 122, 103002 (2019)"
+    "Derive the hydrogen molecule's dissociation energy from its lowest level, in units of 10⁻⁶ cm⁻¹, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁶ cm⁻¹" 35999582812 35999582856)
+    (own := ["D0_H2"]),
+  t "M23" .matter [.thermal] .D "Ice, liquid water and water vapour can sit together at one pressure only: 611.657 pascals."
+    "611.657 ± 0.010 Pa (99% confidence), measured with a gas manometer at the triple point."
+    "raw: Guildner, Johnson and Jones, J. Res. Natl. Bur. Stand. 80A, 505 (1976)"
+    "Derive the pressure at water's triple point, in mPa, from declared inputs, inside the measured window."
+    (goal := .interval "mPa" 611647 611667)
+    (own := ["p_triple_water"]),
+  t "M24" .matter [.quantum, .thermal] .D "Atoms in a silicon crystal sit in a lattice that repeats every 0.543 nanometres."
+    "a = 5.431 020 511(89) × 10⁻¹⁰ m for pure silicon at 22.5 °C in vacuum."
+    "raw: combined X-ray and optical interferometry (CODATA 2018)"
+    "Derive silicon's lattice spacing at 22.5 °C, in attometres, from declared inputs, inside the measured window."
+    (goal := .interval "attometres" 543102033 543102069)
+    (own := ["a_Si"]),
+  t "M25" .matter [.quantum, .thermal] .D "Silicon resists being squeezed: its bulk modulus is about 98 gigapascals."
+    "Ultrasound gives the elastic constants C₁₁ = 165.7, C₁₂ = 63.9 and C₄₄ = 79.5 GPa, so (C₁₁ + 2C₁₂)/3 = 97.8 GPa; compression under pressure gives about 97.6 GPa."
+    "raw: McSkimin and Andreatch, J. Appl. Phys. 35, 2161 (1964); Decremps et al., arXiv:1007.2730"
+    "Derive silicon's bulk modulus at room temperature, in tenths of a GPa, from declared inputs, inside the measured window."
+    (goal := .interval "tenths of a GPa" 960 1000)
+    (own := ["B_Si", "C11_Si", "C12_Si"])
+    (provisional := "Neither source's uncertainty has been read; the window is set wide enough to hold both values."),
+  t "M26" .matter [.quantum, .thermal] .D "Turning solid silicon into separate atoms takes about 450 kilojoules per mole."
+    "450 ± 8 kJ/mol at 298.15 K, from vapour pressures measured over the solid."
+    "inferred through classical thermodynamics (vapour pressure to enthalpy): CODATA Key Values for Thermodynamics, Cox, Wagman and Medvedev (1989)"
+    "Derive silicon's enthalpy of sublimation at 298.15 K, in kJ/mol, from declared inputs, inside the measured window."
+    (goal := .interval "kJ/mol" 434 466)
+    (own := ["dH_sub_Si"])
+    (provisional := "The table's ± 8 is read as one standard deviation; that has not been checked in the source."),
+  t "M27" .matter [.thermal] .D "Every dilute gas gives the same gas constant: helium and argon agree to a few parts per million."
+    "From the speed of sound in a spherical resonator, extrapolated to zero pressure: R = 8.314 471(14) J/(mol·K) in argon and 8.314 474 3(88) in helium, a difference of 0.4 ± 2.0 parts per million."
+    "raw: Moldover et al., J. Res. Natl. Bur. Stand. 93, 85 (1988), argon; Gavioso et al., Metrologia 52, S274 (2015), helium"
+    "Derive the difference between the gas constant measured in helium and in argon, in parts per million, from declared inputs, inside the measured window."
+    (goal := .interval "parts per million" (-4) 5)
+    (own := ["R_He_minus_R_Ar"]),
   t "F1" .forces [.light] .W "Charges pull or push as 1/r², and the ratio of the electric and magnetic units of charge, found with circuits alone, equals light's speed."
     "The force goes as 1/r^(2+q) with q = (2.7 ± 3.1) × 10⁻¹⁶; the photon's mass is below 10⁻¹⁸ eV; the ratio of the electric and magnetic units equals light's speed (Weber and Kohlrausch 1856): Rosa and Dorsey found 2.9971 × 10¹⁰ cm/s, which they give as right to 1 part in 10,000 \"barring any uncertainty in the value of the international ohm\"."
     "raw: Williams, Faller and Hill, Phys. Rev. Lett. 26, 721 (1971); Rosa and Dorsey, Bull. Bur. Stand. 3, 433 (1907); Particle Data Group"
@@ -124,6 +213,24 @@ def targets : List Target := [
     "Derive |ε| for the neutral kaons, in units of 10⁻⁶, from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻⁶" 2206 2250)
     (own := ["epsilon_K", "eta_+-", "eta_00"]),
+  t "F7" .forces [.particles] .D "The neutron shows no electric dipole: its charges are spread evenly to better than 10⁻²⁶ e·cm."
+    "d_n = (0.0 ± 1.1 (stat) ± 0.2 (sys)) × 10⁻²⁶ e·cm, so |d_n| < 1.8 × 10⁻²⁶ e·cm at 90% confidence, from ultracold neutrons in a magnetic and electric field."
+    "bound: Abel et al., Phys. Rev. Lett. 124, 081803 (2020)"
+    "Derive the neutron's electric dipole moment, in units of 10⁻²⁸ e·cm, from declared inputs, inside the measured bound."
+    (goal := .interval "units of 10⁻²⁸ e·cm" (-180) 180)
+    (own := ["d_n"]),
+  t "F8" .forces [.particles] .D "The electron shows no electric dipole: |d_e| is below 4.1 × 10⁻³⁰ e·cm."
+    "|d_e| < 4.1 × 10⁻³⁰ e·cm at 90% confidence, from trapped hafnium fluoride molecular ions."
+    "bound: Roussy et al. (JILA), arXiv:2212.11841 (2023)"
+    "Derive the electron's electric dipole moment, in units of 10⁻³² e·cm, from declared inputs, inside the measured bound."
+    (goal := .interval "units of 10⁻³² e·cm" (-410) 410)
+    (own := ["d_e"]),
+  t "F9" .forces [.quantum, .light] .D "Two bare, uncharged metal plates close together pull on each other, more strongly than 1/d⁴ would let any leftover charge explain away."
+    "Parallel plates 0.5 to 3 µm apart: the pressure is k/d⁴ with k = (1.22 ± 0.18) × 10⁻²⁷ N·m²."
+    "raw: Bressi, Carugno, Onofrio and Ruoso, Phys. Rev. Lett. 88, 041804 (2002)"
+    "Derive the coefficient k of the pull per area k/d⁴ between parallel conducting plates, in units of 10⁻³⁰ N·m², from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻³⁰ N·m²" 860 1580)
+    (own := ["k_Casimir"]),
   t "G1" .gravity [.gravity] .W "Everything falls the same way, whatever it is made of."
     "Titanium and platinum fall toward Earth alike to (−1.5 ± 2.3 ± 1.5) × 10⁻¹⁵."
     "raw: MICROSCOPE 2022"
@@ -186,6 +293,12 @@ def targets : List Target := [
     "Derive the delay coefficient (1 + γ)·GM/c³ for the Sun, in picoseconds, from declared inputs (the Sun's GM and c), inside the measured window."
     (goal := .interval "picoseconds" 9850858 9851312)
     (own := ["gamma_PPN", "shapiro_delay", "Cassini_gamma"]),
+  t "G12" .gravity [.gravity] .D "A gyroscope orbiting the Earth slowly turns in the plane of its orbit, even with no torque on it."
+    "Gravity Probe B: 6601.8 ± 18.3 milliarcseconds per year in the orbit plane. Givens: the satellite's orbit and Earth's mass."
+    "raw: Everitt et al., Phys. Rev. Lett. 106, 221101 (2011)"
+    "Derive the rate at which Gravity Probe B's gyroscopes turned in their orbit's plane, in tenths of a milliarcsecond per year, from declared inputs, inside the measured window."
+    (goal := .interval "tenths of a milliarcsecond per year" 65652 66384)
+    (own := ["geodetic_GPB"]),
   t "G13" .gravity [.gravity, .quantum] .D "Earth's gravity shifts the phase of a neutron's wave: two paths at different heights arrive out of step, and the shift grows as the interferometer is tilted further from level."
     "Tilting a silicon interferometer shifts the neutron fringes. At wavelength 1.8796(10) Å and enclosed area 30.26(1) cm², both given as data, two analyses of the same runs give 223.38 ± 0.30 and 221.85 ± 0.30 rad; the window covers both analyses. First seen by Colella, Overhauser and Werner in 1975 (54.3 ± 2.0 rad)."
     "raw: Littrell, Allman and Werner, Phys. Rev. A 56, 1767 (1997), as tabulated in Abele and Leeb, New J. Phys. 14, 055010 (2012)"
@@ -198,6 +311,74 @@ def targets : List Target := [
     "Derive the height of a neutron's lowest state above a mirror in Earth's gravity (its classical turning point), in units of 0.1 µm, from declared inputs (the neutron's mass, Planck's constant and g), inside the measured window."
     (goal := .interval "units of 0.1 µm" 83 161)
     (own := ["neutron_gravity_state", "neutron_bounce_height"]),
+  t "G15" .gravity [.gravity] .D "The Earth and the Moon fall toward the Sun alike, though the Earth holds far more of its mass as the energy that binds it together."
+    "Laser ranging to the Moon over 48 years: the Earth's and Moon's ratios of falling mass to inertial mass differ by (−3 ± 5) × 10⁻¹⁴. Other fits give (−3.8 ± 7.1) × 10⁻¹⁴ and (−2.1 ± 2.4) × 10⁻¹⁴."
+    "inferred through the lunar ephemeris fit: Hofmann and Müller, Class. Quantum Grav. 35, 035015 (2018)"
+    "Derive the difference between the Earth's and the Moon's ratios of falling to inertial mass, in units of 10⁻¹⁵, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹⁵" (-130) 70)
+    (own := ["Delta_EM", "eta_Nordtvedt"]),
+  t "G16" .gravity [.gravity] .D "A neutron star and a white dwarf fall alike toward a third star, though gravity binds the neutron star far more tightly."
+    "Timing of the pulsar in the triple system PSR J0337+1715: the neutron star's and the white dwarf's accelerations differ by (+0.5 ± 1.8) × 10⁻⁶ at 95% confidence."
+    "inferred through the three-body timing model: Voisin et al., Astron. Astrophys. 638, A24 (2020)"
+    "Derive the difference in acceleration between the neutron star and the inner white dwarf of PSR J0337+1715, as a fraction, in units of 10⁻⁷, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁷" (-13) 23)
+    (own := ["Delta_J0337"]),
+  t "G17" .gravity [.gravity] .D "The star S2, orbiting the dark object at the centre of our galaxy, does not close its ellipse: each orbit is turned forward by about 13 arcminutes."
+    "12 arcminutes per orbit times f = 1.10 ± 0.19: 13.3′ ± 2.3′. Givens (inputs, not this target's measurement): M = (4.261 ± 0.012) × 10⁶ solar masses, R₀ = 8246.7 ± 9.3 pc, period 16.0455 years, eccentricity 0.884649, from the same orbit fit."
+    "inferred through the first post-Newtonian orbit fit: GRAVITY Collaboration, Astron. Astrophys. 636, L5 (2020)"
+    "Derive how far S2's orbit turns forward each time round, in tenths of an arcminute, from declared inputs, inside the measured window."
+    (goal := .interval "tenths of an arcminute" 87 180)
+    (own := ["S2_precession", "f_SP"]),
+  t "G18" .gravity [.gravity] .D "Light from the star S2 is shifted to the red by about 200 km/s more than its motion explains when it passes closest to the galaxy's centre."
+    "At closest approach in May 2018 the extra shift, from the dark object's pull and the star's speed, was f times about 200 km/s, with f = 0.90 ± 0.09 ± 0.15 (2018) and 1.04 ± 0.05 (2019)."
+    "inferred through the orbit fit: GRAVITY Collaboration, Astron. Astrophys. 615, L15 (2018) and 625, L10 (2019)"
+    "Derive the extra redshift of S2 at closest approach, as a speed in km/s, from declared inputs, inside the measured window."
+    (goal := .interval "km/s" 180 230)
+    (own := ["S2_redshift", "f_redshift"])
+    (provisional := "The papers give f, not km/s; the window is f's range times the 200 km/s scale they quote, and has not been redone from their spectra."),
+  t "G19" .gravity [.gravity] .D "The dark object at the centre of the galaxy M87 shows a dark shadow inside a bright ring about 42 microarcseconds across."
+    "Ring diameter 42 ± 3 µas from geometric model fits to the 2017 interferometer data. Givens (inputs, not this target's measurement): from stellar motions, M = (6.6 ± 0.4) × 10⁹ solar masses at 17.9 Mpc (Gebhardt et al. 2011); from gas motions, about 3.5 × 10⁹ (Walsh et al. 2013). The two masses disagree."
+    "raw: the ring diameter, Event Horizon Telescope 2019, Paper I (Astrophys. J. Lett. 875, L1); the givens from Gebhardt et al., Astrophys. J. 729, 119 (2011) and Walsh et al., Astrophys. J. 770, 86 (2013)"
+    "Derive the diameter of M87*'s bright ring, in microarcseconds, from declared inputs, inside the measured window."
+    (goal := .interval "microarcseconds" 36 48)
+    (own := ["ring_M87"]),
+  t "G20" .gravity [.gravity] .D "Matter falling onto the dark object at the centre of our galaxy does not glow as it would on landing on a hard surface."
+    "A surface would give back the energy of the infalling gas as heat seen in the near infrared. The measured near-infrared flux allows at most 0.4% of the accretion power to come back out."
+    "inferred through accretion-flow models (a bound): Broderick, Loeb and Narayan, Astrophys. J. 701, 1357 (2009); Broderick and Narayan, Astrophys. J. 638, L21 (2006)"
+    "Derive the share of the power of matter falling onto Sgr A* that a surface would send back out, in tenths of a percent, from declared inputs, inside the measured bound."
+    (goal := .interval "tenths of a percent" 0 4)
+    (own := ["L_surface_SgrA"]),
+  t "G21" .gravity [.gravity] .D "The Sun's pull on the planets carries no extra tidal field beyond that of the known bodies: none of the kind the galaxy's pull would add if gravity were changed at weak accelerations."
+    "A pull that grows across the solar system like a quadrupole, Q₂ = (3 ± 3) × 10⁻²⁷ s⁻², fitted with Cassini's ranging to Saturn."
+    "inferred through the planetary ephemeris (INPOP): Hees et al., arXiv:1402.6950 (2014)"
+    "Derive the solar system's extra quadrupole field Q₂, in units of 10⁻²⁸ per second squared, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻²⁸ s⁻²" (-30) 90)
+    (own := ["Q2_solar"]),
+  t "G22" .gravity [.gravity] .D "After two black holes merge, the new one rings down like a struck bell, fading in a few cycles: about 3.5 cycles in each e-fold of its amplitude."
+    "GW250114, the loudest merger yet: the main tone has frequency 247 +6/−6 Hz and damping rate 221 +39/−32 per second (90% intervals), fitted to the signal from 10.5 remnant masses after the peak. The number of cycles per e-fold, Q = π·f/γ, is about 3.5; the remnant's mass cancels in it."
+    "inferred through a damped-sinusoid fit to the signal after the peak: LIGO, Virgo and KAGRA, arXiv:2509.08054 (2025)"
+    "Derive the number of cycles per e-fold of the remnant's main ringing tone, Q = π·f·τ, in tenths, from declared inputs, inside the measured window."
+    (goal := .interval "tenths" 28 43)
+    (own := ["Q_220", "f_220", "tau_220"])
+    (provisional := "The window is propagated from the published 90% intervals as if they were Gaussian, with f and the damping rate taken as independent; the joint posterior has not been read."),
+  t "G23" .gravity [.gravity] .D "The black hole left by the merger GW250114 rings at about 247 Hz."
+    "Frequency of the main tone, 247 +6/−6 Hz (90%). Givens: the remnant's mass, 62.7 +1.0/−1.1 solar masses, and spin, 0.68, come from fitting the whole signal with general relativity's waveforms, so a derivation that uses them rests on that fit (unproven); only masses from the inspiral alone would be the theory's own."
+    "inferred through a damped-sinusoid fit to the signal after the peak: LIGO, Virgo and KAGRA, arXiv:2509.08054 (2025); the givens through general relativity's waveforms"
+    "Derive the frequency of GW250114's main ringing tone, in Hz, from declared inputs, inside the measured window."
+    (goal := .interval "Hz" 239 255)
+    (own := ["f_220", "Q_220"]),
+  t "G24" .gravity [.gravity] .D "The ringing of the black hole left by GW250114 fades by a factor e in about 4.5 milliseconds."
+    "Damping rate 221 +39/−32 per second (90%), so a damping time of 3.7 to 5.5 ms over ± 2σ. Givens as for G23, and unproven for the same reason."
+    "inferred through a damped-sinusoid fit to the signal after the peak: LIGO, Virgo and KAGRA, arXiv:2509.08054 (2025); the givens through general relativity's waveforms"
+    "Derive the damping time of GW250114's main ringing tone, in tenths of a millisecond, from declared inputs, inside the measured window."
+    (goal := .interval "tenths of a millisecond" 37 55)
+    (own := ["tau_220", "Q_220"]),
+  t "G25" .gravity [.gravity] .D "In disc galaxies the pull felt is fixed by the visible matter alone: one curve links them, bending at about 1.2 × 10⁻¹⁰ m/s²."
+    "2693 points in 153 galaxies: observed acceleration against the one the stars and gas give, one curve with scatter 0.11 dex, bending at g† = (1.20 ± 0.02 (random) ± 0.24 (systematic)) × 10⁻¹⁰ m/s²."
+    "inferred through stellar mass-to-light ratios and a fitted curve: McGaugh, Lelli and Schombert, Phys. Rev. Lett. 117, 201101 (2016)"
+    "Derive the acceleration at which the curve bends, in units of 10⁻¹² m/s², from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹² m/s²" 71 169)
+    (own := ["g_dagger", "a0"]),
   t "L1" .light [.motion, .light] .W "Light's speed is the same whatever the motion of its source, and slower speeds do not simply add."
     "Gamma rays from pions moving at 0.99975c travel at c to (−3 ± 13) × 10⁻⁵. Light in moving water is dragged by 0.434 ± 0.02 of the water's speed (Michelson and Morley 1886, not re-opened)."
     "raw: Alväger et al. 1964"
@@ -229,6 +410,12 @@ def targets : List Target := [
     "raw: Rainville et al., Nature 438, 1096 (2005)"
     "With c > 0: some system at rest gives off energy, and whenever one gives off an energy E > 0 and stays at rest, the mass it loses times c² is E to within −1.02 and +0.74 parts in 10⁶. (The masses and the energy are declared pieces for now.)"
     (weak := "The masses and the energy given off are declared pieces, so Δm·c² = E can be written in."),
+  t "L8" .light [.light, .motion] .D "Light's speed is the same in every direction, to 1 part in 10¹⁸."
+    "Two crossed sapphire resonators turned for a year: Δc/c = (9.2 ± 10.7) × 10⁻¹⁹ (95%)."
+    "raw: Nagel et al., Nat. Commun. 6, 8174 (2015)"
+    "Derive the difference in light's speed between two crossed directions, as a fraction, in units of 10⁻¹⁹, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹⁹" (-15) 20)
+    (own := ["dc_over_c_aniso"]),
   t "Q1" .quantum [.quantum] .S "Some measurements disturb each other: measure A, then B, then A again, and the second A need not repeat the first, though A straight after A always does."
     "Sequential Stern–Gerlach and polarizer experiments; neutron-spin error and disturbance. No single number."
     "raw: Erhart et al. 2012"
@@ -287,6 +474,49 @@ def targets : List Target := [
     "Derive the flux step of a superconducting ring, in units of 10⁻¹⁸ Wb, from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻¹⁸ Wb" 1240 2895)
     (own := ["flux_quantum", "K_J"]),
+  t "Q13" .quantum [.quantum, .light] .D "Light knocks electrons out of a metal with an energy that rises in step with its frequency, not its brightness, by the same slope for every metal."
+    "Millikan, sodium: the stopping voltage rises with frequency at h/e = 4.128 × 10⁻¹⁵ V·s, which he gives as right to about 0.5%."
+    "raw: Millikan, Phys. Rev. 7, 355 (1916)"
+    "Derive the slope of stopping voltage against light's frequency, in units of 10⁻¹⁸ V·s, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹⁸ V·s" 4086 4170)
+    (own := ["h_over_e"]),
+  t "Q14" .quantum [.quantum, .particles] .D "X-rays bounced off electrons come back with a longer wavelength, by an amount set only by the angle."
+    "Compton (1923): at 90° the scattered molybdenum Kα line is 0.022 Å longer, whatever the scatterer."
+    "raw: Compton, Phys. Rev. 21, 483 (1923)"
+    "Derive the wavelength shift of X-rays scattered by 90° off electrons, in thousandths of an ångström, from declared inputs, inside the measured window."
+    (goal := .interval "thousandths of an ångström" 17 27)
+    (own := ["dlambda_90"])
+    (provisional := "Compton gives no uncertainty; the window takes ± 0.005 Å from his reading precision and has not been checked against a later measurement."),
+  t "Q15" .quantum [.quantum] .D "A beam of silver atoms passing through a magnet that pulls harder on one side splits into two separate beams, not a smear."
+    "Gerlach and Stern (1922): two distinct traces on the plate, nothing between them."
+    "raw: Gerlach and Stern, Z. Phys. 9, 349 (1922)"
+    "Derive the number of beams a silver beam splits into in a field that pulls harder on one side, from declared inputs, inside the measured window."
+    (goal := .interval "beams" 2 2)
+    (own := ["SG_beams"]),
+  t "Q16" .quantum [.quantum, .light] .D "One photon at a beam splitter goes one way only: the two exits almost never fire together."
+    "Single photons from calcium cascades: the coincidence rate over the rate expected by chance, α = 0.18 ± 0.06. Any classical wave gives α ≥ 1."
+    "raw: Grangier, Roger and Aspect, Europhys. Lett. 1, 173 (1986)"
+    "Derive the ratio α of coincidences at the two exits of a beam splitter to the chance rate, for one photon at a time, in hundredths, from declared inputs, inside the measured window."
+    (goal := .interval "hundredths" 6 30)
+    (own := ["alpha_anticorrelation"]),
+  t "Q17" .quantum [.quantum] .D "Two levels of hydrogen that the simplest quantum theory puts at the same energy are split: the Lamb shift."
+    "The 2S₁/₂(F = 0) to 2P₁/₂(F = 1) interval, 909.8717(32) MHz, measured directly. (The Lamb shift itself, 1057.8298 MHz, is read from it through the hyperfine theory, so it is not the goal.)"
+    "raw: Bezginov et al., Science 365, 1007 (2019)"
+    "Derive hydrogen's 2S₁/₂(F = 0) to 2P₁/₂(F = 1) interval, in kHz, from declared inputs, inside the measured window."
+    (goal := .interval "kHz" 909865 909879)
+    (own := ["H_2S0_2P1", "Lamb_shift_H"]),
+  t "Q18" .quantum [.quantum] .D "Hydrogen's 1S to 2S line, measured to 15 digits."
+    "2 466 061 413 187 035(10) Hz (Parthey et al. 2011) and 2 466 061 413 187 018(11) Hz (Matveev et al. 2013); the window covers both."
+    "raw: Parthey et al., Phys. Rev. Lett. 107, 203001 (2011); Matveev et al., Phys. Rev. Lett. 110, 230801 (2013)"
+    "Derive the frequency of hydrogen's 1S–2S two-photon line, in Hz, from declared inputs, inside the measured window."
+    (goal := .interval "Hz" 2466061413186996 2466061413187055)
+    (own := ["f_1S2S_H", "R_inf"]),
+  t "Q19" .quantum [.quantum, .thermal] .D "The quantum Hall resistance is the same in every material: graphene and gallium arsenide agree to 10⁻¹⁰."
+    "Compared directly with a cryogenic current comparator: (R_graphene − R_GaAs)/R = (−4.7 ± 8.6) × 10⁻¹¹."
+    "raw: Janssen et al., New J. Phys. 13, 093026 (2011)"
+    "Derive the relative difference between the quantum Hall resistances of graphene and gallium arsenide, in units of 10⁻¹¹, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹¹" (-22) 13)
+    (own := ["dRK_graphene_GaAs"]),
   (t "T1" .time [.thermal] .S "Time has a direction: we remember the past and not the future."
     "Everyday records; no experiment isolates it."
     "raw: none"
@@ -312,6 +542,13 @@ def targets : List Target := [
     (goal := .interval "mJ/(mol·K)" 5900 6700)
     (own := ["Cp_diamond", "Debye_T_diamond_from_Cp"])
     (provisional := "The window is the spread of the samples the NIST Chemistry WebBook lists between 295 and 300 K (6.081 to 6.61 J/(mol·K), re-read Dec 7, 2026), rounded outward. The WebBook gives no uncertainties, DeSorbo's abstract gives one only for the entropy (0.568 ± 0.005 cal per g-atom per kelvin at 298.16 K), and the full papers have not been opened."),
+  t "T6" .time [.thermal, .light] .D "A black body gives off heat radiation in proportion to the fourth power of its temperature, at a fixed rate per area."
+    "Radiometry against a cryogenic black body: σ = (5.669 67 ± 0.000 76) × 10⁻⁸ W m⁻² K⁻⁴."
+    "raw: Quinn and Martin, Phil. Trans. R. Soc. A 316, 85 (1985)"
+    "Derive the Stefan–Boltzmann constant, in units of 10⁻¹³ W m⁻² K⁻⁴, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹³ W m⁻² K⁻⁴" 566815 567119)
+    (own := ["sigma_SB"])
+    (provisional := "The ± 0.000 76 is read as one standard deviation; that has not been checked in the paper."),
   t "C1" .conservation [.motion] .S "Energy is conserved."
     "In every closed process measured, event by event in Compton scattering; mass and energy balance to 4 parts in 10⁷."
     "raw: Bothe and Geiger 1925; Compton and Simon 1925; Rainville et al. 2005"
@@ -367,6 +604,12 @@ def targets : List Target := [
     "Derive the afterglow's temperature at redshift 0.89, in millikelvin, from declared inputs (today's temperature and the redshift), inside the measured window."
     (goal := .interval "millikelvin" 4880 5280)
     (own := ["T_CMB_z089"]),
+  t "K8" .cosmos [.cosmology] .D "Nearby galaxies recede at about 70 km/s for every megaparsec of distance."
+    "Distance ladders: Cepheids and supernovae, 73.04 ± 1.04 km/s/Mpc (SH0ES 2022); red giants, carbon stars and Cepheids, 70.39 ± 1.22 (stat) ± 1.33 (sys) ± 0.70 km/s/Mpc (CCHP 2025). The two disagree; the window covers both. The CMB's 67.4 ± 0.5 is inferred through ΛCDM and is not the goal."
+    "raw: Riess et al., Astrophys. J. Lett. 934, L7 (2022); Freedman et al., Astrophys. J. 985, 203 (2025)"
+    "Derive the Hubble constant today, in tenths of a km/s/Mpc, from declared inputs, inside the measured window."
+    (goal := .interval "tenths of a km/s/Mpc" 665 752)
+    (own := ["H0", "H0_local"]),
   t "N1" .numbers [.light, .quantum] .D "The fine-structure constant at low energy: 1/α."
     "137.035999206(11) from rubidium recoil and 137.035999046(27) from caesium recoil, which disagree by 5σ: the window covers both."
     "raw: Morel et al. 2020; Parker et al. 2018 (atom recoil, with a little QED)"

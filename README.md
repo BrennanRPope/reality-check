@@ -11,11 +11,13 @@ goal in Lean, not that the pieces are the theory's own. Where a goal can be pass
 piece, the run says so, and that goal counts only when the answer says where its pieces are built
 ([the rule](#the-rule)).
 
-The full list is [TARGETS.md](TARGETS.md): 69 targets in nine areas (matter and particles, forces, gravity,
+The full list is [TARGETS.md](TARGETS.md): the targets in nine areas (matter and particles, forces, gravity,
 light and moving frames, quantum behaviour, time and information, what is conserved, the universe as a
-whole, and the numbers nature picked). When a goal's statement changes, [CHANGELOG.md](CHANGELOG.md) says what
-changed and why; ids never change. Releases are listed in [RELEASES.md](RELEASES.md); v0.1.0 has the DOI [10.5281/zenodo.24965709](https://doi.org/10.5281/zenodo.24965709). Every target was audited against its sources in December 2026:
-[docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md) says what was kept, restated and merged, and what is still provisional.
+whole, and the numbers nature picked). The same list, for a program or an agent to load, is
+[data/targets.json](data/targets.json); [docs/CURATION.md](docs/CURATION.md) says why each observation is on it and what
+was left out. When a goal's statement changes, [CHANGELOG.md](CHANGELOG.md) says what
+changed and why; ids never change. Releases are listed in [RELEASES.md](RELEASES.md); v0.1.0 has the DOI [10.5281/zenodo.24965709](https://doi.org/10.5281/zenodo.24965709). The targets were audited against their sources in December 2026:
+[docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md) says what was kept, restated and merged, what is still provisional, and how the Dec 17 additions were checked.
 [docs/PREDICTIONS.md](docs/PREDICTIONS.md) records, for each target, whether a theory predicted the result before it was measured, and which theory.
 [docs/REGIMES.md](docs/REGIMES.md) places every target on a grid of regimes of nature (slow or fast, classical or quantum, with or without gravity) and shows the gaps.
 [docs/DESIGN.md](docs/DESIGN.md) is the plan for where Reality Check is going: version tags on every claim, forks of a theory as folders, and a default fork per theory.
@@ -29,7 +31,7 @@ requirements for where domains meet. [docs/DOMAINS.md](docs/DOMAINS.md) has the 
 
 ## Start here: bringing your own theory
 
-You don't need to answer all 69 targets, or any of them, to start. A first run scores 0 and that is fine.
+You don't need to answer all the targets, or any of them, to start. A first run scores 0 and that is fine.
 
 1. **Read [TARGETS.md](TARGETS.md)** and pick the targets your theory actually speaks to. Each says what is observed,
    how the number was got (raw, or fitted through another theory) and the Lean goal.
@@ -102,7 +104,7 @@ is the theory's own, and the score page shows a progress bar split by these labe
 | **Not yet** | grey | nothing yet | `.notYet` |
 
 A score page opens with four figures: `Met m of N in its own domains · true but not yet in Lean t · inputs needed
-k · ruled out r`. Only **m** is the score. **N** is how many targets sit in the domains the theory declares (69 for
+k · ruled out r`. Only **m** is the score. **N** is how many targets sit in the domains the theory declares (the whole list for
 a theory that claims to unify, or that declares none). **t** keeps "nobody has formalized it" apart from "the
 theory fails"; **k** counts the measured constants a theory needs handed to it, which is its own honest measure.
 Under it the page gives the same four figures for the whole list, labelled as such.
@@ -119,7 +121,7 @@ own"; "they're claiming to cover what they cover, but then they don't agree with
   domain": they count neither for nor against the theory, and its own answer to each is still printed. Newton is
   no longer marked wrong about quanta he never spoke of; he is still marked wrong about light bending, Mercury,
   clocks and the speed limit, which are in his domains.
-- **It can't be gamed by declaring little.** A sheet that declares no domain is graded on all 69. The number of
+- **It can't be gamed by declaring little.** A sheet that declares no domain is graded on the whole list. The number of
   targets is in the score itself (`0 of 5` reads as a small test), the page and the comparison table say how many
   of the seven domains are declared, a made-up domain does not compile, and CI checks every sample sheet's
   declaration. The whole-list figure is always shown beside the score.
@@ -345,21 +347,12 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
 ## Theories run against it
 
 Each theory is graded on the domains it declares. **Met in its own domains** is the score. **Whole list** is the
-same sheet against all 69 targets, so nothing is hidden. The overlap tier is shown apart and never counted.
+same sheet against every target, so nothing is hidden. The overlap tier is shown apart and never counted.
 
-| Theory | Domains it declares | Met in its own domains | True but not yet in Lean | Inputs needed | Ruled out | Whole list (met, ruled out) | Overlap tier (not counted) |
-|---|---|---|---|---|---|---|---|
-| [Newton's mechanics and gravity (1687)](theory-pages/newton/) | 2 of 7: gravity; spacetime and motion | **6 of 24** | 0 | 0 | 16 | 6 of 69, 22 | not asked |
-| [Maxwell's electromagnetism (1865)](theory-pages/maxwell/) | 1 of 7: light and electromagnetism | **0 of 5** | 1 | 0 | 1 | 1 of 69, 2 | not asked |
-| [Special relativity with Maxwell's electromagnetism (1905)](theory-pages/special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **9 of 14** | 1 | 0 | 1 | 9 of 69, 2 | not asked |
-| [Bohr's atom (1913)](theory-pages/bohr-atom/) | 1 of 7: quantum and atomic | **1 of 20** | 0 | 0 | 1 | 1 of 69, 1 | not asked |
-| [General relativity (1915)](theory-pages/general-relativity/) | 2 of 7: gravity; spacetime and motion | **8 of 24** | 0 | 18 | 1 | 8 of 69, 1 | not asked |
-| [Quantum mechanics (1925–1932)](theory-pages/quantum-mechanics/) | 1 of 7: quantum and atomic | **12 of 20** | 1 | 9 | 1 | 15 of 69, 7 | not asked |
-| [The Standard Model (quantum field theory)](theory-pages/standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **17 of 49** | 7 | 18 | 1 | 17 of 69, 1 | not asked |
-| [ΛCDM, the standard model of cosmology](theory-pages/lambda-cdm/) | 1 of 7: cosmology | **1 of 10** | 1 | 5 | 0 | 1 of 69, 0 | not asked |
-| [Standard Model + general relativity](theory-pages/standard-model-gr/) | all 7 | **22 of 69** | 13 | 38 | 2 | 22 of 69, 2 | not asked |
-| [String theory](theory-pages/string-theory/) | all 7 (claims to unify) | **0 of 69** | 38 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 unproven, O3 partly derived |
-| [Loop quantum gravity](theory-pages/loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 69** | 8 | 0 | 0 | 0 of 69, 0 | O1 partly derived, O2 partly derived, O3 adapted |
+The scores of the sample theories, Newton's mechanics to string theory and loop quantum gravity, are on
+[theory-pages/README.md](theory-pages/README.md). That page and each theory's own page are written from the answer
+sheets by the Theory pages workflow on every change to the theories or the targets, so they are always current; this
+page doesn't copy them.
 
 Read the gaps with care: the distance between string theory or loop quantum gravity (0) and the Standard Model is
 mostly formalization effort, not physics. String theory has 38 answers established in the literature and not yet
@@ -384,11 +377,11 @@ and not formalized here, its page says "Not yet in Lean", kept apart from "Ruled
 answers are all inside his own domains (light bending, Mercury, clocks, gravitational waves, the radar delay, the
 speed limit, mass lost against energy given off, and since Dec 6, 2026 the two neutron results in Earth's gravity, which carry the gravity tag); his six on quantum targets are now outside his domain and count neither way. Maxwell's domain is small (five
 targets), and the table says so. String theory and loop quantum gravity claim to cover everything, so they are
-graded on all 69 and asked for the overlap tier. The Standard Model with general relativity declares all seven
-domains and is graded on all 69, but it is two theories side by side that are known not to agree where gravity and
+graded on every target and asked for the overlap tier. The Standard Model with general relativity declares all seven
+domains and is graded on every target, but it is two theories side by side that are known not to agree where gravity and
 quanta meet, so it does not claim to unify and is not asked for the overlap tier
 ([docs/DOMAINS.md](docs/DOMAINS.md) says why for each sheet). Since Dec 7, 2026 it hands over the Standard Model,
-general relativity and ΛCDM sheets' pieces side by side and meets what each of them meets, 36 of 69, with their
+general relativity and ΛCDM sheets' pieces side by side and meets what each of them meets (36 of the 69 targets listed then), with their
 proofs; nothing couples quanta to gravity, so the two targets where they meet (G13, G14) stay open. Also on Dec 7, 2026 the run began taking models built on
 Mathlib's reals (the owner: "Go on"): Lean can't compile the reals, so the run reads only such a model's predicted
 numbers, and every proof is checked as usual. ΛCDM moved to the reals and meets four of ten: its own scale factor
@@ -411,7 +404,7 @@ every N, and for a sampled wave the finite spreads tend to the wave's (FiniteUnc
 bound fails at every N, so the finite form carries a factor that tends to 1.
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
-  unify, so it is graded on all 69 and asked for the overlap tier. Its answers live in its own repo, it runs this
+  unify, so it is graded on every target and asked for the overlap tier. Its answers live in its own repo, it runs this
   repo's reusable workflow, and its live score is
   [here](https://github.com/BrennanRPope/root-composition/blob/reality-check-results/REALITY-CHECK.md).
 - [Every sample theory, side by side](theory-pages/README.md), each with its own page: theories from the past
