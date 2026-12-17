@@ -413,13 +413,15 @@ becomes minus plus), so the waves aren't purely scalar; and a half turn leaves t
 pure vector wave's shapes would all be reversed. -/
 theorem g6 : Statement .G6 model := by
   show Goals.G6 consts grav
-  refine ⟨show (0 : Rat) < 1 by norm_num, ?_, ?_, ⟨0, 1, ⟨1, 0⟩, by norm_num, ?_⟩, ⟨⟨1, 0⟩, ?_⟩⟩
+  refine ⟨show (0 : Rat) < 1 by norm_num, ?_, ?_, ⟨0, 1, ⟨1, 0⟩, ?_, ?_⟩, ⟨⟨1, 0⟩, ?_⟩⟩
   · show -(3 * (1 : Rat)) ≤ (1 - 1) * ratOfInt (10^15)
     have : ratOfInt (10^15) = (10^15 : Rat) := by decide +kernel
     rw [this]; norm_num
   · show (1 - 1 : Rat) * ratOfInt (10^16) ≤ 7 * 1
     have : ratOfInt (10^16) = (10^16 : Rat) := by decide +kernel
     rw [this]; norm_num
+  · show (0 : Rat) * 0 + 1 * 1 = 1
+    norm_num
   · show turnTT 0 1 ⟨1, 0⟩ ≠ ⟨1, 0⟩
     rw [turnTT_eq]; simp only [ne_eq, TT.mk.injEq]; norm_num
   · show turnTT (-1) 0 ⟨1, 0⟩ ≠ ⟨-1 * 1, -1 * 0⟩
