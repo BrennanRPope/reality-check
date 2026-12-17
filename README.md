@@ -145,7 +145,8 @@ to its label as in the table.
 
 Many famous numbers were already passed through a theory before anyone wrote them down: light bending is
 reported as general relativity's PPN parameter γ, the matter–antimatter ratio comes through the standard
-cosmological model, the fine-structure constant through QED. Each target says how its number was got.
+cosmological model, the fine-structure constant through QED. Each target says how its number was got, and states only what was observed, never a theory's prediction
+or a comparison with one ([CONTRIBUTING.md](CONTRIBUTING.md) has the rule and an example).
 Each target's source line opens with `raw:` (read off the experiment), `bound:` (a limit; nothing was seen) or
 `inferred through …:` (it went through another theory's model, so a theory that isn't that one may refit the raw
 data, and may answer "does not apply"). A note marked **Provisional** on a target says which part still waits on a

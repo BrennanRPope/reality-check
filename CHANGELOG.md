@@ -3,6 +3,21 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 17, 2026: targets state observations only
+
+The owner: "Let's fix reality check to be observations only." The observed and measured columns of 25 targets
+said what a theory predicts, or compared the measurement with one. They now say only what was seen and measured,
+with the same values, uncertainties and sources. No goal, window, range, form or source label changed, so no score
+changes.
+
+- Restated as observations: M2, M10, F1, F2, F4, F6, G2, G3, G4, G6, G7, G9, G10, G11, G13, G14, L5, Q7, Q9, Q10,
+  Q12, T5, K4, K5, K7.
+- The comparisons that came out (Newton's and Einstein's values, quantum theory's 6, the V − A shape, 3R, the
+  1 + z scaling and others) moved to the theory column of docs/PREDICTIONS.md, which is not scored.
+- A few goals are still phrased in a theory's own terms (for example Q9's x p − p x = iħ and L2's interval form).
+  Rewording a goal can change which sample theories pass, so those wait for the owner's decision.
+- New: CONTRIBUTING.md, with the rule and an example.
+
 ## Dec 8, 2026: weak goals marked, and a written-in answer no longer counts
 
 Two outside reviews of Reality Check, read the same day, found that many goals pass if the known answer is typed

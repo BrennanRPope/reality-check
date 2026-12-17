@@ -103,29 +103,29 @@ Three things stand out:
 | M7 | Particles of one kind are identical | Quantum and atomic, Particles and nuclei | ħ | Cold atoms are slow. The two-photon test uses light, but light's speed plays no part in the result, so it is not counted as a c test. |
 | M8 | Every particle has an antiparticle with the same mass and opposite charge, and a pair can annihilate into light | Particles and nuclei | c ħ | The trap holds a slow antiproton, but antiprotons exist only by making pairs at energies above their rest mass, so the experiment sits on an accelerator. |
 | M9 | Matter comes in three copies that differ only in mass; no fourth has been found below 100 GeV | Particles and nuclei | c ħ |  |
-| M10 | Quarks are never seen alone | Particles and nuclei | c ħ |  |
+| M10 | No particle carrying a fraction of the electron's charge has ever been found free, though high-energy collisions throw out narrow jets of particles | Particles and nuclei | c ħ |  |
 | M11 | The proton has a size | Particles and nuclei, Quantum and atomic | c ħ | Laser spectroscopy of an atom, but the atom is made with a muon beam and the measured shift (the Lamb shift) is zero without c. |
 | M12 | The universe holds far more matter than antimatter | Particles and nuclei, Cosmology | cosmos | Read from the sky as a whole (the afterglow and primordial deuterium). The cause lies in c ħ, but no experiment there measures it. |
 | M14 | Neutrinos change kind in flight | Particles and nuclei | c ħ | Neutrinos made in the Sun's core and caught one at a time: particles made and destroyed, moving at very nearly c. The Sun's size and density matter, but its gravity does not. |
-| F1 | Charges pull or push as 1/r², and light is the wave of the same field | Light and electromagnetism | c | The 1/r² test is a slow laboratory one. The target also says light is the field's wave at a speed fixed by the force constants, which is a statement about c with no ħ in it. |
-| F2 | The charged weak force tells left from right | Particles and nuclei | c ħ |  |
+| F1 | Charges pull or push as 1/r², and the ratio of the electric and magnetic units of charge, found with circuits alone, equals light's speed | Light and electromagnetism | c | The 1/r² test is a slow laboratory one. The target also says light is the field's wave at a speed fixed by the force constants, which is a statement about c with no ħ in it. |
+| F2 | Beta decay and muon decay tell left from right | Particles and nuclei | c ħ |  |
 | F3 | The strong force weakens at short range | Particles and nuclei | c ħ |  |
-| F4 | Forces are carried by whole-spin particles | Particles and nuclei | c ħ |  |
+| F4 | Particles of whole spin are seen in each force studied at short range | Particles and nuclei | c ħ |  |
 | F5 | There is a spin-0 boson that couples to other particles in proportion to their mass | Particles and nuclei | c ħ |  |
-| F6 | The weak force tells matter from antimatter | Particles and nuclei | c ħ |  |
+| F6 | The long-lived neutral kaon sometimes decays to two pions | Particles and nuclei | c ħ |  |
 | G1 | Everything falls the same way, whatever it is made of | Gravity | G |  |
 | G2 | Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system | Gravity | G |  |
-| G3 | Light passing the Sun bends, by twice what Newton's gravity would give a particle | Gravity | c G |  |
-| G4 | Mercury's orbit turns faster than Newton's pull from the other planets explains | Gravity | c G | A slow planet, but the measured excess is of order GM/rc² and vanishes without c. |
+| G3 | Light passing the Sun bends | Gravity | c G |  |
+| G4 | Mercury's orbit turns | Gravity | c G | A slow planet, but the measured excess is of order GM/rc² and vanishes without c. |
 | G5 | Clocks run slower lower down in a gravitational field | Gravity | c G | The satellites are slow and the clocks are atomic, but the shift measured is ΔU/c², and the atoms serve only as clocks. |
-| G6 | Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave | Gravity | c G |  |
-| G7 | There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size | Gravity | c G |  |
+| G6 | Gravitational waves travel at the speed of light, and the detectors' signals disfavour pure vector and pure scalar patterns of stretching | Gravity | c G |  |
+| G7 | There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy shows a dark shadow inside a bright ring | Gravity | c G |  |
 | G8 | A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin | Gravity | c G |  |
-| G9 | The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law | Gravity, Cosmology | G | Slow gas in weak gravity at the size of a galaxy. That is far below the whole universe, so it is not placed in the cosmic box, though its domain tags include cosmology. |
-| G10 | The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away | Gravity | c G |  |
-| G11 | A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give | Gravity | c G |  |
+| G9 | The outer parts of galaxies keep turning fast far past their light | Gravity, Cosmology | G | Slow gas in weak gravity at the size of a galaxy. That is far below the whole universe, so it is not placed in the cosmic box, though its domain tags include cosmology. |
+| G10 | The orbit of the Hulse–Taylor pulsar shrinks | Gravity | c G |  |
+| G11 | A radio signal passing close to the Sun arrives late, by an amount that grows as the signal passes nearer the Sun | Gravity | c G |  |
 | G13 | Earth's gravity shifts the phase of a neutron's wave | Gravity, Quantum and atomic | ħ G | Slow neutrons, and the phase measured holds ħ and g together: 2π·λ·m²·g·A/h². Nothing in it needs c. |
-| G14 | A neutron held above a mirror by Earth's gravity has discrete states | Gravity, Quantum and atomic | ħ G | Neutrons slower than a walking pace. The height of the lowest state is set by ħ, g and the neutron's mass. |
+| G14 | Neutrons held above a mirror by Earth's gravity rise only to set heights | Gravity, Quantum and atomic | ħ G | Neutrons slower than a walking pace. The height of the lowest state is set by ħ, g and the neutron's mass. |
 | L1 | Light's speed is the same whatever the motion of its source, and slower speeds do not simply add | Spacetime and motion, Light and electromagnetism | c | The source is a fast pion, but what is measured is a speed, with no quantum effect in it. |
 | L2 | No experiment can tell a moving laboratory from one at rest | Spacetime and motion | c |  |
 | L3 | Space has three directions and time one, and boosts in different directions don't commute | Spacetime and motion | c, c ħ | Three directions come from the classical inverse-square tests; the rotation left by two boosts is read from the spin–orbit splitting in atoms, which needs c and ħ. |
@@ -146,7 +146,7 @@ Three things stand out:
 | T2 | From an ordered start, an isolated system's coarse-grained entropy is never below its starting value and rises; falls happen only as fluctuations, rarer the larger they are | Heat and information | many |  |
 | T3 | Erasing one bit costs heat | Heat and information | many | One bead, but in a bath of very many molecules at a temperature; the result is in units of kT. |
 | T4 | No loss of information has been seen in an isolated system | Heat and information, Quantum and atomic, Spacetime and motion | ħ, c ħ | Molecule interference and spin echoes are slow quantum tests; the kaon bound is a particle test. Spin echoes use very many spins, but what is reversed is each spin's own motion, so it is not placed in the many-body box. Placing it there would turn that box to "has met targets" through quantum mechanics' proof of T4. |
-| T5 | A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature | Heat and information, Quantum and atomic | many, ħ | A heat capacity is a property of very many atoms at a temperature. What is measured is how far it falls below the classical value, which is zero without ħ. |
+| T5 | A solid's heat capacity falls as it cools, and diamond's is far below that of most solids already at room temperature | Heat and information, Quantum and atomic | many, ħ | A heat capacity is a property of very many atoms at a temperature. What is measured is how far it falls below the classical value, which is zero without ħ. |
 | C1 | Energy is conserved | Spacetime and motion | c ħ | Tested event by event in the scattering of X-ray quanta off electrons, and by weighing nuclei. The statement holds in every cell; the cited measurements are here. |
 | C2 | Momentum is conserved | Spacetime and motion | c ħ | As C1: tested event by event in Compton scattering. |
 | C3 | Angular momentum is conserved | Spacetime and motion | none | A rod on a fibre and a plate turned by light: slow, large, classical measurements. What turns them (electron spin, polarized light) reaches into ħ and c. |
@@ -154,8 +154,8 @@ Three things stand out:
 | K1 | The universe expands | Cosmology | cosmos |  |
 | K2 | Over the last few billion years the expansion has been speeding up | Cosmology | cosmos |  |
 | K3 | Space is filled with heat radiation with a blackbody spectrum, the same in every direction to better than 1 part in 1000 once our own motion is removed | Cosmology, Heat and information, Light and electromagnetism | cosmos, many | The whole sky, and a blackbody: heat radiation in balance. |
-| K4 | The light elements formed in the first minutes | Cosmology | cosmos | Read from old gas clouds across the sky. The nuclear reactions behind it are c ħ and thermal. |
-| K5 | Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion | Cosmology | cosmos |  |
+| K4 | About a quarter of ordinary matter is helium, even in the gas least changed by stars | Cosmology | cosmos | Read from old gas clouds across the sky. The nuclear reactions behind it are c ħ and thermal. |
+| K5 | The afterglow is even to a few parts in 100,000, while matter today is clumped into galaxies and clusters, and galaxy surveys see the clumping grow as the universe expands | Cosmology | cosmos |  |
 | K6 | Space is flat on the largest scales, to within 1% | Cosmology | cosmos |  |
 | K7 | The afterglow was hotter in the past | Cosmology | cosmos | Gas in one galaxy, but what is read is the temperature of the radiation that fills all of space, at an earlier time. |
 | N1 | The fine-structure constant at low energy | Light and electromagnetism, Quantum and atomic | ħ | Slow atoms kicked by single photons in an atom interferometer. The constant itself contains c, and a little c ħ theory is used on the way. |

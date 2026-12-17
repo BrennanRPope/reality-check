@@ -37,7 +37,7 @@ def targets : List Target := [
     "Masses are not negative and decays go downhill in mass; every kind's survival chance starts at 1; a kind with no decay survives for certain and one with a decay is at some time less than certain to; some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone survives a time t with chance at least 1 − t/(9 × 10²⁹ years). An exponential with a longer lifetime passes, and so does \"never decays\"."
     (weak := "The survival chances can be typed in as a table (1 for every kind with no decay); nothing asks that they come from the theory's own evolution."),
   t "M2" .matter [.particles, .quantum] .W "Unstable particles decay at random with a fixed half-life: a sample falls off exponentially, as far as it has been followed."
-    "Manganese-56 decays exponentially from about 0.3 to about 45 half-lives. Departures are known very early and very late, and quantum theory predicts them."
+    "Manganese-56 decays exponentially from about 0.3 to about 45 half-lives. Outside that range, in other systems, departures have been seen very early (Wilkinson et al. 1997) and very late (Rothe et al. 2006)."
     "raw: Norman et al. 1988"
     "Some kind decays with a survival chance that starts at 1, never rises, and is exponential within 1 part in 20 over 40 steps of some time τ: S((n+1)τ) is S(τ)·S(nτ) within a twentieth."
     (provisional := "The tolerance 1/20 is looser than every limit Norman et al. list for manganese-56 (their Table II, read on Dec 7, 2026 in the Berkeley preprint of the letter, LBL-24562: bounds of 0.0068 to 0.035 over 0.3 to 45 half-lives). The scan loses the form of their Eq. 2, which those bounds are stated in, and the published letter (Phys. Rev. Lett. 60, 2246) was not opened, so the tolerance is not yet set by the rule.")
@@ -72,9 +72,9 @@ def targets : List Target := [
     "The electron, muon and tau at 0.51099895, 105.6583755 and 1776.93 MeV; equal weak couplings (W → τν over W → μν = 0.992 ± 0.013); no further charged lepton below 100.8 GeV (95% confidence); the electron shows no size down to 2.8 × 10⁻¹⁹ m (that last through a form-factor model)."
     "raw: Particle Data Group; LEP"
     "Three charged kinds that are not made of others differ only in mass: same nonzero charge, spin ½, baryon number 0, colourless, the same weak strength to 13 parts in 1000, three different masses; and every such kind lighter than 56 tau masses is one of them.",
-  t "M10" .matter [.particles] .S "Quarks are never seen alone: everything that exists alone is colourless, and quarks carry thirds of the electron's charge."
+  t "M10" .matter [.particles] .S "No particle carrying a fraction of the electron's charge has ever been found free, though high-energy collisions throw out narrow jets of particles."
     "No free fractional charge (below 1.17 × 10⁻²² per nucleon); collisions make jets. \"Three colours, charges in thirds\" is read through the quark model."
-    "raw: Particle Data Group searches"
+    "raw: Particle Data Group searches; quarks, colour and charges in thirds are inferred through the quark model"
     "Some kind exists alone, every kind that does carries a whole number of a unit e of charge, quark kinds exist, none exists alone, and quark charges come in thirds of e, some of them not a whole multiple.",
   t "M11" .matter [.particles, .quantum] .D "The proton has a size: its charge radius is 0.841 fm."
     "0.84075 ± 0.00064 fm. Raw data to refit: the muonic hydrogen 2S–2P frequencies."
@@ -94,14 +94,14 @@ def targets : List Target := [
     "Derive the share of the Sun's boron-8 neutrinos that arrive as electron neutrinos (SNO's charged-current flux over its neutral-current flux), in units of 10⁻³, from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻³" 262 415)
     (own := ["SNO_CC_NC", "P_ee_solar", "theta12_solar"]),
-  t "F1" .forces [.light] .W "Charges pull or push as 1/r², and light is the wave of the same field: its speed is fixed by the electric and magnetic force constants."
+  t "F1" .forces [.light] .W "Charges pull or push as 1/r², and the ratio of the electric and magnetic units of charge, found with circuits alone, equals light's speed."
     "The force goes as 1/r^(2+q) with q = (2.7 ± 3.1) × 10⁻¹⁶; the photon's mass is below 10⁻¹⁸ eV; the ratio of the electric and magnetic units equals light's speed (Weber and Kohlrausch 1856): Rosa and Dorsey found 2.9971 × 10¹⁰ cm/s, which they give as right to 1 part in 10,000 \"barring any uncertainty in the value of the international ohm\"."
     "raw: Williams, Faller and Hill, Phys. Rev. Lett. 26, 721 (1971); Rosa and Dorsey, Bull. Bur. Stand. 3, 433 (1907); Particle Data Group"
     "With c > 0: for charges up to some size and distances over a band of at least a factor 10, the electric force is ke·q₁q₂/r² to 3 parts in 10¹⁵; the magnetic force per length between two currents is 2·km·i₁i₂/r; light waves exist, and their speed squared times km is ke to 1 part in 10⁴ and equals c to 1 part in 10⁸."
     (provisional := "The 3 × 10⁻¹⁵ is confirmed (Williams, Faller and Hill's q ± 2σ is −3.5 to +8.9 × 10⁻¹⁶, which over a factor 10 in distance moves the force by up to 2.0 × 10⁻¹⁵, rounded outward). The 10⁻⁴ is not: it is Rosa and Dorsey's own claimed accuracy, and their value lies 2.7 parts in 10⁴ below today's c, so the tolerance waits on a corrected figure for the ratio of the units.")
     (weak := "The electric and magnetic forces and the wave speed are pieces only this goal reads, so the known laws can be typed in."),
-  t "F2" .forces [.particles] .S "The charged weak force tells left from right: it acts on left-handed particles and right-handed antiparticles only."
-    "Electrons from polarized cobalt-60 come out against the spin; the shape of muon decay gives ρ = 0.74979 ± 0.00026 and δ = 0.75047 ± 0.00034 against 3/4 for pure left-handed coupling."
+  t "F2" .forces [.particles] .S "Beta decay and muon decay tell left from right: electrons from polarized cobalt-60 nuclei leave mostly against the nuclear spin, and the electrons from muon decay are not mirror-symmetric either."
+    "Electrons from polarized cobalt-60 come out against the spin; the shape of muon decay gives ρ = 0.74979 ± 0.00026 and δ = 0.75047 ± 0.00034."
     "raw: Wu et al. 1957; TWIST"
     "A kind's antikind has the left and right weak strengths exchanged, no kind feels the charged weak force in both handednesses, and some massive kind feels it left-handed only.",
   t "F3" .forces [.particles] .W "The strong force weakens at short range: its strength falls as the energy rises, over every range measured."
@@ -109,7 +109,7 @@ def targets : List Target := [
     "raw: the two rate ratios (Particle Data Group); the strengths are inferred through QCD"
     "Over a range of energies of a factor 1000 the strong coupling is positive and falls as the energy rises, and it at least halves over a factor 51."
     (weak := "The strong coupling is a piece only this goal reads, so a falling curve can be typed in."),
-  t "F4" .forces [.particles] .S "Forces are carried by whole-spin particles. Seen: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons."
+  t "F4" .forces [.particles] .S "Particles of whole spin are seen in each force studied at short range: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons."
     "The W at 80.3692 ± 0.0133 GeV and the Z at 91.1880 ± 0.0020 GeV, spin 1 from decay angles; gluons with spin 1."
     "raw: Particle Data Group"
     "The photon is a spin-1 force carrier; there are two more spin-1 carriers, a charged one and a heavier neutral one; every carrier has whole spin; and not every kind is a carrier.",
@@ -118,8 +118,8 @@ def targets : List Target := [
     "inferred through the Standard Model's rate formulas: ATLAS and CMS 2022"
     "A neutral spin-0 kind that is not made of others exists, with a mass; there is a value v > 0 such that every charged spin-½ kind that is not made of others has mass equal to its coupling times v within 16%; and a charged carrier's mass is half the weak strength times v."
     (weak := "The couplings are a piece only this goal reads, so each mass over v can be typed in."),
-  t "F6" .forces [.particles] .D "The weak force tells matter from antimatter: the long-lived neutral kaon decays to two pions, which an exact mirror symmetry between matter and antimatter forbids."
-    "|ε| = (2.228 ± 0.011) × 10⁻³, the size of the symmetry-breaking mixing, from the measured ratios of the long-lived to the short-lived kaon's two-pion decay amplitudes. First seen in 1964 by Christenson, Cronin, Fitch and Turlay."
+  t "F6" .forces [.particles] .D "The long-lived neutral kaon sometimes decays to two pions."
+    "|ε| = (2.228 ± 0.011) × 10⁻³, from the measured ratios of the long-lived to the short-lived kaon's two-pion decay amplitudes. First seen in 1964 by Christenson, Cronin, Fitch and Turlay."
     "raw: Particle Data Group 2024, review of CP violation in K_L decays (a fit to the measured decay ratios)"
     "Derive |ε| for the neutral kaons, in units of 10⁻⁶, from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻⁶" 2206 2250)
@@ -130,18 +130,18 @@ def targets : List Target := [
     "Bodies of different makeup exist, something does fall, and from the same start any two bodies' accelerations agree to 7 parts in 10¹⁵."
     (weak := "Free-fall acceleration is a piece only the gravity goals read, so one value for every body can be typed in."),
   t "G2" .gravity [.gravity] .W "Gravity pulls as 1/r² and in proportion to both masses, from a twentieth of a millimetre to the size of the solar system."
-    "Newtonian gravity fits torsion-balance data at separations from 52 µm to 3 mm: a force as strong as gravity of Yukawa form is excluded for ranges above 38.6 µm (95% confidence), so the very shortest separations allow departures of order one and the tight limits start further out; planetary and lunar ranging bound departures between 10⁸ and 10¹² m (through ephemeris fits). The far limit is not measured, and the target doesn't ask for it."
+    "An inverse-square pull in proportion to both masses fits torsion-balance data at separations from 52 µm to 3 mm: a force as strong as gravity of Yukawa form is excluded for ranges above 38.6 µm (95% confidence), so the very shortest separations allow departures of order one and the tight limits start further out; planetary and lunar ranging bound departures between 10⁸ and 10¹² m (through ephemeris fits). The far limit is not measured, and the target doesn't ask for it."
     "raw: Lee et al., Phys. Rev. Lett. 124, 101101 (2020); ranging bounds are inferred through ephemeris fits"
     "Over a band of distances of a factor 10¹⁵ and a range of accelerations of a factor 1000, both chosen by the theory, the pull is G·m₁m₂/r² to 1 part in 100."
     (provisional := "The 1 part in 100 across the band is deliberately loose. Lee et al. 2020 was read on Dec 7, 2026 (abstract): it bounds a Yukawa force as strong as gravity, not a percentage at each distance, so the band tolerances still wait on the bounds over the whole range (Adelberger et al. 2003), which have not been re-opened.")
     (weak := "The pull is a piece only this goal reads, so G·m₁m₂/r² can be typed in."),
-  t "G3" .gravity [.gravity] .D "Light passing the Sun bends, by twice what Newton's gravity would give a particle."
-    "γ = 0.99984, known to 2 × 10⁻⁴: 1.75″ for a ray at the nominal solar radius, 695,700 km, which is given as data. Raw data: VLBI group delays."
+  t "G3" .gravity [.gravity] .D "Light passing the Sun bends: a ray grazing its edge is turned by about 1.75″."
+    "1.75″ for a ray at the nominal solar radius, 695,700 km, which is given as data, known to 2 parts in 10⁴ (reported as the PPN parameter γ = 0.99984). Raw data: VLBI group delays."
     "inferred through the PPN delay model: VLBI of radio sources (Lambert and Le Poncin-Lafitte)"
     "Derive the bending of a ray grazing the Sun at the nominal solar radius, in microarcseconds, from declared inputs (the Sun's GM, c, the nominal radius), inside the measured window."
     (goal := .interval "microarcseconds" 1750750 1751450)
     (own := ["gamma_PPN", "light_deflection"]),
-  t "G4" .gravity [.gravity] .D "Mercury's orbit turns faster than Newton's pull from the other planets explains."
+  t "G4" .gravity [.gravity] .D "Mercury's orbit turns: about 43″ per century of its turn is left over once an ephemeris fit has counted the other planets' pulls and the Sun's flattening."
     "Ranging to MESSENGER gives Mercury's perihelion a total turn of 575.3100 ± 0.0015 arcseconds per century, of which the ephemeris fit puts 42.9799 ± 0.0009 in the relativistic (Schwarzschild-like) term, with the PPN β − 1 = (−2.7 ± 3.9) × 10⁻⁵ and the Sun's flattening J₂ = (2.25 ± 0.09) × 10⁻⁷ fitted alongside. Givens: Mercury's semi-major axis, eccentricity and period, and the Sun's GM. Raw data: MESSENGER and radar ranges."
     "inferred through the PPN ephemeris fit: ranging to MESSENGER (Park et al., Astron. J. 153, 121, 2017, Table 3)"
     "Derive Mercury's extra turn, in hundredths of an arcsecond per century, from declared inputs, inside the measured window."
@@ -152,12 +152,12 @@ def targets : List Target := [
     "raw: Delva et al. 2018"
     "With c > 0, clock rates at two places differ by the potential difference over c², to 52 parts in 10⁶ of that difference plus an allowance of second order in the potentials; some place has potential 0 and there are places with a potential as weak as you like but not 0."
     (weak := "Clock rates and potentials are pieces only this goal reads, so the known relation can be typed in."),
-  t "G6" .gravity [.gravity] .W "Gravitational waves travel at the speed of light and stretch space in the two crossed patterns of a spin-2 wave."
+  t "G6" .gravity [.gravity] .W "Gravitational waves travel at the speed of light, and the detectors' signals disfavour pure vector and pure scalar patterns of stretching."
     "GW170817 and its gamma-ray burst arrived 1.74 ± 0.05 s apart after 130 million years: the speeds are equal within −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ (an emission delay is assumed). Pure vector and pure scalar patterns are disfavoured, a bound and not a measurement of \"exactly two\". The binary pulsar's shrinking orbit is its own target, G10."
     "raw: LIGO, Virgo, Fermi and INTEGRAL 2017"
     "Gravitational waves move at c to within −3 parts in 10¹⁵ and +7 parts in 10¹⁶; for a direction of travel there are exactly two modes; and a turn about that direction turns them by twice its angle (spin 2).",
-  t "G7" .gravity [.gravity] .D "There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy casts a shadow of the predicted size."
-    "Sgr A*'s shadow is 48.7 ± 7.0 µas across (68% credible), read from its bright ring, 51.8 ± 2.3 µas, through a ring-to-shadow calibration. Against 6√3·GM/(c²D) that is δ = −0.08 ± 0.09 using the VLTI mass and distance and −0.04 +0.09/−0.10 using Keck's. Givens (inputs, not this target's measurement): the mass and distance from stellar orbits, M = (4.297 ± 0.012) × 10⁶ solar masses and D = 8277 ± 9 pc, statistical errors, with systematics of about 0.04 × 10⁶ solar masses and 30 pc (GRAVITY); Keck's are (3.975 ± 0.058 ± 0.026) × 10⁶ and 7959 ± 59 ± 32 pc (Do et al. 2019, as quoted in Paper VI). Black-hole mergers obeying the area theorem are a consistency check of general relativity, not counted."
+  t "G7" .gravity [.gravity] .D "There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy shows a dark shadow inside a bright ring."
+    "Sgr A*'s shadow is 48.7 ± 7.0 µas across (68% credible), read from its bright ring, 51.8 ± 2.3 µas, through a ring-to-shadow calibration. Givens (inputs, not this target's measurement): the mass and distance from stellar orbits, M = (4.297 ± 0.012) × 10⁶ solar masses and D = 8277 ± 9 pc, statistical errors, with systematics of about 0.04 × 10⁶ solar masses and 30 pc (GRAVITY); Keck's are (3.975 ± 0.058 ± 0.026) × 10⁶ and 7959 ± 59 ± 32 pc (Do et al. 2019, as quoted in Paper VI)."
     "inferred through general-relativistic simulations (the ring-to-shadow step): Event Horizon Telescope 2022, Paper I (Astrophys. J. Lett. 930, L12) and Paper VI (L17); the givens from GRAVITY Collaboration, Astron. Astrophys. 657, L12 (2022)"
     "Derive the diameter of Sgr A*'s shadow, in microarcseconds, from declared inputs (its mass and distance from stellar orbits, with G or the Sun's GM, and c), inside the measured window."
     (goal := .interval "microarcseconds" 34 63)
@@ -168,32 +168,32 @@ def targets : List Target := [
     "Derive Gravity Probe B's frame-dragging rate, in tenths of a milliarcsecond per year, from declared inputs, inside the measured window."
     (goal := .interval "tenths of a milliarcsecond per year" 228 516)
     (own := ["frame_dragging_GPB"]),
-  t "G9" .gravity [.gravity, .cosmology] .D "The outer parts of galaxies turn faster than the pull of their visible matter gives under Newton's law. Whether unseen matter or a different law is the cause is open."
+  t "G9" .gravity [.gravity, .cosmology] .D "The outer parts of galaxies keep turning fast far past their light: the gas's speed stays high where the visible matter has thinned out."
     "NGC 3198's gas turns at 151.9 ± 7.7 km/s at 48 kpc (at a distance of 13.8 Mpc), far past its light. The visible mass given as data uses a fitted mass-to-light ratio."
     "raw: 21 cm Doppler shifts and an inclination (Karukes et al. 2015)"
     "Derive NGC 3198's rotation speed at 48 kpc, in km/s, from declared inputs, inside the measured window. A halo or any parameter fitted to this galaxy can't be an input; a universal constant fixed from other galaxies can."
     (goal := .interval "km/s" 137 167)
     (own := ["v_NGC3198", "halo_NGC3198"]),
-  t "G10" .gravity [.gravity] .D "The orbit of the Hulse–Taylor pulsar shrinks, at the rate at which gravitational waves would carry its energy away."
+  t "G10" .gravity [.gravity] .D "The orbit of the Hulse–Taylor pulsar shrinks: its period falls by about 2.4 × 10⁻¹² seconds every second."
     "PSR B1913+16: the orbital period falls by (2.398 ± 0.004) × 10⁻¹² seconds per second once the Galaxy's pull is taken out (2.423(1) × 10⁻¹² as observed). Givens: the orbital period 0.322997448918(3) days, the eccentricity 0.6171340(4), the advance of periastron 4.226585(4)° per year and the timing parameter γ = 4.307(4) ms."
     "raw: pulsar timing, with a modelled correction for the Galaxy's pull (Weisberg and Huang 2016)"
     "Derive the rate of change of the orbital period, in units of 10⁻¹⁵ seconds per second, from declared inputs (the orbital period, the eccentricity, the advance of periastron and γ), inside the measured window."
     (goal := .interval "units of 10⁻¹⁵ s/s" (-2406) (-2390))
     (own := ["Pb_dot_B1913"]),
-  t "G11" .gravity [.gravity] .D "A radio signal passing the Sun is delayed, by twice what the slowing of clocks near the Sun alone would give."
-    "Cassini's radio link behind the Sun in 2002: γ − 1 = (2.1 ± 2.3) × 10⁻⁵. The one-way delay is (1 + γ)·GM/c³ times the logarithm of a ratio of distances, so the coefficient (1 + γ)·GM/c³ is 9.851 microseconds for the Sun, whose GM is given as data. Raw data: the Doppler shift of the radio carrier."
+  t "G11" .gravity [.gravity] .D "A radio signal passing close to the Sun arrives late, by an amount that grows as the signal passes nearer the Sun."
+    "Cassini's radio link behind the Sun in 2002, fitted with the PPN form of the one-way delay ((1 + γ)·GM/c³ times the logarithm of a ratio of distances), gives γ − 1 = (2.1 ± 2.3) × 10⁻⁵, so the coefficient (1 + γ)·GM/c³ is 9.851 microseconds for the Sun, whose GM is given as data. Raw data: the Doppler shift of the radio carrier."
     "inferred through the PPN delay model: Cassini radio tracking (Bertotti, Iess and Tortora 2003)"
     "Derive the delay coefficient (1 + γ)·GM/c³ for the Sun, in picoseconds, from declared inputs (the Sun's GM and c), inside the measured window."
     (goal := .interval "picoseconds" 9850858 9851312)
     (own := ["gamma_PPN", "shapiro_delay", "Cassini_gamma"]),
-  t "G13" .gravity [.gravity, .quantum] .D "Earth's gravity shifts the phase of a neutron's wave: two paths at different heights arrive out of step, by an amount that holds both g and Planck's constant."
-    "Tilting a silicon interferometer shifts the neutron fringes. At wavelength 1.8796(10) Å and enclosed area 30.26(1) cm², both given as data, two analyses of the same runs give 223.38 ± 0.30 and 221.85 ± 0.30 rad, against 223.80 ± 0.10 from 2π·λ·m²·g·A/h². The best runs sit up to 1% below the formula and the shortfall is not explained; the window covers both analyses. First seen by Colella, Overhauser and Werner in 1975 (54.3 ± 2.0 rad against 59.8)."
+  t "G13" .gravity [.gravity, .quantum] .D "Earth's gravity shifts the phase of a neutron's wave: two paths at different heights arrive out of step, and the shift grows as the interferometer is tilted further from level."
+    "Tilting a silicon interferometer shifts the neutron fringes. At wavelength 1.8796(10) Å and enclosed area 30.26(1) cm², both given as data, two analyses of the same runs give 223.38 ± 0.30 and 221.85 ± 0.30 rad; the window covers both analyses. First seen by Colella, Overhauser and Werner in 1975 (54.3 ± 2.0 rad)."
     "raw: Littrell, Allman and Werner, Phys. Rev. A 56, 1767 (1997), as tabulated in Abele and Leeb, New J. Phys. 14, 055010 (2012)"
     "Derive the gravity phase of the neutron wave for that wavelength and area, in units of 0.01 rad, from declared inputs (the neutron's mass, Planck's constant, local g, the wavelength and the area), inside the measured window."
     (goal := .interval "units of 0.01 rad" 22125 22398)
     (own := ["COW_phase", "neutron_gravity_phase"]),
-  t "G14" .gravity [.gravity, .quantum] .D "A neutron held above a mirror by Earth's gravity has discrete states: none get through a slit lower than the lowest state, though a classical ball would."
-    "Ultracold neutrons pass a slit between a mirror and an absorber only when it is higher than the lowest state. Its height is 12.2 ± 1.8 (systematic) ± 0.7 (statistical) µm, and the second state's is 21.6 ± 2.2 ± 0.7 µm, against 13.7 and 24.0 µm from quantum mechanics with g."
+  t "G14" .gravity [.gravity, .quantum] .D "Neutrons held above a mirror by Earth's gravity rise only to set heights: none get through a slit lower than the lowest of them."
+    "Ultracold neutrons pass a slit between a mirror and an absorber only when it is higher than the lowest state. Its height is 12.2 ± 1.8 (systematic) ± 0.7 (statistical) µm, and the second state's is 21.6 ± 2.2 ± 0.7 µm."
     "raw: Nesvizhevsky et al., Eur. Phys. J. C 40, 479 (2005); first seen in Nesvizhevsky et al., Nature 415, 297 (2002)"
     "Derive the height of a neutron's lowest state above a mirror in Earth's gravity (its classical turning point), in units of 0.1 µm, from declared inputs (the neutron's mass, Planck's constant and g), inside the measured window."
     (goal := .interval "units of 0.1 µm" 83 161)
@@ -216,7 +216,7 @@ def targets : List Target := [
     "raw: Kamiokande-II and IMB 1987"
     "With c > 0: every influence goes forward in time and no farther than light goes in that time, to 1 part in 10⁸; light itself is an influence; and what one observer sees as an influence, every slower-than-light observer does.",
   t "L5" .light [.motion] .W "Moving clocks run slow."
-    "Lithium ions at 0.338c: the relativistic Doppler relation holds to ±2.3 × 10⁻⁹. Muons in a storage ring live 64.378 ± 0.026 µs against 2.197 µs at rest. Length contraction has not been measured directly, so rulers are not in the words."
+    "Lithium ions at 0.338c: the light shifted forward and the light shifted backward have frequencies whose product is the square of the frequency at rest, to ±2.3 × 10⁻⁹. Muons in a storage ring live 64.378 ± 0.026 µs against 2.197 µs at rest. Length contraction has not been measured directly, so rulers are not in the words."
     "raw: Botermann et al. 2014; Bailey et al. 1977"
     "With c > 0: a velocity between 0.32c and 0.35c exists; a clock moving below c runs at a positive rate r; for speeds between 0.33c and 0.35c, r²c² is c² − v² to 5 parts in 10⁹ of c²; and for a displacement with no space part, the boosted time times r is the time.",
   (t "L6" .light [.motion] .S "Two boosts in different directions leave a rotation behind (Thomas precession)."
@@ -256,7 +256,7 @@ def targets : List Target := [
     "raw: Hume et al. 2007; Guerlin et al. 2007"
     "An outcome that can occur has chance 1 in the state it leaves, and some outcome is a real chance, neither certain nor impossible, before the first measurement.",
   t "Q7" .quantum [.quantum] .W "Atoms have sharp spectral lines: hydrogen's levels form a discrete series that converges on the ionization limit, with gaps in the ratios 1 − 1/n²."
-    "The 1S–2S line is 2 466 061 413 187 035 ± 10 Hz. That absolute frequency is an input for every established theory (the Rydberg constant is fitted to it), so the goal tests the series, which has no free parameter. With the 1S–3S line, 2 922 743 278 665.79 (72) kHz, the measured ratio sits 1.31 parts in 10⁶ above the series' 32/27 (fine structure and the Lamb shift), so the window is 2 parts in 10⁶."
+    "The 1S–2S line is 2 466 061 413 187 035 ± 10 Hz. The goal tests the ratios of the lines, not this absolute frequency. With the 1S–3S line, 2 922 743 278 665.79 (72) kHz, the measured ratio sits 1.31 parts in 10⁶ above the series' 32/27, so the window is 2 parts in 10⁶."
     "raw: Parthey et al. 2011; Grinin et al. 2020"
     "Hydrogen's bound levels rise in steps, are all below zero and crowd up to it, and are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 2 parts in 10⁶ for the first five lines."
     (weak := "Hydrogen's levels are a piece only this goal reads, so −1/(2n²) can be typed in."),
@@ -267,11 +267,11 @@ def targets : List Target := [
     (goal := .interval "units of 10⁻¹⁴" 100115965218033 100115965218085)
     (own := ["g_e", "a_e", "alpha_from_g2"]),
   t "Q9" .quantum [.quantum] .S "Position and momentum can't both be sharp: the product of their spreads is at least ħ/2."
-    "Molecules of 70 carbon atoms behind a slit spread as the relation requires; neutron single-slit diffraction."
+    "Molecules of 70 carbon atoms behind a slit spread out more the narrower the slit; so do neutrons through a single slit."
     "raw: Nairz et al. 2002; Shull 1969"
     "ħ > 0; the theory gives position and momentum acting on states, both symmetric and obeying x p − p x = iħ; the spreads are worked out from them, not handed over; in every unit state they multiply to at least ħ/2, and position alone can be made as sharp as you like.",
   t "Q10" .quantum [.quantum] .W "The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality)."
-    "Two trapped calcium ions: the three row products plus the first two column products, less the third column's, come to 5.46 ± 0.04. Values fixed in advance give at most 4; quantum theory gives 6."
+    "Two trapped calcium ions: the three row products plus the first two column products, less the third column's, come to 5.46 ± 0.04. Values fixed in advance give at most 4."
     "raw: Kirchmair et al. 2009"
     "Every row and column of the square has a table of chances; a measurement's own odds are the same in its row as in its column; and the three row products plus the first two column products less the third column's come to at least 5.38. Fixed values, and any mix of them, stay within 4 (proved in the Contextual kit)."
     (weak := "The square's table of chances is itself a piece, so a chosen table passes."),
@@ -281,8 +281,8 @@ def targets : List Target := [
     "Derive the muon's anomaly, in units of 10⁻¹², from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻¹²" 1165920425 1165921005)
     (own := ["a_mu", "g_mu"]),
-  t "Q12" .quantum [.quantum] .D "Magnetic flux through a superconducting ring comes in steps, and the step is h/2e: the current is carried by pairs of electrons."
-    "Flux trapped in two hollow tin cylinders came in steps of hc/2e, half the step London had predicted: \"considering all sources of error\", the first step is hc/2e ± 20%, and 11% (larger cylinder) or 17% (smaller) more could arise if their correction for the copper proves invalid. h/2e is 2067.83 × 10⁻¹⁸ Wb. The window is h/2e ± 40%, the ± 20% with the possible further 17% added, rounded outward; it keeps London's h/e out."
+  t "Q12" .quantum [.quantum] .D "Magnetic flux through a superconducting ring comes in steps, and the step is h/2e."
+    "Flux trapped in two hollow tin cylinders came in steps of hc/2e: \"considering all sources of error\", the first step is hc/2e ± 20%, and 11% (larger cylinder) or 17% (smaller) more could arise if their correction for the copper proves invalid. h/2e is 2067.83 × 10⁻¹⁸ Wb. The window is h/2e ± 40%, the ± 20% with the possible further 17% added, rounded outward; it keeps h/e out."
     "raw: Deaver and Fairbank, Phys. Rev. Lett. 7, 43 (1961); seen independently by Doll and Näbauer (1961)"
     "Derive the flux step of a superconducting ring, in units of 10⁻¹⁸ Wb, from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻¹⁸ Wb" 1240 2895)
@@ -305,8 +305,8 @@ def targets : List Target := [
     "Spin echoes; interference of molecules above 25,000 Da; entangled kaons give a loss parameter γ = (0.13 ± 0.94 ± 0.42) × 10⁻²¹ GeV, consistent with zero. A theory with a built-in loss inside −1.93 to +2.19 × 10⁻²¹ GeV may answer \"does not apply (refit)\" with its own rate."
     "inferred through a decoherence model (the kaon bound): KLOE-2 2022; raw: spin echoes"
     "From an ordered start (every listed state of one coarse cell) the states spread among cells, and the step can be undone exactly, as in a spin echo.",
-  t "T5" .time [.thermal, .quantum] .D "A solid's heat capacity falls below the classical value as it cools, and for diamond it is far below already at room temperature: the atoms' vibrations freeze out."
-    "Diamond at 298 K: 6.115 J/(mol·K) (DeSorbo 1953) and 6.117 (Victor 1962), a quarter of the classical 3R = 24.94; other samples between 295 and 300 K give 6.08 to 6.61."
+  t "T5" .time [.thermal, .quantum] .D "A solid's heat capacity falls as it cools, and diamond's is far below that of most solids already at room temperature."
+    "Diamond at 298 K: 6.115 J/(mol·K) (DeSorbo 1953) and 6.117 (Victor 1962), a quarter of the 3R = 24.94 that most solids hold when warm (the rule of Dulong and Petit, 1819); other samples between 295 and 300 K give 6.08 to 6.61."
     "raw: DeSorbo, J. Chem. Phys. 21 (1953); Victor, J. Chem. Phys. 36 (1962), as listed in the NIST Chemistry WebBook"
     "Derive diamond's molar heat capacity at 298 K, in mJ/(mol·K), from declared inputs (such as its measured vibration frequencies or sound speeds), inside the measured window."
     (goal := .interval "mJ/(mol·K)" 5900 6700)
@@ -344,13 +344,13 @@ def targets : List Target := [
     "Heat radiation is a blackbody at every temperature (photons per mode positive, never rising with frequency, 1 + 1/n multiplying when a frequency step is added, and depending on frequency over temperature only); the afterglow's temperature is positive, even in every direction to 1 part in 10³, and not perfectly even."
     (provisional := "The evenness bound of 1 part in 10³ is safe on an estimate of the sky's extremes that has not been checked against the Planck map.")
     (weak := "Planck's occupancy and the afterglow's temperatures are pieces only this goal reads, so they can be typed in."),
-  t "K4" .cosmos [.cosmology] .D "The light elements formed in the first minutes: about a quarter of ordinary matter is helium."
+  t "K4" .cosmos [.cosmology] .D "About a quarter of ordinary matter is helium, even in the gas least changed by stars."
     "Helium-4 is 0.245 ± 0.003 by mass. The given input is the baryon-to-photon ratio from the CMB."
     "inferred through emission-line physics and an extrapolation to zero metals (nucleosynthesis is the prediction, not the measurement): Particle Data Group"
     "Given the baryon density from the CMB as data, derive the helium-4 mass fraction, in parts in 10⁴, inside the measured window."
     (goal := .interval "parts in 10⁴ by mass" 2390 2510)
     (own := ["Y_p", "eta_BBN"]),
-  t "K5" .cosmos [.cosmology] .W "Galaxies and clusters grew from ripples of a few parts in 100,000, in step with the expansion."
+  t "K5" .cosmos [.cosmology] .W "The afterglow is even to a few parts in 100,000, while matter today is clumped into galaxies and clusters, and galaxy surveys see the clumping grow as the universe expands."
     "CMB ripples against order-one clumping today; growth rates from galaxy surveys. Raw data to refit: redshift-space galaxy correlations and lensing shear."
     "inferred through ΛCDM: Planck 2018; galaxy surveys"
     "In the matter era a small positive ripple keeps growing, in step with the scale factor to 10%."
@@ -362,7 +362,7 @@ def targets : List Target := [
     "With H > 0 the Hubble rate, a triangle of side L up to c/H has angles adding to 180° within 0.0044·(H·L/c)² radians (1% of its area in units of (c/H)²)."
     (weak := "The angle excess is a piece only this goal reads, so 0 passes."),
   t "K7" .cosmos [.cosmology] .D "The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today's 2.7 K."
-    "Molecules in a galaxy in front of the quasar PKS 1830−211 are excited as by radiation at 5.08 ± 0.10 K at redshift 0.89, which is given as data. Today's 2.72548 K times 1.89 is 5.15 K (the paper quotes 5.14 K)."
+    "Molecules in a galaxy in front of the quasar PKS 1830−211 are excited as by radiation at 5.08 ± 0.10 K at redshift 0.89, which is given as data."
     "inferred through a model of how the molecules are excited: Muller et al., Astron. Astrophys. 551, A109 (2013)"
     "Derive the afterglow's temperature at redshift 0.89, in millikelvin, from declared inputs (today's temperature and the redshift), inside the measured window."
     (goal := .interval "millikelvin" 4880 5280)
