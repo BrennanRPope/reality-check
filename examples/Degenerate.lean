@@ -76,7 +76,7 @@ theorem m6 : ¬ Statement .M6 model := fun ⟨⟨_, _, h⟩, _⟩ => h rfl
 theorem m7 : ¬ Statement .M7 model := fun ⟨_, _, _, ⟨_, _, h, _⟩, _⟩ => h rfl
 theorem m8 : ¬ Statement .M8 model := fun ⟨_, _, _, _, ⟨_, h, _⟩⟩ => h rfl
 theorem m9 : ¬ Statement .M9 model := fun ⟨_, _, _, h, _⟩ => h rfl
-theorem m10 : ¬ Statement .M10 model := fun ⟨_, _, _, _, ⟨_, h⟩, _⟩ => h
+theorem m10 : ¬ Statement .M10 model := fun ⟨_, _, h, _⟩ => h rfl
 
 /-! ## Forces -/
 
@@ -84,11 +84,11 @@ theorem le_of_ten {a b : Rat} (h0 : 0 < a) (h : 10 * a ≤ b) : a ≤ b := by gr
 theorem f1_aux {km r : Rat} (hk : 0 < km) (h : 0 * r = 2 * km * 1 * 1) : False := by grind
 theorem f1 : ¬ Statement .F1 model := fun ⟨_, _, _, _, R₁, _, _, hkm, _, hR₁, hR, _, hamp, _⟩ =>
   f1_aux hkm (hamp 1 1 R₁ Rat.le_refl (le_of_ten hR₁ hR))
-theorem f2 : ¬ Statement .F2 model := fun ⟨_, _, ⟨_, h, _⟩⟩ => h rfl
+theorem f2 : ¬ Statement .F2 model := fun ⟨_, h, _⟩ => lt_irr h
 theorem f3 : ¬ Statement .F3 model := fun ⟨m, hm, h, _⟩ => by
   have hm' : (0:Rat) < m := hm
   exact lt_irr (h m Rat.le_refl (by grind))
-theorem f4 : ¬ Statement .F4 model := fun ⟨_, h, _⟩ => absurd h (by decide)
+theorem f4 : ¬ Statement .F4 model := fun ⟨h, _⟩ => absurd h (by decide)
 theorem f5 : ¬ Statement .F5 model := fun ⟨_, _, _, _, _, h, _⟩ => lt_irr h
 
 /-! ## Gravity -/
@@ -117,14 +117,13 @@ theorem g2 : ¬ Statement .G2 model := fun ⟨_, _, _, _, _, hG, hA₁, hA, hR�
   g2_aux hG hA₁ hA hR₁ (big ▸ hR) (fun m₁ m₂ r a b c d e f => (h m₁ m₂ r a b c d e f).2)
 theorem g5 : ¬ Statement .G5 model := fun ⟨_, _, h, _⟩ => by
   obtain ⟨_, hp, _⟩ := h 1 (by grind); exact hp rfl
-theorem g6 : ¬ Statement .G6 model := fun ⟨_, _, _, _, _, _, h, _⟩ => by
-  have : (0:Rat) = 1 := (h 0 0 1 1 rfl).1; grind
+theorem g6 : ¬ Statement .G6 model := fun ⟨_, _, _, ⟨_, _, _, _, h⟩, _⟩ => h rfl
 
 /-! ## Light, the speed limit and moving frames -/
 
 theorem l1 : ¬ Statement .L1 model := fun ⟨_, ⟨_, h⟩, _⟩ => by
   have : (0:Rat) = 1 * 1 := h; grind
-theorem l2 : ¬ Statement .L2 model := fun ⟨_, _, _, ⟨_, _, _, h⟩, _⟩ => h rfl
+theorem l2 : ¬ Statement .L2 model := fun ⟨_, _, _, _, _, _, ⟨_, _, _, _, h⟩⟩ => h rfl
 theorem l3 : ¬ Statement .L3 model := fun ⟨⟨e, _, h, _⟩, _⟩ => by
   have := congrFun (h (fun _ => 0) (fun _ => 1) rfl) 0
   have : (0:Rat) = 1 := this
@@ -146,7 +145,7 @@ theorem q10 : ¬ Statement .Q10 model := fun ⟨_, h, _⟩ => by
   have : (0:Rat) + 0 + 0 + 0 + 0 + 0 + 0 + 0 = 1 := h true 0; grind
 theorem q6 : ¬ Statement .Q6 model := fun ⟨⟨_, _, _, h, _⟩, _⟩ => lt_irr h
 theorem q7 : ¬ Statement .Q7 model := fun ⟨h, _⟩ => lt_irr (h 0).2
-theorem q9 : ¬ Statement .Q9 model := fun ⟨_, _, _, _, h, _⟩ => by
+theorem q9 : ¬ Statement .Q9 model := fun ⟨_, _, _, h, _⟩ => by
   obtain ⟨_, hs, _⟩ := h 1 (by grind)
   have : (0:Int) = 1 := hs
   omega

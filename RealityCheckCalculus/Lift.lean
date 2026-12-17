@@ -213,15 +213,13 @@ theorem q3_toReals (h : Q3 q) : Q3 (q.toReals sv co am sg) := by
   rw [e, ← toR_zero, near_toR]; exact hq
 
 theorem q5_toReals (h : Q5 q) : Q5 (q.toReals sv co am sg) := by
-  obtain ⟨h1, h2, h3, h4, h5, a, c, b, d, h6⟩ := h
-  refine ⟨fun a b x y => ?_, fun a b => ?_, fun a b b' => ?_, fun a a' b => ?_, fun a c b d => ?_, a, c, b, d, ?_⟩
+  obtain ⟨h1, h2, h3, h4, a, c, b, d, h6⟩ := h
+  refine ⟨fun a b x y => ?_, fun a b => ?_, fun a b b' => ?_, fun a a' b => ?_, a, c, b, d, ?_⟩
   · show (0 : ℝ) ≤ toR _; rw [← toR_zero]; exact toR_le.mpr (h1 a b x y)
   · show toR _ + toR _ + toR _ + toR _ = (1 : ℝ); rw [← toR_add, ← toR_add, ← toR_add]
     exact (congrArg toR (h2 a b)).trans toR_one
   · rw [aliceProb_toReals, aliceProb_toReals, h3 a b b']
   · rw [bobProb_toReals, bobProb_toReals, h4 a a' b]
-  · rw [chsh_toReals q sv co am sg a c b d]; show toR _ * toR _ ≤ (8 : ℝ)
-    rw [← toR_mul, ← toR_ofNat 8]; exact toR_le.mpr (h5 a c b d)
   · rw [chsh_toReals q sv co am sg a c b d]; show (28266 : ℝ) ≤ 10000 * toR _
     rw [← toR_ofNat 28266, ← toR_ofNat 10000, ← toR_mul]; exact toR_le.mpr h6
 

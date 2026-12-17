@@ -408,38 +408,22 @@ theorem turnTT_eq (co si : Rat) (h : TT) :
   simp only [turnTT, turnMat, TT.toMat, Mat2.mul, Mat2.transpose, TT.mk.injEq]
   constructor <;> ring
 
-/-- G6: the waves move at c exactly; the plus and cross shapes give every shape exactly one way; and a turn about
-the direction of travel, acting as a tensor, adds and scales and turns plus and cross by twice its angle. -/
+/-- G6: the waves move at c exactly; a quarter turn about the direction of travel changes the plus shape (it
+becomes minus plus), so the waves aren't purely scalar; and a half turn leaves the plus shape as it is, where a
+pure vector wave's shapes would all be reversed. -/
 theorem g6 : Statement .G6 model := by
   show Goals.G6 consts grav
-  refine ⟨show (0 : Rat) < 1 by norm_num, ?_, ?_, ⟨⟨1, 0⟩, ⟨0, 1⟩, ?_, ?_, ?_⟩⟩
+  refine ⟨show (0 : Rat) < 1 by norm_num, ?_, ?_, ⟨0, 1, ⟨1, 0⟩, by norm_num, ?_⟩, ⟨⟨1, 0⟩, ?_⟩⟩
   · show -(3 * (1 : Rat)) ≤ (1 - 1) * ratOfInt (10^15)
     have : ratOfInt (10^15) = (10^15 : Rat) := by decide +kernel
     rw [this]; norm_num
   · show (1 - 1 : Rat) * ratOfInt (10^16) ≤ 7 * 1
     have : ratOfInt (10^16) = (10^16 : Rat) := by decide +kernel
     rw [this]; norm_num
-  · intro (w : TT)
-    refine ⟨w.plus, w.cross, ?_⟩
-    show (⟨w.plus * 1 + w.cross * 0, w.plus * 0 + w.cross * 1⟩ : TT) = w
-    cases w; simp
-  · intro (a : Rat) (b : Rat) (a' : Rat) (b' : Rat) h
-    have h' : (⟨a * 1 + b * 0, a * 0 + b * 1⟩ : TT) = ⟨a' * 1 + b' * 0, a' * 0 + b' * 1⟩ := h
-    simp only [TT.mk.injEq, mul_one, mul_zero, add_zero, zero_add] at h'
-    exact ⟨h'.1, h'.2⟩
-  · intro (co : Rat) (si : Rat) _
-    refine ⟨fun (w w' : TT) => ?_, fun (r : Rat) (w : TT) => ?_, ?_, ?_⟩
-    · show turnTT co si ⟨w.plus + w'.plus, w.cross + w'.cross⟩
-        = ⟨(turnTT co si w).plus + (turnTT co si w').plus, (turnTT co si w).cross + (turnTT co si w').cross⟩
-      rw [turnTT_eq, turnTT_eq, turnTT_eq]; simp only [TT.mk.injEq]; constructor <;> ring
-    · show turnTT co si ⟨r * w.plus, r * w.cross⟩ = ⟨r * (turnTT co si w).plus, r * (turnTT co si w).cross⟩
-      rw [turnTT_eq, turnTT_eq]; simp only [TT.mk.injEq]; constructor <;> ring
-    · show turnTT co si ⟨1, 0⟩
-        = ⟨(co * co - si * si) * 1 + 2 * co * si * 0, (co * co - si * si) * 0 + 2 * co * si * 1⟩
-      rw [turnTT_eq]; simp only [TT.mk.injEq]; constructor <;> ring
-    · show turnTT co si ⟨0, 1⟩
-        = ⟨-(2 * co * si) * 1 + (co * co - si * si) * 0, -(2 * co * si) * 0 + (co * co - si * si) * 1⟩
-      rw [turnTT_eq]; simp only [TT.mk.injEq]; constructor <;> ring
+  · show turnTT 0 1 ⟨1, 0⟩ ≠ ⟨1, 0⟩
+    rw [turnTT_eq]; simp only [ne_eq, TT.mk.injEq]; norm_num
+  · show turnTT (-1) 0 ⟨1, 0⟩ ≠ ⟨-1 * 1, -1 * 0⟩
+    rw [turnTT_eq]; simp only [ne_eq, TT.mk.injEq]; norm_num
 
 /-! ### The local frame: special relativity's algebra at one event of the curved spacetime -/
 
@@ -502,11 +486,11 @@ theorem l1 : Statement .L1 model := by
   · show speed 2 * speed 2 < speed (2 * 2) * speed (2 * 2); decide +kernel
 
 /-- L2: the interval is the metric at the event, distance² − c²·time² in the static frame, and a boost below light
-keeps it; the boost by D = 2 changes the time of one tick (1, 0); the boost by 1/D undoes the boost by D; a boost
+keeps it, so light's path stays light's path; the boost by 1/D undoes the boost by D; a boost
 keeps the forward light cone; a tick backward is not allowed; and a boost by D = 2 moves the tick (1, 0). -/
 theorem l2 : Statement .L2 model := by
   show Goals.L2 consts kin
-  refine ⟨show (0 : Rat) < 1 by norm_num, fun d => ?_, ?_, ⟨⟨2, by norm_num⟩, ⟨1, 0⟩, ?_, ?_⟩, ?_, ?_,
+  refine ⟨show (0 : Rat) < 1 by norm_num, Goals.L2_light_of_interval (fun d => ?_) ?_, ?_, ?_,
     fun _ _ _ => rfl, ⟨⟨-1, 0⟩, ?_⟩, ⟨⟨2, by norm_num⟩, ⟨1, 0⟩, ?_, ?_, ?_⟩⟩
   · show -(s₀ * s₀) * (d.dt * d.dt) + d.dr * d.dr / (s₀ * s₀) = d.dr * d.dr / (s₀ * s₀) - 1 * 1 * (s₀ * d.dt * (s₀ * d.dt))
     ring
@@ -517,9 +501,6 @@ theorem l2 : Statement .L2 model := by
     show kin.interval (ofLC (LC.boost v.D (toLC d))) = kin.interval d
     rw [e1, e2]
     exact LC.boost_interval v.D (below hv).ne' _
-  · exact below_of (by norm_num) (by norm_num)
-  · show s₀ * (ofLC (LC.boost 2 (toLC ⟨1, 0⟩))).dt ≠ s₀ * 1
-    decide +kernel
   · intro (v : Vel) hv
     have hD := below hv
     refine ⟨⟨1 / v.D, by positivity⟩, below_of (by positivity) (by positivity), fun (d : Step) => ?_,

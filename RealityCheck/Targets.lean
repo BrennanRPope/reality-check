@@ -75,7 +75,7 @@ def targets : List Target := [
   t "M10" .matter [.particles] .S "No particle carrying a fraction of the electron's charge has ever been found free, though high-energy collisions throw out narrow jets of particles."
     "No free fractional charge (below 1.17 × 10⁻²² per nucleon); collisions make jets. \"Three colours, charges in thirds\" is read through the quark model."
     "raw: Particle Data Group searches; quarks, colour and charges in thirds are inferred through the quark model"
-    "Some kind exists alone, every kind that does carries a whole number of a unit e of charge, quark kinds exist, none exists alone, and quark charges come in thirds of e, some of them not a whole multiple.",
+    "Some charged kind exists alone, and every kind that exists alone carries a whole number of its charge.",
   t "M11" .matter [.particles, .quantum] .D "The proton has a size: its charge radius is 0.841 fm."
     "0.84075 ± 0.00064 fm. Raw data to refit: the muonic hydrogen 2S–2P frequencies."
     "inferred through QED bound-state theory: muonic hydrogen Lamb shift (CREMA 2010, 2013), CODATA 2022"
@@ -103,7 +103,7 @@ def targets : List Target := [
   t "F2" .forces [.particles] .S "Beta decay and muon decay tell left from right: electrons from polarized cobalt-60 nuclei leave mostly against the nuclear spin, and the electrons from muon decay are not mirror-symmetric either."
     "Electrons from polarized cobalt-60 come out against the spin; the shape of muon decay gives ρ = 0.74979 ± 0.00026 and δ = 0.75047 ± 0.00034."
     "raw: Wu et al. 1957; TWIST"
-    "A kind's antikind has the left and right weak strengths exchanged, no kind feels the charged weak force in both handednesses, and some massive kind feels it left-handed only.",
+    "Some massive kind feels the charged weak force differently in its left-handed and right-handed parts.",
   t "F3" .forces [.particles] .W "The strong force weakens at short range: its strength falls as the energy rises, over every range measured."
     "The hadronic-to-electronic rate of τ decays is 3.6343 ± 0.0082 and of Z decays 20.77 ± 0.03; read through QCD these give a strength of about 0.31 at 1.78 GeV and 0.1180 ± 0.0009 at 91 GeV."
     "raw: the two rate ratios (Particle Data Group); the strengths are inferred through QCD"
@@ -112,7 +112,7 @@ def targets : List Target := [
   t "F4" .forces [.particles] .S "Particles of whole spin are seen in each force studied at short range: the massless photon, the charged W and the heavier neutral Z, all with spin 1, and gluons."
     "The W at 80.3692 ± 0.0133 GeV and the Z at 91.1880 ± 0.0020 GeV, spin 1 from decay angles; gluons with spin 1."
     "raw: Particle Data Group"
-    "The photon is a spin-1 force carrier; there are two more spin-1 carriers, a charged one and a heavier neutral one; every carrier has whole spin; and not every kind is a carrier.",
+    "The photon has spin 1, and there are two massive spin-1 kinds, a charged one and a heavier neutral one.",
   t "F5" .forces [.particles] .S "There is a spin-0 boson that couples to other particles in proportion to their mass."
     "Spin 0; couplings as mass/v to within 5% for fermions together (κ_F = 0.94 ± 0.05) and 2.6% for the W and Z (κ_V = 1.023 ± 0.026); seen for the W, Z, top, bottom, tau and (3σ) the muon. Its mass is its own target, N6. Raw data: event rates per channel."
     "inferred through the Standard Model's rate formulas: ATLAS and CMS 2022"
@@ -155,12 +155,12 @@ def targets : List Target := [
   t "G6" .gravity [.gravity] .W "Gravitational waves travel at the speed of light, and the detectors' signals disfavour pure vector and pure scalar patterns of stretching."
     "GW170817 and its gamma-ray burst arrived 1.74 ± 0.05 s apart after 130 million years: the speeds are equal within −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ (an emission delay is assumed). Pure vector and pure scalar patterns are disfavoured, a bound and not a measurement of \"exactly two\". The binary pulsar's shrinking orbit is its own target, G10."
     "raw: LIGO, Virgo, Fermi and INTEGRAL 2017"
-    "Gravitational waves move at c to within −3 parts in 10¹⁵ and +7 parts in 10¹⁶; for a direction of travel there are exactly two modes; and a turn about that direction turns them by twice its angle (spin 2).",
+    "Gravitational waves move at c to within −3 parts in 10¹⁵ and +7 parts in 10¹⁶; some turn about the direction of travel changes some mode (not purely scalar); and some mode is not reversed by a half turn (not purely vector).",
   t "G7" .gravity [.gravity] .D "There are dark compact objects of millions of solar masses, and the one at the centre of our galaxy shows a dark shadow inside a bright ring."
-    "Sgr A*'s shadow is 48.7 ± 7.0 µas across (68% credible), read from its bright ring, 51.8 ± 2.3 µas, through a ring-to-shadow calibration. Givens (inputs, not this target's measurement): the mass and distance from stellar orbits, M = (4.297 ± 0.012) × 10⁶ solar masses and D = 8277 ± 9 pc, statistical errors, with systematics of about 0.04 × 10⁶ solar masses and 30 pc (GRAVITY); Keck's are (3.975 ± 0.058 ± 0.026) × 10⁶ and 7959 ± 59 ± 32 pc (Do et al. 2019, as quoted in Paper VI)."
-    "inferred through general-relativistic simulations (the ring-to-shadow step): Event Horizon Telescope 2022, Paper I (Astrophys. J. Lett. 930, L12) and Paper VI (L17); the givens from GRAVITY Collaboration, Astron. Astrophys. 657, L12 (2022)"
-    "Derive the diameter of Sgr A*'s shadow, in microarcseconds, from declared inputs (its mass and distance from stellar orbits, with G or the Sun's GM, and c), inside the measured window."
-    (goal := .interval "microarcseconds" 34 63)
+    "Sgr A*'s bright ring is 51.8 ± 2.3 µas across, fitted to the interferometer data with geometric ring models. (Read through a ring-to-shadow calibration from general-relativistic simulations, the shadow inside it is 48.7 ± 7.0 µas, 68% credible; that number is not the goal.) Givens (inputs, not this target's measurement): the mass and distance from stellar orbits, M = (4.297 ± 0.012) × 10⁶ solar masses and D = 8277 ± 9 pc, statistical errors, with systematics of about 0.04 × 10⁶ solar masses and 30 pc (GRAVITY); Keck's are (3.975 ± 0.058 ± 0.026) × 10⁶ and 7959 ± 59 ± 32 pc (Do et al. 2019, as quoted in Paper VI)."
+    "raw: the ring diameter from geometric model fits, Event Horizon Telescope 2022, Paper I (Astrophys. J. Lett. 930, L12) and Paper IV (L15); the givens from GRAVITY Collaboration, Astron. Astrophys. 657, L12 (2022)"
+    "Derive the diameter of Sgr A*'s bright ring, in microarcseconds, from declared inputs (its mass and distance from stellar orbits, with G or the Sun's GM, and c), inside the measured window."
+    (goal := .interval "microarcseconds" 47 57)
     (own := ["shadow_SgrA", "ring_SgrA"]),
   t "G8" .gravity [.gravity] .D "A gyroscope orbiting the spinning Earth slowly turns in the direction of the spin."
     "Gravity Probe B: 37.2 ± 7.2 milliarcseconds per year. Givens: the satellite's orbit, Earth's mass and spin."
@@ -206,11 +206,11 @@ def targets : List Target := [
   t "L2" .light [.motion] .S "No experiment can tell a moving laboratory from one at rest."
     "No change in the beat of two crossed resonators as the apparatus turns and the Earth moves: 9.2 ± 10.7 × 10⁻¹⁹; Michelson and Morley 1887."
     "raw: Nagel et al. 2015"
-    "With c > 0 and the interval being distance² − c²·time²: every boost below light keeps the interval, some boost changes a time, and every boost is undone by another, on displacements and on histories; boosting an allowed history gives an allowed history, made of the boosted displacements; the rules rule something out; and some boost changes some allowed history.",
+    "With c > 0: light's path stays light's path after any boost below light (a displacement covering c times its time still does), and every boost is undone by another, on displacements and on histories; boosting an allowed history gives an allowed history, made of the boosted displacements; the rules rule something out; and some boost changes some allowed history.",
   t "L3" .light [.motion] .S "Space has three directions and time one, and boosts in different directions don't commute."
     "Inverse-square laws (F1, G2) for three directions; the leftover rotation of two boosts shows up as the factor ½ in atomic spin–orbit splitting, read through atomic theory."
     "raw: the inverse-square measurements of F1 and G2; the rotation is inferred through atomic theory (Thomas 1926)"
-    "Four displacements give every displacement exactly one way; the first is the time direction and the other three carry the distance; the interval is −a₀² + a₁² + a₂² + a₃², and boosts below light keep it and change times; two boosts make a boost (with the speed the composition rule gives) after a rotation; and for some pair the rotation can't be left out.",
+    "Four displacements give every displacement exactly one way; the first is the time direction and the other three carry the distance; two boosts make a boost (with the speed the composition rule gives) after a rotation; and for some pair the rotation can't be left out.",
   t "L4" .light [.motion] .W "Nothing outruns light, and causes come before their effects for every observer."
     "Neutrinos from supernova 1987A kept pace with light to 2 × 10⁻⁹ over 160,000 years; so did the gravitational waves of GW170817 (G6)."
     "raw: Kamiokande-II and IMB 1987"
@@ -247,9 +247,9 @@ def targets : List Target := [
     "(Merged.)").retire
     "Merged into Q5: the reading \"amplitudes need complex numbers\" is disputed and depends on how a theory is written (Hoffreumon and Woods 2025), and without it what is left is a second Bell-type score. The measured scores are recorded here.",
   t "Q5" .quantum [.quantum] .W "Entangled pairs beat Bell's limit of 2 and still send no signal."
-    "S = 2.82759 ± 0.00051 (fair sampling assumed); loophole-free: 2.42 ± 0.20 and the 2015 photon tests. 2√2 has never been seen exceeded."
+    "S = 2.82759 ± 0.00051 (fair sampling assumed); loophole-free: 2.42 ± 0.20 and the 2015 photon tests."
     "raw: Poh et al. 2015; Hensen et al. 2015; Giustina et al. 2015; Shalm et al. 2015"
-    "The table of joint chances is a table of chances; neither side's own odds depend on the other's setting; the CHSH sum's square is never above 8; and some settings reach at least 2.8266."
+    "The table of joint chances is a table of chances; neither side's own odds depend on the other's setting; and some settings reach at least 2.8266."
     (weak := "The table of joint chances is itself a piece, so sixteen chosen chances pass with no quantum theory behind them."),
   t "Q6" .quantum [.quantum] .S "An ideal measurement, repeated at once, gives the same result; before the first, the result was a matter of chance."
     "Repeated non-demolition readout: 99.94% repeatability."
@@ -269,7 +269,7 @@ def targets : List Target := [
   t "Q9" .quantum [.quantum] .S "Position and momentum can't both be sharp: the product of their spreads is at least ħ/2."
     "Molecules of 70 carbon atoms behind a slit spread out more the narrower the slit; so do neutrons through a single slit."
     "raw: Nairz et al. 2002; Shull 1969"
-    "ħ > 0; the theory gives position and momentum acting on states, both symmetric and obeying x p − p x = iħ; the spreads are worked out from them, not handed over; in every unit state they multiply to at least ħ/2, and position alone can be made as sharp as you like.",
+    "ħ > 0; the theory gives position and momentum acting on states, both symmetric; the spreads are worked out from them, not handed over; in every unit state they multiply to at least ħ/2, and position alone can be made as sharp as you like.",
   t "Q10" .quantum [.quantum] .W "The results of nine yes-or-no measurements in a square can't all have been fixed in advance: their row and column products beat the limit of 4 that fixed values must keep (contextuality)."
     "Two trapped calcium ions: the three row products plus the first two column products, less the third column's, come to 5.46 ± 0.04. Values fixed in advance give at most 4."
     "raw: Kirchmair et al. 2009"

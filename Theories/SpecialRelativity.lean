@@ -369,18 +369,14 @@ theorem l1 : Statement .L1 model := by
   · exact sq_lt_sq' (speed_nn 2) (speed_lt_speed 2 (2 * 2) (by grind) (by grind))
   · exact sq_lt_sq' (speed_nn 2) (speed_lt_speed 2 (2 * 2) (by grind) (by grind))
 
-/-- L2: the interval is distance² − c²·time² and a boost below light keeps it; the boost by D = 2 changes the
-time of (1, 0); the boost by 1/D undoes the boost by D; a boost keeps the forward light cone; (−1, −1), one tick
+/-- L2: the interval is distance² − c²·time² and a boost below light keeps it, so light's path stays light's
+path; the boost by 1/D undoes the boost by D; a boost keeps the forward light cone; (−1, −1), one tick
 backward, is not allowed; and a boost by D = 2 moves (1, 1) to (2, 1/2). -/
 theorem l2 : Statement .L2 model := by
   show Goals.L2 consts kin
-  refine ⟨show (0:Rat) < 1 by grind, fun d => LC.interval_eq d, ?_, ⟨⟨2, by grind⟩, ⟨1, 0⟩, ?_, ?_⟩, ?_, ?_,
-    fun _ _ _ => rfl, ⟨⟨-1, -1⟩, ?_⟩, ⟨⟨2, by grind⟩, ⟨1, 1⟩, ?_, ?_, ?_⟩⟩
-  · intro v d hv
-    exact boost_keeps_interval v (below hv) d
-  · exact below_of (by grind) (by grind)
-  · show ¬ (LC.time (LC.boost 2 ⟨1, 0⟩) = LC.time ⟨1, 0⟩)
-    decide +kernel
+  refine ⟨show (0:Rat) < 1 by grind,
+    Goals.L2_light_of_interval (fun d => LC.interval_eq d) (fun v d hv => boost_keeps_interval v (below hv) d),
+    ?_, ?_, fun _ _ _ => rfl, ⟨⟨-1, -1⟩, ?_⟩, ⟨⟨2, by grind⟩, ⟨1, 1⟩, ?_, ?_, ?_⟩⟩
   · intro v hv
     have hD := below hv
     have hi := inv_pos' v.D hD

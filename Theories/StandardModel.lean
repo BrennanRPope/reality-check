@@ -766,12 +766,11 @@ theorem mW_lt_mZ : mW < mZ := by decide +kernel
 theorem carriers_whole : ∀ k, isCarrier k = true → spin2 k % 2 = 0 := by intro k; cases k <;> decide
 
 /-- F4: the photon, the W and the Z are quanta of gauge fields, so spin 1; the W is charged and the Z neutral and
-heavier; every carrier has whole spin; and the electron is not a carrier. -/
+heavier. -/
 theorem f4 : Statement .F4 model := by
   show Goals.F4 quanta
-  exact ⟨rfl, rfl, ⟨Wp, Z, rfl, rfl, rfl, rfl, ratNe _ _ (by decide +kernel), ratEq _ _ (by decide +kernel),
-    ratLt _ _ (by decide +kernel), mW_lt_mZ⟩,
-    carriers_whole, ⟨eM, by decide⟩⟩
+  exact ⟨rfl, Wp, Z, rfl, rfl, ratNe _ _ (by decide +kernel), ratEq _ _ (by decide +kernel),
+    ratLt _ _ (by decide +kernel), mW_lt_mZ⟩
 
 theorem mass_yukawa : ∀ k, (isComposite k = false ∧ charge k ≠ 0 ∧ spin2 k = 1) → mass k = yukawa k * vev := by
   intro k; cases k <;> decide +kernel

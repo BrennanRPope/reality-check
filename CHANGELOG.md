@@ -3,6 +3,40 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 17, 2026: nine goals ask only for what was measured
+
+The owner, asked whether to reword the goals still phrased in one theory's terms: "Reword them." Each goal below
+now asks only for what the experiments measured; what it used to ask for beyond that moved to the theory column of
+docs/PREDICTIONS.md. Every sample theory that met one of these goals still meets it, so no score changes.
+
+- **Q9.** No longer asks for the canonical rule x p − p x = iħ. The spreads are still worked out from the theory's
+  own position and momentum, and must still multiply to at least ħ/2 in every unit state.
+- **L2.** No longer fixes the interval as distance² − c²·time², or asks that boosts keep it and change a time. It
+  asks that light's path stays light's path after any boost below light, which is what Michelson and Morley's kind
+  of experiment measures; the clauses on undoing boosts and on allowed histories stay.
+- **L3.** No longer asks for the interval −a₀² + a₁² + a₂² + a₃², or that boosts keep it and change times. Three
+  directions of distance, one of time, and boosts that don't commute stay.
+- **G6.** No longer asks for exactly two modes turning by twice the angle (spin 2). It asks that the waves are
+  neither purely scalar (some turn changes some mode) nor purely vector (some mode isn't reversed by a half
+  turn), which is what the detectors measured.
+- **Q5.** No longer asks that the CHSH sum never pass 2√2 at any settings (Tsirelson's bound, quantum theory's
+  cap). The floor of 2.8266 at some settings, and no signal, stay.
+- **M10.** No longer asks for quark kinds with charges in thirds. It asks that every kind found alone carries a
+  whole number of some free charged kind's charge, as the searches measure.
+- **F2.** No longer asks for the V − A form (antikinds with the strengths exchanged, no kind feeling both
+  handednesses). It asks that some massive kind feels the charged weak force differently by handedness.
+- **F4.** No longer asks which kinds are force carriers. It asks for the photon's spin 1 and two massive spin-1
+  kinds, a charged one and a heavier neutral one.
+- **G7.** The number is now the bright ring's diameter, 51.8 ± 2.3 µas from geometric model fits (window 47 to
+  57 µas), not the shadow read from it through general-relativistic simulations (48.7 ± 7.0 µas, window 34 to
+  63). Its source label is now raw. No sample theory met G7 before or after.
+- **G4 unchanged.** The 43″ per century is a residual that only exists inside the ephemeris fit, after the other
+  planets' pulls are subtracted; the total turn, 575.31″ per century, is the measured number, but no sample
+  theory can work out the planets' share yet. G4 stays labelled as inferred, with its raw data named.
+
+- RealityCheck/Goals.lean: the nine goals, and `L2_light_of_interval`, a helper for sheets whose interval is
+  distance² − c²·time²; the sample sheets, the Cheater and the empty-model check follow.
+
 ## Dec 17, 2026: targets state observations only
 
 The owner: "Let's fix reality check to be observations only." The observed and measured columns of 25 targets

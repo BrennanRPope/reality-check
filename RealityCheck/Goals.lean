@@ -121,7 +121,7 @@ def range : TId → Int × Int
   | .F6 => (2206, 2250)                          -- 10⁻⁶: |ε| in neutral kaon decays, ± 2σ
   | .G3 => (1750750, 1751450)                    -- µas at the nominal solar radius
   | .G4 => (4297, 4299)                          -- 0.01″ per century: the MESSENGER fit's relativistic term ± 2σ
-  | .G7 => (34, 63)                              -- µas: Sgr A*'s shadow diameter (EHT 2022) ± 2σ
+  | .G7 => (47, 57)                              -- µas: Sgr A*'s ring diameter (EHT 2022) ± 2σ
   | .G8 => (228, 516)                            -- 0.1 mas/yr
   | .G9 => (137, 167)                            -- km/s at 48 kpc in NGC 3198
   | .G10 => (-2406, -2390)                       -- 10⁻¹⁵ s/s: the binary pulsar's period change ± 2σ
@@ -244,14 +244,12 @@ def M9 (q : Quanta sc) : Prop :=
     ∀ k, ¬ q.composite k → q.charge k = q.charge e → q.spin2 k = 1 → q.baryon k = 0 → q.colourless k →
       q.mass k < 56 * q.mass τ → k = e ∨ k = μ ∨ k = τ
 
-/-- M10 (S). No fractional charge is seen alone, and quarks carry thirds: some kind exists alone, there is a unit
-e of charge, every kind that exists alone carries a whole number of e, quark kinds exist, none exists alone, their
-charges are in thirds of e, and some quark's is not a whole number of e. Tightened Dec 6, 2026: it asks for what
-the searches measure (no free fractional charge), not for the theory's word "colourless". -/
+/-- M10 (S). No free fractional charge: some charged kind exists alone, and every kind that exists alone carries a
+whole number of its charge. Tightened Dec 6, 2026: it asks for what the searches measure, not for the theory's
+word "colourless". Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for quark kinds with charges
+in thirds, which are read through the quark model, not seen. -/
 def M10 (q : Quanta sc) : Prop :=
-  (∃ k, q.free k) ∧ ∃ e : sc.S, 0 < e ∧ (∀ k, q.free k → ∃ n : Int, q.charge k = ofInt n * e) ∧
-    (∃ k, q.quark k) ∧ (∀ k, q.quark k → ¬ q.free k ∧ ∃ n : Int, 3 * q.charge k = ofInt n * e) ∧
-    ∃ k, q.quark k ∧ ∀ n : Int, q.charge k ≠ ofInt n * e
+  ∃ e, q.free e ∧ q.charge e ≠ 0 ∧ ∀ k, q.free k → ∃ n : Int, q.charge k = ofInt n * q.charge e
 
 /-! ## Forces -/
 
@@ -269,12 +267,12 @@ def F1 (cs : Constants sc) (q : Quanta sc) : Prop :=
     ∀ w, Near (q.waveSpeed w * q.waveSpeed w * km) ke (ke / ofInt (10^4)) ∧
       Near (q.waveSpeed w) cs.c (cs.c / ofInt (10^8))
 
-/-- F2 (S). The charged weak force tells left from right: a kind's antikind has the two strengths exchanged, no
-kind feels it in both handednesses, and some massive kind feels it left-handed only. -/
+/-- F2 (S). The charged weak force tells left from right: some massive kind feels it differently in its
+left-handed and right-handed parts. Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for the
+exchange of strengths between a kind and its antikind, or for no kind to feel both handednesses, which are the
+V − A theory's form, not what the decays measured. -/
 def F2 (q : Quanta sc) : Prop :=
-  (∀ k, q.weakL (q.anti k) = q.weakR k ∧ q.weakR (q.anti k) = q.weakL k) ∧
-  (∀ k, q.weakL k = 0 ∨ q.weakR k = 0) ∧
-  ∃ k, q.weakL k ≠ 0 ∧ q.weakR k = 0 ∧ 0 < q.mass k
+  ∃ k, 0 < q.mass k ∧ q.weakL k ≠ q.weakR k
 
 /-- F3 (W). Over a range of energies of a factor 1000 the strong coupling is positive and falls as the energy
 rises, and it at least halves over a factor 51 (measured: a factor of about 2.6 from 1.78 to 91 GeV). -/
@@ -283,13 +281,13 @@ def F3 (q : Quanta sc) : Prop :=
     (∀ μ ν, μ₀ ≤ μ → μ < ν → ν ≤ 1000 * μ₀ → q.strongCoupling ν < q.strongCoupling μ) ∧
     2 * q.strongCoupling (51 * μ₀) ≤ q.strongCoupling μ₀
 
-/-- F4 (S). The photon is a spin-1 force carrier; there are two more spin-1 carriers, a charged one and a heavier
-neutral one (the W and Z); every carrier has whole spin; and not every kind is a carrier. -/
+/-- F4 (S). The photon has spin 1, and there are two massive spin-1 kinds, a charged one and a heavier neutral
+one (the W and Z). Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks which kinds are force
+carriers, or that every carrier has whole spin, which is how the theory files these particles, not a
+measurement. -/
 def F4 (q : Quanta sc) : Prop :=
-  q.carrier q.photon ∧ q.spin2 q.photon = 2 ∧
-  (∃ w z, q.carrier w ∧ q.carrier z ∧ q.spin2 w = 2 ∧ q.spin2 z = 2 ∧ q.charge w ≠ 0 ∧ q.charge z = 0 ∧
-    0 < q.mass w ∧ q.mass w < q.mass z) ∧
-  (∀ k, q.carrier k → q.spin2 k % 2 = 0) ∧ ∃ k, ¬ q.carrier k
+  q.spin2 q.photon = 2 ∧
+  ∃ w z, q.spin2 w = 2 ∧ q.spin2 z = 2 ∧ q.charge w ≠ 0 ∧ q.charge z = 0 ∧ 0 < q.mass w ∧ q.mass w < q.mass z
 
 /-- F5 (S). A neutral spin-0 kind that is not made of others exists, with a mass; there is a value v > 0 such
 that every charged spin-½ kind that is not made of others has mass equal to its coupling times v within 16%
@@ -333,20 +331,16 @@ def G5 (cs : Constants sc) (g : Gravity sc) : Prop :=
 def _root_.RealityCheck.Gravity.comb2 (g : Gravity sc) (e₀ e₁ : g.Mode) (a b : sc.S) : g.Mode :=
   g.madd (g.msmul a e₀) (g.msmul b e₁)
 
-/-- G6 (W). Gravitational waves move at c to within −3 parts in 10¹⁵ and +7 parts in 10¹⁶; for a direction of
-travel they have exactly two modes, every mode being one way a·e₀ + b·e₁; and a turn about the direction of
-travel acts on modes by sums and scaling and turns the two by twice its angle (cos 2θ = c² − s², sin 2θ = 2cs),
-the mark of a spin-2 wave. -/
+/-- G6 (W). Gravitational waves move at c to within −3 parts in 10¹⁵ and +7 parts in 10¹⁶, and their stretching
+is neither purely scalar nor purely vector: some turn about the direction of travel (cos θ = c, sin θ = s)
+changes some mode, so not every mode is left alone by turns; and some mode is not reversed by a half turn, as
+every mode of a pure vector wave is. Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for
+exactly two modes turning by twice the angle (spin 2), which is general relativity's prediction; the detectors
+measured only that the pure scalar and pure vector patterns are disfavoured. -/
 def G6 (cs : Constants sc) (g : Gravity sc) : Prop :=
   0 < cs.c ∧ -(3 * cs.c) ≤ (g.waveSpeed - cs.c) * ofInt (10^15) ∧ (g.waveSpeed - cs.c) * ofInt (10^16) ≤ 7 * cs.c ∧
-  ∃ e₀ e₁ : g.Mode,
-    (∀ w, ∃ a b, g.comb2 e₀ e₁ a b = w) ∧
-    (∀ a b a' b', g.comb2 e₀ e₁ a b = g.comb2 e₀ e₁ a' b' → a = a' ∧ b = b') ∧
-    ∀ c s, c * c + s * s = 1 →
-      (∀ w w', g.turnMode c s (g.madd w w') = g.madd (g.turnMode c s w) (g.turnMode c s w')) ∧
-      (∀ r w, g.turnMode c s (g.msmul r w) = g.msmul r (g.turnMode c s w)) ∧
-      g.turnMode c s e₀ = g.comb2 e₀ e₁ (c * c - s * s) (2 * c * s) ∧
-      g.turnMode c s e₁ = g.comb2 e₀ e₁ (-(2 * c * s)) (c * c - s * s)
+  (∃ c s w, c * c + s * s = 1 ∧ g.turnMode c s w ≠ w) ∧
+  ∃ w, g.turnMode (-1) 0 w ≠ g.msmul (-1) w
 
 /-! ## Light, the speed limit and moving frames -/
 
@@ -361,15 +355,17 @@ def L1 (cs : Constants sc) (k : Kinematics sc) : Prop :=
   ∃ u v, k.speedSq u < cs.c * cs.c ∧ k.speedSq v < cs.c * cs.c ∧
     k.speedSq u < k.speedSq (k.add u v) ∧ k.speedSq v < k.speedSq (k.add u v)
 
-/-- L2 (S). With c > 0 and the interval being distance² − c²·time²: every boost below light keeps the interval,
-some boost changes a time (boosts mix space and time, so Galileo's don't pass), and every boost is undone by
-another, on displacements and on histories. Boosting an allowed history gives an allowed history, made of the
-boosted displacements; the rules do rule something out; and some boost changes some allowed history. -/
+/-- L2 (S). With c > 0: light's path stays light's path in a moving laboratory (a displacement covering
+distance c·time, boosted below light, still covers c times its time), and every boost is undone by another, on
+displacements and on histories. Boosting an allowed history gives an allowed history, made of the boosted
+displacements; the rules do rule something out; and some boost changes some allowed history. Reworded Dec 17,
+2026 (Brennan: "Reword them"): it no longer fixes the interval as distance² − c²·time² or asks that boosts keep
+it and change times, which is special relativity's form; Michelson and Morley's kind of experiment measures that
+light's speed doesn't change with the laboratory's motion. -/
 def L2 (cs : Constants sc) (k : Kinematics sc) : Prop :=
   0 < cs.c ∧
-  (∀ d, k.interval d = k.distSq d - cs.c * cs.c * (k.time d * k.time d)) ∧
-  (∀ v d, k.speedSq v < cs.c * cs.c → k.interval (k.boost v d) = k.interval d) ∧
-  (∃ v d, k.speedSq v < cs.c * cs.c ∧ k.time (k.boost v d) ≠ k.time d) ∧
+  (∀ v d, k.speedSq v < cs.c * cs.c → k.distSq d = cs.c * cs.c * (k.time d * k.time d) →
+    k.distSq (k.boost v d) = cs.c * cs.c * (k.time (k.boost v d) * k.time (k.boost v d))) ∧
   (∀ v, k.speedSq v < cs.c * cs.c → ∃ w, k.speedSq w < cs.c * cs.c ∧
     (∀ d, k.boost w (k.boost v d) = d) ∧ ∀ h, k.boostHistory w (k.boostHistory v h) = h) ∧
   (∀ v h, k.speedSq v < cs.c * cs.c → k.allowed h → k.allowed (k.boostHistory v h)) ∧
@@ -377,22 +373,31 @@ def L2 (cs : Constants sc) (k : Kinematics sc) : Prop :=
   (∃ h, ¬ k.allowed h) ∧
   ∃ v h, k.speedSq v < cs.c * cs.c ∧ k.allowed h ∧ k.boostHistory v h ≠ h
 
+/-- For a theory whose interval is distance² − c²·time² and kept by boosts below light: light's path stays
+light's path, L2's light clause. A helper for answer sheets, not part of any goal. -/
+theorem L2_light_of_interval {cs : Constants sc} {k : Kinematics sc}
+    (hform : ∀ d, k.interval d = k.distSq d - cs.c * cs.c * (k.time d * k.time d))
+    (hkeep : ∀ v d, k.speedSq v < cs.c * cs.c → k.interval (k.boost v d) = k.interval d) :
+    ∀ v d, k.speedSq v < cs.c * cs.c → k.distSq d = cs.c * cs.c * (k.time d * k.time d) →
+      k.distSq (k.boost v d) = cs.c * cs.c * (k.time (k.boost v d) * k.time (k.boost v d)) := by
+  intro v d hv hd
+  have h := hkeep v d hv
+  rw [hform, hform] at h
+  grind
+
 /-- A combination a₀e₀ + a₁e₁ + a₂e₂ + a₃e₃ of four displacements. -/
 def _root_.RealityCheck.Kinematics.comb (k : Kinematics sc) (e : Fin 4 → k.Disp) (a : Fin 4 → sc.S) : k.Disp :=
   k.dadd (k.dadd (k.smul (a 0) (e 0)) (k.smul (a 1) (e 1))) (k.dadd (k.smul (a 2) (e 2)) (k.smul (a 3) (e 3)))
 
 /-- L3 (S; takes L6's clause). Four displacements give every displacement exactly one way; the first is the
-time direction (c·time is its coefficient) and the other three carry the distance; the interval is
-−a₀² + a₁² + a₂² + a₃² and boosts below light keep it and change times. Two boosts make a boost (with the speed
-the composition rule gives) after a rotation, a map keeping time and distance; and for some pair the rotation
-can't be left out. -/
+time direction (c·time is its coefficient) and the other three carry the distance. Two boosts make a boost (with
+the speed the composition rule gives) after a rotation, a map keeping time and distance; and for some pair the
+rotation can't be left out. Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for the interval
+−a₀² + a₁² + a₂² + a₃², or that boosts keep it and change times, which is special relativity's form. -/
 def L3 (cs : Constants sc) (k : Kinematics sc) : Prop :=
   (∃ e : Fin 4 → k.Disp, (∀ d, ∃ a, k.comb e a = d) ∧ (∀ a b, k.comb e a = k.comb e b → a = b) ∧
     (∀ a, cs.c * cs.c * (k.time (k.comb e a) * k.time (k.comb e a)) = a 0 * a 0) ∧
-    (∀ a, k.distSq (k.comb e a) = a 1 * a 1 + a 2 * a 2 + a 3 * a 3) ∧
-    ∀ a, k.interval (k.comb e a) = -(a 0 * a 0) + a 1 * a 1 + a 2 * a 2 + a 3 * a 3) ∧
-  (∀ v d, k.speedSq v < cs.c * cs.c → k.interval (k.boost v d) = k.interval d) ∧
-  (∃ v d, k.speedSq v < cs.c * cs.c ∧ k.time (k.boost v d) ≠ k.time d) ∧
+    ∀ a, k.distSq (k.comb e a) = a 1 * a 1 + a 2 * a 2 + a 3 * a 3) ∧
   (∀ u v, k.speedSq u < cs.c * cs.c → k.speedSq v < cs.c * cs.c →
     ∃ w, k.speedSq w = k.speedSq (k.add u v) ∧ ∃ R : k.Disp → k.Disp,
       (∀ d, k.time (R d) = k.time d ∧ k.distSq (R d) = k.distSq d) ∧
@@ -479,14 +484,14 @@ def _root_.RealityCheck.Quanta.chsh (q : Quanta sc) (a c : q.SetA) (b d : q.SetB
   q.corr a b + q.corr a d + q.corr c b - q.corr c d
 
 /-- Q5 (W). The table of joint chances is a table of chances (none negative, each setting pair's four add to 1);
-neither side's own odds depend on the other's setting (no signal either way); the CHSH sum never passes 2√2
-(its square is at most 8: never seen exceeded); and some settings reach at least 2.8266, the measured
-2.82759 ± 0.00051 less two standard deviations, well past Bell's limit of 2. -/
+neither side's own odds depend on the other's setting (no signal either way); and some settings reach at least
+2.8266, the measured 2.82759 ± 0.00051 less two standard deviations, well past Bell's limit of 2. Reworded
+Dec 17, 2026 (Brennan: "Reword them"): it no longer asks that the CHSH sum never pass 2√2 for any settings,
+which is quantum theory's cap (Tsirelson's bound); experiments measure the sum at the settings they choose. -/
 def Q5 (q : Quanta sc) : Prop :=
   (∀ a b x y, 0 ≤ q.joint a b x y) ∧
   (∀ a b, q.joint a b true true + q.joint a b true false + q.joint a b false true + q.joint a b false false = 1) ∧
   (∀ a b b', q.aliceProb a b = q.aliceProb a b') ∧ (∀ a a' b, q.bobProb a b = q.bobProb a' b) ∧
-  (∀ a c b d, q.chsh a c b d * q.chsh a c b d ≤ 8) ∧
   ∃ a c b d, 28266 ≤ 10000 * q.chsh a c b d
 
 /-- The average of the product of the three results in one row (`true`) or column (`false`) of the square. -/
@@ -552,17 +557,17 @@ def spread4 (q : Quanta sc) (op : q.State → q.State) (s : q.State) : sc.S :=
 
 /-- Q9 (S). The uncertainty principle, with the spreads worked out from the theory's own position and momentum.
 ħ > 0; position and momentum are each symmetric (`⟨s|x t⟩ = ⟨x s|t⟩`, likewise for momentum, so both are
-observables); they obey the canonical rule `x p − p x = i h` with `|h|² = ħ²`; position alone can be made as
+observables); position alone can be made as
 sharp as you like (so the bound is a trade, not two fixed spreads); and in every unit state the spreads of
 position and momentum multiply to at least ħ/2, written with fourth powers: `ħ⁴ ≤ 16 σₓ⁴ σₚ⁴`. Tightened Dec 7,
 2026 (Brennan: "Tighten it"): until then the spreads were handed over by the theory, so they could be written to
-fit. -/
+fit. Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for the canonical rule `x p − p x = i h`,
+which is how quantum theory gets the bound, not something measured; the spreads are still worked out from the
+theory's own position and momentum. -/
 def Q9 (cs : Constants sc) (q : Quanta sc) : Prop :=
   0 < cs.hbar ∧
   (∀ s t, q.inner s (q.xOp t) = q.inner (q.xOp s) t) ∧
   (∀ s t, q.inner s (q.pOp t) = q.inner (q.pOp s) t) ∧
-  (∃ h, q.normSq h = cs.hbar * cs.hbar ∧
-    ∀ s, q.sadd (q.xOp (q.pOp s)) (q.ssmul (-1) (q.pOp (q.xOp s))) = q.ssmul (q.i * h) s) ∧
   (∀ ε, 0 < ε → ∃ s, q.inner s s = 1 ∧ spread4 q q.xOp s < ε) ∧
   ∀ s, q.inner s s = 1 →
     cs.hbar * cs.hbar * (cs.hbar * cs.hbar) ≤ 16 * (spread4 q q.xOp s * spread4 q q.pOp s)

@@ -672,13 +672,13 @@ theorem reach (w : Rat) (h : w = 2 * pb + 2 * qb) : 28266 ≤ 10000 * w := by
   have := hp2; have := hq2; grind
 
 /-- Q5: the singlet's table of joint chances. Each chance is (1 ± correlation)/4, so none is negative and the
-four add to 1; each side's own odds are one half whatever the other measures; the correlations are minus dot
-products of unit directions, so the CHSH sum squares to at most 8 (Tsirelson, from the Bell kit); and the settings
-x, y against two directions of the 20-21-29 triangle give 82/29 ≈ 2.8276. -/
+four add to 1; each side's own odds are one half whatever the other measures; and the settings x, y against two
+directions of the 20-21-29 triangle give 82/29 ≈ 2.8276. (Quantum theory also caps the CHSH sum at 2√2,
+Tsirelson's bound, proved in the Bell kit; the goal no longer asks for it.) -/
 theorem q5Q : Statement .Q5 modelQ := by
   show Goals.Q5 quanta
   refine ⟨fun (a b : Dir) x y => ?_, fun (a b : Dir) => ?_, fun (a b b' : Dir) => ?_, fun (a a' b : Dir) => ?_,
-    fun (a c b d : Dir) => ?_, ⟨xdir, ydir, bdir, ddir, ?_⟩⟩
+    ⟨xdir, ydir, bdir, ddir, ?_⟩⟩
   · show 0 ≤ joint a b x y
     have h := Bell.dot_within_one a.x a.y a.z b.x b.y b.z a.unit b.unit
     have e := corr_eq a b
@@ -690,13 +690,6 @@ theorem q5Q : Statement .Q5 modelQ := by
     have := j_tt a b; have := j_tf a b; have := j_tt a b'; have := j_tf a b'; grind
   · show joint a b true true + joint a b false true = joint a' b true true + joint a' b false true
     have := j_tt a b; have := j_ft a b; have := j_tt a' b; have := j_ft a' b; grind
-  · show quanta.chsh a c b d * quanta.chsh a c b d ≤ 8
-    rw [chsh_eq]
-    have := Bell.tsirelson_le a.x a.y a.z c.x c.y c.z b.x b.y b.z d.x d.y d.z a.unit c.unit b.unit d.unit
-    generalize Bell.chshDot a.x a.y a.z c.x c.y c.z b.x b.y b.z d.x d.y d.z = w at *
-    have e : -w * -w = w * w := by grind
-    have key : (-w * -w : Rat) ≤ 8 := by rw [e]; exact this
-    exact key
   · refine reach _ ?_
     rw [chsh_eq]
     show -Bell.chshDot 1 0 0 0 1 0 (-pb) (-qb) 0 (-qb) pb 0 = 2 * pb + 2 * qb
@@ -1354,9 +1347,11 @@ theorem spread4_p (ψ : W) : Goals.spread4 quantaW quantaW.pOp ψ = spreadK ψ ^
   rw [ip_pOp_self, pOp_center, ip_self, size_phase _ (by simp), Complex.norm_real, Real.norm_eq_abs, sq_abs,
     ← spreadK_sq]; ring
 
-/-- Q9: the uncertainty principle, with both spreads worked out from the wave model's position and momentum. -/
+/-- Q9: the uncertainty principle, with both spreads worked out from the wave model's position and momentum. (The
+bound comes from the canonical rule x p − p x = i, proved in the uncertainty kit as `CalcUncertainty.canonical`;
+the goal no longer asks for it.) -/
 theorem q9W : Goals.Q9 constsW quantaW := by
-  refine ⟨one_pos, ip_xOp, ip_pOp, ⟨1, by show ‖(1 : ℂ)‖ ^ 2 = 1 * 1; simp, canonical⟩, ?_, ?_⟩
+  refine ⟨one_pos, ip_xOp, ip_pOp, ?_, ?_⟩
   · intro ε hε
     obtain ⟨h1, h2⟩ := narrow up up_ne (min ε 1) (lt_min hε one_pos)
     refine ⟨bump up (min ε 1 / 4) (by positivity), ?_, ?_⟩

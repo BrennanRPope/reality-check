@@ -174,7 +174,7 @@ theorem q5 : Statement .Q5 model := by
   show Goals.Q5 quanta
   refine ⟨fun (a b x y : Bool) => ratLe _ _ (joint_nn a b x y), fun (a b : Bool) => ratEq _ _ (joint_sum a b),
     fun (a b b' : Bool) => ratEq _ _ (joint_alice a b b'), fun (a a' b : Bool) => ratEq _ _ (joint_bob a a' b),
-    fun (a c b d : Bool) => ratLe _ _ (chsh_sq a c b d), ⟨true, false, true, false, ratLe _ _ (by decide +kernel)⟩⟩
+    ⟨true, false, true, false, ratLe _ _ (by decide +kernel)⟩⟩
 
 theorem q7 : Statement .Q7 model := by
   show Goals.Q7 quanta
