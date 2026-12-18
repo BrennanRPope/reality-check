@@ -1,9 +1,9 @@
 # Reality Check: The Standard Model (quantum field theory)
 
-**Met 17 of 73 in its own domains · true but not yet in Lean 7 · inputs needed 18 · ruled out 1.**
+**Met 17 of 79 in its own domains · true but not yet in Lean 7 · inputs needed 18 · ruled out 1.**
 
-- **Its domains:** Light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion (4 of 7 domains). 73 of the 108 targets are in them; the other 35 are shown as "outside its domain" and count neither for nor against it.
-- **Whole list: met 17 of 108 · true but not yet in Lean 8 · inputs needed 18 · ruled out 1.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
+- **Its domains:** Light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion (4 of 7 domains). 79 of the 122 targets are in them; the other 43 are shown as "outside its domain" and count neither for nor against it.
+- **Whole list: met 17 of 122 · true but not yet in Lean 8 · inputs needed 18 · ruled out 1.** This is the same sheet against every target, whatever it declares, so nothing is hidden.
 - **Overlap tier: not asked (it does not claim to unify everything).**
 
 Only the first figure is the score: a target is met only when the theory proves its goal in Lean from its own starting points (for a derived number: a formula in declared measured inputs, proved to land in the measured range). On a goal that can be passed by writing the answer into a piece (marked weak in TARGETS.md, and every derived number), the answer must also say where its pieces are built, or it shows as "met in Lean, pieces written in" and doesn't count; Lean can't check that sentence, so it is printed for readers to judge. "True but not yet in Lean" counts answers the published literature derives and nobody has formalized here; "inputs needed" counts the measured constants the theory takes as given; "ruled out" counts where the theory gets it wrong. A theory is graded on the domains it claims to cover ([how domains work](https://github.com/BrennanRPope/reality-check/blob/main/docs/DOMAINS.md)). The targets and their sources are in [TARGETS.md](https://github.com/BrennanRPope/reality-check/blob/main/TARGETS.md). This page is written by the Theory pages workflow from [the answer sheet](../../Theories/StandardModel.lean).
@@ -25,8 +25,8 @@ The Standard Model of particle physics on its own: a relativistic quantum field 
 | ![](fit-doesNotApply.svg) | **Does not apply (refit)** | 0 | the theory has no such quantity: the number is inferred through another theory's model, and the answer names the raw data it would refit |  |
 | ![](fit-ruledOut.svg) | **Ruled out** | 1 | the theory gets it wrong: it predicts something outside what was measured | 1 ruled out as it stands |
 | ![](fit-notYet.svg) | **Not yet** | 4 | nothing yet | 4 not yet |
-| ![](fit-none.svg) | no answer | 24 | | |
-| ![](fit-outside.svg) | Outside its domain | 35 | not in a domain the theory claims to cover: not counted for or against it | |
+| ![](fit-none.svg) | no answer | 30 | | |
+| ![](fit-outside.svg) | Outside its domain | 43 | not in a domain the theory claims to cover: not counted for or against it | |
 
 ## Domains
 
@@ -34,13 +34,13 @@ A theory is graded on the targets in the domains it declares. The count beside e
 
 | Domain | Targets in it | Declared by this theory | Met | Not yet in Lean | Ruled out |
 |---|---|---|---|---|---|
-| Gravity | 26 | no | outside | outside | outside |
+| Gravity | 33 | no | outside | outside | outside |
 | Light and electromagnetism | 10 | **yes** | 2 | 0 | 0 |
-| Quantum and atomic | 36 | **yes** | 6 | 4 | 0 |
+| Quantum and atomic | 41 | **yes** | 6 | 4 | 0 |
 | Particles and nuclei | 33 | **yes** | 6 | 5 | 1 |
-| Heat and information | 13 | no | outside | outside | outside |
-| Cosmology | 11 | no | outside | outside | outside |
-| Spacetime and motion | 11 | **yes** | 9 | 0 | 0 |
+| Heat and information | 15 | no | outside | outside | outside |
+| Cosmology | 14 | no | outside | outside | outside |
+| Spacetime and motion | 12 | **yes** | 9 | 0 | 0 |
 
 ## Declared inputs
 
@@ -91,6 +91,8 @@ Measured constants this theory takes as given. A derived number may use them; it
 | M25 | Quantum and atomic, Heat and information | Silicon resists being squeezed: its bulk modulus is about 98 gigapascals. | ![](fit-none.svg) no answer | *Provisional target: Neither source's uncertainty has been read; the window is set wide enough to hold both values.* |
 | M26 | Quantum and atomic, Heat and information | Turning solid silicon into separate atoms takes about 450 kilojoules per mole. | ![](fit-none.svg) no answer | *Provisional target: The table's ± 8 is read as one standard deviation; that has not been checked in the source.* |
 | M27 | Heat and information | Every dilute gas gives the same gas constant: helium and argon agree to a few parts per million. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
+| M28 | Quantum and atomic, Heat and information | A flawless sheet of graphene is the strongest material measured: it breaks at a tension of about 42 newtons per metre (about 130 gigapascals). | ![](fit-none.svg) no answer | *Provisional target: The paper does not say whether its ± 4 N/m is one standard deviation; the window reads it as one. The supporting material, where it may be defined, was not opened.* |
+| M29 | Heat and information | Water has a critical point: above about 647 K no pressure turns its vapour into a separate liquid. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
 
 ## Forces
 
@@ -135,6 +137,13 @@ Measured constants this theory takes as given. A derived number may use them; it
 | G23 | Gravity | The black hole left by the merger GW250114 rings at about 247 Hz. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
 | G24 | Gravity | The ringing of the black hole left by GW250114 fades by a factor e in about 4.5 milliseconds. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
 | G25 | Gravity | In disc galaxies the pull felt is fixed by the visible matter alone: one curve links them, bending at about 1.2 × 10⁻¹⁰ m/s². | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
+| G26 | Gravity, Spacetime and motion | Thousands of asteroids share Jupiter's orbit in two swarms that swing about points 60° ahead of and behind the planet. | ![](fit-none.svg) no answer | *Provisional target: No observed centre with an error bar was found; the window is the hull of the families' mean angles in both swarms, and a centre at 60° sits on its lower edge.* |
+| G27 | Gravity | The Sun falls as any body would, though its own gravity binds it: Mercury's orbit shows no sign of the difference Nordtvedt pointed out, to about 1 part in 10⁴. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. *Provisional target: The paper calls its ± a formal uncertainty and gives no confidence level; the window reads it as one standard deviation.* |
+| G28 | Gravity | The strength of gravity does not drift: G changes by less than 4 parts in 10¹⁴ per year. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. *Provisional target: The paper states an upper limit only; the lower edge is set from its 2σ spread of 5.0 × 10⁻¹⁴ about zero.* |
+| G29 | Gravity | In the double pulsar, two neutron stars 2.45 hours apart spiral together as gravitational waves carry energy away: the orbit's period shortens by 1.25 × 10⁻¹² seconds every second. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
+| G30 | Gravity | The first black-hole merger heard, GW150914, rose in pitch at the rate set by a chirp mass of about 30 suns. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
+| G31 | Gravity | GW150914 sent out about three suns' worth of energy as gravitational waves in a fraction of a second. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
+| G32 | Gravity, Cosmology | In the Bullet Cluster two clusters passed through each other and left their hot gas behind: the mass that bends light follows the galaxies, not the gas, which holds most of the visible mass. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. *Provisional target: The paper does not label its errors; the window reads them as one standard deviation.* |
 
 ## Light, the speed limit and moving frames
 
@@ -170,6 +179,9 @@ Measured constants this theory takes as given. A derived number may use them; it
 | Q17 | Quantum and atomic | Two levels of hydrogen that the simplest quantum theory puts at the same energy are split: the Lamb shift. | ![](fit-none.svg) no answer |  |
 | Q18 | Quantum and atomic | Hydrogen's 1S to 2S line, measured to 15 digits. | ![](fit-none.svg) no answer |  |
 | Q19 | Quantum and atomic, Heat and information | The quantum Hall resistance is the same in every material: graphene and gallium arsenide agree to 10⁻¹⁰. | ![](fit-none.svg) no answer |  |
+| Q20 | Quantum and atomic | The Josephson voltage is the same in every junction: two very different junctions under the same microwaves give the same voltage to 2 parts in 10¹⁶. | ![](fit-none.svg) no answer | *Provisional target: The exponent of the bound was read in the Stony Brook record of the same work (OSTI 5208464), not in the letter itself, and no confidence level was found.* |
+| Q21 | Quantum and atomic | Electrons passing through mercury vapour lose energy only in steps of about 4.9 electronvolts, and the atoms then give off ultraviolet light at 253.7 nm, whose photons carry that energy. | ![](fit-none.svg) no answer | *Provisional target: Neither the 1914 value nor the modern mean spacing comes with an error; the window is the hull of the two readings, with 0.1 V allowed above Franck and Hertz's 4.9.* |
+| Q22 | Quantum and atomic | Electrons bounce off a crystal as waves: at 54 electronvolts the angles they leave nickel at give a wavelength of about 0.167 nanometres, the h/p de Broglie proposed. | ![](fit-none.svg) no answer | *Provisional target: No error is stated in what was read; the window takes ± 3%, the largest spread the reanalysis reports between beams. The 1927 papers' own tables were not opened.* |
 
 ## Time, heat and information
 
@@ -202,6 +214,8 @@ Measured constants this theory takes as given. A derived number may use them; it
 | K6 | Cosmology | Space is flat on the largest scales, to within 1%. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
 | K7 | Cosmology | The afterglow was hotter in the past: gas in a galaxy seen at redshift 0.89 sits in radiation at about 5.1 K, not today's 2.7 K. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: Not yet. Says nothing about this: gravity and the universe as a whole are outside the theory. |
 | K8 | Cosmology | Nearby galaxies recede at about 70 km/s for every megaparsec of distance. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
+| K9 | Cosmology, Quantum and atomic | The fine-structure constant was the same in galaxies seen at redshifts 2.5 to 9.5 as it is today, to about 1 part in 10⁴. | ![](fit-none.svg) no answer |  |
+| K10 | Cosmology | Galaxies sit a little more often at one spacing, left by sound in the early universe. At redshift 0.93 that spacing, measured across the sky and along the line of sight, gives the two distances in the ratio 1.22. | ![](fit-outside.svg) Outside its domain | Not counted. The sheet's own answer: no answer. |
 
 ## The numbers nature picked
 

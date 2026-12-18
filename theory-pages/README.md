@@ -14,22 +14,22 @@ These answer sheets are a first pass with sources named in each, written Dec 3 t
 
 | Theory | Domains it declares | Met in its own domains | Whole list | Inputs needed | Derived | Not yet in Lean | Partly derived | Input | Adapted | Unproven | Ruled out | Not yet | no answer | Outside its domain | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Newton's mechanics and gravity (1687)](newton/) | 2 of 7: gravity; spacetime and motion | **6 of 37** | 6 of 108 | 0 | 6 | 0 | 0 | 0 | 1 | 0 | 16 | 1 | 13 | 71 | not asked |
-| [Maxwell's electromagnetism (1865)](maxwell/) | 1 of 7: light and electromagnetism | **0 of 10** | 1 of 108 | 0 | 0 | 1 | 2 | 0 | 1 | 0 | 1 | 0 | 5 | 98 | not asked |
-| [Special relativity with Maxwell's electromagnetism (1905)](special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **9 of 19** | 9 of 108 | 0 | 9 | 1 | 1 | 0 | 2 | 0 | 1 | 0 | 5 | 89 | not asked |
-| [Bohr's atom (1913)](bohr-atom/) | 1 of 7: quantum and atomic | **1 of 36** | 1 of 108 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 17 | 16 | 72 | not asked |
+| [Newton's mechanics and gravity (1687)](newton/) | 2 of 7: gravity; spacetime and motion | **6 of 44** | 6 of 122 | 0 | 6 | 0 | 0 | 0 | 1 | 0 | 16 | 1 | 20 | 78 | not asked |
+| [Maxwell's electromagnetism (1865)](maxwell/) | 1 of 7: light and electromagnetism | **0 of 10** | 1 of 122 | 0 | 0 | 1 | 2 | 0 | 1 | 0 | 1 | 0 | 5 | 112 | not asked |
+| [Special relativity with Maxwell's electromagnetism (1905)](special-relativity/) | 2 of 7: light and electromagnetism; spacetime and motion | **9 of 20** | 9 of 122 | 0 | 9 | 1 | 1 | 0 | 2 | 0 | 1 | 0 | 6 | 102 | not asked |
+| [Bohr's atom (1913)](bohr-atom/) | 1 of 7: quantum and atomic | **1 of 41** | 1 of 122 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 17 | 21 | 81 | not asked |
 
 ## Leading theories today
 
 | Theory | Domains it declares | Met in its own domains | Whole list | Inputs needed | Derived | Not yet in Lean | Partly derived | Input | Adapted | Unproven | Ruled out | Not yet | no answer | Outside its domain | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [General relativity (1915)](general-relativity/) | 2 of 7: gravity; spacetime and motion | **8 of 37** | 8 of 108 | 18 | 8 | 0 | 6 | 1 | 6 | 0 | 1 | 2 | 13 | 71 | not asked |
-| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **12 of 36** | 15 of 108 | 9 | 12 | 1 | 2 | 0 | 3 | 0 | 1 | 1 | 16 | 72 | not asked |
-| [The Standard Model (quantum field theory)](standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **17 of 73** | 17 of 108 | 18 | 17 | 7 | 9 | 6 | 5 | 0 | 1 | 4 | 24 | 35 | not asked |
-| [ΛCDM, the standard model of cosmology](lambda-cdm/) | 1 of 7: cosmology | **1 of 11** | 1 of 108 | 5 | 1 | 1 | 2 | 3 | 3 | 0 | 0 | 0 | 1 | 97 | not asked |
-| [Standard Model + general relativity](standard-model-gr/) | all 7 | **22 of 108** | 22 of 108 | 38 | 22 | 13 | 11 | 7 | 14 | 0 | 2 | 0 | 39 | 0 | not asked |
-| [String theory](string-theory/) | all 7 (claims to unify) | **0 of 108** | 0 of 108 | 0 | 0 | 38 | 9 | 0 | 6 | 3 | 0 | 13 | 39 | 0 | O1 partly derived, O2 unproven, O3 partly derived |
-| [Loop quantum gravity](loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 108** | 0 of 108 | 0 | 0 | 8 | 23 | 0 | 4 | 30 | 0 | 4 | 39 | 0 | O1 partly derived, O2 partly derived, O3 adapted |
+| [General relativity (1915)](general-relativity/) | 2 of 7: gravity; spacetime and motion | **8 of 44** | 8 of 122 | 18 | 8 | 0 | 6 | 1 | 6 | 0 | 1 | 2 | 20 | 78 | not asked |
+| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **12 of 41** | 15 of 122 | 9 | 12 | 1 | 2 | 0 | 3 | 0 | 1 | 1 | 21 | 81 | not asked |
+| [The Standard Model (quantum field theory)](standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **17 of 79** | 17 of 122 | 18 | 17 | 7 | 9 | 6 | 5 | 0 | 1 | 4 | 30 | 43 | not asked |
+| [ΛCDM, the standard model of cosmology](lambda-cdm/) | 1 of 7: cosmology | **1 of 14** | 1 of 122 | 5 | 1 | 1 | 2 | 3 | 3 | 0 | 0 | 0 | 4 | 108 | not asked |
+| [Standard Model + general relativity](standard-model-gr/) | all 7 | **22 of 122** | 22 of 122 | 38 | 22 | 13 | 11 | 7 | 14 | 0 | 2 | 0 | 53 | 0 | not asked |
+| [String theory](string-theory/) | all 7 (claims to unify) | **0 of 122** | 0 of 122 | 0 | 0 | 38 | 9 | 0 | 6 | 3 | 0 | 13 | 53 | 0 | O1 partly derived, O2 unproven, O3 partly derived |
+| [Loop quantum gravity](loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 122** | 0 of 122 | 0 | 0 | 8 | 23 | 0 | 4 | 30 | 0 | 4 | 53 | 0 | O1 partly derived, O2 partly derived, O3 adapted |
 
 ## Theories that run it themselves
 
