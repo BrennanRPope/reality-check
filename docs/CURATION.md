@@ -1,7 +1,7 @@
 # Why each observation is here, and what was left out
 
-**What this is.** The reasons behind the Dec 17, 2026 additions to [TARGETS.md](../TARGETS.md): one line on what
-each new target lets a theory prove, side notes on where the older targets came from, and the observations that were
+**What this is.** The reasons behind the Dec 17 and Dec 18, 2026 additions to [TARGETS.md](../TARGETS.md): one line
+on what each new target lets a theory prove, side notes on where the older targets came from, and the observations that were
 looked at and left out, each with its reason. The list itself lives in [RealityCheck/Targets.lean](../RealityCheck/Targets.lean);
 this page changes no target, goal or score. Parent: [README.md](../README.md).
 
@@ -13,13 +13,22 @@ give it enough information." The bar he set: "Only those things that we think wo
 prove something about physics." He wants the list to be "a playground where they can go and figure out the laws of
 the universe", so the data had to be easy for an agent to load, and history kept to side notes.
 
+Dec 18, 2026, after a review of this page, on a call: "I just want to make sure we have as much coverage as possible of
+the natural world ... I think we should err on the side of having too much data as opposed to not enough", because "if
+you take it to the extreme of not having any data, then obviously you could not infer anything." And: "As far as the
+hidden assumptions, I want to avoid those. That's why we're going through all this trouble with the constructive reals.
+The same problem, really." Inclusion was left to judgment. So the bar moved: a strong observation read through another
+theory now goes in, with that theory named on the target, and only what isn't an observation stays out.
+
 ## How a new target was chosen
 
 1. It is a measurement physicists use to accept or reject theories, not a number kept for its own sake.
-2. It tests something the list did not already test, or tests it in a new regime ([REGIMES.md](REGIMES.md)).
-3. The number is the measurement itself where possible (`raw:`), a limit (`bound:`), or says which theory it was
-   read through (`inferred through ...:`). A theory meeting an `inferred` target is checked against another theory's
-   reading, and the target says so.
+2. It adds coverage of the natural world: something the list did not test, a new regime ([REGIMES.md](REGIMES.md)),
+   or the same law read a different way. When in doubt, it goes in (Dec 18).
+3. No hidden assumption: the number is the measurement itself where possible (`raw:`), a limit (`bound:`), or names
+   the theory or model it was read through (`inferred through ...:`). Being read through a theory is not a reason to
+   leave a strong observation out; it is a reason to say so on the target. A theory meeting an `inferred` target is
+   checked against that theory's reading, and the target says so.
 4. The window is the measured value ±2σ, rounded outward; where two routes disagree it takes the hull of both. A
    target whose source wasn't re-opened for the window is marked **provisional**.
 
@@ -40,10 +49,15 @@ we've done a good job." [PERIODIC-TABLE.md](PERIODIC-TABLE.md) says how these fi
 - **M22** The hydrogen molecule's bond, 4.478 eV: chemistry's simplest bond, to be derived, not fitted.
 - **M23** Water's triple point: three phases at one pressure, a fixed point of matter.
 - **M24** Silicon's lattice spacing: the size of a crystal's repeat, from first principles.
-- **M25** Silicon's bulk modulus: how hard matter resists squeezing. This is the materials-strength target
-  Brennan asked for, in the one form that is a property of the material and not of a sample.
+- **M25** Silicon's bulk modulus: how hard matter resists squeezing. This is stiffness, not strength; M28 is the
+  strength target.
 - **M26** Silicon's cohesive energy: what holds a solid together. Inferred through classical thermodynamics.
 - **M27** One gas constant for every dilute gas: the ideal gas holds whatever the atom.
+- **M28** (Dec 18) Graphene's breaking strength: the strength of a crystal with no flaws, the materials-strength
+  target Brennan asked for. A sample's flaws and making set the strength of steel or concrete; a perfect sheet's is a
+  property of the bonds. Read through a nonlinear elastic model of the pressed sheet.
+- **M29** (Dec 18) Water's critical point: where liquid and vapour stop being two things. It tests the forces between
+  molecules at high density, which the triple point (M23) does not. Partly read through fitted equations of state.
 
 **Forces.**
 
@@ -71,6 +85,22 @@ we've done a good job." [PERIODIC-TABLE.md](PERIODIC-TABLE.md) says how these fi
   remnant's mass, which comes from general relativity's waveforms, so a theory meeting them is checked against general
   relativity's reading; they count as derived only if the mass comes out of the theory's own inspiral.
 - **G25** One curve for disc galaxies (the radial acceleration relation): the visible matter alone fixes the pull.
+- **G26** (Dec 18) The Trojan asteroids at Jupiter's 60° points: a stable three-body arrangement that Newton's
+  mechanics predicts and G2's two-body orbits don't test. Read through Newtonian many-body integration; no observed
+  centre with an error bar was found, so it is provisional. As a test of the equivalence principle the Trojans are
+  far weaker than G15 (a limit near 8 × 10⁻⁷, arXiv:1307.1202), so that use is not taken.
+- **G27, G28** (Dec 18) MESSENGER's ranging to Mercury: the Sun falls like any body (Nordtvedt's η for the Sun, as G15
+  is for the Earth), and G does not drift. Both read through the post-Newtonian many-body fit; G28 also through a
+  model of the Sun's mass loss. MESSENGER supersedes Viking's ranging for both.
+- **G29** (Dec 18) The double pulsar's shrinking orbit: the tightest test of gravitational-wave energy loss, with
+  both pulsars seen. Read through the timing model and a model of the galaxy's pull; the masses come through general
+  relativity's relations, which the target names.
+- **G30, G31** (Dec 18) GW150914's chirp mass and radiated energy: the first black-hole merger's size and output.
+  Read through general relativity's waveforms, as the targets say. The chirp mass at leading order comes from the
+  rise in pitch alone.
+- **G32** (Dec 18) The Bullet Cluster: in a collision the lensing mass follows the galaxies, not the gas that holds
+  most of the visible mass. Any theory of gravity at cluster scale has to say why. Read through lensing in general
+  relativity.
 
 **Light.**
 
@@ -86,6 +116,12 @@ we've done a good job." [PERIODIC-TABLE.md](PERIODIC-TABLE.md) says how these fi
 - **Q18** Hydrogen's 1S to 2S line to 15 digits: the best-measured line in an atom.
 - **Q19** The quantum Hall resistance is the same in every material: a universal step set by e and h. Covers the
   Hall entry that [REGIMES.md](REGIMES.md) had proposed.
+- **Q20** (Dec 18) The Josephson voltage is the same in every junction: the partner of Q19. The value 2e/h is fixed
+  by definition since 2019; that every junction gives it is still measured.
+- **Q21** (Dec 18) Franck and Hertz: electrons lose energy to atoms only in steps. Q7 reads levels from light; this
+  reads them from collisions.
+- **Q22** (Dec 18) Davisson and Germer: electrons diffract off a crystal at the wavelength h/p. Q2 shows single
+  particles build fringes; this gives the wavelength's size.
 
 **Heat.**
 
@@ -95,7 +131,12 @@ we've done a good job." [PERIODIC-TABLE.md](PERIODIC-TABLE.md) says how these fi
 **Cosmos.**
 
 - **K8** The local expansion rate, from nearby galaxies: measured, not fitted through a cosmology. The two
-  distance ladders disagree a little, so the window covers both.
+  distance ladders disagree a little, so the window covers both. The CCHP ladder already uses JWST data (Freedman
+  2025).
+- **K9** (Dec 18) The fine-structure constant at redshifts 2.5 to 9.5, from JWST spectra: a constant of nature the
+  same across most of the universe's age. Read through atomic physics only (the line pair's split goes as α²).
+- **K10** (Dec 18) DESI's baryon acoustic scale at redshift 0.93: the sound spacing left in the early universe, as a
+  ratio that needs no ruler length. Read through a fiducial ΛCDM used to turn angles and redshifts into distances.
 
 ## Already on the list, with their lineage
 
@@ -121,40 +162,49 @@ These were asked for and were already targets. History stays here, not in the go
 
 ## Looked at and left out
 
-Each fails one of the tests at the top: it doesn't test a theory, a target already covers it, or its number is
-another theory's reading with nothing measured left.
+Since Dec 18 the only reasons to leave an observation out are that it isn't one (fixed by definition, retracted or
+never reproduced), that a target already holds the same number, or that it measures a thing (a sample, a planet, a
+galaxy population) rather than a law. Being read through another theory is no longer a reason; see the rule above.
 
-- **Engineering strengths** (concrete, steel): they belong to a sample and its making, not to matter. M25 is the
-  material property.
-- **Water's critical point, silicon's density**: no new test beyond M23 and M24.
-- **CODATA's R_K and K_J values, the Josephson effect**: fixed by definition since 2019, so not a measurement now.
-  Q19 keeps the measured part, that every material gives the same step.
-- **Ohm's and Faraday's laws**: they describe materials and circuits; the charge they rest on is M4.
-- **Franck and Hertz, Davisson and Germer**: covered by Q7 (atomic levels) and Q2 (matter waves).
+- **Engineering strengths** (concrete, steel): no single number; a sample's flaws and making decide it. M28 is the
+  strength of flawless matter, M25 its stiffness.
+- **Silicon's density**: follows from M24's spacing and the atom's mass, so no new number.
+- **CODATA's R_K and K_J values**: fixed by definition since 2019. The measured parts are Q19 and Q20, that every
+  material and every junction gives the same step.
+- **Ohm's law**: a property of each sample. **Faraday's constant**: fixed by definition since 2019; the charge it
+  rests on is M4.
 - **Gallium and germanium, the noble gases' inertness**: checks on the periodic table, kept on
-  [PERIODIC-TABLE.md](PERIODIC-TABLE.md) as tests of a derivation, not targets.
-- **The double pulsar**: G10 already tests orbital decay; its other numbers are read through general relativity.
-- **GW150914's masses**: read through general relativity's waveforms; G6 and G22 to G24 keep what was measured.
-- **Gravitational-wave echoes**: searched for and not found at a level that tests anything yet.
+  [PERIODIC-TABLE.md](PERIODIC-TABLE.md); M19 holds the periods.
+- **Gravitational-wave echoes**: claimed, and not reproduced by later searches.
 - **Pioneer's anomaly**: explained by the craft's own heat (Turyshev 2012). Nothing left to test.
-- **Earth flybys' anomaly**: not seen again on later flybys (Juno 2013), so not a firm observation.
-- **Juno, Voyager**: their gravity results are planetary interiors and boundaries, not tests of a theory of gravity.
-- **The planets' masses from the JPL ephemeris (DE440)**: fitted inside general relativity's equations of motion;
-  G21 keeps the limit that tests a theory.
-- **Lagrange points and Trojans**: Newton's three-body motion, already tested by G2.
-- **JWST's early galaxies**: their masses and ages are read through stellar models and a cosmology, and the debate is
-  open.
-- **The Bullet Cluster**: its mass map is read through lensing models; G9 and G25 keep the measured galaxy data.
-- **DESI's baryon acoustic scale**: read through a cosmological fit; K8 keeps the direct expansion rate.
-- **Pitjeva's ephemeris limits**: G21 uses the INPOP limit that states its method.
+- **Earth flybys' anomaly**: speed changes reported at Galileo (1990), NEAR (1998) and Rosetta (2005) but not at
+  Rosetta's later passes, Juno (2013) or BepiColombo (2020); unexplained and not reproducible. Source read: Wikipedia
+  only.
+- **Juno, Voyager**: their gravity results are planetary interiors and the heliosphere's edge, things rather than laws.
+- **The planets' masses from the JPL ephemeris (DE440)**: fitted parameters of the solar system, not laws; G21 keeps
+  the limit that tests a theory.
+- **Pitjeva's ephemeris limits**: the same test as G21, which uses the INPOP limit that states its method.
+- **JWST's early galaxies**: their masses and ages test models of how galaxies form, read through stellar models and
+  a cosmology, rather than a law. K9 is the JWST test of a law, and K8 already uses JWST data.
+- **Viking's ranging to Mars**: γ = 1.000 ± 0.002 (Reasenberg 1979) is superseded by Cassini (G11), and the Mars limit
+  on Ġ/G, (0.1 ± 1.6) × 10⁻¹³ per year (Will 2014), by MESSENGER (G28).
+- **Parker Solar Probe**: no published test of gravity was found.
+- **New Horizons**: no test of gravity. Its dark-sky reading, 11.16 ± 1.65 nW m⁻² sr⁻¹ (Postman et al.,
+  arXiv:2407.06273), of which known galaxies give 8.17 ± 1.18, is a count of galaxies, not a law.
 - **δf₂₂₀ for GW250114** (0.02 ± 0.02): a fractional shift from general relativity's own prediction, so it asks a
-  theory about general relativity rather than about the black hole. Left out on the owner's word.
-- **GW250114's pSEOBNR fit** (f = 251.7 Hz, τ = 4.09 ms): a second model's reading of the same ringdown. Noted, not
-  used, since G23 and G24 take the reported damped-sinusoid fit.
+  theory about general relativity rather than about the black hole. Left out on the owner's earlier word.
+- **GW250114's pSEOBNR fit** (f = 251.7 Hz, τ = 4.09 ms): a second model's reading of the same ringdown, so the same
+  numbers twice. Noted, not used, since G23 and G24 take the reported damped-sinusoid fit.
+
+Brought in on Dec 18 from this list: water's critical point (M29), the Josephson effect (Q20), Franck and Hertz (Q21),
+Davisson and Germer (Q22), the Trojans (G26), the double pulsar (G29), GW150914 (G30, G31), the Bullet Cluster
+(G32) and DESI (K10).
 
 ## Assumptions
 
-- The windows are ±2σ of what each source reports; sources marked provisional were not re-opened for the window.
+- The windows are ±2σ of what each source reports, or a stated tolerance or hull where the target says so; sources
+  marked provisional were not re-opened for the window, or their uncertainty isn't defined.
+- 90% credible intervals (G30, G31) are treated as Gaussian to make a ±2σ window.
 - G22's cycle count is worked out from the reported 90% intervals of f and τ, treated as Gaussian and independent.
 - Where a target is `inferred through` a theory, meeting it checks a theory against that reading, not against a raw
   measurement.

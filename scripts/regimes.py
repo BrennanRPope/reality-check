@@ -77,6 +77,8 @@ PLACE = {
     "M25": (["h", "N"], "As M24: a property of very many atoms, set by ħ and no c."),
     "M26": (["h", "N"], "As M24: a property of very many atoms, set by ħ and no c."),
     "M27": (["N"], ""),
+    "M28": (["h", "N"], "As M24: a crystal sheet whose bonds are set by ħ."),
+    "M29": (["N"], ""),
     "M12": (["U"], "Read from the sky as a whole (the afterglow and primordial deuterium). The cause lies in "
                    "c ħ, but no experiment there measures it."),
     "M13": (["ch"], ""),
@@ -120,6 +122,13 @@ PLACE = {
     "G23": (["cG"], ""),
     "G24": (["cG"], ""),
     "G25": (["G"], "As G9: slow gas in weak gravity at the size of galaxies."),
+    "G26": (["G"], ""),
+    "G27": (["cG"], "As G15: slow bodies, but the binding energy tested is a mass of order GM²/(rc²)."),
+    "G28": (["G"], "What drifts would be G itself, read from slow planets."),
+    "G29": (["cG"], ""),
+    "G30": (["cG"], ""),
+    "G31": (["cG"], ""),
+    "G32": (["cG", "U"], "Light bent by a cluster of galaxies, at a size near the universe's."),
     "L1": (["c"], "The source is a fast pion, but what is measured is a speed, with no quantum effect in it."),
     "L2": (["c"], ""),
     "L3": (["c", "ch"], "Three directions come from the classical inverse-square tests; the rotation left by two "
@@ -152,6 +161,9 @@ PLACE = {
     "Q18": (["ch"], "Q7's ratios hold without c; the absolute frequency to 15 digits needs relativity and radiative "
                     "corrections."),
     "Q19": (["h", "N"], "As Q12: slow electrons, and very many of them acting as one state."),
+    "Q20": (["h", "N"], "As Q12: slow electrons acting as one state."),
+    "Q21": (["h"], ""),
+    "Q22": (["h"], "As Q2: the electrons are quick, but their speed plays no part in the angles."),
     "T2": (["N"], ""),
     "T3": (["N"], "One bead, but in a bath of very many molecules at a temperature; the result is in units of kT."),
     "T4": (["h", "ch"], "Molecule interference and spin echoes are slow quantum tests; the kaon bound is a "
@@ -176,6 +188,8 @@ PLACE = {
     "K7": (["U"], "Gas in one galaxy, but what is read is the temperature of the radiation that fills all of "
                   "space, at an earlier time."),
     "K8": (["U"], ""),
+    "K9": (["ch", "U"], "The constant holds c and ħ; it is read across most of the universe's age."),
+    "K10": (["U"], ""),
     "N1": (["h"], "Slow atoms kicked by single photons in an atom interferometer. The constant itself contains "
                   "c, and a little c ħ theory is used on the way."),
     "N2": (["h"], "Single slow ions in a trap. The number is a property of particles, measured without making "
@@ -291,24 +305,18 @@ PROPOSED = [
      "checked against NIST's announcement (authors, journal, DOI, the millimetre and 10⁻¹⁹); volume 602, page "
      "420 is unconfirmed",
      "A near-duplicate of G5"),
-    ("cG", "Three more results in strong or fast gravity",
-     "The first gravitational wave caught directly (GW150914), the redshift of gamma rays climbing a tower (Pound "
-     "and Rebka), and the double pulsar. (The star S2 circling the black hole at our galaxy's centre, once in this "
-     "row, is G17 and G18 since Dec 17, 2026.)",
-     "LIGO 2016; Pound and Rebka 1960; Kramer et al. 2006 and 2021",
-     "unconfirmed: none was opened for this pass",
-     "Near-duplicates of G6, G5 and G10, in a cell that is not thin. GW150914's masses are read through general "
-     "relativity's waveforms"),
+    ("cG", "Gamma rays climbing a tower are redshifted",
+     "The redshift of gamma rays climbing a tower (Pound and Rebka). (GW150914, the double pulsar and the star S2, "
+     "once in this row, are G30 and G31, G29, and G17 and G18 since Dec 17 and 18, 2026.)",
+     "Pound and Rebka 1960",
+     "unconfirmed: not opened for this pass",
+     "A near-duplicate of G5, in a cell that is not thin"),
     ("U", "The afterglow's ripples have peaks at fixed angular sizes",
      "The acoustic peaks in the afterglow and the matching bump in how galaxies cluster.",
      "Planck 2018; Eisenstein et al. 2005",
      "unconfirmed: not opened for this pass",
-     "It is the raw data behind K6 and M12, which already cite it"),
-    ("U", "In two clusters that collided, the mass sits apart from the hot gas",
-     "Gravitational lensing puts most of the Bullet cluster's mass where the galaxies are, not where the gas is.",
-     "Clowe et al., Astrophys. J. Lett. 648, L109 (2006)",
-     "unconfirmed: cited from memory, not opened",
-     "No single raw number to window, and it asks G9's question"),
+     "It is the raw data behind K6 and M12, which already cite it. The galaxy bump, read through a cosmology, is "
+     "K10 since Dec 18, 2026"),
 ]
 
 def sheets():

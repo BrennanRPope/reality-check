@@ -183,6 +183,19 @@ def targets : List Target := [
     "Derive the difference between the gas constant measured in helium and in argon, in parts per million, from declared inputs, inside the measured window."
     (goal := .interval "parts per million" (-4) 5)
     (own := ["R_He_minus_R_Ar"]),
+  t "M28" .matter [.quantum, .thermal] .D "A flawless sheet of graphene is the strongest material measured: it breaks at a tension of about 42 newtons per metre (about 130 gigapascals)."
+    "Single free-standing sheets pressed with a diamond-tipped probe until they broke: breaking strength 42 ± 4 N/m, a stress of 130 ± 10 GPa at a strain of 0.25; stiffness 340 ± 50 N/m (Young's modulus 1.0 ± 0.1 TPa). Engineering strengths of steel or concrete depend on a sample's flaws and making; this is the strength of a crystal without them."
+    "inferred through a nonlinear elastic model of the pressed membrane and a finite-element simulation: Lee, Wei, Kysar and Hone, Science 321, 385 (2008)"
+    "Derive graphene's intrinsic breaking strength, in newtons per metre, from declared inputs, inside the measured window."
+    (goal := .interval "newtons per metre" 34 50)
+    (own := ["sigma_int_graphene"])
+    (provisional := "The paper does not say whether its ± 4 N/m is one standard deviation; the window reads it as one. The supporting material, where it may be defined, was not opened."),
+  t "M29" .matter [.thermal] .D "Water has a critical point: above about 647 K no pressure turns its vapour into a separate liquid."
+    "T_c = 647.096 K on the 1990 temperature scale, with p_c = 22.064 MPa and ρ_c = 322 kg/m³. The assessment IAPWS adopted gives T_c to ± 0.10 K, a tolerance chosen to cover the spread of direct and indirect determinations rather than a standard deviation; the window is that tolerance."
+    "inferred through scaled equations of state for the indirect values, alongside direct observations: IAPWS R2-83 (1992); Levelt Sengers, Straub, Watanabe and Hill, J. Phys. Chem. Ref. Data 14, 193 (1985); Wagner and Pruss, J. Phys. Chem. Ref. Data 22, 783 (1993)"
+    "Derive water's critical temperature, in hundredths of a kelvin, from declared inputs, inside the measured window."
+    (goal := .interval "hundredths of a kelvin" 64699 64720)
+    (own := ["Tc_water"]),
   t "F1" .forces [.light] .W "Charges pull or push as 1/r², and the ratio of the electric and magnetic units of charge, found with circuits alone, equals light's speed."
     "The force goes as 1/r^(2+q) with q = (2.7 ± 3.1) × 10⁻¹⁶; the photon's mass is below 10⁻¹⁸ eV; the ratio of the electric and magnetic units equals light's speed (Weber and Kohlrausch 1856): Rosa and Dorsey found 2.9971 × 10¹⁰ cm/s, which they give as right to 1 part in 10,000 \"barring any uncertainty in the value of the international ohm\"."
     "raw: Williams, Faller and Hill, Phys. Rev. Lett. 26, 721 (1971); Rosa and Dorsey, Bull. Bur. Stand. 3, 433 (1907); Particle Data Group"
@@ -379,6 +392,52 @@ def targets : List Target := [
     "Derive the acceleration at which the curve bends, in units of 10⁻¹² m/s², from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻¹² m/s²" 71 169)
     (own := ["g_dagger", "a0"]),
+  t "G26" .gravity [.gravity, .motion] .D "Thousands of asteroids share Jupiter's orbit in two swarms that swing about points 60° ahead of and behind the planet."
+    "The Trojans swing about the leading and trailing points with amplitudes from under 1° to about 88°. The mean angles of the named families sit from 60.4° to 73.7° ahead of Jupiter in the leading swarm and from 62.5° to 64.9° behind it in the trailing swarm; a wide swing sits further out than its centre, so these means are not the centre itself."
+    "inferred through Newtonian many-body integration of the fitted orbits: Holt et al., arXiv:2103.10967 (the families' mean angles); Vokrouhlický et al., Astron. J. 167, 138 (2024)"
+    "Derive the angle from Jupiter, seen from the Sun, of the point the leading swarm swings about, in degrees, from declared inputs, inside the measured window."
+    (goal := .interval "degrees" 60 74)
+    (own := ["theta_L4"])
+    (provisional := "No observed centre with an error bar was found; the window is the hull of the families' mean angles in both swarms, and a centre at 60° sits on its lower edge."),
+  t "G27" .gravity [.gravity] .D "The Sun falls as any body would, though its own gravity binds it: Mercury's orbit shows no sign of the difference Nordtvedt pointed out, to about 1 part in 10⁴."
+    "Seven years of radio ranging to MESSENGER around Mercury, fitted with the planets: Nordtvedt's η = (−6.6 ± 7.2) × 10⁻⁵ and β − 1 = (−1.6 ± 1.8) × 10⁻⁵ (formal uncertainties), with the Sun's flattening J₂ = (2.246 ± 0.022) × 10⁻⁷ fitted at the same time."
+    "inferred through the post-Newtonian many-body equations, with γ fixed at 1 and η = 4β − γ − 3: Genova et al., Nat. Commun. 9, 289 (2018)"
+    "Derive the Nordtvedt parameter η for the Sun, in units of 10⁻⁶, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁶" (-211) 78)
+    (own := ["eta_Nordtvedt"])
+    (provisional := "The paper calls its ± a formal uncertainty and gives no confidence level; the window reads it as one standard deviation."),
+  t "G28" .gravity [.gravity] .D "The strength of gravity does not drift: G changes by less than 4 parts in 10¹⁴ per year."
+    "MESSENGER's ranging gives the Sun's GM changing by (−6.13 ± 1.47) × 10⁻¹⁴ per year. Taking out the mass the Sun loses, about 0.9 to 1.1 × 10⁻¹³ per year, leaves Ġ/G below 4.0 × 10⁻¹⁴ per year, with a 2σ spread of 5.0 × 10⁻¹⁴."
+    "inferred through the post-Newtonian many-body fit and a model of the Sun's mass loss (a bound): Genova et al., Nat. Commun. 9, 289 (2018)"
+    "Derive the yearly fractional change of G, in units of 10⁻¹⁵ per year, from declared inputs, inside the measured bound."
+    (goal := .interval "units of 10⁻¹⁵ per year" (-50) 40)
+    (own := ["Gdot_over_G"])
+    (provisional := "The paper states an upper limit only; the lower edge is set from its 2σ spread of 5.0 × 10⁻¹⁴ about zero."),
+  t "G29" .gravity [.gravity] .D "In the double pulsar, two neutron stars 2.45 hours apart spiral together as gravitational waves carry energy away: the orbit's period shortens by 1.25 × 10⁻¹² seconds every second."
+    "Sixteen years of timing: observed Ṗb = −1.247920(78) × 10⁻¹². Less the apparent change from the pair's motion across the sky (+1.72(15) × 10⁻¹⁶, from the 735 pc distance) and from the galaxy's pull (−3.40(25) × 10⁻¹⁶), the system's own Ṗb = −1.247752(79) × 10⁻¹² (1σ). Givens: masses 1.338185 and 1.248868 solar masses, eccentricity 0.088."
+    "inferred through the Damour–Deruelle timing model and a model of the galaxy's pull; the givens' masses come from the orbit's turning and the Shapiro delay through general relativity's relations: Kramer et al., Phys. Rev. X 11, 041050 (2021)"
+    "Derive the double pulsar's own rate of change of orbital period, in units of 10⁻¹⁸, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻¹⁸" (-1247910) (-1247594))
+    (own := ["Pbdot_J0737"]),
+  t "G30" .gravity [.gravity] .D "The first black-hole merger heard, GW150914, rose in pitch at the rate set by a chirp mass of about 30 suns."
+    "Chirp mass as seen at the detectors 30.4 +2.1/−1.9 solar masses (90% credible); 28.0 +2.0/−1.7 in the source's frame. At leading order the chirp mass follows from the frequency and its rate of change alone, and the detection paper gets about 30 that way. The window treats the 90% interval as Gaussian."
+    "inferred through general relativity's waveform models (EOBNR, IMRPhenom): LIGO and Virgo, Phys. Rev. Lett. 116, 241102 (2016); Phys. Rev. Lett. 116, 061102 (2016)"
+    "Derive GW150914's chirp mass as seen at the detectors, in tenths of a solar mass, from declared inputs, inside the measured window."
+    (goal := .interval "tenths of a solar mass" 280 330)
+    (own := ["Mchirp_GW150914"]),
+  t "G31" .gravity [.gravity] .D "GW150914 sent out about three suns' worth of energy as gravitational waves in a fraction of a second."
+    "Radiated energy 3.0 +0.5/−0.4 M☉c² in the properties paper and 3.0 ± 0.5 M☉c² in the detection paper, both 90% credible. The window treats the wider as Gaussian and takes ± 2σ."
+    "inferred through general relativity's waveform models: LIGO and Virgo, Phys. Rev. Lett. 116, 241102 (2016); Phys. Rev. Lett. 116, 061102 (2016)"
+    "Derive the energy GW150914 radiated, in tenths of a solar mass times c², from declared inputs, inside the measured window."
+    (goal := .interval "tenths of a solar mass times c²" 23 37)
+    (own := ["Erad_GW150914"]),
+  t "G32" .gravity [.gravity, .cosmology] .D "In the Bullet Cluster two clusters passed through each other and left their hot gas behind: the mass that bends light follows the galaxies, not the gas, which holds most of the visible mass."
+    "Weak lensing set against Chandra's X-ray map: the lensing peaks sit off the gas peaks at 8σ. Within 100 kpc of the main cluster's gas centre the gas weighs (6.6 ± 0.7) × 10¹² solar masses and the stars 0.23 × 10¹², yet the gas gives only 14% (+16/−14) of the lensing signal there, and 10% (+30/−10) in the smaller cluster."
+    "inferred through gravitational lensing in general relativity, a mean background redshift of about 1 and a stellar mass-to-light ratio of 2: Clowe et al., Astrophys. J. 648, L109 (2006)"
+    "Derive the share of the lensing signal at the main cluster's gas centre that the gas accounts for, in percent, from declared inputs, inside the measured window."
+    (goal := .interval "percent" 0 46)
+    (own := ["f_gas_kappa_bullet"])
+    (provisional := "The paper does not label its errors; the window reads them as one standard deviation."),
   t "L1" .light [.motion, .light] .W "Light's speed is the same whatever the motion of its source, and slower speeds do not simply add."
     "Gamma rays from pions moving at 0.99975c travel at c to (−3 ± 13) × 10⁻⁵. Light in moving water is dragged by 0.434 ± 0.02 of the water's speed (Michelson and Morley 1886, not re-opened)."
     "raw: Alväger et al. 1964"
@@ -517,6 +576,27 @@ def targets : List Target := [
     "Derive the relative difference between the quantum Hall resistances of graphene and gallium arsenide, in units of 10⁻¹¹, from declared inputs, inside the measured window."
     (goal := .interval "units of 10⁻¹¹" (-22) 13)
     (own := ["dRK_graphene_GaAs"]),
+  t "Q20" .quantum [.quantum] .D "The Josephson voltage is the same in every junction: two very different junctions under the same microwaves give the same voltage to 2 parts in 10¹⁶."
+    "An indium microbridge and a niobium–copper–niobium junction driven by one microwave source and compared with a SQUID: their voltage-to-frequency ratios agree to about 2 parts in 10¹⁶; two similar junctions agree to under 1 part in 10¹⁷. Since 2019 the ratio 2e/h is fixed by definition, so what stays a measurement is that it is the same in every junction."
+    "bound: Tsai, Jain and Lukens, Phys. Rev. Lett. 51, 316 (1983)"
+    "Derive the relative difference between the voltage-to-frequency ratios of two unlike Josephson junctions, in units of 10⁻¹⁷, from declared inputs, inside the measured bound."
+    (goal := .interval "units of 10⁻¹⁷" (-20) 20)
+    (own := ["dKJ_junctions"])
+    (provisional := "The exponent of the bound was read in the Stony Brook record of the same work (OSTI 5208464), not in the letter itself, and no confidence level was found."),
+  t "Q21" .quantum [.quantum] .D "Electrons passing through mercury vapour lose energy only in steps of about 4.9 electronvolts, and the atoms then give off ultraviolet light at 253.7 nm, whose photons carry that energy."
+    "Franck and Hertz (1914): the current through the vapour drops each time the accelerating voltage rises by 4.9 V, with no error stated. A modern repeat finds the drops 4.89 V apart on average, the spacing growing from one drop to the next, and extrapolated back it gives 4.65 ± 0.03 V. The window holds both readings. Mercury's level that gives the 253.7 nm line sits 4.887 eV up (NIST)."
+    "raw: Franck and Hertz, Verh. Dtsch. Phys. Ges. 16, 457 (1914); Rapior, Sengstock and Baev, Am. J. Phys. 74, 423 (2006)"
+    "Derive the energy step at which electrons lose energy in mercury vapour, in hundredths of an electronvolt, from declared inputs, inside the measured window."
+    (goal := .interval "hundredths of an electronvolt" 459 500)
+    (own := ["dE_FranckHertz_Hg"])
+    (provisional := "Neither the 1914 value nor the modern mean spacing comes with an error; the window is the hull of the two readings, with 0.1 V allowed above Franck and Hertz's 4.9."),
+  t "Q22" .quantum [.quantum] .D "Electrons bounce off a crystal as waves: at 54 electronvolts the angles they leave nickel at give a wavelength of about 0.167 nanometres, the h/p de Broglie proposed."
+    "Davisson and Germer (1927): a strong beam at 50° for 54 V electrons off a nickel crystal; 30 beams below 370 V agree with h/mv once a 'contraction factor' of 0.7 to 0.9 is allowed, later traced to the crystal's inner pull on the electrons. A reanalysis gets 1.6684 Å at 54 eV against 1.6689 Å from h/p, and agreement to between 0.6% and 3% for other beams."
+    "raw (the wavelength comes from nickel's lattice spacing, read with X-rays): Davisson and Germer, Phys. Rev. 30, 705 (1927); reanalysis, arXiv:1307.6049"
+    "Derive the wavelength of 54 eV electrons diffracted by a nickel crystal, in picometres, from declared inputs, inside the measured window."
+    (goal := .interval "picometres" 162 172)
+    (own := ["lambda_e_54eV"])
+    (provisional := "No error is stated in what was read; the window takes ± 3%, the largest spread the reanalysis reports between beams. The 1927 papers' own tables were not opened."),
   (t "T1" .time [.thermal] .S "Time has a direction: we remember the past and not the future."
     "Everyday records; no experiment isolates it."
     "raw: none"
@@ -610,6 +690,18 @@ def targets : List Target := [
     "Derive the Hubble constant today, in tenths of a km/s/Mpc, from declared inputs, inside the measured window."
     (goal := .interval "tenths of a km/s/Mpc" 665 752)
     (own := ["H0", "H0_local"]),
+  t "K9" .cosmos [.cosmology, .quantum] .D "The fine-structure constant was the same in galaxies seen at redshifts 2.5 to 9.5 as it is today, to about 1 part in 10⁴."
+    "The split of oxygen's [O III] line pair, which goes as α², in 621 JWST spectra of 578 galaxies: Δα/α = (0.2 ± 0.7) × 10⁻⁴ (1σ)."
+    "inferred through atomic physics (the pair's split scales as α²): Jiang et al., arXiv:2405.08977 (2024)"
+    "Derive the fractional change of α between redshifts 2.5 to 9.5 and today, in units of 10⁻⁵, from declared inputs, inside the measured window."
+    (goal := .interval "units of 10⁻⁵" (-12) 16)
+    (own := ["dalpha_over_alpha_z3_10"]),
+  t "K10" .cosmos [.cosmology] .D "Galaxies sit a little more often at one spacing, left by sound in the early universe. At redshift 0.93 that spacing, measured across the sky and along the line of sight, gives the two distances in the ratio 1.22."
+    "DESI's second data release, about 14 million galaxies and quasars: at an effective redshift of 0.934, D_M/D_H = 1.223 ± 0.019 (1σ), a ratio that needs no value of the ruler r_d; D_V/r_d = 19.721 ± 0.091 there, the most precise single number in the table. Six more redshifts, from 0.295 to 2.33, are in the same table."
+    "inferred through a fiducial flat ΛCDM cosmology (Planck 2018), used to turn angles and redshifts into distances before the peak is fitted: DESI Collaboration, arXiv:2503.14738 (2025)"
+    "Derive D_M/D_H at redshift 0.934, in thousandths, from declared inputs, inside the measured window."
+    (goal := .interval "thousandths" 1185 1261)
+    (own := ["DM_over_DH_z0934"]),
   t "N1" .numbers [.light, .quantum] .D "The fine-structure constant at low energy: 1/α."
     "137.035999206(11) from rubidium recoil and 137.035999046(27) from caesium recoil, which disagree by 5σ: the window covers both."
     "raw: Morel et al. 2020; Parker et al. 2018 (atom recoil, with a little QED)"

@@ -120,3 +120,12 @@ theories", and approved the list on a call ("I approve all of those"). Thirty-ni
 among them. They were not checked by the three-reader audit above; each was read in the source named on it, and the
 ones whose source wasn't re-opened for the window are marked provisional. [CURATION.md](CURATION.md) gives the reason
 for each, and the observations looked at and left out.
+
+## Added Dec 18, 2026
+
+After a review of the Dec 17 list, the owner asked for as much coverage of the natural world as possible, with no
+hidden assumptions ("err on the side of having too much data"; "the hidden assumptions, I want to avoid those"), and
+left inclusion to judgment. Fourteen targets were added (M28, M29, Q20 to Q22, G26 to G32, K9, K10), each read in the
+source named on it, with every theory or model it was read through named in its `via` line; eight are provisional,
+each with its reason. Like the Dec 17 targets, they were not checked by the three-reader audit above.
+[CURATION.md](CURATION.md) has the rule and what still stays out.

@@ -26,14 +26,14 @@ namespace RealityCheck
 
 /-- Target ids, one per target, for typed answers. -/
 inductive TId where
-  | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | M11 | M12 | M13 | M14 | M15 | M16 | M17 | M18 | M19 | M20 | M21 | M22 | M23 | M24 | M25 | M26 | M27
+  | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | M11 | M12 | M13 | M14 | M15 | M16 | M17 | M18 | M19 | M20 | M21 | M22 | M23 | M24 | M25 | M26 | M27 | M28 | M29
   | F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 | F9
-  | G1 | G2 | G3 | G4 | G5 | G6 | G7 | G8 | G9 | G10 | G11 | G12 | G13 | G14 | G15 | G16 | G17 | G18 | G19 | G20 | G21 | G22 | G23 | G24 | G25
+  | G1 | G2 | G3 | G4 | G5 | G6 | G7 | G8 | G9 | G10 | G11 | G12 | G13 | G14 | G15 | G16 | G17 | G18 | G19 | G20 | G21 | G22 | G23 | G24 | G25 | G26 | G27 | G28 | G29 | G30 | G31 | G32
   | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8
-  | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 | Q11 | Q12 | Q13 | Q14 | Q15 | Q16 | Q17 | Q18 | Q19
+  | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 | Q11 | Q12 | Q13 | Q14 | Q15 | Q16 | Q17 | Q18 | Q19 | Q20 | Q21 | Q22
   | T1 | T2 | T3 | T4 | T5 | T6
   | C1 | C2 | C3 | C4
-  | K1 | K2 | K3 | K4 | K5 | K6 | K7 | K8
+  | K1 | K2 | K3 | K4 | K5 | K6 | K7 | K8 | K9 | K10
   | N1 | N2 | N3 | N4 | N5 | N6
   deriving DecidableEq, Repr, Inhabited
 
@@ -65,6 +65,8 @@ def TId.name : TId → String
   | .M25 => "M25"
   | .M26 => "M26"
   | .M27 => "M27"
+  | .M28 => "M28"
+  | .M29 => "M29"
   | .F1 => "F1"
   | .F2 => "F2"
   | .F3 => "F3"
@@ -99,6 +101,13 @@ def TId.name : TId → String
   | .G23 => "G23"
   | .G24 => "G24"
   | .G25 => "G25"
+  | .G26 => "G26"
+  | .G27 => "G27"
+  | .G28 => "G28"
+  | .G29 => "G29"
+  | .G30 => "G30"
+  | .G31 => "G31"
+  | .G32 => "G32"
   | .L1 => "L1"
   | .L2 => "L2"
   | .L3 => "L3"
@@ -126,6 +135,9 @@ def TId.name : TId → String
   | .Q17 => "Q17"
   | .Q18 => "Q18"
   | .Q19 => "Q19"
+  | .Q20 => "Q20"
+  | .Q21 => "Q21"
+  | .Q22 => "Q22"
   | .T1 => "T1"
   | .T2 => "T2"
   | .T3 => "T3"
@@ -144,6 +156,8 @@ def TId.name : TId → String
   | .K6 => "K6"
   | .K7 => "K7"
   | .K8 => "K8"
+  | .K9 => "K9"
+  | .K10 => "K10"
   | .N1 => "N1"
   | .N2 => "N2"
   | .N3 => "N3"
@@ -193,6 +207,8 @@ def range : TId → Int × Int
   | .M25 => (960, 1000)                          -- 0.1 GPa: silicon's bulk modulus
   | .M26 => (434, 466)                           -- kJ/mol: silicon's sublimation enthalpy, ± 2σ
   | .M27 => (-4, 5)                              -- ppm: the gas constant in helium minus argon, ± 2σ
+  | .M28 => (34, 50)                             -- N/m: graphene's intrinsic breaking strength, ± 2σ
+  | .M29 => (64699, 64720)                       -- 0.01 K: water's critical temperature, the assessed tolerance ± 0.10 K
   | .F7 => (-180, 180)                           -- 10⁻²⁸ e·cm: the neutron's EDM, 90% bound
   | .F8 => (-410, 410)                           -- 10⁻³² e·cm: the electron's EDM, 90% bound
   | .F9 => (860, 1580)                           -- 10⁻³⁰ N·m²: the parallel-plate Casimir coefficient, ± 2σ
@@ -208,6 +224,13 @@ def range : TId → Int × Int
   | .G23 => (239, 255)                           -- Hz: GW250114's ringdown frequency, ± 2σ
   | .G24 => (37, 55)                             -- 0.1 ms: GW250114's ringdown damping time, ± 2σ
   | .G25 => (71, 169)                            -- 10⁻¹² m/s²: the radial acceleration relation's bend, ± 2σ
+  | .G26 => (60, 74)                             -- degrees: the Trojans' leading point, hull of the families' mean angles
+  | .G27 => (-211, 78)                           -- 10⁻⁶: the Sun's Nordtvedt η from MESSENGER, ± 2σ
+  | .G28 => (-50, 40)                            -- 10⁻¹⁵ per year: Ġ/G from MESSENGER, the bound
+  | .G29 => (-1247910, -1247594)                 -- 10⁻¹⁸: the double pulsar's intrinsic Ṗb, ± 2σ
+  | .G30 => (280, 330)                           -- 0.1 solar mass: GW150914's detector-frame chirp mass, ± 2σ from the 90% interval
+  | .G31 => (23, 37)                             -- 0.1 M☉c²: GW150914's radiated energy, ± 2σ from the 90% interval
+  | .G32 => (0, 46)                              -- percent: the gas's share of lensing at the Bullet's main gas peak, ± 2σ
   | .L8 => (-15, 20)                             -- 10⁻¹⁹: light's speed, difference between directions, 95%
   | .Q13 => (4086, 4170)                         -- 10⁻¹⁸ V·s: the photoelectric slope, Millikan 1916, ± 1%
   | .Q14 => (17, 27)                             -- 0.001 Å: the Compton shift at 90°
@@ -216,8 +239,13 @@ def range : TId → Int × Int
   | .Q17 => (909865, 909879)                     -- kHz: hydrogen's 2S–2P interval, ± 2σ
   | .Q18 => (2466061413186996, 2466061413187055) -- Hz: hydrogen's 1S–2S frequency, hull of two measurements ± 2σ
   | .Q19 => (-22, 13)                            -- 10⁻¹¹: graphene minus GaAs Hall resistance, ± 2σ
+  | .Q20 => (-20, 20)                            -- 10⁻¹⁷: unlike Josephson junctions, the published bound
+  | .Q21 => (459, 500)                           -- 0.01 eV: the Franck–Hertz step in mercury, hull of two readings
+  | .Q22 => (162, 172)                           -- pm: 54 eV electrons off nickel, ± 3%
   | .T6 => (566815, 567119)                      -- 10⁻¹³ W m⁻² K⁻⁴: the Stefan–Boltzmann constant by radiometry, ± 2σ
   | .K8 => (665, 752)                            -- 0.1 km/s/Mpc: the local Hubble constant, hull of two ladders ± 2σ
+  | .K9 => (-12, 16)                             -- 10⁻⁵: α in JWST galaxies against today, ± 2σ
+  | .K10 => (1185, 1261)                         -- 10⁻³: DESI's D_M/D_H at z = 0.934, ± 2σ
   | _ => (0, 0)
 
 /-- The theory predicts, under `key`, a whole number inside `[lo, hi]`. -/
@@ -824,6 +852,8 @@ def Statement : TId → Model → Prop
   | .M25, m => NumGoal .M25 m
   | .M26, m => NumGoal .M26 m
   | .M27, m => NumGoal .M27 m
+  | .M28, m => NumGoal .M28 m
+  | .M29, m => NumGoal .M29 m
   | .F1, m => match m.consts, m.quanta with | some c, some q => F1 c q | _, _ => False
   | .F2, m => match m.quanta with | some q => F2 q | none => False
   | .F3, m => match m.quanta with | some q => F3 q | none => False
@@ -858,6 +888,13 @@ def Statement : TId → Model → Prop
   | .G23, m => NumGoal .G23 m
   | .G24, m => NumGoal .G24 m
   | .G25, m => NumGoal .G25 m
+  | .G26, m => NumGoal .G26 m
+  | .G27, m => NumGoal .G27 m
+  | .G28, m => NumGoal .G28 m
+  | .G29, m => NumGoal .G29 m
+  | .G30, m => NumGoal .G30 m
+  | .G31, m => NumGoal .G31 m
+  | .G32, m => NumGoal .G32 m
   | .L1, m => match m.consts, m.kin with | some c, some k => L1 c k | _, _ => False
   | .L2, m => match m.consts, m.kin with | some c, some k => L2 c k | _, _ => False
   | .L3, m => match m.consts, m.kin with | some c, some k => L3 c k | _, _ => False
@@ -885,6 +922,9 @@ def Statement : TId → Model → Prop
   | .Q17, m => NumGoal .Q17 m
   | .Q18, m => NumGoal .Q18 m
   | .Q19, m => NumGoal .Q19 m
+  | .Q20, m => NumGoal .Q20 m
+  | .Q21, m => NumGoal .Q21 m
+  | .Q22, m => NumGoal .Q22 m
   | .T1, _ => False
   | .T2, m => match m.thermo with | some t => T2 t | none => False
   | .T3, m => match m.consts, m.thermo with | some c, some t => T3 c t | _, _ => False
@@ -903,6 +943,8 @@ def Statement : TId → Model → Prop
   | .K6, m => match m.consts, m.cosmos with | some c, some u => K6 c u | _, _ => False
   | .K7, m => NumGoal .K7 m
   | .K8, m => NumGoal .K8 m
+  | .K9, m => NumGoal .K9 m
+  | .K10, m => NumGoal .K10 m
   | .N1, m => NumGoal .N1 m
   | .N2, m => NumGoal .N2 m
   | .N3, m => NumGoal .N3 m

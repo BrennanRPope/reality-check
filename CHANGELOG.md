@@ -3,6 +3,35 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 18, 2026: fourteen more observations, and the rule for what goes in
+
+The owner, after a review of the list, on a call: "I just want to make sure we have as much coverage as possible of
+the natural world ... I think we should err on the side of having too much data as opposed to not enough", and "as far
+as the hidden assumptions, I want to avoid those." So a strong observation read through another theory now goes in,
+and the target names that theory in its `via` line; [docs/CURATION.md](docs/CURATION.md) has the rule and re-weighs
+everything it had left out. Each new target is a derived-number goal with a measured window (±2σ rounded outward, or
+the stated tolerance or hull the target names), was read in the source named on it, and has its history row in
+[docs/PREDICTIONS.md](docs/PREDICTIONS.md). No existing goal changed.
+
+- **Matter:** M28 (graphene's breaking strength, provisional), M29 (water's critical point).
+- **Quantum:** Q20 (the Josephson voltage is the same in every junction, provisional), Q21 (Franck and Hertz,
+  provisional), Q22 (Davisson and Germer, provisional).
+- **Gravity:** G26 (the Trojans' 60° points, provisional), G27 (the Sun's Nordtvedt η from MESSENGER, provisional),
+  G28 (no drift in G, from MESSENGER, provisional), G29 (the double pulsar's shrinking orbit), G30 and G31
+  (GW150914's chirp mass and radiated energy), G32 (the Bullet Cluster, provisional).
+- **Cosmos:** K9 (α unchanged in JWST galaxies at redshift 2.5 to 9.5), K10 (DESI's D_M/D_H at redshift 0.934).
+
+Cleanups with it:
+
+- docs/CURATION.md: M25 is called stiffness, not strength (M28 is the strength target); the Trojans' equivalence
+  principle use is weighed against G15's far tighter limit; K8 is noted as already using JWST data; the flyby anomaly
+  is described as not reproducible, with the passes that showed none.
+- The history page's "Other" theory group now names Newton's mechanics, which G26 belongs to.
+- `scripts/predictions.py`: the source list's closing brace sat on the last entry's line, which led a patch to add
+  sources to the wrong dictionary; it now has a line of its own.
+- [docs/REGIMES.md](docs/REGIMES.md)'s list of results looked at and not added no longer lists the Bullet Cluster,
+  GW150914 or the double pulsar, which are targets now, and its acoustic-peak row points to K10.
+
 ## Dec 17, 2026: thirty-nine observations added
 
 The owner: "I want to add anything to reality check that is a strong observation that physicists actually use. To
