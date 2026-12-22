@@ -25,7 +25,10 @@ and re-opened the sources. This page is the summary. The full notes are in [docs
 | Added on the owner's word, Dec 5, 2026 ("Add all six") | 6 | G10 (split from G6), N6 (split from F5), L7, G11, Q10, Q11 |
 | **Targets that count after those six** | **62** | |
 | Added on the owner's word, Dec 6, 2026 ("Add the gaps first") | 7 | M14, F6, G13, G14, Q12, T5, K7: measured results for the gaps the regime grid showed ([REGIMES.md](REGIMES.md)) |
-| **Targets that count now** | **69** | |
+| **Targets that count after those seven** | **69** | |
+
+More were added on Dec 17 and 18, 2026, listed at the end of this page; [TARGETS.md](../TARGETS.md) opens with how many
+count now.
 
 The main findings:
 
@@ -80,7 +83,8 @@ explains are kept on purpose as open: why three generations (M9), the matter exc
 
 ## Still provisional, and still weak
 
-- **Provisional.** M2, F1, G2, L1, K3 and K5, and of the Dec 6 additions T5, carry a note saying which
+- **Provisional,** among the first 69 (the Dec 17 and 18 additions have their own, marked in
+  [TARGETS.md](../TARGETS.md)). M2, F1, G2, L1, K3 and K5, and of the Dec 6 additions T5, carry a note saying which
   tolerance or source has not been re-opened, or what was found when it was. No unconfirmed number sets a window
   that scores a target. On Dec 7, 2026 the sources were re-opened target by target ([CHANGELOG.md](../CHANGELOG.md)):
   G7, G4 and Q12 were confirmed and are no longer provisional. G7 now has a goal (the shadow of the black hole at
