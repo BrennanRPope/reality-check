@@ -52,7 +52,7 @@ claims no gravity, no cosmology and no thermodynamics of its own.
 
 namespace Theories
 
-open RealityCheck
+open RealityCheck RealityCheck.Constructive
 
 namespace SM
 
@@ -78,7 +78,7 @@ def anti : Kind → Kind
   | nbar => n | photon => photon | Wm => Wp | Wp => Wm | Z => Z | H => H | gluon => gluon
 
 /-- Electric charge, in units of the positron's. -/
-def charge : Kind → Rat
+def charge : Kind → Fraction
   | eM => -1 | eP => 1 | muM => -1 | muP => 1 | nuE => 0 | nuEbar => 0 | nuMu => 0 | nuMubar => 0
   | u => 2 / 3 | ubar => -2 / 3 | d => -1 / 3 | dbar => 1 / 3 | p => 1 | pbar => -1 | n => 0 | nbar => 0
   | photon => 0 | Wm => -1 | Wp => 1 | Z => 0 | H => 0 | gluon => 0
@@ -117,27 +117,27 @@ def isAnti : Kind → Bool
 /-! ## Measured inputs and the masses they give (GeV, with c = ħ = 1) -/
 
 /-- The Higgs field's vacuum value v = (√2·G_F)^(−1/2), in GeV (from the muon's lifetime). -/
-def vev : Rat := 24622 / 100
+def vev : Fraction := 24622 / 100
 /-- The SU(2) gauge coupling g. -/
-def gW : Rat := 6528 / 10000
+def gW : Fraction := 6528 / 10000
 /-- cos θ_W, the weak mixing angle's cosine: g/√(g² + g′²). -/
-def cosW : Rat := 88136 / 100000
+def cosW : Fraction := 88136 / 100000
 /-- The Higgs boson's mass (it fixes the Higgs self-coupling λ, m_H² = 2λv²). -/
-def mH : Rat := 12520 / 100
+def mH : Fraction := 12520 / 100
 /-- The proton's and neutron's masses (lattice QCD gives them to about a per cent from the quark masses and the
 strong coupling; here they are measured inputs). -/
-def mProton : Rat := 93827208816 / 10 ^ 11
-def mNeutron : Rat := 93956542052 / 10 ^ 11
+def mProton : Fraction := 93827208816 / 10 ^ 11
+def mNeutron : Fraction := 93956542052 / 10 ^ 11
 
 /-- The Higgs mechanism: the W's mass is g·v/2, and the Z's is the W's over cos θ_W. -/
-def mW : Rat := gW * vev / 2
-def mZ : Rat := mW / cosW
+def mW : Fraction := gW * vev / 2
+def mZ : Fraction := mW / cosW
 
 /-- The Yukawa couplings, in the kit's normalization y/√2, so that a fermion's mass is its coupling times v. They
 are measured inputs, in practice read off the masses (PDG 2024: m_e = 0.51099895 MeV, m_μ = 105.6583755 MeV, and
 the MS-bar masses m_u = 2.16 MeV, m_d = 4.70 MeV at 2 GeV). The neutrinos have none: as first written, the
 theory's neutrinos are massless. -/
-def yukawa : Kind → Rat
+def yukawa : Kind → Fraction
   | eM | eP => 51099895 / (24622 * 10 ^ 9)
   | muM | muP => 1056583755 / (24622 * 10 ^ 8)
   | u | ubar => 216 / (24622 * 10 ^ 3)
@@ -145,7 +145,7 @@ def yukawa : Kind → Rat
   | _ => 0
 
 /-- Each kind's mass. Particle and antiparticle are quanta of one field and share its mass term. -/
-def mass : Kind → Rat
+def mass : Kind → Fraction
   | p | pbar => mProton
   | n | nbar => mNeutron
   | Wm | Wp => mW
@@ -159,7 +159,7 @@ theorem charge_anti : ∀ k, charge (anti k) = -charge k := by intro k; cases k 
 theorem quarkNum_anti : ∀ k, quarkNum (anti k) = -quarkNum k := by intro k; cases k <;> decide +kernel
 theorem spin2_anti : ∀ k, spin2 (anti k) = spin2 k := by intro k; cases k <;> rfl
 theorem mass_anti : ∀ k, mass (anti k) = mass k := by intro k; cases k <;> rfl
-theorem mass_nn : ∀ k, (0 : Rat) ≤ mass k := by intro k; cases k <;> decide +kernel
+theorem mass_nn : ∀ k, (0 : Fraction) ≤ mass k := by intro k; cases k <;> decide +kernel
 
 /-! ## The interaction terms and what turns into what
 
@@ -180,6 +180,54 @@ def terms : List (List Kind) := [
 /-- A vertex: kinds `a` come in and kinds `b` go out, and `a` with the antikinds of `b` are the lines of a term. -/
 def Vertex (a b : List Kind) : Prop := a ≠ [] ∧ b ≠ [] ∧ ∃ t ∈ terms, (a ++ b.map anti).Perm t
 
+/-- Take one copy of a kind out of a list, if it is there. -/
+def takeOut (k : Kind) : List Kind → Option (List Kind)
+  | [] => none
+  | j :: l => if j = k then some l else (takeOut k l).map (j :: ·)
+
+theorem takeOut_perm {k : Kind} : ∀ {l r : List Kind}, takeOut k l = some r → l.Perm (k :: r)
+  | [], _, h => nomatch h
+  | j :: l, r, h => by
+    unfold takeOut at h
+    split at h
+    · rename_i e; cases h; subst e; exact .refl _
+    · cases h' : takeOut k l with
+      | none => rw [h'] at h; cases h
+      | some r' =>
+        rw [h'] at h; cases h
+        exact ((takeOut_perm h').cons j).trans (.swap k j r')
+
+/-- Whether two lists hold the same kinds, each as often, worked out by taking the kinds of one out of the other.
+(Core Lean's test for this, `List.isPerm`, is proved right with the axiom of choice.) -/
+def rearranges : List Kind → List Kind → Bool
+  | [], m => m.isEmpty
+  | k :: l, m => match takeOut k m with
+    | some r => rearranges l r
+    | none => false
+
+theorem rearranges_perm : ∀ {l m : List Kind}, rearranges l m = true → l.Perm m
+  | [], [], _ => .refl _
+  | [], _ :: _, h => nomatch h
+  | k :: l, m, h => by
+    unfold rearranges at h
+    cases h' : takeOut k m with
+    | none => rw [h'] at h; cases h
+    | some r => rw [h'] at h; exact ((rearranges_perm h).cons k).trans (takeOut_perm h').symm
+
+/-- A list of kinds that holds the same kinds as one of these. -/
+theorem any_perm {l : List Kind} {ts : List (List Kind)} (h : ts.any (rearranges l) = true) : ∃ t ∈ ts, l.Perm t := by
+  obtain ⟨t, ht, e⟩ := List.any_eq_true.mp h
+  exact ⟨t, ht, rearranges_perm e⟩
+
+/-- Whether `a` in and `b` out is a vertex, worked out. -/
+def isVertex (a b : List Kind) : Bool := !a.isEmpty && !b.isEmpty && terms.any (rearranges (a ++ b.map anti))
+
+theorem isVertex_vertex {a b : List Kind} (h : isVertex a b = true) : Vertex a b := by
+  unfold isVertex at h
+  rw [Bool.and_eq_true, Bool.and_eq_true] at h
+  exact ⟨fun e => by rw [e] at h; exact absurd h.1.1 (by decide), fun e => by rw [e] at h; exact absurd h.1.2 (by decide),
+    any_perm h.2⟩
+
 /-- One vertex acting on some of the particles present, the rest looking on. -/
 def Step (x y : List Kind) : Prop :=
   ∃ a b rest, Vertex a b ∧ x.Perm (a ++ rest) ∧ y.Perm (b ++ rest)
@@ -192,40 +240,40 @@ inductive Becomes : List Kind → List Kind → Prop
 
 /-! ### Every term is neutral, so charge is kept -/
 
-def sumQ (f : Kind → Rat) (l : List Kind) : Rat := (l.map f).sum
+def sumQ (f : Kind → Fraction) (l : List Kind) : Fraction := (l.map f).sum
 
-theorem sumQ_cons (f : Kind → Rat) (k : Kind) (l : List Kind) : sumQ f (k :: l) = f k + sumQ f l := rfl
-theorem sumQ_nil (f : Kind → Rat) : sumQ f [] = 0 := rfl
+theorem sumQ_cons (f : Kind → Fraction) (k : Kind) (l : List Kind) : sumQ f (k :: l) = f k + sumQ f l := rfl
+theorem sumQ_nil (f : Kind → Fraction) : sumQ f [] = 0 := rfl
 
-theorem sumQ_append (f : Kind → Rat) (l m : List Kind) : sumQ f (l ++ m) = sumQ f l + sumQ f m := by
+theorem sumQ_append (f : Kind → Fraction) (l m : List Kind) : sumQ f (l ++ m) = sumQ f l + sumQ f m := by
   induction l with
-  | nil => simp [sumQ_nil]
-  | cons k l ih => rw [List.cons_append, sumQ_cons, sumQ_cons, ih]; grind
+  | nil => rw [List.nil_append, sumQ_nil, OrderedFieldFacts.zero_add]
+  | cons k l ih => rw [List.cons_append, sumQ_cons, sumQ_cons, ih]; constructive_arith
 
-theorem sumQ_perm (f : Kind → Rat) {l m : List Kind} (h : l.Perm m) : sumQ f l = sumQ f m := by
+theorem sumQ_perm (f : Kind → Fraction) {l m : List Kind} (h : l.Perm m) : sumQ f l = sumQ f m := by
   induction h with
   | nil => rfl
   | cons k _ ih => rw [sumQ_cons, sumQ_cons, ih]
-  | swap a b l => rw [sumQ_cons, sumQ_cons, sumQ_cons, sumQ_cons]; grind
+  | swap a b l => rw [sumQ_cons, sumQ_cons, sumQ_cons, sumQ_cons]; constructive_arith
   | trans _ _ ih1 ih2 => rw [ih1, ih2]
 
-theorem sumQ_anti (f : Kind → Rat) (hf : ∀ k, f (anti k) = -f k) (l : List Kind) :
+theorem sumQ_anti (f : Kind → Fraction) (hf : ∀ k, f (anti k) = -f k) (l : List Kind) :
     sumQ f (l.map anti) = -sumQ f l := by
   induction l with
-  | nil => show (0 : Rat) = -0; grind
-  | cons k l ih => rw [List.map_cons, sumQ_cons, sumQ_cons, ih, hf]; grind
+  | nil => show (0 : Fraction) = -0; constructive_arith
+  | cons k l ih => rw [List.map_cons, sumQ_cons, sumQ_cons, ih, hf]; constructive_arith
 
 /-- Every term is gauge invariant: its charges add to zero (the U(1) of electromagnetism). -/
 theorem terms_neutral : ∀ t ∈ terms, sumQ charge t = 0 := by decide +kernel
 
-theorem vertex_keeps (f : Kind → Rat) (hf : ∀ k, f (anti k) = -f k) (ht : ∀ t ∈ terms, sumQ f t = 0)
+theorem vertex_keeps (f : Kind → Fraction) (hf : ∀ k, f (anti k) = -f k) (ht : ∀ t ∈ terms, sumQ f t = 0)
     {a b : List Kind} (h : Vertex a b) : sumQ f a = sumQ f b := by
   obtain ⟨_, _, t, ht', hp⟩ := h
   have h1 := sumQ_perm f hp
   rw [sumQ_append, sumQ_anti f hf, ht t ht'] at h1
-  grind
+  constructive_arith
 
-theorem becomes_keeps (f : Kind → Rat) (hf : ∀ k, f (anti k) = -f k) (ht : ∀ t ∈ terms, sumQ f t = 0)
+theorem becomes_keeps (f : Kind → Fraction) (hf : ∀ k, f (anti k) = -f k) (ht : ∀ t ∈ terms, sumQ f t = 0)
     {x y : List Kind} (h : Becomes x y) : sumQ f x = sumQ f y := by
   induction h with
   | refl => rfl
@@ -239,7 +287,7 @@ theorem becomes_charge {x y : List Kind} (h : Becomes x y) : sumQ charge x = sum
 
 /-- Quark number (baryon number) is kept too: every term has as many quark lines in as out. It is not a gauge
 charge; it is kept because no allowed term breaks it (an accidental symmetry). -/
-def quarkQ (k : Kind) : Rat := ((quarkNum k : Int) : Rat)
+def quarkQ (k : Kind) : Fraction := ((quarkNum k : Int) : Fraction)
 
 theorem quarkQ_anti : ∀ k, quarkQ (anti k) = -quarkQ k := by intro k; cases k <;> decide +kernel
 theorem terms_quark : ∀ t ∈ terms, sumQ quarkQ t = 0 := by decide +kernel
@@ -249,7 +297,8 @@ theorem becomes_quark {x y : List Kind} (h : Becomes x y) : sumQ quarkQ x = sumQ
 
 /-! ### The Lagrangian is Hermitian: the conjugate of a term is a term -/
 
-theorem terms_conj : ∀ t ∈ terms, ∃ t' ∈ terms, (t.map anti).Perm t' := by decide +kernel
+theorem terms_conj : ∀ t ∈ terms, ∃ t' ∈ terms, (t.map anti).Perm t' := fun t ht =>
+  any_perm (List.all_eq_true.mp (by decide +kernel : (terms.all fun t => terms.any (rearranges (t.map anti))) = true) t ht)
 
 theorem map_anti_anti (l : List Kind) : (l.map anti).map anti = l := by
   induction l with
@@ -259,7 +308,7 @@ theorem map_anti_anti (l : List Kind) : (l.map anti).map anti = l := by
 theorem vertex_conj {a b : List Kind} (h : Vertex a b) : Vertex (a.map anti) (b.map anti) := by
   obtain ⟨ha, hb, t, ht, hp⟩ := h
   obtain ⟨t', ht', hp'⟩ := terms_conj t ht
-  refine ⟨by cases a <;> simp_all, by cases b <;> simp_all, t', ht', ?_⟩
+  refine ⟨fun e => ha (List.map_eq_nil_iff.mp e), fun e => hb (List.map_eq_nil_iff.mp e), t', ht', ?_⟩
   have := hp.map anti
   rw [List.map_append] at this
   exact this.trans hp'
@@ -295,35 +344,33 @@ theorem decays_downhill : ∀ k, (decays k).all (fun ch => decide (sumQ mass ch 
 
 /-- A kind's chance of surviving to time t: 1 throughout for a kind with no decay. For a kind that decays it is 1
 at time 0 and 0 after it: lifetimes aren't modelled on this sheet, so those chances are written in, not derived. -/
-def survival (k : Kind) (t : Rat) : Rat := if decays k = [] then 1 else if t ≤ 0 then 1 else 0
+def survival (k : Kind) (t : Fraction) : Fraction := if decays k = [] then 1 else if t ≤ 0 then 1 else 0
 
 theorem survival_zero (k : Kind) : survival k 0 = 1 := by
   unfold survival; split <;> decide
 
-theorem survival_stable (k : Kind) (hk : decays k = []) (t : Rat) : survival k t = 1 := by
+theorem survival_stable (k : Kind) (hk : decays k = []) (t : Fraction) : survival k t = 1 := by
   unfold survival; simp only [hk, ↓reduceIte]
 
 theorem survival_one (k : Kind) (hk : decays k ≠ []) : survival k 1 = 0 := by
   unfold survival; simp only [hk, ↓reduceIte]; decide
 
-instance (a b : List Kind) : Decidable (Vertex a b) := by unfold Vertex; infer_instance
-
 /-- A one-vertex step, with the vertex and the permutations checked by computation. -/
-theorem step_of (a b rest x y : List Kind) (hv : decide (Vertex a b) = true) (hx : decide (x.Perm (a ++ rest)) = true)
-    (hy : decide (y.Perm (b ++ rest)) = true) : Step x y :=
-  ⟨a, b, rest, of_decide_eq_true hv, of_decide_eq_true hx, of_decide_eq_true hy⟩
+theorem step_of (a b rest x y : List Kind) (hv : isVertex a b = true) (hx : rearranges x (a ++ rest) = true)
+    (hy : rearranges y (b ++ rest) = true) : Step x y :=
+  ⟨a, b, rest, isVertex_vertex hv, rearranges_perm hx, rearranges_perm hy⟩
 
 theorem one {x y : List Kind} (h : Step x y) : Becomes x y := .step h (.refl _)
 
 /-- One vertex, k → ch. -/
-theorem single (k : Kind) (ch : List Kind) (hv : decide (Vertex [k] ch) = true) : Becomes [k] ch :=
-  one ⟨[k], ch, [], of_decide_eq_true hv, by simp, by simp⟩
+theorem single (k : Kind) (ch : List Kind) (hv : isVertex [k] ch = true) : Becomes [k] ch :=
+  one ⟨[k], ch, [], isVertex_vertex hv, List.append_nil _ ▸ .refl _, List.append_nil _ ▸ .refl _⟩
 
 /-- A decay through a W: k → k' W⁻, then W⁻ → e⁻ ν̄_e. -/
-theorem viaW (k k' : Kind) (hv : decide (Vertex [k] [k', Wm]) = true) :
+theorem viaW (k k' : Kind) (hv : isVertex [k] [k', Wm] = true) :
     Becomes [k] [k', eM, nuEbar] :=
-  .step ⟨[k], [k', Wm], [], of_decide_eq_true hv, by simp, by simp⟩
-    (one ⟨[Wm], [eM, nuEbar], [k'], of_decide_eq_true (by decide +kernel),
+  .step ⟨[k], [k', Wm], [], isVertex_vertex hv, List.append_nil _ ▸ .refl _, List.append_nil _ ▸ .refl _⟩
+    (one ⟨[Wm], [eM, nuEbar], [k'], isVertex_vertex (by decide +kernel),
       List.perm_append_comm (l₁ := [k']) (l₂ := [Wm]), List.perm_append_comm (l₁ := [k']) (l₂ := [eM, nuEbar])⟩)
 
 theorem base_become : ∀ k, ∀ ch ∈ baseDecays k, Becomes [k] ch := by
@@ -359,7 +406,7 @@ theorem decays_become : ∀ k, ∀ ch ∈ decays k, Becomes [k] ch := by
   split at hch
   · obtain ⟨ch0, h0, rfl⟩ := List.mem_map.mp hch
     have := becomes_conj (base_become (anti k) ch0 h0)
-    simpa [anti_anti] using this
+    rwa [List.map_cons, List.map_nil, anti_anti] at this
   · exact base_become k ch hch
 
 /-- Two photons from an electron and a positron: e⁻ → e⁻γ, then e⁻e⁺ → γ. -/
@@ -376,13 +423,13 @@ something carries quark number, and the only free kinds that do are the nucleons
 Whatever an electron turns into keeps charge −1, so something charged is among the products, and no charged kind
 is lighter than the electron. -/
 
-theorem exists_ne_of_sum (f : Kind → Rat) (l : List Kind) (h : sumQ f l ≠ 0) : ∃ k ∈ l, f k ≠ 0 := by
+theorem exists_ne_of_sum (f : Kind → Fraction) (l : List Kind) (h : sumQ f l ≠ 0) : ∃ k ∈ l, f k ≠ 0 := by
   induction l with
   | nil => exact absurd rfl h
   | cons k l ih =>
     by_cases hk : f k = 0
     · rw [sumQ_cons, hk] at h
-      obtain ⟨j, hj, hj'⟩ := ih (by grind)
+      obtain ⟨j, hj, hj'⟩ := ih (by constructive_arith)
       exact ⟨j, List.mem_cons_of_mem k hj, hj'⟩
     · exact ⟨k, List.mem_cons_self, hk⟩
 
@@ -393,11 +440,11 @@ theorem le_sum_of_mem (l : List Kind) (k : Kind) (hk : k ∈ l) : mass k ≤ sum
     rw [sumQ_cons]
     have hnn : ∀ m : List Kind, 0 ≤ sumQ mass m := by
       intro m; induction m with
-      | nil => show (0:Rat) ≤ 0; grind
-      | cons i m ihm => rw [sumQ_cons]; have := mass_nn i; grind
+      | nil => show (0:Fraction) ≤ 0; constructive_arith
+      | cons i m ihm => rw [sumQ_cons]; have := mass_nn i; constructive_arith
     rcases List.mem_cons.mp hk with rfl | h
-    · have := hnn l; grind
-    · have := ih h; have := mass_nn j; grind
+    · have := hnn l; constructive_arith
+    · have := ih h; have := mass_nn j; constructive_arith
 
 def free (k : Kind) : Prop := isColourless k = true
 
@@ -411,13 +458,13 @@ theorem proton_stable (ch : List Kind) (h : Becomes [p] ch) (hfree : ∀ k ∈ c
     mass p ≤ sumQ mass ch := by
   have hq := becomes_quark h
   obtain ⟨k, hk, hk'⟩ := exists_ne_of_sum quarkQ ch (by rw [← hq]; decide +kernel)
-  exact Rat.le_trans (free_quark_heavy k (hfree k hk) hk') (le_sum_of_mem ch k hk)
+  exact OrderedFieldFacts.le_trans (free_quark_heavy k (hfree k hk) hk') (le_sum_of_mem ch k hk)
 
 theorem electron_stable (ch : List Kind) (h : Becomes [eM] ch) (hfree : ∀ k ∈ ch, free k) :
     mass eM ≤ sumQ mass ch := by
   have hq := becomes_charge h
   obtain ⟨k, hk, hk'⟩ := exists_ne_of_sum charge ch (by rw [← hq]; decide +kernel)
-  exact Rat.le_trans (free_charged_heavy k (hfree k hk) hk') (le_sum_of_mem ch k hk)
+  exact OrderedFieldFacts.le_trans (free_charged_heavy k (hfree k hk) hk') (le_sum_of_mem ch k hk)
 
 /-! ## States: one particle of one kind, with two amplitudes
 
@@ -436,9 +483,9 @@ theorem St.ext' {s t : St} (h1 : s.kind = t.kind) (h2 : s.spin = t.spin) : s = t
 
 def szero : St := ⟨photon, QM.szero⟩
 def sadd (s t : St) : St := ⟨s.kind, QM.sadd s.spin t.spin⟩
-def ssmul (a : Cx) (s : St) : St := ⟨s.kind, QM.ssmul a s.spin⟩
+def ssmul (a : Cx Fraction) (s : St) : St := ⟨s.kind, QM.ssmul a s.spin⟩
 /-- States of different kinds are orthogonal. -/
-def inner (s t : St) : Cx := if s.kind = t.kind then QM.inner s.spin t.spin else 0
+def inner (s t : St) : Cx Fraction := if s.kind = t.kind then QM.inner s.spin t.spin else 0
 
 /-- A turn by π about z acts on the states m = ±j/2 by e^(∓iπj/2), which is (∓i)^j: so by j mod 4. -/
 def halfTurn (j : Nat) (s : QM.Spinor) : QM.Spinor :=
@@ -452,18 +499,18 @@ def halfTurn (j : Nat) (s : QM.Spinor) : QM.Spinor :=
 def fullTurn (s : St) : St := ⟨s.kind, halfTurn (spin2 s.kind) (halfTurn (spin2 s.kind) s.spin)⟩
 
 theorem fullTurn_odd (s : St) (h : spin2 s.kind % 2 = 1) : fullTurn s = ssmul (-1) s := by
-  have hI := I_mul_I
-  have h4 : spin2 s.kind % 4 = 1 ∨ spin2 s.kind % 4 = 3 := by omega
+  have hI := I_mul_I (α := Fraction)
+  have h4 : spin2 s.kind % 4 = 1 ∨ spin2 s.kind % 4 = 3 := by constructive_arith
   refine St.ext' rfl ?_
   unfold fullTurn halfTurn ssmul QM.ssmul
-  rcases h4 with h4 | h4 <;> simp only [h4] <;> apply QM.Spinor.ext' <;> simp only <;> grind
+  rcases h4 with h4 | h4 <;> simp only [h4] <;> apply QM.Spinor.ext' <;> simp only <;> constructive_arith
 
 theorem fullTurn_even (s : St) (h : spin2 s.kind % 2 = 0) : fullTurn s = s := by
-  have hI := I_mul_I
-  have h4 : spin2 s.kind % 4 = 0 ∨ spin2 s.kind % 4 = 2 := by omega
+  have hI := I_mul_I (α := Fraction)
+  have h4 : spin2 s.kind % 4 = 0 ∨ spin2 s.kind % 4 = 2 := by constructive_arith
   refine St.ext' rfl ?_
   unfold fullTurn halfTurn
-  rcases h4 with h4 | h4 <;> simp only [h4] <;> apply QM.Spinor.ext' <;> simp only <;> grind
+  rcases h4 with h4 | h4 <;> simp only [h4] <;> apply QM.Spinor.ext' <;> simp only <;> constructive_arith
 
 /-! ## Two particles: Fock states
 
@@ -478,14 +525,14 @@ def pz : QM.Pair := ⟨0, 0, 0, 0⟩
 theorem Pext {x y : QM.Pair} (h1 : x.uu = y.uu) (h2 : x.ud = y.ud) (h3 : x.du = y.du) (h4 : x.dd = y.dd) : x = y := by
   cases x; cases y; simp only at h1 h2 h3 h4; subst h1 h2 h3 h4; rfl
 def padd (x y : QM.Pair) : QM.Pair := ⟨x.uu + y.uu, x.ud + y.ud, x.du + y.du, x.dd + y.dd⟩
-def psmul (c : Cx) (x : QM.Pair) : QM.Pair := ⟨c * x.uu, c * x.ud, c * x.du, c * x.dd⟩
+def psmul (c : Cx Fraction) (x : QM.Pair) : QM.Pair := ⟨c * x.uu, c * x.ud, c * x.du, c * x.dd⟩
 
 abbrev Fock := Kind → Kind → QM.Pair
 
 def fzero : Fock := fun _ _ => pz
 
 /-- The exchange sign. -/
-def eta (k l : Kind) : Cx := if spin2 k % 2 = 1 ∧ spin2 l % 2 = 1 then -1 else 1
+def eta (k l : Kind) : Cx Fraction := if spin2 k % 2 = 1 ∧ spin2 l % 2 = 1 then -1 else 1
 
 def both (s t : St) : Fock := fun a b =>
   padd (if a = s.kind ∧ b = t.kind then QM.both s.spin t.spin else pz)
@@ -495,7 +542,7 @@ def both (s t : St) : Fock := fun a b =>
 def fswap (P : Fock) : Fock := fun a b => QM.pswap (P b a)
 
 theorem pswap_padd (x y : QM.Pair) : QM.pswap (padd x y) = padd (QM.pswap x) (QM.pswap y) := rfl
-theorem pswap_psmul (c : Cx) (x : QM.Pair) : QM.pswap (psmul c x) = psmul c (QM.pswap x) := rfl
+theorem pswap_psmul (c : Cx Fraction) (x : QM.Pair) : QM.pswap (psmul c x) = psmul c (QM.pswap x) := rfl
 theorem pswap_pz : QM.pswap pz = pz := rfl
 theorem eta_comm (k l : Kind) : eta k l = eta l k := by unfold eta; by_cases h : spin2 k % 2 = 1 <;> simp [h, and_comm]
 
@@ -518,20 +565,21 @@ theorem both_self_fermion (s : St) (h : spin2 s.kind % 2 = 1) : both s s = fzero
   by_cases hc : a = s.kind ∧ b = s.kind
   · simp only [hc, and_self, ite_true]
     unfold padd psmul pz
-    apply Pext <;> simp only <;> grind
+    apply Pext <;> simp only <;> constructive_arith
   · simp only [hc, ite_false]
     unfold padd psmul pz
-    apply Pext <;> simp only <;> grind
+    apply Pext <;> simp only <;> constructive_arith
 
 theorem both_comm_boson (s t : St) (hk : s.kind = t.kind) (h : spin2 s.kind % 2 = 0) : both t s = both s t := by
   funext a b
   unfold both eta
-  have hn : ¬ (spin2 t.kind % 2 = 1 ∧ spin2 s.kind % 2 = 1) := by omega
-  have hn' : ¬ (spin2 s.kind % 2 = 1 ∧ spin2 t.kind % 2 = 1) := by omega
+  have odd : ¬ (spin2 s.kind % 2 = 1) := by rw [h]; decide
+  have hn : ¬ (spin2 t.kind % 2 = 1 ∧ spin2 s.kind % 2 = 1) := fun k => odd k.2
+  have hn' : ¬ (spin2 s.kind % 2 = 1 ∧ spin2 t.kind % 2 = 1) := fun k => odd k.1
   simp only [hn, hn', ite_false]
   rw [hk]
   unfold padd psmul
-  apply Pext <;> simp only <;> grind
+  apply Pext <;> simp only <;> constructive_arith
 
 /-! ## A collision (C1 to C3, T4)
 
@@ -543,19 +591,19 @@ kinematics, so this sheet hands over the same system. -/
 
 /-- c = ħ = k_B = 1 with energies in GeV, so the unit of time is ħ/GeV = 6.582119569 × 10⁻²⁵ s, and a year
 (365.25 days) is 4.79444 × 10³¹ of them. -/
-abbrev consts : Constants ratScalars := { c := 1, hbar := 1, kB := 1, year := 4794440 * 10 ^ 25 }
+abbrev consts : Constants fractionScalars := { c := 1, hbar := 1, kB := 1, year := 4794440 * 10 ^ 25 }
 
 /-- The charged weak current couples to the left-handed parts of the quark and lepton fields (and so to the
 right-handed parts of their antiparticles) with strength g. The nucleons' couplings (g_A, g_V) are left out. -/
-def weakL : Kind → Rat
+def weakL : Kind → Fraction
   | eM | muM | nuE | nuMu | u | d => gW
   | _ => 0
-def weakR : Kind → Rat
+def weakR : Kind → Fraction
   | eP | muP | nuEbar | nuMubar | ubar | dbar => gW
   | _ => 0
 
-abbrev quanta : Quanta ratScalars where
-  Amp := Cx
+abbrev quanta : Quanta fractionScalars where
+  Amp := Cx Fraction
   normSq := Cx.normSq
   i := I
   State := St
@@ -598,7 +646,7 @@ abbrev quanta : Quanta ratScalars where
   weakL := weakL
   weakR := weakR
   weakStrength := gW
-  strongCoupling := fun _ => (0 : Rat)
+  strongCoupling := fun _ => (0 : Fraction)
   yukawa := yukawa
   hydrogenLevel := QM.hLevel
   boundEnergy := Hydrogen.schrodingerBound
@@ -635,10 +683,10 @@ open Formula in
 def fluxFormula : Formula := .div (.mul (.input "h") (.nat (10 ^ 18))) (.mul (.nat 2) (.input "e"))
 
 theorem q12_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) fluxFormula x ∧ InRange (sc := ratScalars) "Q12" x := by
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) fluxFormula x ∧ InRange (sc := fractionScalars) "Q12" x := by
   refine ⟨_, .div (.mul (.input rfl) .nat) (.mul .nat (.input rfl)) ?_, ?_⟩
-  · exact ratNe _ _ (by decide +kernel)
-  · exact InRange.of (1240, 2895) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact fracNe _ _ (by decide +kernel)
+  · exact InRange.of (1240, 2895) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
 def predictSM (k : String) : Option Int := if k = "Q12" then some 2068 else none
 
@@ -657,7 +705,7 @@ theorem f1 : Statement .F1 model := SR.f1
 theorem q5 : Statement .Q5 model := QM.q5Q
 theorem q7 : Statement .Q7 model := QM.q7Q
 theorem q10 : Statement .Q10 model := QM.q10Q
-theorem q12 : Statement .Q12 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictSM]
+theorem q12 : Statement .Q12 model := NumGoal.of 2068 rfl (by decide)
 
 theorem c1 : Statement .C1 model := SR.c1
 theorem c2 : Statement .C2 model := SR.c2
@@ -668,26 +716,19 @@ def eUp : St := ⟨eM, QM.eigen true⟩
 def eDown : St := ⟨eM, QM.eigen false⟩
 def gUp : St := ⟨photon, QM.eigen true⟩
 
-/-- The same as `ratLe` for a strict inequality. -/
-theorem ratLt (a b : Rat) (h : decide (a < b) = true) : @LT.lt ratScalars.S _ a b :=
-  (of_decide_eq_true h : @LT.lt Rat _ a b)
+theorem div_nn {a b : Fraction} (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤ a / b := by
+  rw [OrderedFieldFacts.div_def]; exact OrderedFieldFacts.mul_nonneg ha (OrderedFieldFacts.le_of_lt (OrderedFieldFacts.inv_pos.mpr hb))
 
-theorem near_self (x tol : Rat) (h : 0 ≤ tol) : @Near ratScalars x x tol :=
-  ⟨show x - x ≤ tol by grind, show x - x ≤ tol by grind⟩
-
-theorem div_nn {a b : Rat} (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤ a / b := by
-  rw [Rat.div_def]; exact Rat.mul_nonneg ha (Rat.le_of_lt (Rat.inv_pos.mpr hb))
-
-theorem one_sub_le (t X : Rat) (ht : 0 ≤ t) (hX : 0 < X) : 1 - t / X ≤ 1 := by
+theorem one_sub_le (t X : Fraction) (ht : 0 ≤ t) (hX : 0 < X) : 1 - t / X ≤ 1 := by
   have := div_nn ht hX
-  grind
+  constructive_arith
 
 /-- M1: masses are not negative; every decay in the table goes downhill in mass; a kind with no decay survives;
 the neutron decays; and the proton, which has no decay, survives every time with certainty. -/
 theorem m1 : Statement .M1 model := by
   show Goals.M1 consts quanta
-  refine ⟨ratLt _ _ (by decide +kernel), fun k => mass_nn k, fun k ch hch => ?_, fun k => ?_, fun k hk t => ?_,
-    fun k hk => ⟨1, show (0 : Rat) ≤ 1 by decide, ?_⟩,
+  refine ⟨fracLt _ _ (by decide +kernel), fun k => mass_nn k, fun k ch hch => ?_, fun k => ?_, fun k hk t => ?_,
+    fun k hk => ⟨1, show (0 : Fraction) ≤ 1 by decide, ?_⟩,
     ⟨n, [p, eM, nuEbar], by decide +kernel, by decide +kernel⟩, ⟨p, rfl, by decide +kernel, fun t ht => ?_⟩⟩
   · exact (of_decide_eq_true (List.all_eq_true.mp (decays_downhill k) ch hch) : sumQ mass ch < mass k)
   · exact survival_zero k
@@ -697,7 +738,7 @@ theorem m1 : Statement .M1 model := by
   · have hp : decays p = [] := by decide +kernel
     show _ ≤ survival p t
     rw [survival_stable p hp t]
-    exact one_sub_le t _ ht (ratLt _ _ (by decide +kernel))
+    exact one_sub_le t _ ht (fracLt _ _ (by decide +kernel))
 
 /-- M5: a full turn, two turns by π that act on m = ±j/2 by e^(∓iπj/2), multiplies a half-odd-spin state by −1
 and leaves a whole-spin state alone. -/
@@ -711,7 +752,7 @@ theorem m5 : Statement .M5 model := by
     rw [fullTurn_odd s h, fullTurn_odd (ssmul (-1) s) h]
     unfold ssmul QM.ssmul
     refine St.ext' rfl ?_
-    apply QM.Spinor.ext' <;> simp only <;> grind
+    apply QM.Spinor.ext' <;> simp only <;> constructive_arith
 
 /-- M6: two of one half-odd-spin kind in one state give the zero pair state; in different states (spin up and
 spin down) they can coexist; two of one whole-spin kind have a pair state that swapping leaves alone, and two
@@ -752,12 +793,12 @@ and the same mass; the photon is neutral; and an electron and a positron can tur
 theorem m8 : Statement .M8 model := by
   show Goals.M8 quanta
   refine ⟨fun k => ⟨anti_anti k, charge_anti k, quarkNum_anti k, spin2_anti k⟩, fun k _ => ?_, fun k _ _ _ => ?_,
-    ratEq _ _ (by decide +kernel), ⟨eM, ratNe _ _ (by decide +kernel), ratLt _ _ (by decide +kernel), annihilate⟩⟩
-  · show @Near ratScalars (mass (anti k)) (mass k) (mass k / ratOfInt (10 ^ 8))
-    rw [mass_anti]; exact near_self _ _ (div_nn (mass_nn k) (by decide +kernel))
-  · show @Near ratScalars (mass (anti k)) (mass k) ((32 * mass k / ratOfInt (10 ^ 12) : Rat))
+    fracEq _ _ (by decide +kernel), ⟨eM, fracNe _ _ (by decide +kernel), fracLt _ _ (by decide +kernel), annihilate⟩⟩
+  · show @Near fractionScalars (mass (anti k)) (mass k) (mass k / fracOfInt (10 ^ 8))
+    rw [mass_anti]; exact Near.of_eq rfl (div_nn (mass_nn k) (by decide +kernel))
+  · show @Near fractionScalars (mass (anti k)) (mass k) ((32 * mass k / fracOfInt (10 ^ 12) : Fraction))
     rw [mass_anti]
-    exact near_self _ _ (div_nn (Rat.mul_nonneg (by decide +kernel) (mass_nn k)) (by decide +kernel))
+    exact Near.of_eq rfl (div_nn (OrderedFieldFacts.mul_nonneg (by decide +kernel) (mass_nn k)) (by decide +kernel))
 
 /-- The Higgs mechanism puts the Z above the W: m_Z = m_W / cos θ_W, and cos θ_W < 1 because the hypercharge
 coupling g′ is not zero. -/
@@ -769,8 +810,8 @@ theorem carriers_whole : ∀ k, isCarrier k = true → spin2 k % 2 = 0 := by int
 heavier. -/
 theorem f4 : Statement .F4 model := by
   show Goals.F4 quanta
-  exact ⟨rfl, Wp, Z, rfl, rfl, ratNe _ _ (by decide +kernel), ratEq _ _ (by decide +kernel),
-    ratLt _ _ (by decide +kernel), mW_lt_mZ⟩
+  exact ⟨rfl, Wp, Z, rfl, rfl, fracNe _ _ (by decide +kernel), fracEq _ _ (by decide +kernel),
+    fracLt _ _ (by decide +kernel), mW_lt_mZ⟩
 
 theorem mass_yukawa : ∀ k, (isComposite k = false ∧ charge k ≠ 0 ∧ spin2 k = 1) → mass k = yukawa k * vev := by
   intro k; cases k <;> decide +kernel
@@ -779,12 +820,12 @@ theorem mass_yukawa : ∀ k, (isComposite k = false ∧ charge k ≠ 0 ∧ spin2
 coupling times v; and the W's mass is g·v/2. -/
 theorem f5 : Statement .F5 model := by
   show Goals.F5 quanta
-  refine ⟨H, vev, rfl, ratEq _ _ (by decide +kernel), by decide, ratLt _ _ (by decide +kernel),
-    ratLt _ _ (by decide +kernel), fun k hc hq hs => ?_, ⟨Wp, rfl, ratNe _ _ (by decide +kernel), ratEq _ _ (by decide +kernel)⟩⟩
+  refine ⟨H, vev, rfl, fracEq _ _ (by decide +kernel), by decide, fracLt _ _ (by decide +kernel),
+    fracLt _ _ (by decide +kernel), fun k hc hq hs => ?_, ⟨Wp, rfl, fracNe _ _ (by decide +kernel), fracEq _ _ (by decide +kernel)⟩⟩
   have hc' : isComposite k = false := by simpa using hc
-  show @Near ratScalars (yukawa k * vev) (mass k) ((16 * mass k / 100 : Rat))
+  show @Near fractionScalars (yukawa k * vev) (mass k) ((16 * mass k / 100 : Fraction))
   rw [← mass_yukawa k ⟨hc', hq, hs⟩]
-  exact near_self _ _ (div_nn (Rat.mul_nonneg (by decide +kernel) (mass_nn k)) (by decide +kernel))
+  exact Near.of_eq rfl (div_nn (OrderedFieldFacts.mul_nonneg (by decide +kernel) (mass_nn k)) (by decide +kernel))
 
 /-- C4: whatever turns into whatever keeps its total charge, because every interaction term is neutral; every
 decay is such a chain of vertices; an electron and a positron turn into two photons; and the electron, charged and
@@ -792,17 +833,17 @@ free, has no decay. -/
 theorem c4 : Statement .C4 model := by
   show Goals.C4 quanta
   exact ⟨fun a b h => becomes_charge h, fun k ch h => decays_become k ch h,
-    ⟨[eM, eP], [photon, photon], annihilate, by decide, eM, by simp, ratNe _ _ (by decide +kernel)⟩,
-    ⟨eM, rfl, ratNe _ _ (by decide +kernel), by decide +kernel⟩⟩
+    ⟨[eM, eP], [photon, photon], annihilate, by decide, eM, by simp, fracNe _ _ (by decide +kernel)⟩,
+    ⟨eM, rfl, fracNe _ _ (by decide +kernel), by decide +kernel⟩⟩
 
 /-- Q1: measure an electron's spin along z and get up; it repeats for sure. Measure along n in between and get +1;
 then z gives up again only with chance 9/25. -/
 theorem q1 : Statement .Q1 model := by
   show Goals.Q1 quanta
   refine ⟨true, false, true, true, eUp, ?_, ?_, ?_, ?_⟩
-  · show (0 : Rat) < normSq (QM.inner (QM.eigen true) (QM.eigen true)); rw [QM.inner_up]; decide +kernel
-  · show normSq (QM.inner (QM.eigen true) (QM.eigen true)) = (1 : Rat); rw [QM.inner_up]; decide +kernel
-  · show (0 : Rat) < normSq (QM.inner QM.tilted (QM.eigen true)); unfold QM.tilted QM.p QM.q; decide +kernel
+  · show (0 : Fraction) < normSq (QM.inner (QM.eigen true) (QM.eigen true)); rw [QM.inner_up]; decide +kernel
+  · show normSq (QM.inner (QM.eigen true) (QM.eigen true)) = (1 : Fraction); rw [QM.inner_up]; decide +kernel
+  · show (0 : Fraction) < normSq (QM.inner QM.tilted (QM.eigen true)); unfold QM.tilted QM.p QM.q; decide +kernel
   · show QM.prob true QM.tilted < 1; rw [QM.prob_tilted]; exact QM.pp_between.2
 
 def pathA : St := ⟨eM, ⟨1, 1⟩⟩
@@ -813,10 +854,10 @@ it a dark fringe, and the "down" detector still clicks. -/
 theorem q2 : Statement .Q2 model := by
   show Goals.Q2 quanta
   refine ⟨true, true, false, pathA, pathB, ?_, ?_, ?_, ?_⟩
-  · show (0:Rat) < normSq (QM.inner (QM.eigen true) pathA.spin); rw [QM.inner_up]; decide +kernel
-  · show (0:Rat) < normSq (QM.inner (QM.eigen true) pathB.spin); rw [QM.inner_up]; decide +kernel
-  · show normSq (QM.inner (QM.eigen true) (QM.sadd pathA.spin pathB.spin)) = (0:Rat); rw [QM.inner_up]; decide +kernel
-  · show (0:Rat) < normSq (QM.inner (QM.eigen false) (QM.sadd pathA.spin pathB.spin)); rw [QM.inner_down]
+  · show (0:Fraction) < normSq (QM.inner (QM.eigen true) pathA.spin); rw [QM.inner_up]; decide +kernel
+  · show (0:Fraction) < normSq (QM.inner (QM.eigen true) pathB.spin); rw [QM.inner_up]; decide +kernel
+  · show normSq (QM.inner (QM.eigen true) (QM.sadd pathA.spin pathB.spin)) = (0:Fraction); rw [QM.inner_up]; decide +kernel
+  · show (0:Fraction) < normSq (QM.inner (QM.eigen false) (QM.sadd pathA.spin pathB.spin)); rw [QM.inner_down]
     decide +kernel
 
 /-- Q3: rates are squared sizes of amplitudes that add (the Born rule), so the three-path term is exactly zero. -/
@@ -829,7 +870,7 @@ theorem q3 : Statement .Q3 model := by
       - normSq (QM.inner (QM.eigenAx o r) (QM.sadd a.spin c.spin))
       - normSq (QM.inner (QM.eigenAx o r) (QM.sadd b.spin c.spin))
       + normSq (QM.inner (QM.eigenAx o r) a.spin) + normSq (QM.inner (QM.eigenAx o r) b.spin)
-      + normSq (QM.inner (QM.eigenAx o r) c.spin) = (0:Rat)
+      + normSq (QM.inner (QM.eigenAx o r) c.spin) = (0:Fraction)
   simp only [QM.inner_add]
   exact QM.third_zero _ _ _
 

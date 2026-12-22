@@ -60,7 +60,7 @@ wrong answer inside its domain (the electron's magnetic moment, which needs fiel
 
 namespace Theories
 
-open RealityCheck
+open RealityCheck RealityCheck.Constructive
 
 namespace QM
 
@@ -68,23 +68,23 @@ open RealityCheck.Cx
 
 /-- A spin-½ state: two complex amplitudes, for spin up and spin down along z. -/
 structure Spinor where
-  up : Cx
-  down : Cx
+  up : Cx Fraction
+  down : Cx Fraction
 
 theorem Spinor.ext' {s t : Spinor} (h1 : s.up = t.up) (h2 : s.down = t.down) : s = t := by
   cases s; cases t; simp only at h1 h2; subst h1; subst h2; rfl
 
 def szero : Spinor := ⟨0, 0⟩
 def sadd (s t : Spinor) : Spinor := ⟨s.up + t.up, s.down + t.down⟩
-def ssmul (a : Cx) (s : Spinor) : Spinor := ⟨a * s.up, a * s.down⟩
+def ssmul (a : Cx Fraction) (s : Spinor) : Spinor := ⟨a * s.up, a * s.down⟩
 /-- The inner product ⟨s|t⟩ = s̄₁t₁ + s̄₂t₂. -/
-def inner (s t : Spinor) : Cx := conj s.up * t.up + conj s.down * t.down
+def inner (s t : Spinor) : Cx Fraction := conj s.up * t.up + conj s.down * t.down
 
 /-- The two results of measuring spin along z, and the states they leave. -/
 def eigen (r : Bool) : Spinor := if r then ⟨1, 0⟩ else ⟨0, 1⟩
 
 /-- The Born rule: the chance of a result is the squared size of its amplitude. -/
-def prob (r : Bool) (s : Spinor) : Rat := normSq (inner (eigen r) s)
+def prob (r : Bool) (s : Spinor) : Fraction := normSq (inner (eigen r) s)
 
 /-- Half a turn about z: exp(−iπσ_z/2) = diag(−i, i). A full turn is two of them. -/
 def halfTurn (s : Spinor) : Spinor := ⟨-I * s.up, I * s.down⟩
@@ -92,26 +92,26 @@ def fullTurn (s : Spinor) : Spinor := halfTurn (halfTurn s)
 
 theorem inner_up (s : Spinor) : inner (eigen true) s = s.up := by
   show conj 1 * s.up + conj 0 * s.down = s.up
-  apply Cx.ext' <;> simp [one_re, one_im, zero_re, zero_im] <;> grind
+  apply Cx.ext' <;> simp [one_re, one_im, zero_re, zero_im] <;> constructive_arith
 
 theorem inner_down (s : Spinor) : inner (eigen false) s = s.down := by
   show conj 0 * s.up + conj 1 * s.down = s.down
-  apply Cx.ext' <;> simp [one_re, one_im, zero_re, zero_im] <;> grind
+  apply Cx.ext' <;> simp [one_re, one_im, zero_re, zero_im] <;> constructive_arith
 
 theorem inner_add (d s t : Spinor) : inner d (sadd s t) = inner d s + inner d t := by
-  unfold inner sadd; grind
+  unfold inner sadd; constructive_arith
 
 theorem fullTurn_eq (s : Spinor) : fullTurn s = ssmul (-1) s := by
-  have h := I_mul_I
+  have h := I_mul_I (α := Fraction)
   unfold fullTurn halfTurn ssmul
-  apply Spinor.ext' <;> simp only <;> grind
+  apply Spinor.ext' <;> simp only <;> constructive_arith
 
 /-- Three fifths and four fifths: a rational point on the unit circle. -/
-def p : Rat := 3 / 5
-def q : Rat := 4 / 5
-theorem hp : 5 * p = 3 := by have : (3:Rat) / 5 * 5 = 3 := Rat.div_mul_cancel (by grind); unfold p; grind
-theorem hq : 5 * q = 4 := by have : (4:Rat) / 5 * 5 = 4 := Rat.div_mul_cancel (by grind); unfold q; grind
-theorem pq : p * p + q * q = 1 := by have := hp; have := hq; grind
+def p : Fraction := 3 / 5
+def q : Fraction := 4 / 5
+theorem hp : 5 * p = 3 := by have : (3:Fraction) / 5 * 5 = 3 := OrderedFieldFacts.div_mul_cancel (by constructive_arith); unfold p; constructive_arith
+theorem hq : 5 * q = 4 := by have : (4:Fraction) / 5 * 5 = 4 := OrderedFieldFacts.div_mul_cancel (by constructive_arith); unfold q; constructive_arith
+theorem pq : p * p + q * q = 1 := by have := hp; have := hq; constructive_arith
 
 /-- The state (3/5)·up + (4/5)·down. -/
 def tilted : Spinor := ⟨ofRat p, ofRat q⟩
@@ -119,17 +119,17 @@ def tilted : Spinor := ⟨ofRat p, ofRat q⟩
 theorem tilted_unit : inner tilted tilted = 1 := by
   have := pq
   unfold inner tilted
-  apply Cx.ext' <;> simp [one_re, one_im] <;> grind
+  apply Cx.ext' <;> simp [one_re, one_im] <;> constructive_arith
 
 theorem prob_tilted : prob true tilted = p * p := by
   unfold prob; rw [inner_up]; exact normSq_ofRat p
 
 theorem pp_between : 0 < p * p ∧ p * p < 1 := by
   have := hp; have := pq
-  have a : 0 < p := by grind
-  have b : 0 < q := by have := hq; grind
-  have := Rat.mul_pos a a; have := Rat.mul_pos b b
-  constructor <;> grind
+  have a : 0 < p := by constructive_arith
+  have b : 0 < q := by have := hq; constructive_arith
+  have := OrderedFieldFacts.mul_pos a a; have := OrderedFieldFacts.mul_pos b b
+  constructor <;> constructive_arith
 
 /-- The state (−4/5)·up + (3/5)·down, at right angles to `tilted`. -/
 def tiltedDown : Spinor := ⟨ofRat (-q), ofRat p⟩
@@ -137,7 +137,7 @@ def tiltedDown : Spinor := ⟨ofRat (-q), ofRat p⟩
 theorem tiltedDown_unit : inner tiltedDown tiltedDown = 1 := by
   have := pq
   unfold inner tiltedDown
-  apply Cx.ext' <;> simp [one_re, one_im] <;> grind
+  apply Cx.ext' <;> simp [one_re, one_im] <;> constructive_arith
 
 /-- Two measurements of spin: along z (`true`), and along a second direction in the x–z plane (`false`) whose
 two results leave `tilted` and `tiltedDown` (spin along n = (24/25, 0, −7/25), half-angle cos 3/5, sin 4/5:
@@ -148,22 +148,22 @@ def eigenAx : Bool → Bool → Spinor
   | false, false => tiltedDown
 
 /-- The Born rule for either measurement. -/
-def probAx (o r : Bool) (s : Spinor) : Rat := normSq (inner (eigenAx o r) s)
+def probAx (o r : Bool) (s : Spinor) : Fraction := normSq (inner (eigenAx o r) s)
 
 /-! ### Two spins: the singlet pair and its correlations -/
 
 /-- A two-spin state: four amplitudes. -/
 structure Pair where
-  uu : Cx
-  ud : Cx
-  du : Cx
-  dd : Cx
+  uu : Cx Fraction
+  ud : Cx Fraction
+  du : Cx Fraction
+  dd : Cx Fraction
 
 /-- A direction in space with rational parts: a unit vector. -/
 structure Dir where
-  x : Rat
-  y : Rat
-  z : Rat
+  x : Fraction
+  y : Fraction
+  z : Fraction
   unit : Bell.dot x y z x y z = 1
 
 /-- Spin along a direction, σ·n = [[z, x − iy], [x + iy, −z]], acting on one spin. -/
@@ -183,71 +183,71 @@ def onB (b : Dir) (t : Pair) : Pair :=
 /-- The singlet, up-down minus down-up, left unnormalized (its squared size is 2) so that no √2 is needed. -/
 def singlet : Pair := ⟨0, 1, -1, 0⟩
 
-def pinner (s t : Pair) : Cx := conj s.uu * t.uu + conj s.ud * t.ud + conj s.du * t.du + conj s.dd * t.dd
+def pinner (s t : Pair) : Cx Fraction := conj s.uu * t.uu + conj s.ud * t.ud + conj s.du * t.du + conj s.dd * t.dd
 
 /-- The singlet's average of an observable X: ⟨ψ|X|ψ⟩/⟨ψ|ψ⟩, with ⟨ψ|ψ⟩ = 2. -/
-def avg (X : Pair → Pair) : Rat := (pinner singlet (X singlet)).re / 2
+def avg (X : Pair → Pair) : Fraction := (pinner singlet (X singlet)).re / 2
 
-theorem avg_mul (X : Pair → Pair) : avg X * 2 = (pinner singlet (X singlet)).re := Rat.div_mul_cancel (by grind)
+theorem avg_mul (X : Pair → Pair) : avg X * 2 = (pinner singlet (X singlet)).re := OrderedFieldFacts.div_mul_cancel (by constructive_arith)
 
-theorem cancel2 (x y : Rat) (h : x * 2 = y * 2) : x = y := by grind
+theorem cancel2 (x y : Fraction) (h : x * 2 = y * 2) : x = y := by constructive_arith
 
 /-- The correlation of Alice's and Bob's results. -/
-def corr (a b : Dir) : Rat := avg (fun t => onA a (onB b t))
+def corr (a b : Dir) : Fraction := avg (fun t => onA a (onB b t))
 
 /-- The singlet's correlation is minus the dot product of the two directions. -/
 theorem corr_eq (a b : Dir) : corr a b = -Bell.dot a.x a.y a.z b.x b.y b.z := by
   apply cancel2
   unfold corr; rw [avg_mul]
   simp [pinner, singlet, onA, onB, spinAlong, Bell.dot, I, one_re, one_im, zero_re, zero_im]
-  grind
+  constructive_arith
 
 theorem avg_one : avg (fun t => t) = 1 := by
   apply cancel2; rw [avg_mul]
-  simp [pinner, singlet, one_re, one_im, zero_re, zero_im]; grind
+  simp [pinner, singlet, one_re, one_im, zero_re, zero_im]; constructive_arith
 
 theorem avg_A (a : Dir) : avg (onA a) = 0 := by
   apply cancel2; rw [avg_mul]
-  simp [pinner, singlet, onA, spinAlong, I, one_re, one_im, zero_re, zero_im]
+  simp [pinner, singlet, onA, spinAlong, I, one_re, one_im, zero_re, zero_im]; constructive_arith
 
 theorem avg_B (b : Dir) : avg (onB b) = 0 := by
   apply cancel2; rw [avg_mul]
-  simp [pinner, singlet, onB, spinAlong, I, one_re, one_im, zero_re, zero_im]
+  simp [pinner, singlet, onB, spinAlong, I, one_re, one_im, zero_re, zero_im]; constructive_arith
 
 /-! ### Alice's odds, summed over Bob's results -/
 
-def sgn (b : Bool) : Rat := if b then 1 else -1
+def sgn (b : Bool) : Fraction := if b then 1 else -1
 
 /-- The chance that Alice gets result α along a and Bob gets β along b: the singlet's average of the two
 projectors (1 + α·σ_a)/2 and (1 + β·σ_b)/2, multiplied out. -/
-def joint (a b : Dir) (α β : Bool) : Rat :=
+def joint (a b : Dir) (α β : Bool) : Fraction :=
   (avg (fun t => t) + sgn α * avg (onA a) + sgn β * avg (onB b) + sgn α * sgn β * corr a b) / 4
 
 theorem joint4 (a b : Dir) (α β : Bool) : joint a b α β * 4 = 1 + sgn α * sgn β * corr a b := by
-  unfold joint; rw [avg_one, avg_A, avg_B, Rat.div_mul_cancel (by grind)]; grind
+  unfold joint; rw [avg_one, avg_A, avg_B, OrderedFieldFacts.div_mul_cancel (by constructive_arith)]; constructive_arith
 
 theorem j_tt (a b : Dir) : joint a b true true * 4 = 1 + corr a b := by
-  have := joint4 a b true true; have s1 : sgn true = 1 := rfl; rw [s1] at this; grind
+  have := joint4 a b true true; have s1 : sgn true = 1 := rfl; rw [s1] at this; constructive_arith
 theorem j_ff (a b : Dir) : joint a b false false * 4 = 1 + corr a b := by
-  have := joint4 a b false false; have s1 : sgn false = -1 := rfl; rw [s1] at this; grind
+  have := joint4 a b false false; have s1 : sgn false = -1 := rfl; rw [s1] at this; constructive_arith
 theorem j_tf (a b : Dir) : joint a b true false * 4 = 1 - corr a b := by
   have := joint4 a b true false; have s1 : sgn true = 1 := rfl; have s2 : sgn false = -1 := rfl
-  rw [s1, s2] at this; grind
+  rw [s1, s2] at this; constructive_arith
 theorem j_ft (a b : Dir) : joint a b false true * 4 = 1 - corr a b := by
   have := joint4 a b false true; have s1 : sgn true = 1 := rfl; have s2 : sgn false = -1 := rfl
-  rw [s1, s2] at this; grind
+  rw [s1, s2] at this; constructive_arith
 
 /-- A second right triangle, 20-21-29, whose two directions bring the CHSH sum to 82/29 ≈ 2.8276. -/
-def pb : Rat := 20 / 29
-def qb : Rat := 21 / 29
-theorem hp2 : 29 * pb = 20 := by have : (20:Rat) / 29 * 29 = 20 := Rat.div_mul_cancel (by grind); unfold pb; grind
-theorem hq2 : 29 * qb = 21 := by have : (21:Rat) / 29 * 29 = 21 := Rat.div_mul_cancel (by grind); unfold qb; grind
-theorem pq2 : pb * pb + qb * qb = 1 := by have := hp2; have := hq2; grind
+def pb : Fraction := 20 / 29
+def qb : Fraction := 21 / 29
+theorem hp2 : 29 * pb = 20 := by have : (20:Fraction) / 29 * 29 = 20 := OrderedFieldFacts.div_mul_cancel (by constructive_arith); unfold pb; constructive_arith
+theorem hq2 : 29 * qb = 21 := by have : (21:Fraction) / 29 * 29 = 21 := OrderedFieldFacts.div_mul_cancel (by constructive_arith); unfold qb; constructive_arith
+theorem pq2 : pb * pb + qb * qb = 1 := by have := hp2; have := hq2; constructive_arith
 
-def xdir : Dir := ⟨1, 0, 0, by unfold Bell.dot; grind⟩
-def ydir : Dir := ⟨0, 1, 0, by unfold Bell.dot; grind⟩
-def bdir : Dir := ⟨-pb, -qb, 0, by have := pq2; unfold Bell.dot; grind⟩
-def ddir : Dir := ⟨-qb, pb, 0, by have := pq2; unfold Bell.dot; grind⟩
+def xdir : Dir := ⟨1, 0, 0, by unfold Bell.dot; constructive_arith⟩
+def ydir : Dir := ⟨0, 1, 0, by unfold Bell.dot; constructive_arith⟩
+def bdir : Dir := ⟨-pb, -qb, 0, by have := pq2; unfold Bell.dot; constructive_arith⟩
+def ddir : Dir := ⟨-qb, pb, 0, by have := pq2; unfold Bell.dot; constructive_arith⟩
 
 /-- The direction of the second measurement: n = (24/25, 0, −7/25), a unit vector. -/
 def ndir : Dir := ⟨24 / 25, 0, -7 / 25, by unfold Bell.dot; decide +kernel⟩
@@ -271,7 +271,7 @@ made together, and each has results ±1:
     σx on the second     σx on the first      σx on both
     σz, σx               σx, σz               σy on both -/
 
-def zdir : Dir := ⟨0, 0, 1, by unfold Bell.dot; grind⟩
+def zdir : Dir := ⟨0, 0, 1, by unfold Bell.dot; constructive_arith⟩
 
 /-- The measurement in row `j`, column `k` of the square, as it acts on a pair. -/
 def sq : Fin 3 → Fin 3 → Pair → Pair
@@ -287,13 +287,13 @@ def sq : Fin 3 → Fin 3 → Pair → Pair
 
 /-- The chance that three measurements A, B, C that can be made together give results α, β, γ in the singlet
 state: the average of the three projectors (1 + α·A)/2, (1 + β·B)/2 and (1 + γ·C)/2, multiplied out. -/
-def triple (A B C : Pair → Pair) (α β γ : Bool) : Rat :=
+def triple (A B C : Pair → Pair) (α β γ : Bool) : Fraction :=
   (avg (fun t => t) + sgn α * avg A + sgn β * avg B + sgn γ * avg C
     + sgn α * sgn β * avg (fun t => A (B t)) + sgn α * sgn γ * avg (fun t => A (C t))
     + sgn β * sgn γ * avg (fun t => B (C t)) + sgn α * sgn β * sgn γ * avg (fun t => A (B (C t)))) / 8
 
 /-- The square's table of chances: row `j` when `row` is true, column `j` when it is false. -/
-def square (row : Bool) (j : Fin 3) : Bool → Bool → Bool → Rat :=
+def square (row : Bool) (j : Fin 3) : Bool → Bool → Bool → Fraction :=
   if row then triple (sq j 0) (sq j 1) (sq j 2) else triple (sq 0 j) (sq 1 j) (sq 2 j)
 
 /-! ### One step of evolution -/
@@ -306,17 +306,17 @@ def back (s : Spinor) : Spinor := ⟨ofRat p * s.up - ofRat q * s.down, ofRat q 
 theorem back_step (s : Spinor) : back (step s) = s := by
   have := pq
   unfold back step
-  apply Spinor.ext' <;> simp only <;> apply Cx.ext' <;> simp <;> grind
+  apply Spinor.ext' <;> simp only <;> apply Cx.ext' <;> simp <;> constructive_arith
 
 theorem step_back (s : Spinor) : step (back s) = s := by
   have := pq
   unfold back step
-  apply Spinor.ext' <;> simp only <;> apply Cx.ext' <;> simp <;> grind
+  apply Spinor.ext' <;> simp only <;> apply Cx.ext' <;> simp <;> constructive_arith
 
 /-- The step keeps total probability (the kit's `mix_unitary` with real a and b). -/
 theorem step_keeps (s : Spinor) : normSq (step s).up + normSq (step s).down = normSq s.up + normSq s.down := by
   have := pq
-  unfold step normSq; simp; grind
+  unfold step normSq; simp; constructive_arith
 
 /-! ### Pairs of one kind: symmetric observables -/
 
@@ -328,10 +328,10 @@ def both (s t : Spinor) : Pair := ⟨s.up * t.up, s.up * t.down, s.down * t.up, 
 
 theorem swap_both (s t : Spinor) : pswap (both s t) = both t s := by
   unfold pswap both
-  have e1 : s.up * t.down = t.down * s.up := by grind
-  have e2 : s.down * t.up = t.up * s.down := by grind
-  have e3 : s.up * t.up = t.up * s.up := by grind
-  have e4 : s.down * t.down = t.down * s.down := by grind
+  have e1 : s.up * t.down = t.down * s.up := by constructive_arith
+  have e2 : s.down * t.up = t.up * s.down := by constructive_arith
+  have e3 : s.up * t.up = t.up * s.up := by constructive_arith
+  have e4 : s.down * t.down = t.down * s.down := by constructive_arith
   rw [e1, e2, e3, e4]
 
 /-- Alice's spin on a swapped pair is Bob's spin, swapped. -/
@@ -339,22 +339,22 @@ theorem onA_swap (n : Dir) (t : Pair) : onA n (pswap t) = pswap (onB n t) := rfl
 theorem onB_swap (n : Dir) (t : Pair) : onB n (pswap t) = pswap (onA n t) := rfl
 
 theorem pinner_swap (s t : Pair) : pinner (pswap s) (pswap t) = pinner s t := by
-  unfold pinner pswap; grind
+  unfold pinner pswap; constructive_arith
 
 /-- The pair observables: the total spin of the two along a direction n, σ·n on the first plus σ·n on the second,
 as an (unnormalized) expectation value ⟨ψ|S_n|ψ⟩. For two particles of one kind the theory allows only observables
 that treat the two alike (the symmetrization postulate); the total spin is one. -/
-def totalSpin (n : Dir) (t : Pair) : Rat := (pinner t (onA n t)).re + (pinner t (onB n t)).re
+def totalSpin (n : Dir) (t : Pair) : Fraction := (pinner t (onA n t)).re + (pinner t (onB n t)).re
 
 /-- No total spin tells the two orders of a pair apart. -/
 theorem totalSpin_swap (n : Dir) (t : Pair) : totalSpin n (pswap t) = totalSpin n t := by
   unfold totalSpin
   rw [onA_swap, onB_swap, pinner_swap, pinner_swap]
-  grind
+  constructive_arith
 
 /-- The kit of Schrödinger's radial equation, in hartrees: hydrogen's levels −1/(2n²), and the bound energies of
 the radial equation (`RealityCheck.Hydrogen`). -/
-abbrev hLevel : Nat → Rat := Hydrogen.level
+abbrev hLevel : Nat → Fraction := Hydrogen.level
 
 /-- The kinds: the spin-½ particle every state here describes, and for decay (M2) an atom, its excited state and
 the photon the excited atom gives off. -/
@@ -366,8 +366,8 @@ inductive Kind
 
 /-! ### The pieces handed over -/
 
-def quanta : Quanta ratScalars where
-  Amp := Cx
+def quanta : Quanta fractionScalars where
+  Amp := Cx Fraction
   normSq := Cx.normSq
   i := I
   State := Spinor
@@ -388,9 +388,9 @@ def quanta : Quanta ratScalars where
   expect := totalSpin
   Kind := Kind
   kindOf := fun _ => .spinHalf
-  restMass := fun _ => (1 : Rat)
-  mass := fun k => match k with | .photon => (0 : Rat) | _ => 1
-  charge := fun _ => (0 : Rat)
+  restMass := fun _ => (1 : Fraction)
+  mass := fun k => match k with | .photon => (0 : Fraction) | _ => 1
+  charge := fun _ => (0 : Fraction)
   baryon := fun _ => 0
   spin2 := fun k => match k with | .spinHalf => 1 | .photon => 2 | _ => 0
   anti := fun k => k
@@ -401,17 +401,17 @@ def quanta : Quanta ratScalars where
   quark := fun _ => False
   carrier := fun _ => False
   decays := fun k => match k with | .excited => [[.atom, .photon]] | _ => []
-  survival := fun _ _ => (0 : Rat)
+  survival := fun _ _ => (0 : Fraction)
   becomes := fun _ _ => False
-  coulomb := fun _ _ _ => (0 : Rat)
-  ampere := fun _ _ _ => (0 : Rat)
+  coulomb := fun _ _ _ => (0 : Fraction)
+  ampere := fun _ _ _ => (0 : Fraction)
   Wave := Empty
   waveSpeed := fun w => nomatch w
-  weakL := fun _ => (0 : Rat)
-  weakR := fun _ => (0 : Rat)
-  weakStrength := (0 : Rat)
-  strongCoupling := fun _ => (0 : Rat)
-  yukawa := fun _ => (0 : Rat)
+  weakL := fun _ => (0 : Fraction)
+  weakR := fun _ => (0 : Fraction)
+  weakStrength := (0 : Fraction)
+  strongCoupling := fun _ => (0 : Fraction)
+  yukawa := fun _ => (0 : Fraction)
   hydrogenLevel := hLevel
   boundEnergy := Hydrogen.schrodingerBound
   SetA := Dir
@@ -426,13 +426,13 @@ def mostlyUp : Spinor := ⟨ofRat (4 / 5), ofRat (3 / 5)⟩
 /-- Time and information (T4). The coarse cell is the likelier result of measuring up or down (0 for up, 1 for
 down), and the start is two states that are both likelier up. One step of the evolution sends them to different
 cells, and the step is undone exactly: a spin echo in one step. -/
-def thermo : Thermo ratScalars where
+def thermo : Thermo fractionScalars where
   Micro := Spinor
   step := step
   micros := [eigen true, mostlyUp]
   cell := fun s => if Cx.normSq s.down ≤ Cx.normSq s.up then 0 else 1
   startCell := 0
-  eraseHeat := fun _ => (0 : Rat)
+  eraseHeat := fun _ => (0 : Fraction)
 
 /-! ### Three numbers worked out from declared inputs (G13, G14, Q12) -/
 
@@ -468,36 +468,34 @@ def cowFormula : Formula :=
     (.input "g_MURR")) (.input "A_COW")) (.nat 100)) (.pow (.input "h") 2)
 
 theorem g13_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) cowFormula x ∧ InRange (sc := ratScalars) "G13" x := by
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) cowFormula x ∧ InRange (sc := fractionScalars) "G13" x := by
   refine ⟨_, .div (.mul (.mul (.mul (.mul (.mul (.mul .nat (.input rfl)) (.input rfl)) (.pow (.input rfl)))
     (.input rfl)) (.input rfl)) .nat) (.pow (.input rfl)) ?_, ?_⟩
-  · exact ratNe _ _ (by decide +kernel)
-  · exact InRange.of (22125, 22398) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact fracNe _ _ (by decide +kernel)
+  · exact InRange.of (22125, 22398) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
-/-- The formula is the kit's interferometer phase for any parallelogram of that area, times 100. -/
-theorem g13_is_cowPhase (L H : Rat) (hA : L * H = 3026 / 10 ^ 6) :
-    MatterWaves.cowPhase (662607015 / 10 ^ 42) (314159265358979 / 100000000000000) (167492750056 / 10 ^ 38)
+/-- The kit's interferometer phase for a parallelogram of area A = L·H, times 100. -/
+theorem cowPhase_area {h π m g l L H A : Fraction} (h0 : h ≠ 0) (π0 : π ≠ 0) (l0 : l ≠ 0) (hA : L * H = A) :
+    MatterWaves.cowPhase h π m g l L H * 100 = 2 * π * l * (m * m) * g * A * 100 / (h * h) := by
+  rw [MatterWaves.cowPhase_eq h0 π0 l0, hA, OrderedFieldFacts.div_def, OrderedFieldFacts.div_def]; constructive_ring
+
+/-- The formula is that phase at the declared values, for any parallelogram of the declared area. -/
+theorem g13_is_cowPhase (L H : Fraction) (hA : L * H = 3026 / 10 ^ 6) :
+    MatterWaves.cowPhase (662607015 / 10 ^ 42 : Fraction) (314159265358979 / 100000000000000) (167492750056 / 10 ^ 38)
       (98001 / 10 ^ 4) (18796 / 10 ^ 14) L H * 100
     = 2 * (314159265358979 / 100000000000000) * (18796 / 10 ^ 14) * ((167492750056 / 10 ^ 38) * (167492750056 / 10 ^ 38))
-      * (98001 / 10 ^ 4) * (3026 / 10 ^ 6) * 100 / ((662607015 / 10 ^ 42) * (662607015 / 10 ^ 42)) := by
-  rw [MatterWaves.cowPhase_eq (by decide +kernel) (by decide +kernel) (by decide +kernel), hA]
-  generalize (662607015 / 10 ^ 42 : Rat) = h
-  generalize (314159265358979 / 100000000000000 : Rat) = π
-  generalize (167492750056 / 10 ^ 38 : Rat) = m
-  generalize (98001 / 10 ^ 4 : Rat) = g
-  generalize (18796 / 10 ^ 14 : Rat) = l
-  generalize (3026 / 10 ^ 6 : Rat) = A
-  rw [Rat.div_def, Rat.div_def]; grind
+      * (98001 / 10 ^ 4) * (3026 / 10 ^ 6) * 100 / ((662607015 / 10 ^ 42) * (662607015 / 10 ^ 42)) :=
+  cowPhase_area (by decide +kernel) (by decide +kernel) (by decide +kernel) hA
 
 open Formula in
 /-- Q12: the flux step h/q for carriers of charge q = 2e, in units of 10⁻¹⁸ Wb (`MatterWaves.pair_step`). -/
 def fluxFormula : Formula := .div (.mul (.input "h") (.nat (10 ^ 18))) (.mul (.nat 2) (.input "e"))
 
 theorem q12_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) fluxFormula x ∧ InRange (sc := ratScalars) "Q12" x := by
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) fluxFormula x ∧ InRange (sc := fractionScalars) "Q12" x := by
   refine ⟨_, .div (.mul (.input rfl) .nat) (.mul .nat (.input rfl)) ?_, ?_⟩
-  · exact ratNe _ _ (by decide +kernel)
-  · exact InRange.of (1240, 2895) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact fracNe _ _ (by decide +kernel)
+  · exact InRange.of (1240, 2895) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
 open Formula in
 /-- G14: the lowest state's turning point a₁·ℓ, with ℓ³ = h²/(8π²m²g) (`MatterWaves.gravLength_hbar`,
@@ -509,29 +507,29 @@ def bounceFormula : Formula :=
 
 
 /-- The gravitational length in units of 0.1 µm, to six figures. -/
-def ellG : Rat := 586882 / 10000
+def ellG : Fraction := 586882 / 10000
 
 /-- The value of g, inside two standard deviations of the declared one, at which ℓ is exactly `ellG`: the
 rationals have no cube roots, so the number is worked out there instead of at the declared g. -/
-def gILL' : Rat :=
-  (662607015 / 10 ^ 42) * (662607015 / 10 ^ 42) * ratOfInt (10 ^ 21) /
+def gILL' : Fraction :=
+  (662607015 / 10 ^ 42) * (662607015 / 10 ^ 42) * fracOfInt (10 ^ 21) /
     (8 * ((314159265358979 / 100000000000000) * (314159265358979 / 100000000000000))
       * ((167492750056 / 10 ^ 38) * (167492750056 / 10 ^ 38)) * (ellG * ellG * ellG))
 
-theorem gILL'_near : Near (sc := ratScalars) gILL' (gILL.value ratScalars) (2 * gILL.sigma ratScalars) :=
-  ⟨ratLe _ _ (by decide +kernel), ratLe _ _ (by decide +kernel)⟩
+theorem gILL'_near : Near (sc := fractionScalars) gILL' (gILL.value fractionScalars) (2 * gILL.sigma fractionScalars) :=
+  ⟨fracLe _ _ (by decide +kernel), fracLe _ _ (by decide +kernel)⟩
 
-theorem g14_value : ∃ x : Rat, Formula.Eval (overrideEnv ratScalars inputs "g_ILL" gILL') bounceFormula x ∧
-    InRange (sc := ratScalars) "G14" x := by
+theorem g14_value : ∃ x : Fraction, Formula.Eval (overrideEnv fractionScalars inputs "g_ILL" gILL') bounceFormula x ∧
+    InRange (sc := fractionScalars) "G14" x := by
   refine ⟨_, .mul (.input rfl) (.root (.div (.mul (.pow (.input rfl)) .nat)
     (.mul (.mul .nat (.pow (.input rfl))) (.mul (.pow (.input rfl)) (.input rfl))) ?_) (y := ellG) ?_ ?_), ?_⟩
-  · exact ratNe _ _ (by decide +kernel)
-  · exact ratLe _ _ (by decide +kernel)
-  · exact ratEq _ _ (by decide +kernel)
-  · exact InRange.of (83, 161) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact fracNe _ _ (by decide +kernel)
+  · exact fracLe _ _ (by decide +kernel)
+  · exact fracEq _ _ (by decide +kernel)
+  · exact InRange.of (83, 161) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
-theorem g14_within : InputsWithin ratScalars inputs (overrideEnv ratScalars inputs "g_ILL" gILL') :=
-  within_override ratScalars inputs (i₀ := gILL) rfl gILL'_near
+theorem g14_within : InputsWithin fractionScalars inputs (overrideEnv fractionScalars inputs "g_ILL" gILL') :=
+  within_override fractionScalars inputs (i₀ := gILL) rfl gILL'_near
 
 /-- At that g, ℓ = `ellG`·10⁻⁷ m is the gravitational length (2m²gℓ³ = ħ²), so the Airy state of the kit has
 energy m·g·ℓ·a₁ and turns back at the height a₁·ℓ. -/
@@ -557,25 +555,25 @@ def pathB : Spinor := ⟨-1, 1⟩
 theorem q2Q : Statement .Q2 modelQ := by
   show Goals.Q2 quanta
   refine ⟨true, true, false, pathA, pathB, ?_, ?_, ?_, ?_⟩
-  · show (0:Rat) < normSq (inner (eigen true) pathA); rw [inner_up]; decide +kernel
-  · show (0:Rat) < normSq (inner (eigen true) pathB); rw [inner_up]; decide +kernel
-  · show normSq (inner (eigen true) (sadd pathA pathB)) = (0:Rat); rw [inner_up]; decide +kernel
-  · show (0:Rat) < normSq (inner (eigen false) (sadd pathA pathB)); rw [inner_down]; decide +kernel
+  · show (0:Fraction) < normSq (inner (eigen true) pathA); rw [inner_up]; decide +kernel
+  · show (0:Fraction) < normSq (inner (eigen true) pathB); rw [inner_up]; decide +kernel
+  · show normSq (inner (eigen true) (sadd pathA pathB)) = (0:Fraction); rw [inner_up]; decide +kernel
+  · show (0:Fraction) < normSq (inner (eigen false) (sadd pathA pathB)); rw [inner_down]; decide +kernel
 
 /-- A squared size is a quadratic form, so it has no three-way term. -/
-theorem third_zero (u v w : Cx) :
+theorem third_zero (u v w : Cx Fraction) :
     normSq (u + v + w) - normSq (u + v) - normSq (u + w) - normSq (v + w) + normSq u + normSq v + normSq w = 0 := by
-  have h : ∀ z w : Cx, normSq (z + w) = (z.re + w.re) * (z.re + w.re) + (z.im + w.im) * (z.im + w.im) :=
+  have h : ∀ z w : Cx Fraction, normSq (z + w) = (z.re + w.re) * (z.re + w.re) + (z.im + w.im) * (z.im + w.im) :=
     fun _ _ => rfl
   have h3 : normSq (u + v + w)
       = (u.re + v.re + w.re) * (u.re + v.re + w.re) + (u.im + v.im + w.im) * (u.im + v.im + w.im) := rfl
-  rw [h3, h u v, h u w, h v w]; unfold normSq; grind
+  rw [h3, h u v, h u w, h v w]; unfold normSq; constructive_arith
 
-theorem tol_ok (t x y z : Rat) (ht : t = 0) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+theorem tol_ok (t x y z : Fraction) (ht : t = 0) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
     t - 0 ≤ 36 * (x + y + z) / 10000 ∧ 0 - t ≤ 36 * (x + y + z) / 10000 := by
-  have e : 36 * (x + y + z) / 10000 * 10000 = 36 * (x + y + z) := Rat.div_mul_cancel (by grind)
+  have e : 36 * (x + y + z) / 10000 * 10000 = 36 * (x + y + z) := OrderedFieldFacts.div_mul_cancel (by constructive_arith)
   generalize 36 * (x + y + z) / 10000 = d at *
-  subst ht; constructor <;> grind
+  subst ht; constructor <;> constructive_arith
 
 /-- Q3: chances are squared sizes of amplitudes that add (the Born rule), so the three-path term is exactly
 zero, inside any window; and pairs do interfere (Q2). -/
@@ -585,7 +583,7 @@ theorem q3Q : Statement .Q3 modelQ := by
   refine tol_ok _ x y z ?_ hx hy hz
   show normSq (inner (eigenAx o r) (sadd (sadd a b) c)) - normSq (inner (eigenAx o r) (sadd a b))
       - normSq (inner (eigenAx o r) (sadd a c)) - normSq (inner (eigenAx o r) (sadd b c))
-      + normSq (inner (eigenAx o r) a) + normSq (inner (eigenAx o r) b) + normSq (inner (eigenAx o r) c) = (0:Rat)
+      + normSq (inner (eigenAx o r) a) + normSq (inner (eigenAx o r) b) + normSq (inner (eigenAx o r) c) = (0:Fraction)
   simp only [inner_add]
   exact third_zero _ _ _
 
@@ -607,9 +605,9 @@ then z gives up again only with chance 9/25. The projection postulate, with two 
 theorem q1Q : Statement .Q1 modelQ := by
   show Goals.Q1 quanta
   refine ⟨true, false, true, true, eigen true, ?_, ?_, ?_, ?_⟩
-  · show (0 : Rat) < normSq (inner (eigen true) (eigen true)); rw [inner_up]; decide +kernel
-  · show normSq (inner (eigen true) (eigen true)) = (1 : Rat); rw [inner_up]; decide +kernel
-  · show (0 : Rat) < normSq (inner tilted (eigen true)); unfold tilted p q; decide +kernel
+  · show (0 : Fraction) < normSq (inner (eigen true) (eigen true)); rw [inner_up]; decide +kernel
+  · show normSq (inner (eigen true) (eigen true)) = (1 : Fraction); rw [inner_up]; decide +kernel
+  · show (0 : Fraction) < normSq (inner tilted (eigen true)); unfold tilted p q; decide +kernel
   · show prob true tilted < 1; rw [prob_tilted]; exact pp_between.2
 
 /-- M7: swapping a pair's two particles exchanges them; the pair observables (total spin along any direction)
@@ -635,7 +633,7 @@ series solution is a polynomial, are exactly −1/(2n²) (`Hydrogen.schrodingerB
 below zero, crowd up to it, and their gaps follow 1 − 1/n². -/
 theorem q7Q : Statement .Q7 modelQ := by
   show Goals.Q7 quanta
-  refine ⟨fun n => ⟨Hydrogen.level_steps n, Hydrogen.level_neg n⟩, fun ε hε => Hydrogen.level_crowd ε hε,
+  refine ⟨fun n => ⟨Hydrogen.level_steps n, Hydrogen.level_neg n⟩, fun ε hε => Hydrogen.level_crowd (α := Fraction) ε hε,
     fun x => Hydrogen.schrodingerBound_iff x, Hydrogen.level_ratio⟩
 
 /-- M5: a full turn about z, two half turns diag(−i, i), multiplies a spin-½ state by −1, and two full turns bring
@@ -645,31 +643,37 @@ theorem m5Q : Statement .M5 modelQ := by
   refine ⟨⟨eigen true, rfl, ?_⟩, fun (s : Spinor) _ => ⟨fullTurn_eq s, ?_⟩, fun _ h => ?_⟩
   rotate_right
   · have h' : (1 : Nat) % 2 = 0 := h
-    omega
+    constructive_arith
   · intro e
     have := congrArg Cx.re (congrArg Spinor.up e)
-    have h : ((-1 : Cx) * 1).re = (1 : Cx).re := this
+    have h : ((-1 : Cx Fraction) * 1).re = (1 : Cx Fraction).re := this
     simp [one_re, one_im] at h
-    grind
+    constructive_arith
   · show fullTurn (fullTurn s) = s
     rw [fullTurn_eq, fullTurn_eq]; unfold ssmul
-    apply Spinor.ext' <;> simp only <;> grind
+    apply Spinor.ext' <;> simp only <;> constructive_arith
+
+/-- Each side's own odds are one half, whatever the other side measures. -/
+theorem alice_half (a b : Dir) : joint a b true true + joint a b true false = 1 / 2 := by
+  have := j_tt a b; have := j_tf a b; constructive_linarith
+theorem bob_half (a b : Dir) : joint a b true true + joint a b false true = 1 / 2 := by
+  have := j_tt a b; have := j_ft a b; constructive_linarith
 
 /-- The correlation worked out from the table of joint chances is the singlet's correlation. -/
 theorem gcorr (a b : Dir) : quanta.corr a b = corr a b := by
   show joint a b true true + joint a b false false - joint a b true false - joint a b false true = corr a b
-  have := j_tt a b; have := j_ff a b; have := j_tf a b; have := j_ft a b; grind
+  have := j_tt a b; have := j_ff a b; have := j_tf a b; have := j_ft a b; constructive_arith
 
-theorem sum4 (w x y z w' x' y' z' : Rat) (h1 : w = w') (h2 : x = x') (h3 : y = y') (h4 : z = z') :
+theorem sum4 (w x y z w' x' y' z' : Fraction) (h1 : w = w') (h2 : x = x') (h3 : y = y') (h4 : z = z') :
     w + x + y - z = w' + x' + y' - z' := by subst h1 h2 h3 h4; rfl
 
 theorem chsh_eq (a c b d : Dir) :
     quanta.chsh a c b d = -Bell.chshDot a.x a.y a.z c.x c.y c.z b.x b.y b.z d.x d.y d.z := by
   refine (sum4 _ _ _ _ _ _ _ _ (gcorr a b) (gcorr a d) (gcorr c b) (gcorr c d)).trans ?_
-  rw [corr_eq, corr_eq, corr_eq, corr_eq]; unfold Bell.chshDot Bell.dot; grind
+  rw [corr_eq, corr_eq, corr_eq, corr_eq]; unfold Bell.chshDot Bell.dot; constructive_arith
 
-theorem reach (w : Rat) (h : w = 2 * pb + 2 * qb) : 28266 ≤ 10000 * w := by
-  have := hp2; have := hq2; grind
+theorem reach (w : Fraction) (h : w = 2 * pb + 2 * qb) : 28266 ≤ 10000 * w := by
+  have := hp2; have := hq2; constructive_arith
 
 /-- Q5: the singlet's table of joint chances. Each chance is (1 ± correlation)/4, so none is negative and the
 four add to 1; each side's own odds are one half whatever the other measures; and the settings x, y against two
@@ -683,35 +687,35 @@ theorem q5Q : Statement .Q5 modelQ := by
     have h := Bell.dot_within_one a.x a.y a.z b.x b.y b.z a.unit b.unit
     have e := corr_eq a b
     have := j_tt a b; have := j_ff a b; have := j_tf a b; have := j_ft a b
-    cases x <;> cases y <;> grind
+    cases x <;> cases y <;> constructive_arith
   · show joint a b true true + joint a b true false + joint a b false true + joint a b false false = 1
-    have := j_tt a b; have := j_ff a b; have := j_tf a b; have := j_ft a b; grind
+    have := j_tt a b; have := j_ff a b; have := j_tf a b; have := j_ft a b; constructive_arith
   · show joint a b true true + joint a b true false = joint a b' true true + joint a b' true false
-    have := j_tt a b; have := j_tf a b; have := j_tt a b'; have := j_tf a b'; grind
+    rw [alice_half, alice_half]
   · show joint a b true true + joint a b false true = joint a' b true true + joint a' b false true
-    have := j_tt a b; have := j_ft a b; have := j_tt a' b; have := j_ft a' b; grind
+    rw [bob_half, bob_half]
   · refine reach _ ?_
     rw [chsh_eq]
     show -Bell.chshDot 1 0 0 0 1 0 (-pb) (-qb) 0 (-qb) pb 0 = 2 * pb + 2 * qb
-    unfold Bell.chshDot Bell.dot; grind
+    unfold Bell.chshDot Bell.dot; constructive_arith
 
 /-- A scalar of this sheet read as the rational it is. -/
-def asRat (x : Rat) : Rat := x
+def asRat (x : Fraction) : Fraction := x
 
-theorem square_nn : ∀ (row : Bool) (j : Fin 3) (x y z : Bool), decide ((0 : Rat) ≤ square row j x y z) = true := by
+theorem square_nn : ∀ (row : Bool) (j : Fin 3) (x y z : Bool), decide ((0 : Fraction) ≤ square row j x y z) = true := by
   decide +kernel
 
 theorem square_total : ∀ (row : Bool) (j : Fin 3),
     decide (square row j true true true + square row j true true false + square row j true false true
       + square row j true false false + square row j false true true + square row j false true false
-      + square row j false false true + square row j false false false = (1 : Rat)) = true := by
+      + square row j false false true + square row j false false false = (1 : Fraction)) = true := by
   decide +kernel
 
 theorem square_odds : ∀ j k : Fin 3,
     decide (asRat (quanta.squareOdds true j k) = asRat (quanta.squareOdds false k j)) = true := by
   decide +kernel
 
-theorem square_sum : decide ((538 : Rat) ≤ 100 * asRat quanta.squareSum) = true := by decide +kernel
+theorem square_sum : decide ((538 : Fraction) ≤ 100 * asRat quanta.squareSum) = true := by decide +kernel
 
 /-- Q10: the singlet's table of chances for the nine measurements of the square. Each row's and column's chances
 are the average of its three projectors, so none is negative and each eight add to 1; a measurement's own odds
@@ -1037,18 +1041,18 @@ abbrev Sp := EuclideanSpace ℂ (Fin 2)
 abbrev W := 𝓢(ℝ, Sp)
 
 /-- The fraction core's complex numbers, read as complex numbers. -/
-def castC (z : Cx) : ℂ := ⟨(z.re : ℝ), (z.im : ℝ)⟩
+def castC (z : Cx Fraction) : ℂ := ⟨(z.re : ℝ), (z.im : ℝ)⟩
 
-@[simp] theorem castC_re (z : Cx) : (castC z).re = (z.re : ℝ) := rfl
-@[simp] theorem castC_im (z : Cx) : (castC z).im = (z.im : ℝ) := rfl
+@[simp] theorem castC_re (z : Cx Fraction) : (castC z).re = (z.re : ℝ) := rfl
+@[simp] theorem castC_im (z : Cx Fraction) : (castC z).im = (z.im : ℝ) := rfl
 
-theorem castC_add (z w : Cx) : castC (z + w) = castC z + castC w := by
+theorem castC_add (z w : Cx Fraction) : castC (z + w) = castC z + castC w := by
   apply Complex.ext <;> simp [castC]
-theorem castC_mul (z w : Cx) : castC (z * w) = castC z * castC w := by
+theorem castC_mul (z w : Cx Fraction) : castC (z * w) = castC z * castC w := by
   apply Complex.ext <;> simp [castC]
-theorem castC_conj (z : Cx) : castC (Cx.conj z) = (starRingEnd ℂ) (castC z) := by
+theorem castC_conj (z : Cx Fraction) : castC (Cx.conj z) = (starRingEnd ℂ) (castC z) := by
   apply Complex.ext <;> simp [castC]
-theorem castC_normSq (z : Cx) : ‖castC z‖ ^ 2 = ((Cx.normSq z : ℚ) : ℝ) := by
+theorem castC_normSq (z : Cx Fraction) : ‖castC z‖ ^ 2 = ((Cx.normSq z : ℚ) : ℝ) := by
   rw [Complex.sq_norm, Complex.normSq_apply]; simp [castC, Cx.normSq]
 
 /-- A fraction-core spinor as a spin value. -/
@@ -1175,7 +1179,7 @@ theorem mat2_apply (a b c d : ℂ) (v : Sp) :
     mat2 a b c d v = WithLp.toLp 2 ![a * v 0 + b * v 1, c * v 0 + d * v 1] := by
   ext i; fin_cases i <;> simp [mat2, Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-theorem mat2_castS (a b c d : Cx) (s : Spinor) :
+theorem mat2_castS (a b c d : Cx Fraction) (s : Spinor) :
     mat2 (castC a) (castC b) (castC c) (castC d) (castS s) = castS ⟨a * s.up + b * s.down, c * s.up + d * s.down⟩ := by
   rw [mat2_apply]; ext i; fin_cases i <;> simp [castS, castC_add, castC_mul]
 
@@ -1207,10 +1211,10 @@ noncomputable def backW : W →L[ℂ] W :=
 theorem stepW_prodW (s : Spinor) : stepW (prodW g0 (castS s)) = prodW g0 (castS (QM.step s)) := by
   ext1 x
   simp only [stepW, postcompCLM_apply, prodW_apply, map_smul, mat2_castS]
-  congr 2; simp only [QM.step]; congr 1; grind
+  congr 2; simp only [QM.step]; congr 1; constructive_arith
 
 theorem castC_ofRat (r : ℚ) : castC (Cx.ofRat r) = ((r : ℝ) : ℂ) := by apply Complex.ext <;> simp [castC]
-theorem castC_neg (z : Cx) : castC (-z) = -castC z := by apply Complex.ext <;> simp [castC]
+theorem castC_neg (z : Cx Fraction) : castC (-z) = -castC z := by apply Complex.ext <;> simp [castC]
 
 theorem pq_C : ((p : ℝ) : ℂ) * ((p : ℝ) : ℂ) + ((q : ℝ) : ℂ) * ((q : ℝ) : ℂ) = 1 := by
   have := congrArg (fun r : ℚ => ((r : ℝ) : ℂ)) pq; push_cast at this; exact this
@@ -1383,7 +1387,7 @@ theorem m5W : Goals.M5 quantaW := by
   · show fullTurn (fullTurn ψ) = ψ
     rw [fullTurn_eq ψ, map_smul, fullTurn_eq, smul_smul]; norm_num
   · have h' : (1 : Nat) % 2 = 0 := h
-    omega
+    constructive_arith
 
 theorem core_pos (o r : Bool) (s : Spinor) (h : (0 : ℚ) < probAx o r s) : 0 < prob o r (prodW g0 (castS s)) := by
   rw [prob_core]; exact_mod_cast h
@@ -1510,7 +1514,7 @@ theorem cellW_emb (s : Spinor) : cellW (emb s) = thermo.cell s := by
     rw [emb, prob_core]; show ((Cx.normSq (QM.inner (eigen false) s) : ℚ) : ℝ) = _; rw [inner_down]
   have hu : prob true true (emb s) = ((Cx.normSq s.up : ℚ) : ℝ) := by
     rw [emb, prob_core]; show ((Cx.normSq (QM.inner (eigen true) s) : ℚ) : ℝ) = _; rw [inner_up]
-  rw [hd, hu]; simp only [Rat.cast_le]
+  rw [hd, hu]; simp only [OrderedFieldFacts.cast_le]
 
 /-- Time and information on waves: the states are the spin-and-wave states and the step is `stepW`, the same as
 `quantaW`'s. The two starting states are the fraction core's, each times the wave g0. -/
@@ -1572,9 +1576,9 @@ noncomputable def model : Model :=
 
 theorem model_runs : model.runPart = runModel := rfl
 
-theorem g13 : Statement .G13 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
-theorem g14 : Statement .G14 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
-theorem q12 : Statement .Q12 model := by simp [Statement, NumGoal, Predicts, TId.name, range, model, predictQM]
+theorem g13 : Statement .G13 model := NumGoal.of 22378 rfl (by decide)
+theorem g14 : Statement .G14 model := NumGoal.of 137 rfl (by decide)
+theorem q12 : Statement .Q12 model := NumGoal.of 2068 rfl (by decide)
 
 theorem m5 : Statement .M5 model := by show Goals.M5 Waves.quantaW; exact Waves.m5W
 theorem m7 : Statement .M7 model := by show Goals.M7 Waves.quantaW; exact Waves.m7W
