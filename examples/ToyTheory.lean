@@ -34,7 +34,7 @@ namespace RealityCheckToy
 open RealityCheck
 
 /-- A two-bit system that adds the second bit into the first each step; a coarse observer sees only the first. -/
-def bit : Thermo ratScalars :=
+def bit : Thermo fractionScalars :=
   { Micro := Bool × Bool, step := fun x => (xor x.1 x.2, x.2), micros := [(false, false), (false, true)],
     cell := fun x => if x.1 then 1 else 0, startCell := 0, eraseHeat := fun _ => 0 }
 

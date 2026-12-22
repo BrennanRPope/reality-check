@@ -2149,8 +2149,10 @@ def isOrderedField (t : Expr) : MetaM Bool := do
     return true
   catch _ => return false
 
-/-- The ordered field the comparisons in context are about, if any. -/
-def orderedFieldInContext (g : MVarId) : MetaM (Option Expr) := g.withContext do
+/-- The ordered fields the comparisons in context are about, in order of appearance (one field can appear under two
+names, such as `fractionScalars.S` and `Fraction`). -/
+def orderedFieldsInContext (g : MVarId) : MetaM (Array Expr) := g.withContext do
+  let mut found : Array Expr := #[]
   for d in ← getLCtx do
     if d.isImplementationDetail then continue
     let ty ← whnfR (← instantiateMVars d.type)
@@ -2160,8 +2162,9 @@ def orderedFieldInContext (g : MVarId) : MetaM (Option Expr) := g.withContext do
       | (``Eq, #[t, _, _]) => some t
       | _ => none
     if let some t := t? then
-      if ← isOrderedField t then return some t
-  return none
+      if !found.contains t then
+        if ← isOrderedField t then found := found.push t
+  return found
 
 /-- Turn a comparison goal over an ordered field into `False`, with the goal's negation in context. -/
 partial def fieldGoalsToFalse (g : MVarId) : MetaM (List (MVarId × Option Expr)) := g.withContext do
@@ -2194,12 +2197,17 @@ partial def fieldGoalsToFalse (g : MVarId) : MetaM (List (MVarId × Option Expr)
 ordered-field classes) from the comparisons in context. -/
 def fieldLinarith (g : MVarId) : MetaM Unit := do
   for (g, t?) in ← fieldGoalsToFalse g do
-    let t ← match t? with
-      | some t => pure t
-      | none => match ← orderedFieldInContext g with
-        | some t => pure t
-        | none => throwError "constructive_linarith: no ordered field in context"
-    fieldLinarithCore t g
+    match t? with
+    | some t => fieldLinarithCore t g
+    | none =>
+      let ts ← orderedFieldsInContext g
+      if ts.isEmpty then throwError "constructive_linarith: no ordered field in context"
+      let mut last : Option Exception := none
+      for t in ts do
+        let s ← saveState
+        try fieldLinarithCore t g; last := none; break
+        catch e => s.restore; last := some e
+      if let some e := last then throw e
 
 /-- The integer search (section 6) as a tactic step. -/
 def intLinarith : TacticM Unit := do

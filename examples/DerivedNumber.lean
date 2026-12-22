@@ -24,7 +24,7 @@ Three traps must stay open, each shown as adapted:
 
 namespace RealityCheckDerived
 
-open RealityCheck
+open RealityCheck RealityCheck.Constructive
 
 def inputs : List Input := [
   { name := "GM_sun", quantity := "GM_sun", num := 132712440018, den := 1, unit := "10⁹ m³/s²",
@@ -56,19 +56,19 @@ theorem n1_number : Statement .N1 model := by
   simp [Statement, NumGoal, Predicts, TId.name, range, model]
 
 theorem g3_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) bending x ∧ InRange (sc := ratScalars) "G3" x := by
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) bending x ∧ InRange (sc := fractionScalars) "G3" x := by
   refine ⟨_, .div (.mul (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) .nat)
     (.mul (.mul (.pow (.input rfl)) (.input rfl)) (.input rfl)) ?_, ?_⟩
-  · exact ratNe _ _ (by decide +kernel)
-  · exact InRange.of (1750750, 1751450) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact fracNe _ _ (by decide +kernel)
+  · exact InRange.of (1750750, 1751450) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
 theorem g4_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) (.nat 4298) x ∧ InRange (sc := ratScalars) "G4" x :=
-  ⟨_, .nat, InRange.of (4297, 4299) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))⟩
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) (.nat 4298) x ∧ InRange (sc := fractionScalars) "G4" x :=
+  ⟨_, .nat, InRange.of (4297, 4299) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))⟩
 
 theorem g8_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) (.input "gpb") x ∧ InRange (sc := ratScalars) "G8" x :=
-  ⟨_, .input rfl, InRange.of (228, 516) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))⟩
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) (.input "gpb") x ∧ InRange (sc := fractionScalars) "G8" x :=
+  ⟨_, .input rfl, InRange.of (228, 516) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))⟩
 
 def theory : Theory := {
   name := "Derived-number check (scorer sanity check)", model := model, inputs := inputs,

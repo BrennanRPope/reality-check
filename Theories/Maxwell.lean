@@ -21,7 +21,7 @@ domain and the score page shows its size beside the score.
 
 namespace Theories
 
-open RealityCheck
+open RealityCheck RealityCheck.Constructive
 
 /-! ## Maxwell's own pieces, on a line
 
@@ -45,14 +45,14 @@ open RealityCheck.Light
 
 /-- c = 1. A classical theory has no quantum of action and no Boltzmann constant, so ħ and k are 0, which keeps
 every goal that needs them false; no goal this sheet claims uses the year. -/
-def consts : Constants ratScalars := { c := 1, hbar := 0, kB := 0, year := 1 }
+def consts : Constants fractionScalars := { c := 1, hbar := 0, kB := 0, year := 1 }
 
-abbrev LightWave := PlaneWave 1 1
+abbrev LightWave := PlaneWave (1 : Fraction) 1
 
 /-- Only the electromagnetic pieces of the particle kit are filled: the forces and light. The theory has no
 particles or quanta, so everything else is empty or false. -/
-def quanta : Quanta ratScalars where
-  Amp := Rat
+def quanta : Quanta fractionScalars where
+  Amp := Fraction
   normSq := fun x => x * x
   i := 0
   State := Unit
@@ -73,9 +73,9 @@ def quanta : Quanta ratScalars where
   expect := fun o => nomatch o
   Kind := Unit
   kindOf := fun _ => ()
-  restMass := fun _ => (0 : Rat)
-  mass := fun _ => (0 : Rat)
-  charge := fun _ => (0 : Rat)
+  restMass := fun _ => (0 : Fraction)
+  mass := fun _ => (0 : Fraction)
+  charge := fun _ => (0 : Fraction)
   baryon := fun _ => 0
   spin2 := fun _ => 0
   anti := fun k => k
@@ -86,39 +86,39 @@ def quanta : Quanta ratScalars where
   quark := fun _ => False
   carrier := fun _ => False
   decays := fun _ => []
-  survival := fun _ _ => (0 : Rat)
+  survival := fun _ _ => (0 : Fraction)
   becomes := fun _ _ => False
   coulomb := coulomb 1
   ampere := ampere 1
   Wave := LightWave
   waveSpeed := fun w => w.s
-  weakL := fun _ => (0 : Rat)
-  weakR := fun _ => (0 : Rat)
-  weakStrength := (0 : Rat)
-  strongCoupling := fun _ => (0 : Rat)
-  yukawa := fun _ => (0 : Rat)
-  hydrogenLevel := fun _ => (0 : Rat)
+  weakL := fun _ => (0 : Fraction)
+  weakR := fun _ => (0 : Fraction)
+  weakStrength := (0 : Fraction)
+  strongCoupling := fun _ => (0 : Fraction)
+  yukawa := fun _ => (0 : Fraction)
+  hydrogenLevel := fun _ => (0 : Fraction)
   boundEnergy := fun _ => False
   SetA := Empty
   SetB := Empty
   joint := fun a => nomatch a
 
 /-- A wave moving right: E = B = x. -/
-def ramp : Fields := ⟨fun x => x, fun x => x⟩
+def ramp : Fields Fraction := ⟨fun x => x, fun x => x⟩
 
 /-- A wave moving left: E = x, B = −x. -/
-def rampBack : Fields := ⟨fun x => x, fun x => -x⟩
+def rampBack : Fields Fraction := ⟨fun x => x, fun x => -x⟩
 
 /-- The field's evolution over one unit of time, by d'Alembert's step (T4). The coarse cell is whether the
 electric field at the origin is below zero, and the start is a right-moving and a left-moving ramp, both zero
 there. One step sends them to different cells, and a step of −1 undoes it. -/
-def thermo : Thermo ratScalars where
-  Micro := Fields
+def thermo : Thermo fractionScalars where
+  Micro := Fields Fraction
   step := step 1 1
   micros := [ramp, rampBack]
   cell := fun F => if F.E 0 < 0 then 1 else 0
   startCell := 0
-  eraseHeat := fun _ => (0 : Rat)
+  eraseHeat := fun _ => (0 : Fraction)
 
 def model : Model :=
   { consts := some consts, quanta := some quanta, thermo := some thermo }
@@ -129,45 +129,45 @@ def model : Model :=
 theorem wave_speed (w : LightWave) : w.s = 1 := by
   have h := w.speed_sq
   have hs := w.forward
-  have h2 : (w.s - 1) * (w.s + 1) = 0 := by grind
-  rcases Rat.mul_eq_zero.mp h2 with h3 | h3 <;> grind
+  have h2 : (w.s - 1) * (w.s + 1) = 0 := by constructive_arith
+  rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero h2 with h3 | h3 <;> constructive_arith
 
-theorem near_self (x tol : Rat) (h : 0 ≤ tol) : @Near ratScalars x x tol :=
-  ⟨show x - x ≤ tol by grind, show x - x ≤ tol by grind⟩
+theorem near_self (x tol : Fraction) (h : 0 ≤ tol) : @Near fractionScalars x x tol :=
+  ⟨show x - x ≤ tol by constructive_arith, show x - x ≤ tol by constructive_arith⟩
 
 /-- F1: Coulomb's force times r² is ke·q₁q₂ and Ampère's force per length times r is 2·km·i₁i₂ at every distance;
 light waves exist; and every one moves at a speed whose square times km is ke (from Faraday's and the
 Ampère–Maxwell equations), which is c. -/
 theorem f1 : Statement .F1 model := by
   show Goals.F1 consts quanta
-  refine ⟨show (0:Rat) < 1 by grind, 1, 1, 1, 1, 10, by grind, by grind, by grind, by grind, by grind,
-    fun (q₁ q₂ r : Rat) _ _ hr _ => ?_, fun (i₁ i₂ r : Rat) hr _ => ?_,
+  refine ⟨show (0:Fraction) < 1 by constructive_arith, 1, 1, 1, 1, 10, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith,
+    fun (q₁ q₂ r : Fraction) _ _ hr _ => ?_, fun (i₁ i₂ r : Fraction) hr _ => ?_,
     ⟨PlaneWave.ofSpeed 1 1 1 (by decide +kernel) (by decide +kernel), trivial⟩, fun (w : LightWave) => ?_⟩
-  · have hr' : (1:Rat) ≤ r := hr
+  · have hr' : (1:Fraction) ≤ r := hr
     have hr0 : r ≠ 0 := fun e => absurd (e ▸ hr') (by decide)
-    show Near (sc := ratScalars) (coulomb 1 q₁ q₂ r * (r * r) : Rat) (1 * q₁ * q₂ : Rat)
-      (3 * 1 * (q₁ * q₁ + q₂ * q₂) / ratOfInt (10^15) : Rat)
+    show Near (sc := fractionScalars) (coulomb 1 q₁ q₂ r * (r * r) : Fraction) (1 * q₁ * q₂ : Fraction)
+      (3 * 1 * (q₁ * q₁ + q₂ * q₂) / fracOfInt (10^15) : Fraction)
     rw [coulomb_mul _ _ _ _ hr0]
     refine near_self _ _ ?_
-    have := sq_nn q₁; have := sq_nn q₂
-    rw [Rat.div_def]
-    exact Rat.mul_nonneg (by grind) (by decide +kernel)
-  · have hr' : (1:Rat) ≤ r := hr
+    have := OrderedFieldFacts.mul_self_nonneg q₁; have := OrderedFieldFacts.mul_self_nonneg q₂
+    rw [OrderedFieldFacts.div_def]
+    exact OrderedFieldFacts.mul_nonneg (by constructive_arith) (by decide +kernel)
+  · have hr' : (1:Fraction) ≤ r := hr
     have hr0 : r ≠ 0 := fun e => absurd (e ▸ hr') (by decide)
     exact ampere_mul 1 i₁ i₂ r hr0
   · have hs := wave_speed w
-    show Near (sc := ratScalars) (w.s * w.s * 1 : Rat) (1 : Rat) (1 / ratOfInt (10^4) : Rat) ∧
-      Near (sc := ratScalars) (w.s : Rat) (1 : Rat) (1 / ratOfInt (10^8) : Rat)
-    rw [hs, show (1 : Rat) * 1 * 1 = 1 by grind]
-    exact ⟨near_self 1 (1 / ratOfInt (10^4)) (by decide +kernel), near_self 1 (1 / ratOfInt (10^8)) (by decide +kernel)⟩
+    show Near (sc := fractionScalars) (w.s * w.s * 1 : Fraction) (1 : Fraction) (1 / fracOfInt (10^4) : Fraction) ∧
+      Near (sc := fractionScalars) (w.s : Fraction) (1 : Fraction) (1 / fracOfInt (10^8) : Fraction)
+    rw [hs, show (1 : Fraction) * 1 * 1 = 1 by constructive_arith]
+    exact ⟨near_self 1 (1 / fracOfInt (10^4)) (by decide +kernel), near_self 1 (1 / fracOfInt (10^8)) (by decide +kernel)⟩
 
 /-- T4: a right-moving and a left-moving ramp, both zero at the origin, are sent by one unit of time to
 different cells, and the step is undone by a step of −1. -/
 theorem t4 : Statement .T4 model := by
   show Goals.T4 thermo
-  refine ⟨by decide +kernel, ⟨1, by decide +kernel⟩, step 1 (-1), fun (F : Fields) => ⟨step_back 1 1 F, ?_⟩⟩
+  refine ⟨by decide +kernel, ⟨1, by decide +kernel⟩, step 1 (-1), fun (F : Fields Fraction) => ⟨step_back 1 1 F, ?_⟩⟩
   show step 1 1 (step 1 (-1) F) = F
-  rw [step_add, show (1 : Rat) + -1 = 0 by grind, step_zero]
+  rw [step_add, show (1 : Fraction) + -1 = 0 by constructive_arith, step_zero]
 
 end MaxwellPieces
 

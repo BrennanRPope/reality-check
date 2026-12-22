@@ -11,7 +11,7 @@ namespace RealityCheckWrongProof
 
 open RealityCheck
 
-def bit : Thermo ratScalars :=
+def bit : Thermo fractionScalars :=
   { Micro := Bool, step := not, micros := [true, false], cell := fun _ => 0, startCell := 0,
     eraseHeat := fun _ => 0 }
 

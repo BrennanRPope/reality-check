@@ -24,7 +24,7 @@ domains (light bending, Mercury, clocks, the top speed) still count as ruled out
 
 namespace Theories
 
-open RealityCheck
+open RealityCheck RealityCheck.Constructive
 
 /-! ## Newton's own pieces
 
@@ -51,18 +51,18 @@ at V (and sits at 0 at time 0); the second body's velocity less the first's is w
 separation reaches 1, where the push starts, at time T. Both drift sideways together from (y, z) at time 0 with
 velocity (vy, vz). w² < 8 keeps them from reaching each other: the push stops them first. -/
 structure Sys where
-  V : Rat
-  w : Rat
-  T : Rat
-  y : Rat
-  z : Rat
-  vy : Rat
-  vz : Rat
-  τ : Rat
+  V : Fraction
+  w : Fraction
+  T : Fraction
+  y : Fraction
+  z : Fraction
+  vy : Fraction
+  vz : Fraction
+  τ : Fraction
   approach : w < 0
 
 /-- The time since the push could start. -/
-def Sys.s (x : Sys) : Rat := x.τ - x.T
+def Sys.s (x : Sys) : Fraction := x.τ - x.T
 
 /-- The push acts now: the separation is under 1. -/
 def Sys.pushing (x : Sys) : Prop := 0 < x.s ∧ x.s < -x.w / 2
@@ -72,50 +72,55 @@ instance (x : Sys) : Decidable x.pushing := inferInstanceAs (Decidable (_ ∧ _)
 /-- The separation and its rate of change, by Newton's second law with a push of 4 on each body while they are
 closer than 1 (so the separation's acceleration is 4): free before, a parabola during, free after with the rate
 reversed. -/
-def Sys.sep (x : Sys) : Rat :=
+def Sys.sep (x : Sys) : Fraction :=
   if x.s ≤ 0 then 1 + x.w * x.s
   else if x.s < -x.w / 2 then 1 + x.w * x.s + 2 * x.s * x.s
   else 1 - x.w * (x.s + x.w / 2)
-def Sys.rate (x : Sys) : Rat :=
+def Sys.rate (x : Sys) : Fraction :=
   if x.s ≤ 0 then x.w
   else if x.s < -x.w / 2 then x.w + 4 * x.s
   else -x.w
 
-def evolve (t : Rat) (x : Sys) : Sys := { x with τ := x.τ + t }
+def evolve (t : Fraction) (x : Sys) : Sys := { x with τ := x.τ + t }
 
 /-- One body on its own: where it is and how fast it moves, in three directions. -/
 structure Part where
-  x : Rat
-  y : Rat
-  z : Rat
-  vx : Rat
-  vy : Rat
-  vz : Rat
-  deriving DecidableEq
+  x : Fraction
+  y : Fraction
+  z : Fraction
+  vx : Fraction
+  vy : Fraction
+  vz : Fraction
+
+-- Compared number by number, so that `decide` works whatever pairs the fractions are written as.
+instance : DecidableEq Part := fun p q =>
+  if h : p.x = q.x ∧ p.y = q.y ∧ p.z = q.z ∧ p.vx = q.vx ∧ p.vy = q.vy ∧ p.vz = q.vz then
+    isTrue (by cases p; cases q; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h; congr)
+  else isFalse fun e => h (by subst e; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩)
 
 /-- Body 0 sits half the separation behind the centre of mass, body 1 half ahead. -/
 def part (i : Fin 2) (x : Sys) : Part :=
-  let sg : Rat := if i = 0 then -1 else 1
+  let sg : Fraction := if i = 0 then -1 else 1
   ⟨x.V * x.τ + sg * x.sep / 2, x.y + x.vy * x.τ, x.z + x.vz * x.τ, x.V + sg * x.rate / 2, x.vy, x.vz⟩
 
 /-- A body alone moves in a straight line at its own velocity (the first law). -/
-def alone (t : Rat) (p : Part) : Part := ⟨p.x + p.vx * t, p.y + p.vy * t, p.z + p.vz * t, p.vx, p.vy, p.vz⟩
+def alone (t : Fraction) (p : Part) : Part := ⟨p.x + p.vx * t, p.y + p.vy * t, p.z + p.vz * t, p.vx, p.vy, p.vz⟩
 
 /-- The cross product. -/
-def cross (a b : Fin 3 → Rat) : Fin 3 → Rat := fun j =>
+def cross (a b : Fin 3 → Fraction) : Fin 3 → Fraction := fun j =>
   if j = 0 then a 1 * b 2 - a 2 * b 1 else if j = 1 then a 2 * b 0 - a 0 * b 2 else a 0 * b 1 - a 1 * b 0
 
-def Part.pos (p : Part) : Fin 3 → Rat := fun j => if j = 0 then p.x else if j = 1 then p.y else p.z
-def Part.vel (p : Part) : Fin 3 → Rat := fun j => if j = 0 then p.vx else if j = 1 then p.vy else p.vz
+def Part.pos (p : Part) : Fin 3 → Fraction := fun j => if j = 0 then p.x else if j = 1 then p.y else p.z
+def Part.vel (p : Part) : Fin 3 → Fraction := fun j => if j = 0 then p.vx else if j = 1 then p.vy else p.vz
 
 /-- What a body of mass 2 carries: kinetic energy ½·2·v², momentum 2v and angular momentum r × 2v about the
 origin. While the push acts the pair holds potential energy 4·(1 − separation). -/
-def Part.energy (p : Part) : Rat := p.vx * p.vx + p.vy * p.vy + p.vz * p.vz
-def Part.mom (p : Part) (j : Fin 3) : Rat := 2 * p.vel j
-def Part.angMom (p : Part) (j : Fin 3) : Rat := 2 * cross p.pos p.vel j
-def Sys.held (x : Sys) : Rat := if x.pushing then 4 * (1 - x.sep) else 0
+def Part.energy (p : Part) : Fraction := p.vx * p.vx + p.vy * p.vy + p.vz * p.vz
+def Part.mom (p : Part) (j : Fin 3) : Fraction := 2 * p.vel j
+def Part.angMom (p : Part) (j : Fin 3) : Fraction := 2 * cross p.pos p.vel j
+def Sys.held (x : Sys) : Fraction := if x.pushing then 4 * (1 - x.sep) else 0
 
-def kit : Conserved ratScalars where
+def kit : Conserved fractionScalars where
   Sys := Sys
   evolve := evolve
   Part := Part
@@ -129,34 +134,34 @@ def kit : Conserved ratScalars where
 /-! ### Gravity -/
 
 /-- Newton's constant, 6.67430 × 10⁻¹¹ m³/(kg·s²) (CODATA 2018); the model works in SI units. -/
-def G : Rat := 667430 / 10000000000000000
+def G : Fraction := 667430 / 10000000000000000
 
 /-- A test body: what it is made of, and its mass (weight and inertia alike). -/
 structure Body where
   makeup : String
-  m : Rat
+  m : Fraction
   pos : 0 < m
 
 /-- A start: the attracting mass and the distance to it. -/
 structure Start where
-  M : Rat
-  r : Rat
+  M : Fraction
+  r : Fraction
 
 /-- The law of universal gravitation. -/
-def pull (m₁ m₂ r : Rat) : Rat := G * m₁ * m₂ / (r * r)
+def pull (m₁ m₂ r : Fraction) : Fraction := G * m₁ * m₂ / (r * r)
 
 /-- The second law: acceleration is the pull on the body divided by its mass. -/
-def accel (b : Body) (s : Start) : Rat := pull s.M b.m s.r / b.m
+def accel (b : Body) (s : Start) : Fraction := pull s.M b.m s.r / b.m
 
-def grav : Gravity ratScalars where
+def grav : Gravity fractionScalars where
   Body := Body
   Start := Start
   accel := accel
   pull := pull
-  Place := Rat
+  Place := Fraction
   potential := fun h => h
-  clockRate := fun _ => (1 : Rat)
-  waveSpeed := (0 : Rat)
+  clockRate := fun _ => (1 : Fraction)
+  waveSpeed := (0 : Fraction)
   Mode := Empty
   madd := fun a _ => a
   msmul := fun _ a => a
@@ -169,47 +174,46 @@ def late : Sys := ⟨1, -1, 5, 1, 0, 0, 0, 0, by decide⟩
 /-- Time and information (T4): one unit of time of the motion above. The coarse cell is whether the pair has
 reached the push yet, and the start is two pairs that haven't: after a unit of time one has and one hasn't. Newton
 gives no heat for erasing a bit. -/
-def thermo : Thermo ratScalars where
+def thermo : Thermo fractionScalars where
   Micro := Sys
   step := evolve 1
   micros := [early, late]
   cell := fun x => if x.T < x.τ then 1 else 0
   startCell := 0
-  eraseHeat := fun _ => (0 : Rat)
+  eraseHeat := fun _ => (0 : Fraction)
 
 def model : Model := { conserved := some kit, grav := some grav, thermo := some thermo }
 
 /-! ### The proofs -/
 
 theorem evolve_zero (x : Sys) : evolve 0 x = x := by
-  cases x; simp only [evolve, Sys.mk.injEq]; grind
+  cases x; simp only [evolve, Sys.mk.injEq]; constructive_arith
 
-theorem evolve_add (a b : Rat) (x : Sys) : evolve (a + b) x = evolve a (evolve b x) := by
-  cases x; simp only [evolve, Sys.mk.injEq]; grind
+theorem evolve_add (a b : Fraction) (x : Sys) : evolve (a + b) x = evolve a (evolve b x) := by
+  cases x; simp only [evolve, Sys.mk.injEq]; constructive_arith
 
 theorem flow : kit.flow := ⟨evolve_zero, fun a b x _ _ => evolve_add a b x⟩
 
 theorem alone_zero (p : Part) : alone 0 p = p := by
-  cases p; simp only [alone, Part.mk.injEq]; grind
+  cases p; simp only [alone, Part.mk.injEq]; constructive_arith
 
-theorem alone_add (a b : Rat) (p : Part) : alone (a + b) p = alone a (alone b p) := by
-  cases p; simp only [alone, Part.mk.injEq]; grind
+theorem alone_add (a b : Fraction) (p : Part) : alone (a + b) p = alone a (alone b p) := by
+  cases p; simp only [alone, Part.mk.injEq]; constructive_arith
 
 /-- The sideways drift, the incoming motion and the push all stay as they were; only the time moves on. -/
-theorem evolve_V (t : Rat) (x : Sys) : (evolve t x).V = x.V := rfl
-theorem evolve_w (t : Rat) (x : Sys) : (evolve t x).w = x.w := rfl
+theorem evolve_V (t : Fraction) (x : Sys) : (evolve t x).V = x.V := rfl
+theorem evolve_w (t : Fraction) (x : Sys) : (evolve t x).w = x.w := rfl
 
 /-- The separation's kinetic part plus the push's potential energy is what it was coming in: (rate²)/2 + push = w²/2. -/
 theorem rel_energy (x : Sys) : x.rate * x.rate / 2 + (if x.pushing then 4 * (1 - x.sep) else 0) = x.w * x.w / 2 := by
   unfold Sys.rate Sys.sep Sys.pushing
   by_cases h1 : x.s ≤ 0
-  · have hn : ¬ (0 < x.s ∧ x.s < -x.w / 2) := fun h => absurd h.1 (by grind)
-    simp only [h1, ite_true, hn, ite_false]; rw [Rat.div_def]; grind
+  · have hn : ¬ (0 < x.s ∧ x.s < -x.w / 2) := fun h => absurd h.1 (by constructive_arith)
+    simp only [h1, ite_true, hn, ite_false]; rw [OrderedFieldFacts.div_def]; constructive_arith
   · by_cases h2 : x.s < -x.w / 2
-    · have hp : 0 < x.s ∧ x.s < -x.w / 2 := ⟨by grind, h2⟩
-      simp only [h1, h2, ite_false, ite_true, hp]; rw [Rat.div_def]; grind
-    · have hn : ¬ (0 < x.s ∧ x.s < -x.w / 2) := fun h => h2 h.2
-      simp only [h1, h2, hn, ite_false]; rw [Rat.div_def]; grind
+    · have hp : 0 < x.s ∧ x.s < -x.w / 2 := ⟨by constructive_arith, h2⟩
+      simp only [h1, h2, ite_false, ite_true, hp, and_self]; constructive_arith
+    · simp only [h1, h2, ite_false, and_false]; constructive_arith
 
 theorem energy_eq (x : Sys) : (part 0 x).energy + (part 1 x).energy + x.held
     = 2 * (x.V * x.V) + x.w * x.w / 2 + 2 * (x.vy * x.vy + x.vz * x.vz) := by
@@ -219,7 +223,7 @@ theorem energy_eq (x : Sys) : (part 0 x).energy + (part 1 x).energy + x.held
       + (if x.pushing then 4 * (1 - x.sep) else 0) = _
   generalize (if x.pushing then 4 * (1 - x.sep) else 0) = P at h ⊢
   generalize x.rate = u at h ⊢
-  rw [Rat.div_def] at h ⊢; rw [Rat.div_def, Rat.div_def]; grind
+  rw [OrderedFieldFacts.div_def] at h ⊢; rw [OrderedFieldFacts.div_def, OrderedFieldFacts.div_def]; constructive_arith
 
 theorem fin3 (j : Fin 3) : j = 0 ∨ j = 1 ∨ j = 2 := by
   match j with
@@ -232,17 +236,17 @@ the centre of mass and move symmetrically about its velocity. -/
 theorem momentum_eq (x : Sys) (j : Fin 3) : (part 0 x).mom j + (part 1 x).mom j =
     (if j = 0 then 4 * x.V else if j = 1 then 4 * x.vy else 4 * x.vz) := by
   unfold Part.mom part Part.vel
-  rcases fin3 j with h | h | h <;> subst h <;> simp <;> grind
+  rcases fin3 j with h | h | h <;> subst h <;> simp <;> constructive_arith
 
 theorem angMom_eq (x : Sys) (j : Fin 3) : (part 0 x).angMom j + (part 1 x).angMom j =
     (if j = 0 then 4 * (x.y * x.vz - x.z * x.vy) else if j = 1 then 4 * (x.z * x.V) else -(4 * (x.y * x.V))) := by
   unfold Part.angMom part Part.vel Part.pos cross
   generalize x.sep = r; generalize x.rate = u
-  rcases fin3 j with h | h | h <;> subst h <;> simp <;> grind
+  rcases fin3 j with h | h | h <;> subst h <;> simp <;> constructive_arith
 
-theorem alone_angMom (t : Rat) (p : Part) (j : Fin 3) : (alone t p).angMom j = p.angMom j := by
+theorem alone_angMom (t : Fraction) (p : Part) (j : Fin 3) : (alone t p).angMom j = p.angMom j := by
   unfold Part.angMom alone Part.vel Part.pos cross
-  rcases fin3 j with h | h | h <;> subst h <;> simp <;> grind
+  rcases fin3 j with h | h | h <;> subst h <;> simp <;> constructive_arith
 
 /-- A pair coming in: the centre of mass moving at 1, the first body at 3/2 and the second at 1/2, a unit off the
 axis, reaching the push at time 1/2. And one that doesn't move at all, for a different total. -/
@@ -253,7 +257,7 @@ theorem apart : ∀ i, part i (evolve (1 / 4) early) = alone (1 / 4) (part i ear
 theorem first_moves : alone (1 / 4) (part 0 early) ≠ part 0 early := by decide +kernel
 
 theorem parts : kit.parts :=
-  ⟨⟨alone_zero, fun a b p _ _ => alone_add a b p⟩, 1 / 4, early, show (0 : Rat) ≤ 1 / 4 by decide +kernel,
+  ⟨⟨alone_zero, fun a b p _ _ => alone_add a b p⟩, 1 / 4, early, show (0 : Fraction) ≤ 1 / 4 by decide +kernel,
     apart, first_moves⟩
 
 /-- C1: the motion is a flow; a body alone keeps its kinetic energy; the total (kinetic plus the push's potential
@@ -262,7 +266,7 @@ acting before or after. -/
 theorem c1 : Statement .C1 model := by
   left
   show Goals.C1 kit
-  refine ⟨flow, parts, fun _ _ => rfl, fun (t : Rat) (x : Sys) => ?_, ⟨early, rest, ?_⟩, ⟨2, early, ?_, ?_, ?_⟩⟩
+  refine ⟨flow, parts, fun _ _ => rfl, fun (t : Fraction) (x : Sys) => ?_, ⟨early, rest, ?_⟩, ⟨2, early, ?_, ?_, ?_⟩⟩
   · show (part 0 (evolve t x)).energy + (part 1 (evolve t x)).energy + (evolve t x).held
       = (part 0 x).energy + (part 1 x).energy + x.held
     rw [energy_eq, energy_eq]; rfl
@@ -277,7 +281,7 @@ theorem c1 : Statement .C1 model := by
 theorem c2 : Statement .C2 model := by
   left
   show Goals.C2 kit
-  refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Rat) (x : Sys) (j : Fin 3) => ?_, ⟨early, rest, 0, ?_⟩,
+  refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Fraction) (x : Sys) (j : Fin 3) => ?_, ⟨early, rest, 0, ?_⟩,
     ⟨2, early, 0, ?_⟩⟩
   · show (part 0 (evolve t x)).mom j + (part 1 (evolve t x)).mom j = (part 0 x).mom j + (part 1 x).mom j
     rw [momentum_eq, momentum_eq]; rfl
@@ -290,7 +294,7 @@ momentum about the origin stays while the first body's changes. -/
 theorem c3 : Statement .C3 model := by
   left
   show Goals.C3 kit
-  refine ⟨flow, parts, fun (t : Rat) p j => alone_angMom t p j, fun (t : Rat) (x : Sys) (j : Fin 3) => ?_,
+  refine ⟨flow, parts, fun (t : Fraction) p j => alone_angMom t p j, fun (t : Fraction) (x : Sys) (j : Fin 3) => ?_,
     ⟨early, rest, 2, ?_⟩, ⟨2, early, 2, ?_⟩⟩
   · show (part 0 (evolve t x)).angMom j + (part 1 (evolve t x)).angMom j
       = (part 0 x).angMom j + (part 1 x).angMom j
@@ -305,24 +309,24 @@ theorem t4 : Statement .T4 model := by
   show Goals.T4 thermo
   refine ⟨by decide +kernel, ⟨1, by decide +kernel⟩, evolve (-1), fun (x : Sys) => ⟨?_, ?_⟩⟩
   · show evolve (-1) (evolve 1 x) = x
-    rw [← evolve_add, show (-1 : Rat) + 1 = 0 by grind, evolve_zero]
+    rw [← evolve_add, show (-1 : Fraction) + 1 = 0 by constructive_arith, evolve_zero]
   · show evolve 1 (evolve (-1) x) = x
-    rw [← evolve_add, show (1 : Rat) + -1 = 0 by grind, evolve_zero]
+    rw [← evolve_add, show (1 : Fraction) + -1 = 0 by constructive_arith, evolve_zero]
 
-theorem G_pos : (0 : Rat) < G := by decide +kernel
+theorem G_pos : (0 : Fraction) < G := by decide +kernel
 
-theorem sq_nn' (r : Rat) : 0 ≤ r * r := by
-  rcases Rat.le_total (a := 0) (b := r) with h | h
-  · exact Rat.mul_nonneg h h
-  · have := Rat.mul_nonneg (show 0 ≤ -r by grind) (show 0 ≤ -r by grind); grind
+theorem OrderedFieldFacts.mul_self_nonneg (r : Fraction) : 0 ≤ r * r := by
+  rcases OrderedFieldFacts.le_total (a := 0) (b := r) with h | h
+  · exact OrderedFieldFacts.mul_nonneg h h
+  · have := OrderedFieldFacts.mul_nonneg (show 0 ≤ -r by constructive_arith) (show 0 ≤ -r by constructive_arith); constructive_arith
 
 /-- The mass cancels: every body's acceleration is G·M/r², whatever it is made of. -/
 theorem accel_eq (b : Body) (s : Start) : accel b s = G * s.M / (s.r * s.r) := by
-  have hm : b.m ≠ 0 := by have := b.pos; grind
+  have hm : b.m ≠ 0 := by have := b.pos; constructive_arith
   unfold accel pull
-  rw [Rat.div_def, Rat.div_def, Rat.div_def]
-  have : b.m * b.m⁻¹ = 1 := Rat.mul_inv_cancel _ hm
-  grind
+  rw [OrderedFieldFacts.div_def, OrderedFieldFacts.div_def, OrderedFieldFacts.div_def]
+  have : b.m * b.m⁻¹ = 1 := OrderedFieldFacts.mul_inv_cancel _ hm
+  constructive_arith
 
 def gold : Body := ⟨"gold", 1, by decide⟩
 def wood : Body := ⟨"wood", 2, by decide⟩
@@ -332,37 +336,37 @@ accelerations are exactly equal, so inside the measured window. -/
 theorem g1 : Statement .G1 model := by
   show Goals.G1 grav
   refine ⟨⟨gold, wood, ?_⟩, ⟨gold, ⟨1, 1⟩, ?_⟩, fun (b₁ b₂ : Body) (s : Start) => ?_⟩
-  · intro e; have := congrArg Body.makeup e; simp [gold, wood] at this
+  · intro e; have := congrArg Body.makeup e; exact absurd this (by decide)
   · show accel gold ⟨1, 1⟩ ≠ 0
-    rw [accel_eq]; have := G_pos; grind
-  · show (accel b₁ s - accel b₂ s) * (accel b₁ s - accel b₂ s) * ratOfInt (10^30) ≤ 49 * (accel b₁ s * accel b₁ s)
+    rw [accel_eq]; have := G_pos; constructive_arith
+  · show (accel b₁ s - accel b₂ s) * (accel b₁ s - accel b₂ s) * fracOfInt (10^30) ≤ 49 * (accel b₁ s * accel b₁ s)
     rw [accel_eq, accel_eq]
-    have := sq_nn' (G * s.M / (s.r * s.r))
-    grind
+    have := OrderedFieldFacts.mul_self_nonneg (G * s.M / (s.r * s.r))
+    constructive_arith
 
 /-- G2: on distances from 1 m to 10¹⁵ m and masses between r² and 1000·r² (any accelerations of a factor 1000),
 the pull times r² is exactly G·m₁m₂, so inside the window. -/
 theorem g2 : Statement .G2 model := by
   show Goals.G2 grav
-  refine ⟨G, 1, 1000, 1, ratOfInt (10^15), G_pos, by grind, by grind, by grind, ratLe _ _ (by decide +kernel),
-    fun (m₁ m₂ r : Rat) hr _ h1 _ h2 _ => ?_⟩
-  have hr1 : (1 : Rat) ≤ r := hr
+  refine ⟨G, 1, 1000, 1, fracOfInt (10^15), G_pos, by constructive_arith, by constructive_arith, by constructive_arith, fracLe _ _ (by decide +kernel),
+    fun (m₁ m₂ r : Fraction) hr _ h1 _ h2 _ => ?_⟩
+  have hr1 : (1 : Fraction) ≤ r := hr
   have h1' : 1 * r * r ≤ m₁ := h1
   have h2' : 1 * r * r ≤ m₂ := h2
   have hr0 : r ≠ 0 := fun e => absurd (e ▸ hr1) (by decide)
-  have hrr : r * r ≠ 0 := fun h => by rcases Rat.mul_eq_zero.mp h with h | h <;> exact hr0 h
-  show Near (sc := ratScalars) (pull m₁ m₂ r * (r * r) : Rat) (G * m₁ * m₂ : Rat) (G * m₁ * m₂ / 100 : Rat)
-  have e : pull m₁ m₂ r * (r * r) = G * m₁ * m₂ := Rat.div_mul_cancel hrr
+  have hrr : r * r ≠ 0 := fun h => by rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero h with h | h <;> exact hr0 h
+  show Near (sc := fractionScalars) (pull m₁ m₂ r * (r * r) : Fraction) (G * m₁ * m₂ : Fraction) (G * m₁ * m₂ / 100 : Fraction)
+  have e : pull m₁ m₂ r * (r * r) = G * m₁ * m₂ := OrderedFieldFacts.div_mul_cancel hrr
   rw [e]
-  have hp : (0:Rat) < 1 * r * r := Rat.mul_pos (Rat.mul_pos (by decide) (by grind)) (by grind)
-  have hm1 : 0 < m₁ := by grind
-  have hm2 : 0 < m₂ := by grind
+  have hp : (0:Fraction) < 1 * r * r := OrderedFieldFacts.mul_pos (OrderedFieldFacts.mul_pos (by decide) (by constructive_arith)) (by constructive_arith)
+  have hm1 : 0 < m₁ := by constructive_arith
+  have hm2 : 0 < m₂ := by constructive_arith
   have : 0 ≤ G * m₁ * m₂ / 100 := by
-    have := Rat.mul_pos (Rat.mul_pos G_pos hm1) hm2
-    have : (0:Rat) ≤ G * m₁ * m₂ * (1/100) := Rat.le_of_lt (Rat.mul_pos this (by decide +kernel))
-    rw [Rat.div_def]; grind
-  exact ⟨show G * m₁ * m₂ - G * m₁ * m₂ ≤ G * m₁ * m₂ / 100 by grind,
-    show G * m₁ * m₂ - G * m₁ * m₂ ≤ G * m₁ * m₂ / 100 by grind⟩
+    have := OrderedFieldFacts.mul_pos (OrderedFieldFacts.mul_pos G_pos hm1) hm2
+    have : (0:Fraction) ≤ G * m₁ * m₂ * (1/100) := OrderedFieldFacts.le_of_lt (OrderedFieldFacts.mul_pos this (by decide +kernel))
+    rw [OrderedFieldFacts.div_def]; constructive_arith
+  exact ⟨show G * m₁ * m₂ - G * m₁ * m₂ ≤ G * m₁ * m₂ / 100 by constructive_arith,
+    show G * m₁ * m₂ - G * m₁ * m₂ ≤ G * m₁ * m₂ / 100 by constructive_arith⟩
 
 end NewtonPieces
 

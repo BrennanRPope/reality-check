@@ -502,6 +502,9 @@ theorem div_zero (a : α) : a / 0 = 0 := by rw [div_def, Field.inv_zero, mul_zer
 theorem div_mul_cancel {a b : α} (h : b ≠ 0) : a / b * b = a := by
   rw [div_def, mul_assoc, inv_mul_cancel b h, mul_one]
 
+theorem mul_div_cancel {a b : α} (h : b ≠ 0) : a * b / b = a := by
+  rw [div_def, mul_assoc, mul_inv_cancel b h, mul_one]
+
 /-- **Cancelling a nonzero factor**: a·x = a·y with a ≠ 0 gives x = y. -/
 theorem mul_left_cancel_of_ne_zero {a x y : α} (ha : a ≠ 0) (h : a * x = a * y) : x = y := by
   rw [← one_mul x, ← one_mul y, ← inv_mul_cancel a ha, mul_assoc, mul_assoc, h]

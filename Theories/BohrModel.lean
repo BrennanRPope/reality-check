@@ -21,7 +21,7 @@ Domain: quantum and atomic. Bohr's model claims the atom's levels and lines and 
 
 namespace Theories
 
-open RealityCheck
+open RealityCheck RealityCheck.Constructive
 
 namespace Bohr
 
@@ -30,8 +30,8 @@ open RealityCheck.Cx
 /-- Bohr's pieces. Only hydrogen's levels are the model's own: level `i` is the energy of the orbit with angular
 momentum (i + 1)·ħ, in atomic units (hartrees), and the bound energies are the energies of Bohr's orbits. Every
 other field is left empty or zero: the model has no superposition, no measurement rule and no list of kinds. -/
-def quanta : Quanta ratScalars where
-  Amp := Cx
+def quanta : Quanta fractionScalars where
+  Amp := Cx Fraction
   normSq := Cx.normSq
   i := I
   State := Unit
@@ -52,9 +52,9 @@ def quanta : Quanta ratScalars where
   expect := fun o => nomatch o
   Kind := Unit
   kindOf := fun _ => ()
-  restMass := fun _ => (0 : Rat)
-  mass := fun _ => (0 : Rat)
-  charge := fun _ => (0 : Rat)
+  restMass := fun _ => (0 : Fraction)
+  mass := fun _ => (0 : Fraction)
+  charge := fun _ => (0 : Fraction)
   baryon := fun _ => 0
   spin2 := fun _ => 0
   anti := fun k => k
@@ -65,17 +65,17 @@ def quanta : Quanta ratScalars where
   quark := fun _ => False
   carrier := fun _ => False
   decays := fun _ => []
-  survival := fun _ _ => (0 : Rat)
+  survival := fun _ _ => (0 : Fraction)
   becomes := fun _ _ => False
-  coulomb := fun _ _ _ => (0 : Rat)
-  ampere := fun _ _ _ => (0 : Rat)
+  coulomb := fun _ _ _ => (0 : Fraction)
+  ampere := fun _ _ _ => (0 : Fraction)
   Wave := Empty
   waveSpeed := fun w => nomatch w
-  weakL := fun _ => (0 : Rat)
-  weakR := fun _ => (0 : Rat)
-  weakStrength := (0 : Rat)
-  strongCoupling := fun _ => (0 : Rat)
-  yukawa := fun _ => (0 : Rat)
+  weakL := fun _ => (0 : Fraction)
+  weakR := fun _ => (0 : Fraction)
+  weakStrength := (0 : Fraction)
+  strongCoupling := fun _ => (0 : Fraction)
+  yukawa := fun _ => (0 : Fraction)
   hydrogenLevel := Hydrogen.level
   boundEnergy := Hydrogen.bohrBound 1 1 1
   SetA := Empty
@@ -88,7 +88,7 @@ def model : Model := { quanta := some quanta }
 exactly these (`Hydrogen.bohrBound_iff`, solving his two conditions); and the gaps follow 1 − 1/n². -/
 theorem q7 : Statement .Q7 model := by
   show Goals.Q7 quanta
-  refine ⟨fun n => ⟨Hydrogen.level_steps n, Hydrogen.level_neg n⟩, fun ε hε => Hydrogen.level_crowd ε hε,
+  refine ⟨fun n => ⟨Hydrogen.level_steps n, Hydrogen.level_neg n⟩, fun ε hε => Hydrogen.level_crowd (α := Fraction) ε hε,
     fun x => Hydrogen.bohrBound_iff x, Hydrogen.level_ratio⟩
 
 end Bohr
