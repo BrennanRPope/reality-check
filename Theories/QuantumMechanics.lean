@@ -1,4 +1,5 @@
 import RealityCheck.Basic
+import RealityCheck.SharpPosition
 import RealityCheck.Complex
 import RealityCheck.Bell
 import RealityCheck.Undo
@@ -51,6 +52,8 @@ exact bound on a segment of N points, the finite spreads of a sampled wave tendi
 (RealityCheckCalculus.FiniteUncertainty); Q9 is proved through that limit. Dec 8, 2026 (Brennan: "Prove the
 averages too"): the segment's own averages tend to the wave's, so each finite bound can be taken about the
 averages the segment works out itself, and the limit is the same.
+Dec 22, 2026: the exact model beside it (`modelL`) has spin and wave together too, with the wave a finite mix of oscillator
+levels and every number a fraction, and it meets Q9 with no use of choice (RealityCheck.Oscillator, SharpPosition).
 The fields the model doesn't use (charges, forces) are left empty or zero.
 
 Domain: quantum and atomic. The non-relativistic theory claims quantum behaviour and atoms; it has no
@@ -747,6 +750,319 @@ exactly by `back`. -/
 theorem t4Q : Statement .T4 modelQ := by
   show Goals.T4 thermo
   refine ⟨by decide +kernel, ⟨1, by decide +kernel⟩, back, fun x => ⟨back_step x, step_back x⟩⟩
+
+/-! ### Spin and motion together, still on the fractions
+
+The pieces above are the spin alone. Here a state is a spin and a wave together: a finite mix of oscillator levels for each
+spin value (`RealityCheck/Oscillator.lean`), where position and momentum act. The spin alone sits inside it as the ground
+level (`emb`), with the same chances (`prob_emb`), so what was shown above carries over; and on the same states the
+uncertainty bound holds, and position can be made as sharp as you like (`SharpPosition.lean`). This is the sheet's exact
+model, `modelL`: the fractions' version of the spin at each place that the model on the reals is. -/
+
+open RealityCheck.Oscillator (Levels Mix)
+open RealityCheck.Oscillator.Levels (len)
+
+/-- A spin with its wave on the ground level. -/
+def emb (s : Spinor) : Levels := Levels.mk
+  { amp := fun b n => if n = 0 then (if b then s.up else s.down) else 0
+    top := 1
+    ends := fun _ _ h => ite_eq_right (Nat.ne_of_gt h) }
+
+theorem emb_add (s t : Spinor) : Levels.add (emb s) (emb t) = emb (sadd s t) := Levels.sound fun b n => by
+  show (if n = 0 then _ else 0) + (if n = 0 then _ else 0) = if n = 0 then _ else (0 : Cx Fraction)
+  split
+  · cases b <;> rfl
+  · constructive_ring
+
+/-- What a spin result leaves of the wave: on each level, the amplitude ⟨e|sₙ⟩ for that result's spin state e. -/
+def readTable (e : Spinor) (b b' : Bool) : Cx Fraction :=
+  if b then (if b' then conj e.up else conj e.down) else 0
+def read (e : Spinor) (s : Levels) : Levels := s.onSpin (readTable e)
+
+/-- The Born rule for a spin and its wave: the squared length of what the result leaves. -/
+def probL (o r : Bool) (s : Levels) : Fraction := len (read (eigenAx o r) s)
+
+theorem read_add (e : Spinor) (s t : Levels) : read e (s.add t) = (read e s).add (read e t) := by
+  induction s using Levels.ind; induction t using Levels.ind
+  refine Levels.sound fun b n => ?_
+  show _ * (_ + _) + _ * (_ + _) = _ * _ + _ * _ + (_ * _ + _ * _); constructive_ring
+
+theorem prob_emb (o r : Bool) (s : Spinor) : probL o r (emb s) = probAx o r s := by
+  show (0 + ofScalar 1 * (conj (conj (eigenAx o r).up * s.up + conj (eigenAx o r).down * s.down)
+      * (conj (eigenAx o r).up * s.up + conj (eigenAx o r).down * s.down)
+    + conj (0 * s.up + 0 * s.down) * (0 * s.up + 0 * s.down))).re = normSq (inner (eigenAx o r) s)
+  unfold inner
+  generalize conj (eigenAx o r).up * s.up + conj (eigenAx o r).down * s.down = z
+  rw [show (0 : Cx Fraction) * s.up + 0 * s.down = 0 by constructive_ring]
+  rw [show (0 : Cx Fraction) + ofScalar 1 * (conj z * z + conj 0 * 0) = conj z * z by
+    rw [show ofScalar 1 = (1 : Cx Fraction) from rfl]; constructive_ring]
+  unfold normSq; simp; constructive_ring
+
+theorem len_add (s t : Levels) : len (s.add t) = len s + len t + 2 * (s.inner t).re := by
+  have h := Levels.len_mix 1 1 s t
+  rw [Levels.smul_one, Levels.smul_one, normSq_one] at h
+  rw [h, show conj (1 : Cx Fraction) * 1 * s.inner t = s.inner t by
+    rw [show conj (1 : Cx Fraction) = 1 from ext' rfl (by decide +kernel)]; constructive_ring]
+  constructive_ring
+
+/-- A squared length has no three-way term. -/
+theorem third_len (a b c : Levels) :
+    len ((a.add b).add c) - len (a.add b) - len (a.add c) - len (b.add c) + len a + len b + len c = 0 := by
+  have h : ((a.add b).inner c).re = (a.inner c).re + (b.inner c).re := by rw [Levels.add_inner]; rfl
+  rw [len_add (a.add b), h, len_add, len_add, len_add]; constructive_ring
+
+/-- A full turn about z, two half turns diag(−i, i) on every level: it multiplies the state by −1. -/
+def halfTurnL (s : Levels) : Levels := s.onSpin fun b b' => if b = b' then (if b then -I else I) else 0
+def fullTurnL (s : Levels) : Levels := halfTurnL (halfTurnL s)
+theorem fullTurnL_eq (s : Levels) : fullTurnL s = s.smul (-1) := by
+  induction s using Levels.ind with | h s =>
+  have i2 := I_mul_I (α := Fraction)
+  refine Levels.sound fun b n => ?_
+  cases b
+  · show 0 * (-I * s.amp true n + 0 * s.amp false n) + I * (0 * s.amp true n + I * s.amp false n) = -1 * s.amp false n
+    rw [← i2]; constructive_ring
+  · show -I * (-I * s.amp true n + 0 * s.amp false n) + 0 * (0 * s.amp true n + I * s.amp false n) = -1 * s.amp true n
+    rw [← i2]; constructive_ring
+
+/-! Two particles: a two-spin state for each pair of levels. -/
+
+structure PairMix where
+  at_ : Nat → Nat → Pair
+  top : Nat
+  ends : ∀ m n, top ≤ m ∨ top ≤ n → at_ m n = ⟨0, 0, 0, 0⟩
+def PairMix.setoid : Setoid PairMix :=
+  ⟨fun P Q => ∀ m n, P.at_ m n = Q.at_ m n, fun _ _ _ => rfl, fun h m n => (h m n).symm, fun h k m n => (h m n).trans (k m n)⟩
+def PairL : Type := Quotient PairMix.setoid
+
+/-- Total spin along n, summed over every pair of levels up to N, each with its length. -/
+def spinTerm (n : Dir) (P : PairMix) (i j : Nat) : Cx Fraction :=
+  ofScalar (Mix.weight i * Mix.weight j * totalSpin n (P.at_ i j))
+def spinSum (n : Dir) (P : PairMix) (N : Nat) : Cx Fraction := Oscillator.sum (fun i => Oscillator.sum (spinTerm n P i) N) N
+
+theorem spinTerm_end (n : Dir) (P : PairMix) {i j : Nat} (h : P.top ≤ i ∨ P.top ≤ j) : spinTerm n P i j = 0 := by
+  unfold spinTerm
+  rw [P.ends i j h, show totalSpin n ⟨0, 0, 0, 0⟩ = 0 by unfold totalSpin pinner; simp [zero_re, zero_im]; constructive_ring]
+  exact ext' (by simp [zero_re]; constructive_ring) rfl
+
+theorem sum_zero (N : Nat) : Oscillator.sum (fun _ => 0) N = 0 :=
+  Oscillator.sum_stop (M := 0) (fun _ _ => rfl) (Nat.zero_le N)
+
+/-- The sum may run as far as you like past the pair's end. -/
+theorem spinSum_past (n : Dir) (P : PairMix) {N : Nat} (h : P.top ≤ N) : spinSum n P N = spinSum n P P.top := by
+  unfold spinSum
+  rw [show Oscillator.sum (fun i => Oscillator.sum (spinTerm n P i) N) N
+      = Oscillator.sum (fun i => Oscillator.sum (spinTerm n P i) P.top) N from Oscillator.sum_congr fun i _ =>
+        Oscillator.sum_stop (fun j hj => spinTerm_end n P (Or.inr hj)) h]
+  exact Oscillator.sum_stop (fun i hi => (Oscillator.sum_congr fun j _ => spinTerm_end n P (Or.inl hi)).trans (sum_zero _)) h
+
+theorem spinSum_congr (n : Dir) {P Q : PairMix} (h : ∀ i j, P.at_ i j = Q.at_ i j) : spinSum n P P.top = spinSum n Q Q.top := by
+  rw [← spinSum_past n P (Nat.le_add_right P.top Q.top), ← spinSum_past n Q (Nat.le_add_left Q.top P.top)]
+  exact Oscillator.sum_congr fun i _ => Oscillator.sum_congr fun j _ => by unfold spinTerm; rw [h]
+
+def expectL (n : Dir) (P : PairL) : Fraction :=
+  Quotient.lift (fun P : PairMix => (spinSum n P P.top).re) (fun _ _ h => congrArg Cx.re (spinSum_congr n h)) P
+
+def swapMix (P : PairMix) : PairMix where
+  at_ i j := pswap (P.at_ j i)
+  top := P.top
+  ends i j h := by rw [P.ends j i h.symm]; rfl
+def swapL : PairL → PairL :=
+  Quotient.lift (fun P => Quotient.mk _ (swapMix P)) fun _ _ h => Quotient.sound fun i j => congrArg pswap (h j i)
+
+/-- The two spins at levels i and j, multiplied out. -/
+def bothMix (s t : Mix) : PairMix where
+  at_ i j := both ⟨s.amp true i, s.amp false i⟩ ⟨t.amp true j, t.amp false j⟩
+  top := s.top + t.top
+  ends i j h := by
+    have z : ∀ x : Cx Fraction, 0 * x = 0 ∧ x * 0 = 0 := fun x => ⟨by constructive_ring, by constructive_ring⟩
+    unfold both
+    rcases h with h | h
+    · simp only [s.ends _ i (Nat.le_trans (Nat.le_add_right _ _) h), z]
+    · simp only [t.ends _ j (Nat.le_trans (Nat.le_add_left _ _) h), z]
+def bothL : Levels → Levels → PairL :=
+  Quotient.lift₂ (fun s t => Quotient.mk _ (bothMix s t)) fun _ _ _ _ h k => Quotient.sound fun i j => by
+    show both _ _ = both _ _; rw [h true i, h false i, k true j, k false j]
+def pzeroL : PairL := Quotient.mk _ ⟨fun _ _ => ⟨0, 0, 0, 0⟩, 0, fun _ _ _ => rfl⟩
+
+theorem swapL_both (s t : Levels) : swapL (bothL s t) = bothL t s := by
+  induction s using Levels.ind; induction t using Levels.ind
+  exact Quotient.sound fun i j => swap_both _ _
+
+/-- The order of a double sum doesn't matter. -/
+theorem sum_comm (f : Nat → Nat → Cx Fraction) (M : Nat) : ∀ N,
+    Oscillator.sum (fun i => Oscillator.sum (f i) M) N = Oscillator.sum (fun j => Oscillator.sum (fun i => f i j) N) M
+  | 0 => (sum_zero M).symm
+  | N + 1 => by
+    show Oscillator.sum (fun i => Oscillator.sum (f i) M) N + Oscillator.sum (f N) M = _
+    rw [sum_comm f M N, ← Oscillator.sum_add]; rfl
+
+/-- No total spin tells the two orders of a pair apart. -/
+theorem expectL_swap (n : Dir) (P : PairL) : expectL n (swapL P) = expectL n P := by
+  induction P using Quotient.ind with | _ P =>
+  show (spinSum n (swapMix P) P.top).re = (spinSum n P P.top).re
+  unfold spinSum
+  rw [sum_comm (spinTerm n P)]
+  exact congrArg Cx.re (Oscillator.sum_congr fun i _ => Oscillator.sum_congr fun j _ => by
+    show ofScalar (_ * _ * totalSpin n (pswap _)) = ofScalar _
+    rw [totalSpin_swap, OrderedFieldFacts.mul_comm (Mix.weight i)])
+
+/-- The exact pieces, with spin and motion together. After a result the spin is that result's own state and the wave is
+back on the ground level: a measurement that also sets the particle down at rest. (Keeping the wave's shape, as the model on
+the reals does, takes the root of its length, which a fraction needn't have.) -/
+def quantaL : Quanta fractionScalars :=
+  { quanta with
+    Amp := Cx Fraction
+    normSq := Cx.normSq
+    i := I
+    State := Levels
+    szero := Levels.zero
+    sadd := Levels.add
+    ssmul := Levels.smul
+    inner := Levels.inner
+    Obs := Bool
+    Outcome := Bool
+    prob := probL
+    after := fun o r _ _ => emb (eigenAx o r)
+    xOp := Levels.x
+    pOp := Levels.p
+    fullTurn := fullTurnL
+    Pair := PairL
+    pzero := pzeroL
+    both := bothL
+    swap := swapL
+    PairObs := Dir
+    expect := expectL
+    Kind := Kind
+    kindOf := fun _ => .spinHalf
+    restMass := fun _ => (1 : Fraction) }
+
+/-- ħ = 1, as in the model on the reals; the constants no target here needs are left 0. -/
+def constsL : Constants fractionScalars := { c := (0 : Fraction), hbar := (1 : Fraction), kB := (0 : Fraction), year := (0 : Fraction) }
+
+/-- The sheet's exact model: every piece on the fractions, spin and motion on the same states. -/
+def modelL : Model := { consts := some constsL, quanta := some quantaL, thermo := some thermo, predict := predictQM }
+
+theorem q2L : Statement .Q2 modelL := by
+  obtain ⟨(o : Bool), (r : Bool), (r' : Bool), (s : Spinor), (t : Spinor), h1, h2, h3, h4⟩ := q2Q
+  refine ⟨o, r, r', emb s, emb t, ?_, ?_, ?_, ?_⟩
+  · show (0 : Fraction) < probL o r (emb s); rw [prob_emb]; exact h1
+  · show (0 : Fraction) < probL o r (emb t); rw [prob_emb]; exact h2
+  · show probL o r ((emb s).add (emb t)) = (0 : Fraction); rw [emb_add, prob_emb]; exact h3
+  · show (0 : Fraction) < probL o r' ((emb s).add (emb t)); rw [emb_add, prob_emb]; exact h4
+
+theorem q3L : Statement .Q3 modelL := by
+  refine (Agreement.Q3_iff (α := Fraction) quantaL).mpr ?_
+  refine ⟨fun (o r : Bool) (a b c : Levels) x y z hx _ hy _ hz _ => ?_, q2L⟩
+  refine tol_ok _ x y z ?_ hx hy hz
+  show len (read (eigenAx o r) ((a.add b).add c)) - len (read (eigenAx o r) (a.add b)) - len (read (eigenAx o r) (a.add c))
+    - len (read (eigenAx o r) (b.add c)) + len (read (eigenAx o r) a) + len (read (eigenAx o r) b)
+    + len (read (eigenAx o r) c) = (0 : Fraction)
+  simp only [read_add]
+  exact third_len _ _ _
+
+theorem again (o r : Bool) : probAx o r (eigenAx o r) = 1 :=
+  ((Agreement.Q6_iff (α := Fraction) quanta (fun o r _ => eigenAx o r) fun _ _ _ _ => rfl).mp q6Q).2 o r (eigenAx o r)
+    (by cases o <;> cases r <;> decide +kernel)
+
+theorem q6L : Statement .Q6 modelL := by
+  obtain ⟨⟨(o : Bool), (r : Bool), (s : Spinor), h1, h2⟩, _⟩ := q6Q
+  refine ⟨⟨o, r, emb s, ?_, ?_⟩, fun (o r : Bool) _ _ => ?_⟩
+  · show (0 : Fraction) < probL o r (emb s); rw [prob_emb]; exact h1
+  · show probL o r (emb s) < (1 : Fraction); rw [prob_emb]; exact h2
+  · show probL o r (emb (eigenAx o r)) = (1 : Fraction); rw [prob_emb]; exact again o r
+
+theorem q1L : Statement .Q1 modelL := by
+  obtain ⟨(o : Bool), (o' : Bool), (r : Bool), (r' : Bool), (s : Spinor), h, h', h1, h2, h3, h4⟩ := q1Q
+  refine ⟨o, o', r, r', emb s, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · show Apart (probL o r (emb s)) (0 : Fraction); rw [prob_emb]; exact h
+  · show Apart (probL o' r' (emb (eigenAx o r))) (0 : Fraction); rw [prob_emb]; exact h'
+  · show (0 : Fraction) < probL o r (emb s); rw [prob_emb]; exact h1
+  · show probL o r (emb (eigenAx o r)) = (1 : Fraction); rw [prob_emb]; exact h2
+  · show (0 : Fraction) < probL o' r' (emb (eigenAx o r)); rw [prob_emb]; exact h3
+  · show probL o r (emb (eigenAx o' r')) < (1 : Fraction); rw [prob_emb]; exact h4
+
+theorem m5L : Statement .M5 modelL := by
+  show Goals.M5 quantaL
+  refine ⟨⟨emb (eigen true), rfl, fun e => ?_⟩, fun (s : Levels) _ => ⟨fullTurnL_eq s, ?_⟩, fun _ h => absurd (show (1 : Nat) % 2 = 0 from h) (by decide)⟩
+  · have h := congrArg (fun s : Levels => (s.amp true 0).re) e
+    exact absurd (show ((-1 : Cx Fraction) * 1).re = (1 : Fraction) from h) (by decide +kernel)
+  · show fullTurnL (fullTurnL s) = s
+    rw [fullTurnL_eq, fullTurnL_eq]
+    refine Levels.ext fun b n => ?_
+    rw [Levels.smul_amp, Levels.smul_amp]; constructive_ring
+
+theorem m7L : Statement .M7 modelL := by
+  refine (Agreement.M7_iff (α := Fraction) quantaL).mpr ?_
+  refine ⟨swapL_both, fun (n : Dir) (s : Levels) (t : Levels) _ => ?_, fun _ => rfl, ⟨emb (eigen true), emb (eigen false), ?_, rfl, ?_⟩,
+    ⟨zdir, bothL (emb (eigen true)) (emb (eigen true)), pzeroL, ?_⟩⟩
+  · show expectL n (bothL t s) = expectL n (bothL s t)
+    rw [← swapL_both s t, expectL_swap]
+  · intro e
+    have h := congrArg (fun s : Levels => (s.amp true 0).re) e
+    exact absurd (show (1 : Fraction) = 0 from h) (by decide +kernel)
+  · intro e
+    have h : ∀ i j, (bothMix _ _).at_ i j = (⟨0, 0, 0, 0⟩ : Pair) := Quotient.exact e
+    exact absurd (congrArg (fun x : Pair => x.ud.re) (h 0 0)) (by decide +kernel)
+  · show expectL zdir (bothL (emb (eigen true)) (emb (eigen true))) ≠ expectL zdir pzeroL
+    decide +kernel
+
+/-- The goals about pairs of settings, hydrogen, heat and the numbers read pieces the motion doesn't touch. -/
+theorem q5L : Statement .Q5 modelL := q5Q
+theorem q7L : Statement .Q7 modelL := q7Q
+theorem q10L : Statement .Q10 modelL := q10Q
+theorem t4L : Statement .T4 modelL := t4Q
+theorem g13L : Statement .G13 modelL := NumGoal.of 22378 rfl (by decide)
+theorem g14L : Statement .G14 modelL := NumGoal.of 137 rfl (by decide)
+theorem q12L : Statement .Q12 modelL := NumGoal.of 2068 rfl (by decide)
+
+theorem square_len (s : Levels) : normSq (s.inner s) = len s * len s := by
+  have h : (s.inner s).im = 0 := Levels.product.self_im s
+  show (s.inner s).re * (s.inner s).re + (s.inner s).im * (s.inner s).im = _
+  rw [h]; show len s * len s + 0 * 0 = _; constructive_ring
+
+/-- A number above zero, at most 1 and below ε. -/
+theorem small_share (ε : Fraction) (hε : 0 < ε) : ∃ η : Fraction, 0 < η ∧ η ≤ 1 ∧ η < ε := by
+  if h : ε ≤ 1 then
+    refine ⟨ε * (1 / 2), OrderedFieldFacts.mul_pos hε (by decide +kernel), ?_, ?_⟩ <;>
+    · have e : ε * (1 / 2) + ε * (1 / 2) = ε := by
+        rw [← OrderedFieldFacts.mul_add, show (1 : Fraction) / 2 + 1 / 2 = 1 by decide +kernel, OrderedFieldFacts.mul_one]
+      have p := OrderedFieldFacts.mul_pos hε (show (0 : Fraction) < 1 / 2 by decide +kernel)
+      generalize ε * (1 / 2) = d at *; constructive_linarith
+  else
+    exact ⟨1 / 2, by decide +kernel, by decide +kernel,
+      OrderedFieldFacts.lt_of_lt_of_le (by decide +kernel) (OrderedFieldFacts.le_of_lt (OrderedFieldFacts.lt_of_not_le h))⟩
+
+/-- **Q9 without choice**: position and momentum are the oscillator's steps down and up; the bound is Robertson's, from
+the inner product's rules and ⟨xs|ps⟩ − ⟨ps|xs⟩ = i; and squeezed mixes make position as sharp as you like. -/
+theorem q9L : Statement .Q9 modelL := by
+  show Goals.Q9 constsL quantaL
+  refine ⟨show (0 : Fraction) < 1 by decide +kernel, Levels.x_symm, Levels.p_symm, ?_, ?_⟩
+  · intro (ε : Fraction) hε
+    -- a squared spread of η with η ≤ 1 and η < ε
+    obtain ⟨η, h0, h1, h2⟩ := small_share ε hε
+    obtain ⟨s, unit, hs⟩ := Levels.sharp η h0
+    refine ⟨s, unit, ?_⟩
+    show normSq (Levels.inner (Levels.product.off (Levels.x s) s) (Levels.product.off (Levels.x s) s)) < ε
+    rw [square_len]
+    have a : len (Levels.product.off (Levels.x s) s) ≤ η :=
+      OrderedFieldFacts.le_trans (Levels.product.off_le s (Levels.x s) unit) hs
+    have a0 := Levels.len_nonneg (Levels.product.off (Levels.x s) s)
+    generalize len (Levels.product.off (Levels.x s) s) = u at *
+    have b := OrderedFieldFacts.mul_le_mul_of_nonneg_left (OrderedFieldFacts.le_trans a h1) a0
+    rw [OrderedFieldFacts.mul_one] at b
+    exact OrderedFieldFacts.lt_of_le_of_lt (OrderedFieldFacts.le_trans b a) h2
+  · intro (s : Levels) unit
+    have h := Levels.uncertainty s unit
+    show (1 : Fraction) * 1 * (1 * 1) ≤ 16 *
+      (normSq (Levels.inner (Levels.product.off (Levels.x s) s) (Levels.product.off (Levels.x s) s))
+        * normSq (Levels.inner (Levels.product.off (Levels.p s) s) (Levels.product.off (Levels.p s) s)))
+    rw [square_len, square_len]
+    change 1 ≤ 4 * (len _ * len _) at h
+    generalize len (Levels.product.off (Levels.x s) s) = u at *; generalize len (Levels.product.off (Levels.p s) s) = v at *
+    have k := OrderedFieldFacts.mul_self_nonneg (4 * (u * v) - 1)
+    rw [show (4 * (u * v) - 1) * (4 * (u * v) - 1) = 16 * (u * u * (v * v)) - 8 * (u * v) + 1 by constructive_ring] at k
+    rw [show (1 : Fraction) * 1 * (1 * 1) = 1 by decide +kernel]
+    generalize u * u * (v * v) = X at *; generalize u * v = Y at *; constructive_linarith
 
 /-! ### Two spins that trade energy (C1), on the reals
 
@@ -1642,9 +1958,9 @@ def quantumMechanics : Theory := {
   domains := [.quantum],
   about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for states that are spin and wave together, a spin ½ at each place, and pairs of them, each from one of the theory's starting rules, with the uncertainty principle worked out from the wave, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. The model is on the reals, built on an exact rational core: an excited atom's decay is proved as the limit of equal ticks, and two coupled spins passing energy between them as the limit of first-order steps; the same pair, read as two particles, trades momentum in a joined box and angular momentum on a ring. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
   model := QM.model, inputs := QM.inputs,
-  exactModel := QM.modelQ,
-  exactMet := [⟨.M5, QM.m5Q⟩, ⟨.M7, QM.m7Q⟩, ⟨.Q1, QM.q1Q⟩, ⟨.Q2, QM.q2Q⟩, ⟨.Q3, QM.q3Q⟩, ⟨.Q5, QM.q5Q⟩, ⟨.Q6, QM.q6Q⟩,
-    ⟨.Q7, QM.q7Q⟩, ⟨.Q10, QM.q10Q⟩, ⟨.T4, QM.t4Q⟩, ⟨.G13, QM.g13Q⟩, ⟨.G14, QM.g14Q⟩, ⟨.Q12, QM.q12Q⟩],
+  exactModel := QM.modelL,
+  exactMet := [⟨.M5, QM.m5L⟩, ⟨.M7, QM.m7L⟩, ⟨.Q1, QM.q1L⟩, ⟨.Q2, QM.q2L⟩, ⟨.Q3, QM.q3L⟩, ⟨.Q5, QM.q5L⟩, ⟨.Q6, QM.q6L⟩,
+    ⟨.Q7, QM.q7L⟩, ⟨.Q9, QM.q9L⟩, ⟨.Q10, QM.q10L⟩, ⟨.T4, QM.t4L⟩, ⟨.G13, QM.g13L⟩, ⟨.G14, QM.g14L⟩, ⟨.Q12, QM.q12L⟩],
   met := [⟨.M2, QM.m2⟩, ⟨.C1, QM.c1⟩, ⟨.C2, QM.c2⟩, ⟨.C3, QM.c3⟩, ⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q9, QM.q9⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
     ⟨.G13, QM.g13⟩, ⟨.G14, QM.g14⟩, ⟨.Q12, QM.q12⟩],
   derived := QM.derivedQ.map Derived.toReals, exactDerived := QM.derivedQ,
@@ -1767,7 +2083,7 @@ def quantumMechanics : Theory := {
       ``CalcFiniteUncertainty.means_tendsto, ``CalcFiniteUncertainty.own_spreads_tendsto,
       ``CalcFiniteUncertainty.heisenberg_limit_own,
       ``CalcFiniteUncertainty.spike_no_spread],
-    note := "Proved for spin-½ wave states, Schwartz functions from the line to two complex amplitudes. The sheet gives position (multiply by x) and momentum (−iħ d/dx, the theory's rule and a starting assumption) acting on states; Lean proves both are symmetric, momentum by integration by parts, and that x p − p x = iħ. The goal works both spreads out from these: position's is the size of (x − ⟨x⟩)ψ, momentum's is ħ times the size of ψ′ − i⟨k⟩ψ. Lean proves their product is at least ħ/2 for every unit state, by integration by parts and the Cauchy–Schwarz inequality (Weyl's proof, CalcUncertainty.weyl), and a narrow bump makes the position spread as small as you like. ħ = 1 in the theory's own units. The rule x p − p x = iħ, in Weyl's form (moving by t after multiplying by e^{isx} picks up e^{ist}), is proved as a limit of finite steps: on a ring of N points a clock and a shift pick up ω^(mn), exactly, and with grid spacing √(2π/N) those phases tend to e^{ist} as N grows (CalcFiniteWeyl.phase_limit). The plain rule never holds on finitely many points (CalcFiniteWeyl.no_canonical, by traces). The bound is proved as a limit of finite steps too: on a segment of N places, with position as multiplication and momentum as the central difference, an exact bound holds for every N, with Re⟨ψ, Sψ⟩ (S one step along) in place of 1 (CalcFiniteUncertainty.finite_heisenberg); for the wave sampled on the segment, the finite spreads tend to the wave's spreads and that factor tends to 1, so the bound is their limit (CalcFiniteUncertainty.heisenberg_limit). The segment's own averages of position and momentum tend to the wave's (CalcFiniteUncertainty.means_tendsto), so the finite spreads can be taken about those averages and still tend to the wave's spreads, and the bound is the same limit (CalcFiniteUncertainty.heisenberg_limit_own). In its plain form the bound fails at every N, since a state on one place has no position spread (CalcFiniteUncertainty.spike_no_spread).",
+    note := "Proved for spin-½ wave states, Schwartz functions from the line to two complex amplitudes. The sheet gives position (multiply by x) and momentum (−iħ d/dx, the theory's rule and a starting assumption) acting on states; Lean proves both are symmetric, momentum by integration by parts, and that x p − p x = iħ. The goal works both spreads out from these: position's is the size of (x − ⟨x⟩)ψ, momentum's is ħ times the size of ψ′ − i⟨k⟩ψ. Lean proves their product is at least ħ/2 for every unit state, by integration by parts and the Cauchy–Schwarz inequality (Weyl's proof, CalcUncertainty.weyl), and a narrow bump makes the position spread as small as you like. ħ = 1 in the theory's own units. The rule x p − p x = iħ, in Weyl's form (moving by t after multiplying by e^{isx} picks up e^{ist}), is proved as a limit of finite steps: on a ring of N points a clock and a shift pick up ω^(mn), exactly, and with grid spacing √(2π/N) those phases tend to e^{ist} as N grows (CalcFiniteWeyl.phase_limit). The plain rule never holds on finitely many points (CalcFiniteWeyl.no_canonical, by traces). The bound is proved as a limit of finite steps too: on a segment of N places, with position as multiplication and momentum as the central difference, an exact bound holds for every N, with Re⟨ψ, Sψ⟩ (S one step along) in place of 1 (CalcFiniteUncertainty.finite_heisenberg); for the wave sampled on the segment, the finite spreads tend to the wave's spreads and that factor tends to 1, so the bound is their limit (CalcFiniteUncertainty.heisenberg_limit). The segment's own averages of position and momentum tend to the wave's (CalcFiniteUncertainty.means_tendsto), so the finite spreads can be taken about those averages and still tend to the wave's spreads, and the bound is the same limit (CalcFiniteUncertainty.heisenberg_limit_own). In its plain form the bound fails at every N, since a state on one place has no position spread (CalcFiniteUncertainty.spike_no_spread). Proved a second time with no use of choice (QM.q9L), on fractions alone: the wave is a finite mix of oscillator levels, on which position and momentum step up and down (Heisenberg's matrices), the bound is Robertson's from the rules of an inner product, and cut-off squeezed mixes, averaged, make position as sharp as you like in a state of length exactly 1.",
     origin := "Heisenberg (1927); Kennard (1927); Weyl (1928); Robertson (1929)" },
   { id := "Q10", evidence := .proved, proofs := [``QM.q10],
     built := "the square's table is worked out in Lean from Peres and Mermin's operators and the singlet state; that the measurements in a row or column commute is used, not proved",

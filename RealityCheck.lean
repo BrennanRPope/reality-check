@@ -6,14 +6,13 @@ import RealityCheck.Model
 import RealityCheck.Goals
 import RealityCheck.Agreement
 import RealityCheck.ConstructiveReal
+import RealityCheck.WholeRoot
 import RealityCheck.ConstructiveFunctions
 import RealityCheck.Expansion
 import RealityCheck.Derive
 import RealityCheck.Basic
 import RealityCheck.Bell
 import RealityCheck.Contextual
-import RealityCheck.Uncertainty
-import RealityCheck.Oscillator
 import RealityCheck.Reversible
 import RealityCheck.Lorentz
 import RealityCheck.FourMomentum
@@ -21,6 +20,9 @@ import RealityCheck.Light
 import RealityCheck.Collision
 import RealityCheck.Cone
 import RealityCheck.Complex
+import RealityCheck.Uncertainty
+import RealityCheck.Oscillator
+import RealityCheck.SharpPosition
 import RealityCheck.Exchange
 import RealityCheck.Mixing
 import RealityCheck.Decay
