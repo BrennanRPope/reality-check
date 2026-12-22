@@ -4,6 +4,8 @@
 
 ## v0.2.0 (Dec 22, 2026)
 
+DOI: [10.5281/zenodo.25535753](https://doi.org/10.5281/zenodo.25535753).
+
 **In one line:** a theory can now bring real numbers built without the axiom of choice, every score says how much of it
 is proved without choice, and the list has grown from 69 targets to 122.
 

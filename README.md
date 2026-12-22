@@ -16,7 +16,7 @@ light and moving frames, quantum behaviour, time and information, what is conser
 whole, and the numbers nature picked). The same list, for a program or an agent to load, is
 [data/targets.json](data/targets.json); [docs/CURATION.md](docs/CURATION.md) says why each observation is on it and what
 was left out. When a goal's statement changes, [CHANGELOG.md](CHANGELOG.md) says what
-changed and why; ids never change. Releases are listed in [RELEASES.md](RELEASES.md); v0.1.0 has the DOI [10.5281/zenodo.24965709](https://doi.org/10.5281/zenodo.24965709). The targets were audited against their sources in December 2026:
+changed and why; ids never change. Releases are listed in [RELEASES.md](RELEASES.md); v0.2.0 has the DOI [10.5281/zenodo.25535753](https://doi.org/10.5281/zenodo.25535753) and v0.1.0 has [10.5281/zenodo.24965709](https://doi.org/10.5281/zenodo.24965709). The targets were audited against their sources in December 2026:
 [docs/TARGET-AUDIT.md](docs/TARGET-AUDIT.md) says what was kept, restated and merged, what is still provisional, and how the Dec 17 additions were checked.
 [docs/PREDICTIONS.md](docs/PREDICTIONS.md) records, for each target, whether a theory predicted the result before it was measured, and which theory.
 [docs/REGIMES.md](docs/REGIMES.md) places every target on a grid of regimes of nature (slow or fast, classical or quantum, with or without gravity) and shows the gaps.

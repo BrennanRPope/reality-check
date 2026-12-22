@@ -3,7 +3,11 @@ message: "If you use this work, please cite it as below."
 title: "Reality Check"
 type: software
 version: 0.2.0
+doi: 10.5281/zenodo.25535753
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25535753
+    description: Version 0.2.0
   - type: doi
     value: 10.5281/zenodo.24965709
     description: Version 0.1.0
