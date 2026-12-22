@@ -81,13 +81,13 @@ theorem m10 : ¬ Statement .M10 model := fun ⟨_, _, h, _⟩ => h rfl
 /-! ## Forces -/
 
 theorem le_of_ten {a b : Fraction} (h0 : 0 < a) (h : 10 * a ≤ b) : a ≤ b := by constructive_arith
+theorem le_thousand {a : Fraction} (h : 0 < a) : a ≤ 1000 * a := by constructive_arith
 theorem f1_aux {km r : Fraction} (hk : 0 < km) (h : 0 * r = 2 * km * 1 * 1) : False := by constructive_arith
 theorem f1 : ¬ Statement .F1 model := fun ⟨_, _, _, _, R₁, _, _, hkm, _, hR₁, hR, _, hamp, _⟩ =>
   f1_aux hkm (hamp 1 1 R₁ OrderedFieldFacts.le_refl (le_of_ten hR₁ hR))
 theorem f2 : ¬ Statement .F2 model := fun ⟨_, h, _⟩ => lt_irr h
 theorem f3 : ¬ Statement .F3 model := fun ⟨m, hm, h, _⟩ => by
-  have hm' : (0:Fraction) < m := hm
-  exact lt_irr (h m OrderedFieldFacts.le_refl (show (m : Fraction) ≤ 1000 * m by constructive_arith))
+  exact lt_irr (h m OrderedFieldFacts.le_refl (le_thousand hm))
 theorem f4 : ¬ Statement .F4 model := fun ⟨h, _⟩ => absurd h (by decide)
 theorem f5 : ¬ Statement .F5 model := fun ⟨_, _, _, _, _, h, _⟩ => lt_irr h
 

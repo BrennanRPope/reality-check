@@ -23,5 +23,6 @@ import RealityCheck.MatterWaves
 import RealityCheck.Audit
 import RealityCheck.Targets
 import RealityCheck.Overlap
+import RealityCheck.ChoiceFree
 import RealityCheck.Run
 import RealityCheck.Ids

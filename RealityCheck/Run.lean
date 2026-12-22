@@ -1,6 +1,7 @@
 import RealityCheck.Basic
 import RealityCheck.Targets
 import RealityCheck.Overlap
+import RealityCheck.ChoiceFree
 
 /-!
 # Reality Check: the run
@@ -20,7 +21,8 @@ count. Lean can't check the `built` sentence, so the score page prints it for re
 
 A theory is graded on the targets in the domains it declares (`Theory.scope`): its headline is met out of that
 count, and the targets outside are shown as "outside its domain", counted neither for nor against it. The
-whole-list figure is always printed beside it. A theory that declares no domain, or that claims to unify, is
+whole-list figure is always printed beside it. Each figure of targets met comes with a second one, how many of them
+are met without the axiom of choice (`RealityCheck/ChoiceFree.lean`), and each met target says which it is. A theory that declares no domain, or that claims to unify, is
 graded on every target. The overlap tier (`RealityCheck/Overlap.lean`) is shown apart and never counted.
 
 If the environment variable `REALITY_CHECK_JSON` names a file, the run also writes every target, answer and
@@ -220,12 +222,13 @@ def answerJson (v? : Option Int) : Option Answer → String
           ("proofs", jlist (a.proofs.map (fun n => jstr n.toString))), ("note", jstr a.note),
           ("origin", jstr a.origin), ("built", jstr a.built)]
 
-def targetJson (th : Theory) (tg : Target) : String :=
+def targetJson (th : Theory) (cf : ChoiceFree th) (tg : Target) : String :=
   let a? := th.answers.find? (fun a => a.id == tg.id)
   let r := verdict th tg a?
   jobj [("id", jstr tg.id), ("area", jstr tg.area.key), ("observed", jstr tg.observed),
         ("measured", jstr tg.measured), ("via", jstr tg.via), ("test", jstr tg.test), ("goal", goalJson tg.goal),
         ("met", if r.1 then "true" else "false"), ("verdict", jstr r.2),
+        ("choiceFree", if r.1 && cf.covers tg then "true" else "false"),
         ("goalMet", match a? with | some a => if goalMet th tg a then "true" else "false" | none => "false"),
         ("piecesWrittenIn", match a? with
           | some a => if goalMet th tg a && writtenIn tg a then "true" else "false" | none => "false"),
@@ -259,20 +262,28 @@ def headline (th : Theory) : Nat × Nat × Nat × Nat := headlineOver th (scopeT
 /-- The same four figures over the whole list, whatever the theory declares. -/
 def headlineWhole (th : Theory) : Nat × Nat × Nat × Nat := headlineOver th liveTargets
 
+/-- How many of these targets are met without choice. -/
+def choiceFreeOver (th : Theory) (cf : ChoiceFree th) (ts : List Target) : Nat :=
+  (ts.filter (fun tg => cf.covers tg && (verdict th tg (th.answers.find? (fun a => a.id == tg.id))).1)).length
+
+/-- The second figure in words, said right after how many targets are met. -/
+def choiceFreeText (th : Theory) (cf : ChoiceFree th) (ts : List Target) : String :=
+  if cf.known then s!", of which {choiceFreeOver th cf ts} choice-free" else ""
+
 /-- The theory's domains in words: "gravity; spacetime and motion". -/
 def scopeText (th : Theory) : String :=
   if th.unifies then s!"every domain ({Domain.all.length} of {Domain.all.length}; it claims to unify)"
   else if th.domains.isEmpty then s!"every domain ({Domain.all.length} of {Domain.all.length}; it declares none, so it is graded on the whole list)"
   else "; ".intercalate (th.scope.map (fun d => d.title)) ++ s!" ({th.scope.length} of {Domain.all.length} domains)"
 
-def headlineText (th : Theory) : String :=
+def headlineText (th : Theory) (cf : ChoiceFree th) : String :=
   let h := headline th
   let wh := if th.scope.length == Domain.all.length then "across every domain" else "in its own domains"
-  s!"Met {h.1} of {(scopeTargets th).length} {wh} · true but not yet in Lean {h.2.1} · inputs needed {h.2.2.1} · ruled out {h.2.2.2}"
+  s!"Met {h.1} of {(scopeTargets th).length} {wh}{choiceFreeText th cf (scopeTargets th)} · true but not yet in Lean {h.2.1} · inputs needed {h.2.2.1} · ruled out {h.2.2.2}"
 
-def wholeText (th : Theory) : String :=
+def wholeText (th : Theory) (cf : ChoiceFree th) : String :=
   let h := headlineWhole th
-  s!"Whole list: met {h.1} of {liveTargets.length} · true but not yet in Lean {h.2.1} · inputs needed {h.2.2.1} · ruled out {h.2.2.2}"
+  s!"Whole list: met {h.1} of {liveTargets.length}{choiceFreeText th cf liveTargets} · true but not yet in Lean {h.2.1} · inputs needed {h.2.2.1} · ruled out {h.2.2.2}"
 
 /-- The label an overlap answer is shown with. No overlap requirement has a Lean goal yet, so none is met and
 `proved` shows as partly derived; "does not apply" is for inferred numbers only, so here it shows as not yet. -/
@@ -286,11 +297,11 @@ def overlapJson (th : Theory) (r : Overlap) : String :=
         ("fit", match a? with | none => "null" | some a => jstr (overlapFit a).key),
         ("answer", answerJson (a?.bind (·.value)) a?)]
 
-def figuresJson (h : Nat × Nat × Nat × Nat) (n : Nat) : String :=
-  jobj [("met", toString h.1), ("notInLean", toString h.2.1), ("inputs", toString h.2.2.1),
+def figuresJson (h : Nat × Nat × Nat × Nat) (choiceFree n : Nat) : String :=
+  jobj [("met", toString h.1), ("choiceFree", toString choiceFree), ("notInLean", toString h.2.1), ("inputs", toString h.2.2.1),
         ("ruledOut", toString h.2.2.2), ("of", toString n)]
 
-def toJson (th : Theory) : String :=
+def toJson (th : Theory) (cf : ChoiceFree th) : String :=
   jobj [("theory", jstr th.name),
         ("about", jstr th.about),
         ("areas", jlist (Area.all.map (fun a => jobj [("key", jstr a.key), ("title", jstr a.title)]))),
@@ -302,21 +313,26 @@ def toJson (th : Theory) : String :=
           ("num", toString i.num), ("den", toString i.den), ("sigma", toString i.sigmaNum), ("unit", jstr i.unit),
           ("source", jstr i.source),
           ("usedBy", jlist ((th.derived.filter (fun d => d.formula.inputs.contains i.name)).map (fun d => jstr d.key)))]))),
-        ("headline", figuresJson (headline th) (scopeTargets th).length),
-        ("wholeList", figuresJson (headlineWhole th) liveTargets.length),
+        ("headline", figuresJson (headline th) (choiceFreeOver th cf (scopeTargets th)) (scopeTargets th).length),
+        ("wholeList", figuresJson (headlineWhole th) (choiceFreeOver th cf liveTargets) liveTargets.length),
+        ("choiceFreeKnown", if cf.known then "true" else "false"),
+        ("logic", jstr (match th.logic with | .classical => "classical" | .constructive => "constructive")),
         ("domains", jlist (Domain.all.map (fun d => jobj [("key", jstr d.key), ("title", jstr d.title),
           ("count", toString d.count)]))),
         ("declared", jlist (th.domains.map (fun d => jstr d.key))),
         ("scope", jlist (th.scope.map (fun d => jstr d.key))),
         ("unifies", if th.unifies then "true" else "false"),
         ("overlap", jlist (overlapTier.map (overlapJson th))),
-        ("targets", jlist (liveTargets.map (targetJson th))),
+        ("targets", jlist (liveTargets.map (targetJson th cf))),
         ("retired", jlist (retiredTargets.map (fun tg => jobj [("id", jstr tg.id), ("observed", jstr tg.observed),
           ("why", jstr tg.retired)])))] ++ "\n"
 
-def run (th : Theory) : IO UInt32 := do
+/-- Score a theory: print every target with its answer, write the JSON report if asked, and return 0 only when every
+target is met. Call it on the theory itself, `def main := run theory`: Lean then works out `choiceFree` while the
+sheet compiles. -/
+def run (th : Theory) (choiceFree : ChoiceFree th := by find_choice_free) : IO UInt32 := do
   if let some path := (← IO.getEnv "REALITY_CHECK_JSON") then
-    if !path.isEmpty then IO.FS.writeFile path (toJson th)
+    if !path.isEmpty then IO.FS.writeFile path (toJson th choiceFree)
   IO.println s!"Reality Check: {th.name}, against {liveTargets.length} targets"
   IO.println s!"Domains: {scopeText th}; {(scopeTargets th).length} of the {liveTargets.length} targets are in them"
   let mut met := 0
@@ -328,6 +344,9 @@ def run (th : Theory) : IO UInt32 := do
       if r.1 then met := met + 1
       let mark := if r.1 then "MET " else "OPEN"
       IO.println s!"  {mark} {tg.id}: {tg.observed}"
+      if r.1 && choiceFree.known then
+        IO.println (if choiceFree.covers tg then "         proved without the axiom of choice"
+          else "         its proof uses the axiom of choice")
       if th.covers tg then IO.println s!"         {r.2}"
       else IO.println s!"         outside its domain (not counted for or against); the sheet's own answer: {r.2}"
   for a in th.answers do
@@ -362,8 +381,10 @@ def run (th : Theory) : IO UInt32 := do
     if !(overlapTier.any (fun r => r.id == a.id)) then
       IO.println s!"  note: an overlap answer names {a.id}, which is not an overlap requirement"
   IO.println ""
-  IO.println (headlineText th)
-  IO.println (wholeText th)
+  IO.println (headlineText th choiceFree)
+  IO.println (wholeText th choiceFree)
+  if !choiceFree.known then
+    IO.println "Whether the proofs use the axiom of choice wasn't worked out: call `run` on the theory itself."
   IO.println s!"{met} of {liveTargets.length} targets met (derived)."
   if met == liveTargets.length then
     IO.println "Every target is met."

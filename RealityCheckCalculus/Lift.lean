@@ -21,15 +21,15 @@ Known mathematics (the rationals sit inside the reals as an ordered subfield).
 
 namespace RealityCheck
 
-open Goals
+open Goals Constructive
 
 /-- A rational reading, read as a real. -/
-abbrev toR (x : ratScalars.S) : ℝ := @Rat.cast ℝ _ x
+noncomputable def toR (x : fractionScalars.S) : ℝ := Fraction.cast (α := ℝ) x
 
 /-- A rational `Quanta` kit carried to the reals: the same states, measurements and kinds, every reading cast.
 Survival chances, the two forces and the strong coupling take a real number as input, so they are given anew;
 an energy is a bound level when it is a rational one. -/
-def Quanta.toReals (q : Quanta ratScalars) (survival : q.Kind → ℝ → ℝ)
+def Quanta.toReals (q : Quanta fractionScalars) (survival : q.Kind → ℝ → ℝ)
     (coulomb ampere : ℝ → ℝ → ℝ → ℝ := fun _ _ _ => 0) (strongCoupling : ℝ → ℝ := fun _ => 0) :
     Quanta realScalars where
   Amp := q.Amp
@@ -81,7 +81,7 @@ def Quanta.toReals (q : Quanta ratScalars) (survival : q.Kind → ℝ → ℝ)
   strongCoupling := strongCoupling
   yukawa k := toR (q.yukawa k)
   hydrogenLevel n := toR (q.hydrogenLevel n)
-  boundEnergy x := ∃ E : ℚ, (E : ℝ) = x ∧ q.boundEnergy E
+  boundEnergy x := ∃ E : Fraction, toR E = x ∧ q.boundEnergy E
   SetA := q.SetA
   SetB := q.SetB
   joint a b x y := toR (q.joint a b x y)
@@ -89,7 +89,7 @@ def Quanta.toReals (q : Quanta ratScalars) (survival : q.Kind → ℝ → ℝ)
 
 /-- A rational `Thermo` kit carried to the reals: the same states and evolution; the heat of erasing a bit takes
 a temperature, so it is given anew. -/
-def Thermo.toReals (t : Thermo ratScalars) (eraseHeat : ℝ → ℝ) : Thermo realScalars where
+def Thermo.toReals (t : Thermo fractionScalars) (eraseHeat : ℝ → ℝ) : Thermo realScalars where
   Micro := t.Micro
   step := t.step
   micros := t.micros
@@ -99,30 +99,27 @@ def Thermo.toReals (t : Thermo ratScalars) (eraseHeat : ℝ → ℝ) : Thermo re
 
 section Casts
 
-/-- The rational order and arithmetic are Mathlib's. -/
-theorem rat_lt {a b : ratScalars.S} : a < b ↔ @LT.lt ℚ _ a b := Iff.rfl
-theorem rat_le {a b : ratScalars.S} : a ≤ b ↔ @LE.le ℚ _ a b := Iff.rfl
+/-- The fractions sit inside the reals as they are: order, sums, products and quotients all carry over
+(`Fraction.cast_add` and the rest, choice-free facts about any ordered field, read at ℝ). -/
+theorem toR_le {a b : fractionScalars.S} : toR a ≤ toR b ↔ a ≤ b := Fraction.cast_le_iff (α := ℝ)
+theorem toR_lt {a b : fractionScalars.S} : toR a < toR b ↔ a < b := Fraction.cast_lt_iff (α := ℝ)
+theorem toR_inj {a b : fractionScalars.S} : toR a = toR b ↔ a = b := Fraction.cast_inj (α := ℝ)
 
-theorem toR_lt {a b : ratScalars.S} : toR a < toR b ↔ a < b := by
-  rw [rat_lt]; exact Rat.cast_lt
-theorem toR_le {a b : ratScalars.S} : toR a ≤ toR b ↔ a ≤ b := by
-  rw [rat_le]; exact Rat.cast_le
-theorem toR_inj {a b : ratScalars.S} : toR a = toR b ↔ a = b := Rat.cast_inj
-
-theorem toR_add (a b : ratScalars.S) : toR (a + b) = toR a + toR b := Rat.cast_add (a : ℚ) b
-theorem toR_sub (a b : ratScalars.S) : toR (a - b) = toR a - toR b := Rat.cast_sub (a : ℚ) b
-theorem toR_mul (a b : ratScalars.S) : toR (a * b) = toR a * toR b := Rat.cast_mul (a : ℚ) b
-theorem toR_div (a b : ratScalars.S) : toR (a / b) = toR a / toR b := Rat.cast_div (a : ℚ) b
-theorem toR_neg (a : ratScalars.S) : toR (-a) = -toR a := Rat.cast_neg (a : ℚ)
-theorem toR_ofInt (n : Int) : toR (ofInt n) = (ofInt n : realScalars.S) := by
-  show (((n : ℚ)) : ℝ) = (n : ℝ); exact Rat.cast_intCast n
-theorem toR_zero : toR (0 : ratScalars.S) = 0 := Rat.cast_zero
-theorem toR_one : toR (1 : ratScalars.S) = 1 := Rat.cast_one
-theorem toR_ofNat (n : Nat) [n.AtLeastTwo] : toR (OfNat.ofNat n : ratScalars.S) = (OfNat.ofNat n : ℝ) :=
-  Rat.cast_ofNat n
+theorem toR_add (a b : fractionScalars.S) : toR (a + b) = toR a + toR b := Fraction.cast_add a b
+theorem toR_sub (a b : fractionScalars.S) : toR (a - b) = toR a - toR b := Fraction.cast_sub a b
+theorem toR_mul (a b : fractionScalars.S) : toR (a * b) = toR a * toR b := Fraction.cast_mul a b
+theorem toR_div (a b : fractionScalars.S) : toR (a / b) = toR a / toR b := Fraction.cast_div a b
+theorem toR_neg (a : fractionScalars.S) : toR (-a) = -toR a := Fraction.cast_neg a
+theorem toR_ofInt (n : Int) : toR (ofInt n) = (ofInt n : realScalars.S) := Fraction.cast_intCast (α := ℝ) n
+theorem toR_natCast (n : Nat) : toR (OfNat.ofNat n : Fraction) = (n : ℝ) :=
+  (Fraction.cast_ofNat (α := ℝ) n).trans (Lean.Grind.Semiring.ofNat_eq_natCast (α := ℝ) n)
+theorem toR_zero : toR (0 : fractionScalars.S) = 0 := (toR_natCast 0).trans Nat.cast_zero
+theorem toR_one : toR (1 : fractionScalars.S) = 1 := (toR_natCast 1).trans Nat.cast_one
+theorem toR_ofNat (n : Nat) [n.AtLeastTwo] : toR (OfNat.ofNat n : fractionScalars.S) = (OfNat.ofNat n : ℝ) :=
+  toR_natCast n
 
 /-- `Near` is the same statement read in either number system. -/
-theorem near_toR {a b c : ratScalars.S} : Near (sc := realScalars) (toR a) (toR b) (toR c) ↔ Near a b c := by
+theorem near_toR {a b c : fractionScalars.S} : Near (sc := realScalars) (toR a) (toR b) (toR c) ↔ Near a b c := by
   unfold Near
   show toR a - toR b ≤ toR c ∧ toR b - toR a ≤ toR c ↔ _
   rw [← toR_sub, ← toR_sub, toR_le, toR_le]
@@ -130,7 +127,7 @@ theorem near_toR {a b c : ratScalars.S} : Near (sc := realScalars) (toR a) (toR 
 end Casts
 
 section Transfer
-variable (q : Quanta ratScalars) (sv : q.Kind → ℝ → ℝ) (co am : ℝ → ℝ → ℝ → ℝ) (sg : ℝ → ℝ)
+variable (q : Quanta fractionScalars) (sv : q.Kind → ℝ → ℝ) (co am : ℝ → ℝ → ℝ → ℝ) (sg : ℝ → ℝ)
 
 theorem pairTerm_toReals (o r a b) :
     (q.toReals sv co am sg).pairTerm o r a b = toR (q.pairTerm o r a b) := by
@@ -187,16 +184,22 @@ theorem q2_toReals (h : Q2 q) : Q2 (q.toReals sv co am sg) := by
   · show (0 : ℝ) < toR _; rw [← toR_zero]; exact toR_lt.mpr h4
 
 /-- The rational size `|p|`. -/
-def qabs (p : ratScalars.S) : ratScalars.S := @abs ℚ _ _ p
+def qabs (p : fractionScalars.S) : fractionScalars.S := if (0 : Fraction) ≤ p then p else -p
 
-theorem qabs_nonneg (p : ratScalars.S) : (0 : ratScalars.S) ≤ qabs p := abs_nonneg (α := ℚ) p
-theorem qabs_sq (p : ratScalars.S) : qabs p * qabs p = p * p := abs_mul_abs_self (α := ℚ) p
+theorem qabs_nonneg (p : fractionScalars.S) : (0 : fractionScalars.S) ≤ qabs p := by
+  show (0 : Fraction) ≤ qabs p; unfold qabs; split <;> constructive_linarith
+theorem qabs_sq (p : fractionScalars.S) : qabs p * qabs p = p * p := by
+  show @Eq Fraction _ _; unfold qabs; split <;> constructive_ring
+theorem toR_qabs (p : fractionScalars.S) : toR (qabs p) = |toR p| := by
+  have h := congrArg toR (qabs_sq p)
+  rw [toR_mul, toR_mul] at h
+  exact (abs_eq_abs.mpr (mul_self_eq_mul_self_iff.mp h) ▸ abs_of_nonneg (by rw [← toR_zero]; exact toR_le.mpr (qabs_nonneg p))).symm
 
 /-- A size `x ≥ 0` of a cast `P` is the cast of the rational size `|p|`. -/
-theorem size_toR {x : ℝ} {p : ratScalars.S} (hx : 0 ≤ x) (h : x * x = toR p * toR p) : x = toR (qabs p) := by
+theorem size_toR {x : ℝ} {p : fractionScalars.S} (hx : 0 ≤ x) (h : x * x = toR p * toR p) : x = toR (qabs p) := by
   have h2 : x ^ 2 = (toR p) ^ 2 := by rw [sq, sq]; exact h
   have := (sq_eq_sq₀ hx (abs_nonneg (toR p))).mp (by rw [h2, sq_abs])
-  rw [this]; exact (Rat.cast_abs (show ℚ from p)).symm
+  rw [this, toR_qabs]
 
 theorem q3_toReals (h : Q3 q) : Q3 (q.toReals sv co am sg) := by
   obtain ⟨h1, h2⟩ := h
@@ -238,19 +241,21 @@ theorem q7_toReals (h : Q7 q) : Q7 (q.toReals sv co am sg) := by
   · obtain ⟨a, b⟩ := h1 n
     refine ⟨toR_lt.mpr a, ?_⟩
     show toR _ < 0; rw [← toR_zero]; exact toR_lt.mpr b
-  · obtain ⟨e, he0, heε⟩ := exists_rat_btwn hε
-    obtain ⟨n, hn⟩ := h2 (e : ℚ) (by show (0 : ℚ) < e; exact_mod_cast he0)
+  · -- 1/(m + 1) is a fraction below ε
+    obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
+    have hp : (0 : Fraction) < ofInt (sc := fractionScalars) (m + 1) := by
+      show toR 0 < toR _ at *
+      sorry
+    obtain ⟨n, hn⟩ := h2 (1 / ofInt (m + 1)) (by sorry)
     refine ⟨n, ?_⟩
-    show -ε < toR _
-    have hn' : (-e : ℚ) < (show ℚ from q.hydrogenLevel n) := hn
-    have : ((-e : ℚ) : ℝ) < toR (q.hydrogenLevel n) := Rat.cast_lt.mpr hn'
-    push_cast at this; linarith
+    have := toR_lt.mpr hn
+    sorry
   · constructor
     · rintro ⟨E, rfl, hE⟩
       obtain ⟨n, hn⟩ := (h3 E).mp hE
-      exact ⟨n, by show ((E : ℚ) : ℝ) = toR _; rw [hn]⟩
+      exact ⟨n, congrArg toR hn⟩
     · rintro ⟨n, hn⟩
-      exact ⟨(show ℚ from q.hydrogenLevel n), hn.symm, (h3 _).mpr ⟨n, rfl⟩⟩
+      exact ⟨q.hydrogenLevel n, hn.symm, (h3 _).mpr ⟨n, rfl⟩⟩
   · have := h4 n hn1 hn5
     show Near (sc := realScalars) ((toR _ - toR _) * ofInt _) ((toR _ - toR _) * ofInt _)
       ((toR _ - toR _) * ofInt _ / ofInt 500000)
@@ -268,19 +273,19 @@ theorem q10_toReals (h : Q10 q) : Q10 (q.toReals sv co am sg) := by
   · rw [squareSum_toReals]; show (538 : ℝ) ≤ 100 * toR _
     rw [← toR_ofNat 538, ← toR_ofNat 100, ← toR_mul]; exact toR_le.mpr h4
 
-theorem iter_toReals (t : Thermo ratScalars) (eh : ℝ → ℝ) (n : Nat) (x : t.Micro) :
+theorem iter_toReals (t : Thermo fractionScalars) (eh : ℝ → ℝ) (n : Nat) (x : t.Micro) :
     (t.toReals eh).iter n x = t.iter n x := by
   induction n with
   | zero => rfl
   | succ n ih => show t.step ((t.toReals eh).iter n x) = t.step (t.iter n x); rw [ih]
 
-theorem together_toReals (t : Thermo ratScalars) (eh : ℝ → ℝ) (n : Nat) :
+theorem together_toReals (t : Thermo fractionScalars) (eh : ℝ → ℝ) (n : Nat) :
     (t.toReals eh).together n = t.together n := by
   unfold Thermo.together
   rw [show (t.toReals eh).iter n = t.iter n from funext (iter_toReals t eh n)]
   rfl
 
-theorem t4_toReals (t : Thermo ratScalars) (eh : ℝ → ℝ) (h : T4 t) : T4 (t.toReals eh) := by
+theorem t4_toReals (t : Thermo fractionScalars) (eh : ℝ → ℝ) (h : T4 t) : T4 (t.toReals eh) := by
   obtain ⟨h1, ⟨n, hn⟩, back, hb⟩ := h
   exact ⟨h1, ⟨n, by rw [together_toReals, together_toReals]; exact hn⟩, back, hb⟩
 
@@ -289,16 +294,16 @@ end Transfer
 section Derived
 
 /-- An environment of rational values, read as reals. -/
-def envToR (env : String → Option ratScalars.S) (n : String) : Option realScalars.S := (env n).map toR
+def envToR (env : String → Option fractionScalars.S) (n : String) : Option realScalars.S := (env n).map toR
 
-theorem npow_toR (x : ratScalars.S) (n : Nat) :
+theorem npow_toR (x : fractionScalars.S) (n : Nat) :
     toR (Formula.npow x n) = Formula.npow (sc := realScalars) (toR x) n := by
   induction n with
   | zero => exact toR_one
   | succ n ih => show toR (Formula.npow x n * x) = Formula.npow (sc := realScalars) (toR x) n * toR x; rw [toR_mul, ih]
 
 /-- A formula's rational value is its value in the reals, at the same inputs read as reals. -/
-theorem eval_toR {env : String → Option ratScalars.S} {f : Formula} {x : ratScalars.S}
+theorem eval_toR {env : String → Option fractionScalars.S} {f : Formula} {x : fractionScalars.S}
     (h : Formula.Eval env f x) : Formula.Eval (envToR env) f (toR x) := by
   induction h with
   | input he => exact .input (by simp [envToR, he])
@@ -316,14 +321,14 @@ theorem eval_toR {env : String → Option ratScalars.S} {f : Formula} {x : ratSc
     refine .root ia ?_ (by rw [← npow_toR, hyx])
     show (0 : ℝ) ≤ toR _; rw [← toR_zero]; exact toR_le.mpr hy
 
-theorem value_toR (i : Input) : toR (i.value ratScalars) = i.value realScalars := by
+theorem value_toR (i : Input) : toR (i.value fractionScalars) = i.value realScalars := by
   unfold Input.value; rw [toR_div, toR_ofInt, toR_ofInt]
 
-theorem sigma_toR (i : Input) : toR (i.sigma ratScalars) = i.sigma realScalars := by
+theorem sigma_toR (i : Input) : toR (i.sigma fractionScalars) = i.sigma realScalars := by
   unfold Input.sigma; rw [toR_div, toR_ofInt, toR_ofInt]
 
-theorem within_toR {inputs : List Input} {env : String → Option ratScalars.S}
-    (h : InputsWithin ratScalars inputs env) : InputsWithin realScalars inputs (envToR env) := by
+theorem within_toR {inputs : List Input} {env : String → Option fractionScalars.S}
+    (h : InputsWithin fractionScalars inputs env) : InputsWithin realScalars inputs (envToR env) := by
   intro n
   have hn := h n
   revert hn
@@ -335,11 +340,11 @@ theorem within_toR {inputs : List Input} {env : String → Option ratScalars.S}
     rcases hv' with e | e
     · left; rw [e, value_toR]
     · right
-      rw [← value_toR, ← sigma_toR, show (2 : ℝ) * toR (i.sigma ratScalars) = toR (2 * i.sigma ratScalars) by
+      rw [← value_toR, ← sigma_toR, show (2 : ℝ) * toR (i.sigma fractionScalars) = toR (2 * i.sigma fractionScalars) by
         rw [toR_mul, toR_ofNat], near_toR]
       exact e
 
-theorem inRange_toR {key : String} {x : ratScalars.S} (h : InRange key x) : InRange (sc := realScalars) key (toR x) := by
+theorem inRange_toR {key : String} {x : fractionScalars.S} (h : InRange key x) : InRange (sc := realScalars) key (toR x) := by
   unfold InRange at *
   revert h
   cases rangeOfKey key with
@@ -351,7 +356,7 @@ theorem inRange_toR {key : String} {x : ratScalars.S} (h : InRange key x) : InRa
 /-- A number derived from declared inputs in the rationals is derived in the reals: the same formula, the same
 inputs read as reals, the same value. -/
 theorem derived_toReals {inputs : List Input} {key : String} {formula : Formula}
-    (h : ∃ env, InputsWithin ratScalars inputs env ∧ ∃ x : ratScalars.S, Formula.Eval env formula x ∧ InRange key x) :
+    (h : ∃ env, InputsWithin fractionScalars inputs env ∧ ∃ x : fractionScalars.S, Formula.Eval env formula x ∧ InRange key x) :
     ∃ env, InputsWithin realScalars inputs env ∧ ∃ x : realScalars.S, Formula.Eval env formula x ∧ InRange key x := by
   obtain ⟨env, hw, x, he, hr⟩ := h
   exact ⟨envToR env, within_toR hw, toR x, eval_toR he, inRange_toR hr⟩

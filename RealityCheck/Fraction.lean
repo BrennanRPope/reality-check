@@ -743,6 +743,39 @@ theorem cast_le {x y : Fraction} (h : x ≤ y) : cast (α := α) x ≤ cast y :=
   rw [e1, e2, mul_inv_self p, mul_inv_self q, Semiring.mul_one, Semiring.mul_one] at m
   exact m
 
+/-- A fraction that isn't zero is not zero in any ordered field. -/
+theorem cast_ne_zero {x : Fraction} (h : x ≠ 0) : cast (α := α) x ≠ 0 := fun e => by
+  have one : cast (α := α) (x * x⁻¹) = 1 := by
+    rw [OrderedFieldFacts.mul_inv_cancel x h]; exact cast_ofNat 1
+  rw [cast_mul, e, OrderedFieldFacts.zero_mul] at one
+  exact Field.zero_ne_one one
+
+/-- Different fractions are different points of any ordered field. -/
+theorem cast_inj {x y : Fraction} : cast (α := α) x = cast y ↔ x = y := by
+  refine ⟨fun e => ?_, fun e => congrArg cast e⟩
+  if h : x - y = 0 then
+    rw [Ring.sub_eq_add_neg] at h; exact OrderedFieldFacts.eq_of_sub_eq_zero h
+  else
+    refine absurd ?_ (cast_ne_zero (α := α) h)
+    rw [cast_sub, e, Ring.sub_eq_add_neg, OrderedFieldFacts.add_neg_cancel]
+
+/-- Two fractions stand in the same order in any ordered field. -/
+theorem cast_lt_iff {x y : Fraction} : cast (α := α) x < cast y ↔ x < y := by
+  refine ⟨fun h => OrderedFieldFacts.lt_of_not_le fun k =>
+    OrderedFieldFacts.lt_irrefl _ (OrderedFieldFacts.lt_of_lt_of_le h (cast_le k)), fun h => ?_⟩
+  exact (OrderedFieldFacts.lt_or_eq_of_le (cast_le (α := α) (OrderedFieldFacts.le_of_lt h))).resolve_right fun e =>
+    OrderedFieldFacts.ne_of_gt h (cast_inj.mp e).symm
+
+theorem cast_le_iff {x y : Fraction} : cast (α := α) x ≤ cast y ↔ x ≤ y :=
+  ⟨fun h => OrderedFieldFacts.le_of_not_lt fun k =>
+    OrderedFieldFacts.lt_irrefl _ (OrderedFieldFacts.lt_of_lt_of_le (cast_lt_iff.mpr k) h), cast_le⟩
+
+theorem cast_intCast (n : Int) : cast (α := α) (n : Fraction) = (n : α) := by
+  show castPair (FractionPair.ofInt n) = _
+  unfold castPair FractionPair.ofInt
+  simp only []
+  rw [Ring.intCast_one, OrderedFieldFacts.inv_one, Semiring.mul_one]
+
 end Cast
 
 /-! ## The linear-arithmetic prover at work on fractions -/

@@ -315,6 +315,16 @@ structure Answer where
   built : String := ""
   deriving Inhabited
 
+/-- What a theory lets its proofs lean on. The audit always turns down `sorry`, `native_decide` and axioms of the
+sheet's own. The axiom of choice (Lean's `Classical.choice`, and with it excluded middle) says that something exists
+without saying what it is; a proof without it can be run to produce what it promises. -/
+inductive Logic where
+  /-- Lean's three standard axioms, choice among them. Every target met without choice is still marked. -/
+  | classical
+  /-- No choice anywhere: the audit fails the sheet if any of its declarations reaches it. -/
+  | constructive
+  deriving BEq, Repr, Inhabited
+
 /-- A theory plugged into the check: its answers, the pieces it hands over, and a typed proof for each target it
 meets, written `⟨.L1, my_theorem⟩` where `my_theorem : Statement .L1 model`. For a number goal it also declares
 its `inputs` (the measured constants it takes as given) and gives the number as a `Derived` formula in them
@@ -340,6 +350,16 @@ structure Theory where
   /-- Answers to the overlap tier's requirements (`RealityCheck/Overlap.lean`), by id. Shown apart from the
   experimental score, never counted in it. -/
   overlap : List Answer := []
+  /-- The bar the theory holds itself to: `.constructive` makes the audit fail the sheet on any use of choice. -/
+  logic : Logic := .classical
+  /-- For a theory whose model needs numbers only choice gives it (Mathlib's reals, say): the same pieces before they
+  are carried there, on numbers that need no choice. It never adds to what is met. -/
+  exactModel : Model := {}
+  /-- Proofs of met targets' goals for `exactModel`. A target met by the model, with a proof here that uses no choice,
+  is counted as choice-free. -/
+  exactMet : List (Meets exactModel) := []
+  /-- The derived numbers again, on the exact model's numbers. -/
+  exactDerived : List (Derived exactModel.sc inputs) := []
   deriving Inhabited
 
 /-- The domains a theory is graded on: every domain if it claims to unify or declares none, else its own. -/
