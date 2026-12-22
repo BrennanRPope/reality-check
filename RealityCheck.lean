@@ -12,6 +12,8 @@ import RealityCheck.Derive
 import RealityCheck.Basic
 import RealityCheck.Bell
 import RealityCheck.Contextual
+import RealityCheck.Uncertainty
+import RealityCheck.Oscillator
 import RealityCheck.Reversible
 import RealityCheck.Lorentz
 import RealityCheck.FourMomentum

@@ -1,4 +1,5 @@
 import RealityCheck.ConstructiveReal
+import RealityCheck.WholeRoot
 
 /-!
 # Functions on the constructive reals: from a rule on fractions, the exponential, and roots
@@ -18,10 +19,6 @@ Known mathematics (the power series of the exponential; roots by bracketing), do
 namespace RealityCheck
 
 open Lean.Grind Constructive OrderedFieldFacts SettlingRun
-
-private theorem cast_succ (n : Nat) : ((n + 1 : Nat) : Fraction) = (n : Fraction) + 1 := Fraction.natCast_succ n
-private theorem cast_one : ((1 : Nat) : Fraction) = 1 := rfl
-private theorem cast_pow (a b : Nat) : ((a ^ b : Nat) : Fraction) = (a : Fraction) ^ b := OrderedFieldFacts.natCast_pow a b
 
 /-- Rules on fractions that settle down evenly: for inputs in any stretch [−B, B] and any ε there are a step and a
 closeness δ from which outputs of δ-close inputs differ by at most ε, whichever two rules are used. -/
@@ -91,6 +88,7 @@ end ConstructiveReal
 /-! ## The exponential -/
 
 namespace ExpSeries
+open WholeRoot
 
 /-- The k-th term, qᵏ/k!. -/
 def term (q : Fraction) : Nat → Fraction
@@ -102,14 +100,9 @@ def sum (q : Fraction) : Nat → Fraction
   | 0 => 0
   | n + 1 => sum q n + term q n
 
-theorem step_pos (k : Nat) : (0 : Fraction) < ((k + 1 : Nat) : Fraction)⁻¹ :=
-  inv_pos_of_pos (natCast_pos.mpr (Nat.succ_pos k))
-theorem step_inv (k : Nat) : ((k + 1 : Nat) : Fraction) * ((k + 1 : Nat) : Fraction)⁻¹ = 1 :=
-  mul_inv_cancel _ (ne_of_gt (natCast_pos.mpr (Nat.succ_pos k)))
-
 theorem term_nonneg {B : Fraction} (hB : 0 ≤ B) : ∀ k, 0 ≤ term B k
   | 0 => le_of_lt zero_lt_one
-  | k + 1 => mul_nonneg (mul_nonneg (term_nonneg hB k) hB) (le_of_lt (step_pos k))
+  | k + 1 => mul_nonneg (mul_nonneg (term_nonneg hB k) hB) (le_of_lt (part_pos k))
 
 /-- |a·b| ≤ A·B when |a| ≤ A and |b| ≤ B. -/
 theorem abs_mul_le {a b A B : Fraction} (ha : a ≤ A ∧ -A ≤ a) (hb : b ≤ B ∧ -B ≤ b) : a * b ≤ A * B ∧ -(A * B) ≤ a * b := by
@@ -127,7 +120,7 @@ theorem abs_mul_le {a b A B : Fraction} (ha : a ≤ A ∧ -A ≤ a) (hb : b ≤ 
 theorem mul_step {a A : Fraction} (h : a ≤ A ∧ -A ≤ a) (k : Nat) :
     a * ((k + 1 : Nat) : Fraction)⁻¹ ≤ A * ((k + 1 : Nat) : Fraction)⁻¹ ∧
       -(A * ((k + 1 : Nat) : Fraction)⁻¹) ≤ a * ((k + 1 : Nat) : Fraction)⁻¹ := by
-  have hk := le_of_lt (step_pos k)
+  have hk := le_of_lt (part_pos k)
   refine ⟨mul_le_mul_of_nonneg_right h.1 hk, ?_⟩
   rw [← neg_mul]; exact mul_le_mul_of_nonneg_right h.2 hk
 
@@ -150,7 +143,7 @@ theorem sum_sub_le {q B : Fraction} (h : q ≤ B ∧ -B ≤ q) (M : Nat) : ∀ j
 /-- Past twice the input, each term is at most half the one before. -/
 theorem term_halves {B : Fraction} (hB : 0 ≤ B) {k : Nat} (hk : 2 * B ≤ ((k + 1 : Nat) : Fraction)) :
     2 * term B (k + 1) ≤ term B k := by
-  have i := step_inv k; have p := le_of_lt (step_pos k); have t := term_nonneg hB k
+  have i := part_inv k; have p := le_of_lt (part_pos k); have t := term_nonneg hB k
   have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hk p) t
   rw [i] at this
   calc 2 * term B (k + 1) = term B k * (2 * B * ((k + 1 : Nat) : Fraction)⁻¹) := by
@@ -225,7 +218,7 @@ theorem term_close {p q B d : Fraction} (hp : p ≤ B ∧ -B ≤ p) (hq : q ≤ 
     have b := abs_mul_le ih hq
     -- T(k+1)·d + T(k)·d·B is (k + 2)·T(k+1)·d
     have e : term B (k + 1) * d + term B k * d * B = term B (k + 1) * d * ((k + 1 + 1 : Nat) : Fraction) := by
-      have i := step_inv k
+      have i := part_inv k
       have : term B (k + 1) * ((k + 1 : Nat) : Fraction) = term B k * B := by
         show term B k * B * _ * _ = _
         calc _ = term B k * B * (((k + 1 : Nat) : Fraction) * ((k + 1 : Nat) : Fraction)⁻¹) := by constructive_ring
@@ -238,7 +231,7 @@ theorem term_close {p q B d : Fraction} (hp : p ≤ B ∧ -B ≤ p) (hq : q ≤ 
       (by obtain ⟨a1, a2⟩ := a; obtain ⟨b1, b2⟩ := b; constructor <;> constructive_linarith) (k + 1)
     rw [e, show term B (k + 1) * d * ((k + 1 + 1 : Nat) : Fraction) * ((k + 1 + 1 : Nat) : Fraction)⁻¹
       = term B (k + 1) * d * (((k + 1 + 1 : Nat) : Fraction) * ((k + 1 + 1 : Nat) : Fraction)⁻¹) by constructive_ring,
-      step_inv (k + 1), mul_one] at s
+      part_inv (k + 1), mul_one] at s
     exact s
 
 theorem sum_close {p q B d : Fraction} (hB : 0 ≤ B) (hd0 : 0 ≤ d) (hp : p ≤ B ∧ -B ≤ p) (hq : q ≤ B ∧ -B ≤ q)
@@ -383,109 +376,6 @@ theorem ConstructiveReal.exp_near_zero {t e : ConstructiveReal} (he : 0 ≤ e) (
 
 namespace WholeRoot
 
-/-- The largest whole number whose (d+1)-th power is at most N. -/
-def wholeRoot (d : Nat) : Nat → Nat
-  | 0 => 0
-  | N + 1 => if (wholeRoot d N + 1) ^ (d + 1) ≤ N + 1 then wholeRoot d N + 1 else wholeRoot d N
-
-theorem wholeRoot_spec (d : Nat) : ∀ N, wholeRoot d N ^ (d + 1) ≤ N ∧ N < (wholeRoot d N + 1) ^ (d + 1)
-  | 0 => by
-    show 0 ^ (d + 1) ≤ 0 ∧ 0 < (0 + 1) ^ (d + 1)
-    rw [Nat.zero_pow (Nat.succ_pos d), Nat.zero_add, Nat.one_pow]; exact ⟨Nat.le_refl _, Nat.one_pos⟩
-  | N + 1 => by
-    obtain ⟨a, b⟩ := wholeRoot_spec d N
-    unfold wholeRoot
-    if h : (wholeRoot d N + 1) ^ (d + 1) ≤ N + 1 then
-      rw [ite_eq_left h]
-      exact ⟨h, Nat.lt_of_le_of_lt (Nat.succ_le_of_lt b) (Nat.pow_lt_pow_left (Nat.lt_succ_self _) (Nat.succ_ne_zero d))⟩
-    else
-      rw [ite_eq_right h]
-      exact ⟨Nat.le_succ_of_le a, Nat.lt_of_not_le h⟩
-
-/-- A fraction, or 0 if it is below 0. -/
-def above (q : Fraction) : Fraction := if 0 ≤ q then q else 0
-
-theorem above_nonneg (q : Fraction) : 0 ≤ above q := by
-  unfold above; split
-  · assumption
-  · exact le_refl
-
-/-- The largest number of (n+1)-ths whose (d+1)-th power is at most q. -/
-def rule (d n : Nat) (q : Fraction) : Fraction :=
-  ((wholeRoot d (wholeBelow (above q * ((n + 1 : Nat) : Fraction) ^ (d + 1))) : Nat) : Fraction) * ((n + 1 : Nat) : Fraction)⁻¹
-
-theorem rule_nonneg (d n : Nat) (q : Fraction) : 0 ≤ rule d n q := mul_nonneg natCast_nonneg (le_of_lt (ExpSeries.step_pos n))
-
-theorem rule_spec (d n : Nat) (q : Fraction) :
-    rule d n q ^ (d + 1) ≤ above q ∧ above q ≤ (rule d n q + ((n + 1 : Nat) : Fraction)⁻¹) ^ (d + 1) := by
-  have hs := natCast_pos (α := Fraction).mpr (Nat.succ_pos n)
-  have i := ExpSeries.step_inv n
-  have hx : 0 ≤ above q * ((n + 1 : Nat) : Fraction) ^ (d + 1) := mul_nonneg (above_nonneg q) (pow_nonneg (le_of_lt hs))
-  have fl := le_wholeBelow hx
-  obtain ⟨a, b⟩ := wholeRoot_spec d (wholeBelow (above q * ((n + 1 : Nat) : Fraction) ^ (d + 1)))
-  unfold rule
-  generalize wholeRoot d (wholeBelow (above q * ((n + 1 : Nat) : Fraction) ^ (d + 1))) = w at *
-  have a' := (fl _).mp a
-  have b' : above q * ((n + 1 : Nat) : Fraction) ^ (d + 1) ≤ (((w + 1) ^ (d + 1) : Nat) : Fraction) := by
-    refine le_of_not_lt fun h => ?_
-    exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le b ((fl _).mpr (le_of_lt h)))
-  rw [cast_pow] at a' b'
-  have ip : ((n + 1 : Nat) : Fraction) ^ (d + 1) * ((n + 1 : Nat) : Fraction)⁻¹ ^ (d + 1) = 1 := by
-    rw [← mul_pow, i, one_pow]
-  have pp := pow_nonneg (n := d + 1) (le_of_lt (ExpSeries.step_pos n))
-  have un : above q * ((n + 1 : Nat) : Fraction) ^ (d + 1) * ((n + 1 : Nat) : Fraction)⁻¹ ^ (d + 1) = above q := by
-    rw [mul_assoc, ip, mul_one]
-  constructor
-  · rw [mul_pow, ← un]; exact mul_le_mul_of_nonneg_right a' pp
-  · have : (w : Fraction) * ((n + 1 : Nat) : Fraction)⁻¹ + ((n + 1 : Nat) : Fraction)⁻¹
-        = ((w + 1 : Nat) : Fraction) * ((n + 1 : Nat) : Fraction)⁻¹ := by
-      rw [cast_succ w]; constructive_ring
-    rw [this, mul_pow, ← un]
-    exact mul_le_mul_of_nonneg_right b' pp
-
-theorem pow_le_pow_left {a b : Fraction} (ha : 0 ≤ a) (h : a ≤ b) : ∀ n : Nat, a ^ n ≤ b ^ n
-  | 0 => by rw [pow_zero, pow_zero]; exact le_refl
-  | n + 1 => by
-    rw [pow_succ, pow_succ]
-    exact le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_left ha h n) ha)
-      (mul_le_mul_of_nonneg_left h (pow_nonneg (le_trans ha h)))
-
-theorem pow_lt_pow_left {a b : Fraction} (ha : 0 ≤ a) (h : a < b) : ∀ n : Nat, a ^ (n + 1) < b ^ (n + 1)
-  | 0 => by rw [pow_one, pow_one]; exact h
-  | n + 1 => by
-    rw [pow_succ a, pow_succ b]
-    have hb := lt_of_le_of_lt ha h
-    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (le_of_lt (pow_lt_pow_left ha h n)) ha)
-      (mul_lt_mul_of_pos_left h (pow_pos hb))
-
-/-- uⁿ + vⁿ ≤ (u + v)ⁿ for u, v ≥ 0 and n ≥ 1. -/
-theorem pow_add_pow_le {u v : Fraction} (hu : 0 ≤ u) (hv : 0 ≤ v) : ∀ n : Nat, u ^ (n + 1) + v ^ (n + 1) ≤ (u + v) ^ (n + 1)
-  | 0 => by rw [pow_one, pow_one, pow_one]; exact le_refl
-  | n + 1 => by
-    have ih := mul_le_mul_of_nonneg_right (pow_add_pow_le hu hv n) (add_nonneg hu hv)
-    rw [pow_succ u, pow_succ v, pow_succ (u + v)]
-    refine le_trans ?_ ih
-    have a := mul_nonneg (pow_nonneg (n := n + 1) hu) hv; have b := mul_nonneg (pow_nonneg (n := n + 1) hv) hu
-    rw [show (u ^ (n + 1) + v ^ (n + 1)) * (u + v) = u ^ (n + 1) * u + v ^ (n + 1) * v + (u ^ (n + 1) * v + v ^ (n + 1) * u) by
-      constructive_ring]
-    constructive_linarith
-
-theorem above_sub_le {p q δ : Fraction} (hδ : 0 ≤ δ) (h : p - q ≤ δ) : above p ≤ above q + δ := by
-  unfold above
-  split <;> split <;> rename_i a b
-  · constructive_linarith
-  · have := lt_of_not_le b; constructive_linarith
-  · constructive_linarith
-  · constructive_linarith
-
-/-- (n+1)-ths get as small as you like. -/
-theorem step_small {ε : Fraction} (hε : 0 < ε) : ∃ N : Nat, ∀ n, N ≤ n → ((n + 1 : Nat) : Fraction)⁻¹ ≤ ε := by
-  obtain ⟨N, hN⟩ := WholeNumbersUnbounded.exists_nat_ge ε⁻¹
-  refine ⟨N, fun n hn => ?_⟩
-  have := inv_le_inv_of_le (inv_pos_of_pos hε)
-    (le_trans hN (natCast_le_natCast_of_le (Nat.le_succ_of_le hn)))
-  rwa [inv_inv] at this
-
 /-- **The rules for a root settle down evenly**: a change of (ε/2)^(d+1) in the input moves a root by at most ε/2. -/
 theorem evenly (d : Nat) : EvenlySettles (rule d) := by
   intro B ε _ hε
@@ -494,7 +384,7 @@ theorem evenly (d : Nat) : EvenlySettles (rule d) := by
   refine ⟨(ε * (1 / 2)) ^ (d + 1), pow_pos h2, N, fun m n _ hn p q _ _ _ _ h _ => ?_⟩
   have a := (rule_spec d m p).1; have b := (rule_spec d n q).2
   have r0 := rule_nonneg d n q
-  have s0 := le_of_lt (ExpSeries.step_pos n)
+  have s0 := le_of_lt (part_pos n)
   if k : rule d m p - rule d n q ≤ ε then exact k
   else
     have k := lt_of_not_le k
@@ -535,12 +425,12 @@ def steps : SettlingRun where
   at_ n := ((n + 1 : Nat) : Fraction)⁻¹
   settles ε hε := by
     obtain ⟨N, hN⟩ := step_small hε
-    exact ⟨N, fun m n hm _ => by have := hN m hm; have := ExpSeries.step_pos n; constructive_linarith⟩
+    exact ⟨N, fun m n hm _ => by have := hN m hm; have := part_pos n; constructive_linarith⟩
 
 theorem steps_zero : Same steps (const 0) := fun ε hε => by
   obtain ⟨N, hN⟩ := step_small hε
   refine ⟨N, fun n hn => ?_⟩
-  have a := hN n hn; have b := ExpSeries.step_pos n
+  have a := hN n hn; have b := part_pos n
   show ((n + 1 : Nat) : Fraction)⁻¹ - 0 ≤ ε ∧ 0 - ((n + 1 : Nat) : Fraction)⁻¹ ≤ ε
   constructor <;> constructive_linarith
 
