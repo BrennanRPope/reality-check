@@ -4,8 +4,6 @@
 
 ## v0.2.0 (Dec 22, 2026)
 
-DOI: added here once Zenodo has made it.
-
 **In one line:** a theory can now bring real numbers built without the axiom of choice, every score says how much of it
 is proved without choice, and the list has grown from 69 targets to 122.
 
@@ -31,8 +29,7 @@ is proved without choice, and the list has grown from 69 targets to 122.
   are built. Lean can't check that sentence, so the score page prints it.
 
 **Scores are not comparable with v0.1.0.** They fell, because the counting got stricter and the list got longer. In its
-own domains general relativity went from 13 of 24 to 8 of 44, quantum mechanics from
-15 of 20 to 12 of 41, and ΛCDM from 4 of 10 to 1 of 14. The Standard Model with general relativity went from 36 of 69 to
+own domains general relativity went from 13 of 24 to 8 of 44, quantum mechanics from 15 of 20 to 12 of 41, and ΛCDM from 4 of 10 to 1 of 14. The Standard Model with general relativity went from 36 of 69 to
 22 of 122. Every target a sample theory meets inside its own domains now has a proof without choice
 ([theory-pages/](https://github.com/BrennanRPope/reality-check/blob/v0.2.0/theory-pages/README.md)).
 
