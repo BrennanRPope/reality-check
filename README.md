@@ -129,7 +129,9 @@ run to produce it, and it doesn't lean on an assumption no experiment could chec
   anything in it reaches choice ([examples/ChoiceProof.lean](examples/ChoiceProof.lean) is one that gets turned down).
 - **Lean does the counting.** A target is choice-free when Lean's own list of the axioms behind its proof and behind
   the goal (`#print axioms`) has no `Classical.choice` in it. A sheet can't set the figure by hand
-  ([RealityCheck/ChoiceFree.lean](RealityCheck/ChoiceFree.lean)).
+  ([RealityCheck/ChoiceFree.lean](RealityCheck/ChoiceFree.lean)). Theorems an answer only points readers to, such as
+  those in general relativity's `built` sentences that tie its pieces to the metric on Mathlib's reals, are not part of
+  the count.
 - **A model on Mathlib's reals uses choice in every proof**, because the reals themselves do. If its exact part also
   lives on the fractions, the sheet can hand that over beside it (`exactModel`, `exactMet`, `exactDerived`): a target
   met by the model, and proved again there without choice, counts as choice-free.
