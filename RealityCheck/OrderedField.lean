@@ -473,6 +473,13 @@ theorem le_of_mul_le_mul_right {a b c : α} (h : a * c ≤ b * c) (hc : 0 < c) :
 theorem mul_lt_mul_of_pos_right {a b c : α} (h : a < b) (hc : 0 < c) : a * c < b * c := by
   rw [mul_comm a, mul_comm b]; exact mul_lt_mul_of_pos_left h hc
 
+/-- Of two numbers at or above zero, the larger has the larger square. -/
+theorem mul_self_lt_mul_self {a b : α} (ha : 0 ≤ a) (h : a < b) : a * a < b * b :=
+  lt_of_le_of_lt (mul_le_mul_of_nonneg_left (le_of_lt h) ha) (mul_lt_mul_of_pos_right h (lt_of_le_of_lt ha h))
+
+theorem mul_self_le_mul_self {a b : α} (ha : 0 ≤ a) (h : a ≤ b) : a * a ≤ b * b :=
+  le_trans (mul_le_mul_of_nonneg_left h ha) (mul_le_mul_of_nonneg_right h (le_trans ha h))
+
 theorem pow_pos {a : α} {n : Nat} (ha : 0 < a) : 0 < a ^ n := by
   induction n with
   | zero => rw [pow_zero]; exact zero_lt_one

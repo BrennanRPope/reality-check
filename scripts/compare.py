@@ -17,7 +17,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from report import COLOURS, OUTSIDE, TEXT_ON, graded, overlap_words, shown_fit, fits_of  # noqa: E402
+from report import COLOURS, OUTSIDE, TEXT_ON, choice_free, choice_known, graded, overlap_words, shown_fit, fits_of  # noqa: E402
 
 
 def domain_cell(d):
@@ -50,6 +50,7 @@ def tally(runs):
             count[shown_fit(t)] += 1
         ov = overlap_words(d)
         rows.append({"name": d["theory"], "met": sum(t["met"] for t in graded(d)), "total": len(graded(d)),
+                     "choice_free": str(choice_free(graded(d))) if choice_known(d) else "not worked out",
                      "whole_met": sum(t["met"] for t in d["targets"]), "whole_total": len(d["targets"]),
                      "count": count, "inputs": (d.get("headline") or {}).get("inputs", 0),
                      "domains": domain_cell(d), "unifies": bool(d.get("unifies")),
@@ -59,12 +60,12 @@ def tally(runs):
 
 
 def table(rows, shown, labels, links=None):
-    md = ["| Theory | Domains it declares | Met in its own domains | Whole list | Inputs needed | "
+    md = ["| Theory | Domains it declares | Met in its own domains | Of those, choice-free | Whole list | Inputs needed | "
           + " | ".join(labels[k] for k in shown) + " | Overlap tier (not counted) |",
-          "|---|---|---|---|---|" + "---|" * len(shown) + "---|"]
+          "|---|---|---|---|---|---|" + "---|" * len(shown) + "---|"]
     for i, r in enumerate(rows):
         cell = f"[{r['name']}]({links[i]})" if links else r["name"]
-        md.append(f"| {cell} | {r['domains']} | **{r['met']} of {r['total']}** | {r['whole_met']} of "
+        md.append(f"| {cell} | {r['domains']} | **{r['met']} of {r['total']}** | {r['choice_free']} | {r['whole_met']} of "
                   f"{r['whole_total']} | {r['inputs']} | " + " | ".join(str(r["count"][k]) for k in shown)
                   + f" | {r['overlap']} |")
     return "\n".join(md) + "\n"

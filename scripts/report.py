@@ -8,7 +8,7 @@ Writes into DIR:
   REALITY-CHECK.md   every target with the theory's answer, grouped by area, with the picture and a tally
   reality-check.svg  a progress bar split by fit label, then one square per target in its label's colour
   fit-*.svg          small colour swatches the page's table uses
-  badge.json         a shields.io endpoint badge, "Reality Check: N of M derived"
+  badge.json         a shields.io endpoint badge, "Reality Check: N of M derived, K choice-free"
   state.json         the score and any --state values (the workflow keeps commit ids here)
 
 A theory is graded on the targets in the domains it declares (docs/DOMAINS.md). The score, the bar and the label
@@ -89,8 +89,19 @@ def scope_words(data):
     return "; ".join(names) + f" ({len(scope)} of {len(doms)} domains)"
 
 
-def figures(h):
-    return (f"met {h['met']} of {h['of']} · true but not yet in Lean {h['notInLean']} · "
+def choice_known(data):
+    """Whether the run worked out which proofs do without the axiom of choice (runs from before Dec 22, 2026 didn't)."""
+    return bool(data.get("choiceFreeKnown"))
+
+
+def choice_free(ts):
+    """How many of these targets are met without the axiom of choice."""
+    return sum(1 for t in ts if t["met"] and t.get("choiceFree"))
+
+
+def figures(h, where="", choice=False):
+    second = f", of which {h['choiceFree']} choice-free" if choice else ""
+    return (f"met {h['met']} of {h['of']}{where}{second} · true but not yet in Lean {h['notInLean']} · "
             f"inputs needed {h['inputs']} · ruled out {h['ruledOut']}")
 
 
@@ -101,15 +112,27 @@ def headline(data):
         met = sum(t["met"] for t in data["targets"])
         return f"Met {met} of {len(data['targets'])}"
     if not data.get("domains"):
-        return "M" + figures(h)[1:]
+        return "M" + figures(h, choice=choice_known(data))[1:]
     where = "across every domain" if len(data.get("scope", [])) == len(data["domains"]) else "in its own domains"
-    return "M" + figures(h)[1:].replace(f" of {h['of']} ", f" of {h['of']} {where} ", 1)
+    return "M" + figures(h, " " + where, choice_known(data))[1:]
 
 
 def whole_list(data):
     """The same four figures over the whole list, labelled as such."""
     w = data.get("wholeList")
-    return "Whole list: " + figures(w) if w else ""
+    return "Whole list: " + figures(w, choice=choice_known(data)) if w else ""
+
+
+def choice_words(data):
+    """What the second figure means, for the page's opening paragraph."""
+    if not choice_known(data):
+        return ""
+    words = ("\"Choice-free\" counts the met targets whose proofs do without the axiom of choice, so each could in "
+             "principle be run to produce what it promises. Lean works it out from the proofs, and it changes nothing "
+             "about what is met. ")
+    if data.get("logic") == "constructive":
+        words += "This theory asks for the strict bar: its sheet is turned down if anything in it uses choice. "
+    return words
 
 
 def overlap_words(data):
@@ -213,12 +236,15 @@ def svg(data, labels=None):
     flabel["outside"] = OUTSIDE
     n_out = len(targets) - len(graded(data))
     where = " in its own domains" if n_out else ""
-    width = max(width, int(60 + 9.6 * len(f'{data["theory"]}: {met} of {len(graded(data))} targets met{where} (derived)')))
+    title = f'{data["theory"]}: {met} of {len(graded(data))} targets met{where} (derived)'
+    if choice_known(data):
+        title += f", {choice_free(graded(data))} choice-free"
+    width = max(width, int(60 + 9.6 * len(title)))
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
          f'viewBox="0 0 {width} {height}" font-family="Helvetica, Arial, sans-serif">',
          f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
          f'<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">'
-         f'{html.escape(data["theory"])}: {met} of {len(graded(data))} targets met{where} (derived)</text>',
+         f'{html.escape(title)}</text>',
          f'<text x="20" y="{bar_top + bar_h / 2 + 5}" font-size="14" fill="#222">Progress, by label</text>']
     p += bar(left, bar_top, width - left - 20, bar_h, data)
     for r, (area, ts) in enumerate(rows):
@@ -235,7 +261,9 @@ def svg(data, labels=None):
             p.append(f'<g><title>{t["id"]} ({html.escape(word)}): {html.escape(t["observed"])}</title>'
                      f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="6" fill="{COLOURS[fk]}"{ring}/>'
                      f'<text x="{x + cell / 2}" y="{y + cell / 2 + 5}" font-size="13" text-anchor="middle" '
-                     f'fill="{ink}">{t["id"]}</text></g>')
+                     f'fill="{ink}">{t["id"]}</text>'
+                     + (f'<circle cx="{x + cell - 8}" cy="{y + 8}" r="3.5" fill="{ink}"/>'
+                        if t["met"] and t.get("choiceFree") else "") + '</g>')
     y = top + len(rows) * (cell + gap) + 24
     x = 20
     count = fit_counts(data)
@@ -250,7 +278,8 @@ def svg(data, labels=None):
         x += 34 + 7.2 * len(text)
     p.append(f'<text x="20" y="{y + 28}" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean '
              f'from the theory\'s own starting points. Blues are the theory\'s own; warm colours come from outside.</text>')
-    note = "Hollow squares are outside the theory\'s declared domains: not counted for or against it. " if n_out else ""
+    dot = "A dot marks a target met without the axiom of choice. " if choice_free(targets) else ""
+    note = dot + "Hollow squares are outside the theory\'s declared domains: not counted for or against it. " if n_out else dot
     p.append(f'<text x="20" y="{y + 48}" font-size="12" fill="#555">{note}Targets: github.com/BrennanRPope/reality-check</text>')
     p[0] = p[0].replace(f'height="{height}"', f'height="{y + 64}"').replace(f'0 0 {width} {height}', f'0 0 {width} {y + 64}')
     p[1] = f'<rect width="{width}" height="{y + 64}" fill="#ffffff"/>'
@@ -293,7 +322,8 @@ def label_word(t, a, flabel, labels):
     fk = fit_of(t)
     word = flabel.get(fk, "no answer")
     if t.get("met"):
-        return f"**{word}** (met)"
+        mark = "" if t.get("choiceFree") is None else ", choice-free" if t["choiceFree"] else ", uses choice"
+        return f"**{word}** (met{mark})"
     if a:
         ev_word = labels.get(a["evidence"], a["evidence"])
         if ev_word.lower() != word.lower():
@@ -329,7 +359,8 @@ def page(data, labels):
             f"pieces are built, or it shows as \"met in Lean, pieces written in\" and doesn't count; Lean can't "
             f"check that sentence, so it is printed for readers to judge. \"True but not yet in Lean\" counts answers the "
             f"published literature derives and nobody has formalized here; \"inputs needed\" counts the measured "
-            f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. A theory "
+            f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. "
+            f"{choice_words(data)}A theory "
             f"is graded on the domains it claims to cover ([how domains work]({DOMAINS_URL})). The targets "
             f"and their sources are in [TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow "
             f"on every run.",
@@ -345,7 +376,8 @@ def page(data, labels):
             f"pieces are built, or it shows as \"met in Lean, pieces written in\" and doesn't count; Lean can't "
             f"check that sentence, so it is printed for readers to judge. \"True but not yet in Lean\" counts answers the "
             f"published literature derives and nobody has formalized here; \"inputs needed\" counts the measured "
-            f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. The targets "
+            f"constants the theory takes as given; \"ruled out\" counts where the theory gets it wrong. "
+            f"{choice_words(data)}The targets "
             f"and their sources are in [TARGETS.md]({TARGETS_URL}). This page is written by Reality Check's workflow "
             f"on every run.",
             "",
@@ -464,6 +496,8 @@ def badge(data):
     frac = met / len(targets) if targets else 0
     colour = "brightgreen" if frac == 1 else COLOURS["derived"].lstrip("#") if frac > 0 else "lightgrey"
     where = " in its domains" if len(targets) < len(data["targets"]) else ""
+    if choice_known(data):
+        where += f", {choice_free(targets)} choice-free"
     return {"schemaVersion": 1, "label": "Reality Check", "message": f"{met} of {len(targets)} derived{where}",
             "color": colour}
 
@@ -488,6 +522,7 @@ def main():
     write_swatches(out)
     (out / "badge.json").write_text(json.dumps(badge(data)) + "\n", encoding="utf-8")
     state = {"theory": data["theory"], "met": met, "total": total,
+             "choice_free": choice_free(graded(data)) if choice_known(data) else None,
              "whole_met": sum(t["met"] for t in data["targets"]), "whole_total": len(data["targets"]),
              "domains": data.get("scope", []), "unifies": bool(data.get("unifies"))}
     for kv in args.state:
@@ -511,7 +546,8 @@ def main():
                       f"[![Reality Check]({img})]({pagelink})", "```", ""]
         with open(args.summary, "a", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
-    print(f"{met} of {total} targets met in its own domains (derived)")
+    second = f", of which {choice_free(graded(data))} choice-free" if choice_known(data) else ""
+    print(f"{met} of {total} targets met in its own domains (derived){second}")
 
 
 if __name__ == "__main__":

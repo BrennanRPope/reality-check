@@ -305,39 +305,11 @@ def model : Model :=
   { consts := some consts, kin := some kin, emission := some emission, conserved := some conserved,
     thermo := some thermo, quanta := some quanta }
 
-/-! Squares and speeds: a speed is not negative, so comparing squares is comparing speeds. -/
-
-theorem speed_nn (D : Fraction) : 0 ≤ speed D := mag_nn _
-
-theorem sq_lt_sq' {a b : Fraction} (ha : 0 ≤ a) (hab : a < b) : a * a < b * b := by
-  have : 0 < (b - a) * (b + a) := OrderedFieldFacts.mul_pos (by constructive_arith) (by constructive_arith)
-  constructive_arith
-
-theorem sq_lt_one {s : Fraction} (h0 : 0 ≤ s) : s * s < 1 * 1 ↔ s < 1 := by
-  constructor
-  · intro h
-    have : s < 1 ∨ s = 1 ∨ 1 < s := by constructive_arith
-    rcases this with h1 | h1 | h1
-    · exact h1
-    · rw [h1] at h; constructive_arith
-    · have := sq_lt_sq' (show (0:Fraction) ≤ 1 by constructive_arith) h1; constructive_arith
-  · intro h; exact sq_lt_sq' h0 h
-
-theorem sq_eq_one {s : Fraction} (h0 : 0 ≤ s) : s * s = 1 * 1 ↔ s = 1 := by
-  constructor
-  · intro h
-    have : s < 1 ∨ s = 1 ∨ 1 < s := by constructive_arith
-    rcases this with h1 | h1 | h1
-    · have := sq_lt_sq' h0 h1; constructive_arith
-    · exact h1
-    · have := sq_lt_sq' (show (0:Fraction) ≤ 1 by constructive_arith) h1; constructive_arith
-  · intro h; rw [h]
-
 theorem below {v : Vel} (h : kin.speedSq v < consts.c * consts.c) : 0 < v.D :=
-  (below_iff v.D v.nonneg).mp ((sq_lt_one (speed_nn v.D)).mp h)
+  (speedSq_lt_iff v.D v.nonneg).mp h
 
 theorem below_of {D : Fraction} (h0 : 0 ≤ D) (h : 0 < D) : speed D * speed D < 1 * 1 :=
-  (sq_lt_one (speed_nn D)).mpr ((below_iff D h0).mpr h)
+  (speedSq_lt_iff D h0).mpr h
 
 /-- A boost keeps the interval. -/
 theorem boost_keeps_interval (v : Vel) (h : 0 < v.D) (d : LC Fraction) :
@@ -350,19 +322,19 @@ theorem l1 : Statement .L1 model := by
   show Goals.L1 consts kin
   refine ⟨show (0:Fraction) < 1 by constructive_arith, ⟨⟨0, by constructive_arith⟩, ?_⟩, ⟨⟨2, by constructive_arith⟩, ?_⟩, ?_, ?_,
     ⟨⟨2, by constructive_arith⟩, ⟨2, by constructive_arith⟩, ?_, ?_, ?_, ?_⟩⟩
-  · exact (sq_eq_one (speed_nn 0)).mpr ((light_iff_zero 0 (by constructive_arith)).mpr rfl)
+  · exact (speedSq_eq_iff 0 (by constructive_arith)).mpr rfl
   · exact ⟨OrderedFieldFacts.mul_pos (speed_pos (α := Fraction) 2 (by decide +kernel)) (speed_pos (α := Fraction) 2 (by decide +kernel)), below_of (by constructive_arith) (by constructive_arith)⟩
   · intro u v _ hv
-    have hv0 : v.D = 0 := (light_iff_zero v.D v.nonneg).mp ((sq_eq_one (speed_nn v.D)).mp hv)
+    have hv0 : v.D = 0 := (speedSq_eq_iff v.D v.nonneg).mp hv
     show speed (u.D * v.D) * speed (u.D * v.D) = 1 * 1
     rw [hv0, OrderedFieldFacts.mul_zero]
-    exact (sq_eq_one (speed_nn 0)).mpr ((light_iff_zero 0 (by constructive_arith)).mpr rfl)
+    exact (speedSq_eq_iff 0 (by constructive_arith)).mpr rfl
   · intro u v hu hv
     exact below_of (OrderedFieldFacts.mul_nonneg u.nonneg v.nonneg) (OrderedFieldFacts.mul_pos (below hu) (below hv))
   · exact below_of (by constructive_arith) (by constructive_arith)
   · exact below_of (by constructive_arith) (by constructive_arith)
-  · exact sq_lt_sq' (speed_nn 2) (speed_lt_speed 2 (2 * 2) (by constructive_arith) (by constructive_arith))
-  · exact sq_lt_sq' (speed_nn 2) (speed_lt_speed 2 (2 * 2) (by constructive_arith) (by constructive_arith))
+  · exact OrderedFieldFacts.mul_self_lt_mul_self (speed_nn 2) (speed_lt_speed 2 (2 * 2) (by constructive_arith) (by constructive_arith))
+  · exact OrderedFieldFacts.mul_self_lt_mul_self (speed_nn 2) (speed_lt_speed 2 (2 * 2) (by constructive_arith) (by constructive_arith))
 
 /-- L2: the interval is distance² − c²·time² and a boost below light keeps it, so light's path stays light's
 path; the boost by 1/D undoes the boost by D; a boost keeps the forward light cone; (−1, −1), one tick
@@ -390,10 +362,6 @@ theorem l2 : Statement .L2 model := by
 
 theorem big8 : fracOfInt (10^8) = 100000000 := by decide +kernel
 
-theorem sq_le_sq' {a b : Fraction} (ha : 0 ≤ a) (hab : a ≤ b) : a * a ≤ b * b := by
-  have : 0 ≤ (b - a) * (b + a) := OrderedFieldFacts.mul_nonneg (by constructive_arith) (by constructive_arith)
-  constructive_arith
-
 /-- L4: every influence goes forward in time and no farther than light goes; (1, 0), a flash of light, is an
 influence that takes time 1/2 and covers distance 1/2; and a boost below light keeps the forward cone. -/
 theorem l4 : Statement .L4 model := by
@@ -402,7 +370,7 @@ theorem l4 : Statement .L4 model := by
   · have hc := LC.forward_causal d hd
     refine ⟨hc.1, ?_⟩
     have h1 : LC.dist d * LC.dist d ≤ LC.time d * LC.time d :=
-      sq_le_sq' (show (0:Fraction) ≤ LC.dist d by have := LC.two_dist d; have := mag_nn (d.u - d.w); constructive_arith)
+      OrderedFieldFacts.mul_self_le_mul_self (show (0:Fraction) ≤ LC.dist d by have := LC.two_dist d; have := mag_nn (d.u - d.w); constructive_arith)
         (by have := hc.2; constructive_arith)
     have h2 := OrderedFieldFacts.mul_self_nonneg (LC.time d)
     show LC.dist d * LC.dist d * fracOfInt (10^8) ≤ (fracOfInt (10^8) + 1) * (1 * 1) * (LC.time d * LC.time d)
@@ -416,10 +384,6 @@ theorem l4 : Statement .L4 model := by
     exact LC.boost_forward v.D (below hv) d hd
 
 theorem tol_nn : (0:Fraction) ≤ 5 * (1 * 1) / fracOfInt (10^9) := fracLe _ _ (by decide +kernel)
-
-theorem near_of_eq {x y tol : Fraction} (e : x = y) (h : 0 ≤ tol) : @Near fractionScalars x y tol := by
-  subst e
-  exact ⟨show x - x ≤ tol by constructive_arith, show x - x ≤ tol by constructive_arith⟩
 
 /-- On a line, a displacement with no space part has u = w. -/
 theorem no_dist {d : LC Fraction} (h : LC.dist d * LC.dist d = 0) : d.u = d.w := by
@@ -443,7 +407,7 @@ theorem l5 : Statement .L5 model := by
     exact rate_pos v.D (below hv)
   · intro v _ _
     have e : rate v.D * rate v.D * (1 * 1) = 1 * 1 - speed v.D * speed v.D := by rw [rate_sq]; constructive_arith
-    exact near_of_eq e tol_nn
+    exact Near.of_eq e tol_nn
   · intro v d hv hd
     have hD := below hv
     have huw := no_dist hd
@@ -486,9 +450,6 @@ theorem wave_speed (w : LightWave) : w.s = 1 := by
   have h2 : (w.s - 1) * (w.s + 1) = 0 := by constructive_arith
   rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero h2 with h3 | h3 <;> constructive_arith
 
-theorem near_self (x tol : Fraction) (h : 0 ≤ tol) : @Near fractionScalars x x tol :=
-  ⟨show x - x ≤ tol by constructive_arith, show x - x ≤ tol by constructive_arith⟩
-
 /-- F1: Coulomb's force times r² is ke·q₁q₂ and Ampère's force per length times r is 2·km·i₁i₂ at every distance;
 light waves exist; and every one moves at a speed whose square times km is ke (from Faraday's and the
 Ampère–Maxwell equations), which is c. -/
@@ -502,7 +463,8 @@ theorem f1 : Statement .F1 model := by
     show Near (sc := fractionScalars) (Light.coulomb 1 q₁ q₂ r * (r * r) : Fraction) (1 * q₁ * q₂ : Fraction)
       (3 * 1 * (q₁ * q₁ + q₂ * q₂) / fracOfInt (10^15) : Fraction)
     rw [Light.coulomb_mul _ _ _ _ hr0]
-    refine near_self _ _ ?_
+    refine Near.of_eq rfl ?_
+    show (0 : Fraction) ≤ 3 * 1 * (q₁ * q₁ + q₂ * q₂) / fracOfInt (10^15)
     have := OrderedFieldFacts.mul_self_nonneg q₁; have := OrderedFieldFacts.mul_self_nonneg q₂
     rw [OrderedFieldFacts.div_def]
     exact OrderedFieldFacts.mul_nonneg (by constructive_arith) (by decide +kernel)
@@ -514,7 +476,7 @@ theorem f1 : Statement .F1 model := by
       Near (sc := fractionScalars) (w.s : Fraction) (1 : Fraction) (1 / fracOfInt (10^8) : Fraction)
     rw [hs]
     rw [show (1 : Fraction) * 1 * 1 = 1 by constructive_arith]
-    exact ⟨near_self 1 (1 / fracOfInt (10^4)) (by decide +kernel), near_self 1 (1 / fracOfInt (10^8)) (by decide +kernel)⟩
+    exact ⟨Near.of_eq rfl (by decide +kernel), Near.of_eq rfl (by decide +kernel)⟩
 
 theorem evolve_zero (s : Sys) : Sys.evolve 0 s = s := by
   cases s; simp only [Sys.evolve, Sys.mk.injEq]; constructive_arith

@@ -40,11 +40,11 @@ structure Scalars where
 attribute [instance] Scalars.field Scalars.le Scalars.lt Scalars.linear Scalars.lawfulLt Scalars.ordered
 
 /-- The fractions, the default number system: built without choice (`RealityCheck/Fraction.lean`). -/
-def fractionScalars : Scalars := { S := Fraction }
+abbrev fractionScalars : Scalars := { S := Fraction }
 
 /-- Core Lean's rationals. They are the same numbers, but core Lean's own proofs about them use choice, so a proof on
 them can be met and is never choice-free. -/
-def ratScalars : Scalars := { S := Rat }
+abbrev ratScalars : Scalars := { S := Rat }
 
 section Helpers
 variable {sc : Scalars}
@@ -54,6 +54,12 @@ def ofInt (n : Int) : sc.S := @Int.cast sc.S Lean.Grind.Ring.intCast n
 
 /-- `x` is within `tol` of `y`. -/
 def Near (x y tol : sc.S) : Prop := x - y ≤ tol ∧ y - x ≤ tol
+
+/-- A number is within any tolerance that isn't negative of itself: how an exact answer meets a measured window. -/
+theorem Near.of_eq {x y tol : sc.S} (e : x = y) (h : 0 ≤ tol) : Near x y tol := by
+  subst e
+  have z : x - x = 0 := by rw [Lean.Grind.Ring.sub_eq_add_neg]; exact Constructive.OrderedFieldFacts.add_neg_cancel x
+  exact ⟨by rw [z]; exact h, by rw [z]; exact h⟩
 
 end Helpers
 

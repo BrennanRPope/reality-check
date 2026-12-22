@@ -1,6 +1,7 @@
 import RealityCheck.Basic
 import RealityCheck.Derive
 import RealityCheck.Lorentz
+import RealityCheckCalculus.Lift
 import RealityCheckCalculus.Schwarzschild
 import RealityCheckCalculus.Waves
 
@@ -126,14 +127,14 @@ four-momentum.
 
 Handed over here, not in a shared kit. -/
 
-open RealityCheck.Lorentz
+open RealityCheck.Lorentz RealityCheck.Constructive
 
 /-- The Schwarzschild radius of the central mass: the unit of length. -/
-def rs : Rat := 1
+def rs : Fraction := 1
 
 /-- c = 1. General relativity has no ħ and no Boltzmann constant (0 here, so nothing that needs them passes by
 accident); the year isn't used by any goal this sheet claims. -/
-def consts : Constants ratScalars := { c := 1, hbar := 0, kB := 0, year := 0 }
+def consts : Constants fractionScalars := { c := 1, hbar := 0, kB := 0, year := 0 }
 
 /-- What a test body is made of (the makeups the torsion balances and MICROSCOPE compared). -/
 inductive Makeup where
@@ -142,31 +143,31 @@ inductive Makeup where
 
 /-- A start: released from rest at radius `r`, outside the horizon. -/
 structure Start where
-  r : Rat
+  r : Fraction
   outside : rs < r
 
 /-- A body's radial acceleration in its own time, from the geodesic equation: `−r_s/(2r²)`, whatever the body. -/
-def accel (_ : Makeup) (st : Start) : Rat := -(rs / (2 * (st.r * st.r)))
+def accel (_ : Makeup) (st : Start) : Fraction := -(rs / (2 * (st.r * st.r)))
 
 /-- The pull of `m₁` on `m₂` a distance `r` apart: `m₂` times its free-fall acceleration toward `m₁`, whose
 Schwarzschild radius is `2m₁` (G = c = 1). -/
-def pull (m₁ m₂ r : Rat) : Rat := m₂ * ((2 * m₁) / (2 * (r * r)))
+def pull (m₁ m₂ r : Fraction) : Fraction := m₂ * ((2 * m₁) / (2 * (r * r)))
 
 /-- A place, named by the rate `s` of a clock held there: the radius `r_s/(1 − s²)`, or far away at `s = 1`. -/
 structure Place where
-  s : Rat
+  s : Fraction
   nonneg : 0 ≤ s
   le_one : s ≤ 1
 
 /-- The Newtonian potential `−GM/r` at a place: `−(1 − s²)/2`. -/
-def potential (p : Place) : Rat := -(1 - p.s * p.s) / 2
+def potential (p : Place) : Fraction := -(1 - p.s * p.s) / 2
 
 /-- A 2 × 2 matrix. -/
 structure Mat2 where
-  a : Rat
-  b : Rat
-  c : Rat
-  d : Rat
+  a : Fraction
+  b : Fraction
+  c : Fraction
+  d : Fraction
 
 def Mat2.mul (x y : Mat2) : Mat2 :=
   ⟨x.a * y.a + x.b * y.c, x.a * y.b + x.b * y.d, x.c * y.a + x.d * y.c, x.c * y.b + x.d * y.d⟩
@@ -176,21 +177,21 @@ def Mat2.transpose (x : Mat2) : Mat2 := ⟨x.a, x.c, x.b, x.d⟩
 /-- A gravitational wave's shape across its direction of travel, in the transverse traceless gauge: the
 symmetric traceless matrix `[[plus, cross], [cross, −plus]]`. -/
 structure TT where
-  plus : Rat
-  cross : Rat
+  plus : Fraction
+  cross : Fraction
 
 def TT.toMat (h : TT) : Mat2 := ⟨h.plus, h.cross, h.cross, -h.plus⟩
 
 /-- The turn by the angle with cosine `co` and sine `si` about the direction of travel. -/
-def turnMat (co si : Rat) : Mat2 := ⟨co, -si, si, co⟩
+def turnMat (co si : Fraction) : Mat2 := ⟨co, -si, si, co⟩
 
 /-- A turn acts on the wave as a tensor, `h ↦ R·h·Rᵀ`; the result is again symmetric and traceless, and this reads
 its two entries off. -/
-def turnTT (co si : Rat) (h : TT) : TT :=
+def turnTT (co si : Fraction) (h : TT) : TT :=
   let m := ((turnMat co si).mul h.toMat).mul (turnMat co si).transpose
   ⟨m.a, m.b⟩
 
-def grav : Gravity ratScalars where
+def grav : Gravity fractionScalars where
   Body := Makeup
   Start := Start
   accel := accel
@@ -201,38 +202,38 @@ def grav : Gravity ratScalars where
   waveSpeed := 1
   Mode := TT
   madd h k := ⟨h.plus + k.plus, h.cross + k.cross⟩
-  msmul (r : Rat) h := ⟨r * h.plus, r * h.cross⟩
+  msmul (r : Fraction) h := ⟨r * h.plus, r * h.cross⟩
   turnMode := turnTT
 
 /-! ### The local frame at one event -/
 
 /-- A coordinate step at the event. -/
 structure Step where
-  dt : Rat
-  dr : Rat
+  dt : Fraction
+  dr : Fraction
 
 /-- The rate of a static clock at the event, `√f` (f = 16/25 at `r = 25 r_s/9`). -/
-def s₀ : Rat := 4 / 5
+def s₀ : Fraction := 4 / 5
 
 /-- A step in the static observer's light-cone coordinates. -/
-def toLC (d : Step) : LC := ⟨s₀ * d.dt + d.dr / s₀, s₀ * d.dt - d.dr / s₀⟩
+def toLC (d : Step) : LC Fraction := ⟨s₀ * d.dt + d.dr / s₀, s₀ * d.dt - d.dr / s₀⟩
 
 /-- And back. -/
-def ofLC (x : LC) : Step := ⟨(x.u + x.w) / (2 * s₀), s₀ * (x.u - x.w) / 2⟩
+def ofLC (x : LC Fraction) : Step := ⟨(x.u + x.w) / (2 * s₀), s₀ * (x.u - x.w) / 2⟩
 
 /-- A velocity in the local frame, named by its Doppler factor D ≥ 0. -/
 structure Vel where
-  D : Rat
+  D : Fraction
   nonneg : 0 ≤ D
 
-def kin : Kinematics ratScalars where
+def kin : Kinematics fractionScalars where
   Vel := Vel
-  add u v := ⟨u.D * v.D, Rat.mul_nonneg u.nonneg v.nonneg⟩
+  add u v := ⟨u.D * v.D, OrderedFieldFacts.mul_nonneg u.nonneg v.nonneg⟩
   speedSq v := speed v.D * speed v.D
   clockRate v := rate v.D
   Disp := Step
   dadd d e := ⟨d.dt + e.dt, d.dr + e.dr⟩
-  smul (r : Rat) d := ⟨r * d.dt, r * d.dr⟩
+  smul (r : Fraction) d := ⟨r * d.dt, r * d.dr⟩
   time d := s₀ * d.dt
   distSq d := d.dr * d.dr / (s₀ * s₀)
   interval d := -(s₀ * s₀) * (d.dt * d.dt) + d.dr * d.dr / (s₀ * s₀)
@@ -245,13 +246,13 @@ def kin : Kinematics ratScalars where
 
 /-- A four-momentum along one line: energy and momentum (c = 1). -/
 structure FourMom where
-  E : Rat
-  p : Rat
+  E : Fraction
+  p : Fraction
 
 /-- A body of mass `M` at rest gives off energy `E` as two equal flashes in opposite directions. -/
 structure Process where
-  M : Rat
-  E : Rat
+  M : Fraction
+  E : Fraction
 
 /-- What is left after the flashes: the four-momentum before, less the two flashes', each of energy E/2 and
 momentum ±E/2 (energy and momentum are conserved in the local frame). -/
@@ -259,9 +260,10 @@ def Process.left (pr : Process) : FourMom := ⟨pr.M - pr.E / 2 - pr.E / 2, 0 - 
 
 /-- The rest of the body is left at rest (its momentum is 0), so its mass is its four-momentum's length, which is
 its energy part. -/
-theorem Process.left_at_rest (pr : Process) : pr.left.p = 0 := by simp [Process.left]
+theorem Process.left_at_rest (pr : Process) : pr.left.p = 0 := by
+  show 0 - pr.E / 2 + pr.E / 2 = 0; constructive_ring
 
-def emission : Emission ratScalars where
+def emission : Emission fractionScalars where
   Process := Process
   massBefore pr := pr.M
   massAfter pr := pr.left.E
@@ -278,29 +280,30 @@ def model : Model :=
 /-- The model's acceleration is the geodesic equation's, for any body moving along the radius with a unit
 four-velocity (at rest: `ṙ = 0`). -/
 theorem accel_from_metric (b : Makeup) (st : Start) {tdot rdot : ℝ}
-    (hnorm : -(Schwarzschild.f (rs : ℝ) (st.r : ℝ)) * tdot ^ 2 + rdot ^ 2 / Schwarzschild.f (rs : ℝ) (st.r : ℝ) = -1) :
-    Schwarzschild.radialAccel (rs : ℝ) (st.r : ℝ) tdot rdot = ((accel b st : ℚ) : ℝ) := by
-  have h1 : (1 : ℝ) < st.r := by exact_mod_cast st.outside
-  have hr : (0 : ℝ) < st.r := by linarith
-  have hf : 0 < Schwarzschild.f (rs : ℝ) (st.r : ℝ) := by
+    (hnorm : -(Schwarzschild.f (toR rs) (toR st.r)) * tdot ^ 2 + rdot ^ 2 / Schwarzschild.f (toR rs) (toR st.r) = -1) :
+    Schwarzschild.radialAccel (toR rs) (toR st.r) tdot rdot = toR (accel b st) := by
+  have hrs : toR rs = 1 := toR_one
+  have h1 : 1 < toR st.r := by rw [← hrs]; exact toR_lt.mpr st.outside
+  have hr : 0 < toR st.r := by linarith
+  have hf : 0 < Schwarzschild.f (toR rs) (toR st.r) := by
     unfold Schwarzschild.f
-    have : (rs : ℝ) / st.r < 1 := by rw [div_lt_one hr]; simpa [rs] using h1
+    have : toR rs / toR st.r < 1 := by rw [div_lt_one hr, hrs]; exact h1
     linarith
   rw [Schwarzschild.radialAccel_eq hr hf hnorm]
-  simp [accel, rs]
+  simp only [accel, toR_neg, toR_div, toR_mul, toR_ofNat]
   ring
 
 /-- The model's clock rate at a place nearer than far away is `√(1 − r_s/r)` at its radius `r_s/(1 − s²)`, and its
 potential is `−GM/r` there. -/
 theorem clock_from_metric (p : Place) (h : p.s < 1) :
-    Real.sqrt (Schwarzschild.f (rs : ℝ) ((rs : ℝ) / (1 - (p.s : ℝ) ^ 2))) = (p.s : ℝ) ∧
-    -((rs : ℝ) / 2) / ((rs : ℝ) / (1 - (p.s : ℝ) ^ 2)) = ((potential p : ℚ) : ℝ) := by
-  have h0 : (0 : ℝ) ≤ p.s := by exact_mod_cast p.nonneg
-  have h1 : (p.s : ℝ) < 1 := by exact_mod_cast h
-  have hrs : (0 : ℝ) < rs := by simp [rs]
+    Real.sqrt (Schwarzschild.f (toR rs) (toR rs / (1 - (toR p.s) ^ 2))) = (toR p.s) ∧
+    -(toR rs / 2) / (toR rs / (1 - (toR p.s) ^ 2)) = toR (potential p) := by
+  have h0 : 0 ≤ toR p.s := by rw [← toR_zero]; exact toR_le.mpr p.nonneg
+  have h1 : toR p.s < 1 := by rw [← toR_one]; exact toR_lt.mpr h
+  have hrs : 0 < toR rs := by rw [show toR rs = 1 from toR_one]; exact one_pos
   refine ⟨Schwarzschild.sqrt_f_place hrs h0 h1, ?_⟩
   rw [Schwarzschild.potential_place hrs (by nlinarith)]
-  simp [potential]
+  simp only [potential, toR_div, toR_neg, toR_sub, toR_mul, toR_ofNat, toR_one]
   ring
 
 /-! ### The goals -/
@@ -309,181 +312,168 @@ theorem clock_from_metric (p : Place) (h : p.s < 1) :
 theorem g1 : Statement .G1 model := by
   show Goals.G1 grav
   refine ⟨⟨Makeup.beryllium, Makeup.titanium, fun h => by cases h⟩, ⟨Makeup.titanium, ⟨2, by decide⟩, ?_⟩, ?_⟩
-  · show accel Makeup.titanium ⟨2, _⟩ ≠ (0 : Rat)
+  · show accel Makeup.titanium ⟨2, _⟩ ≠ (0 : Fraction)
     decide +kernel
   · intro b₁ b₂ st
-    show (accel b₁ st - accel b₂ st) * (accel b₁ st - accel b₂ st) * ratOfInt (10^30)
+    show (accel b₁ st - accel b₂ st) * (accel b₁ st - accel b₂ st) * fracOfInt (10^30)
       ≤ 49 * (accel b₁ st * accel b₁ st)
     have e : accel b₁ st = accel b₂ st := rfl
-    rw [e, sub_self]
-    nlinarith [sq_nonneg (accel b₂ st)]
+    have := OrderedFieldFacts.mul_self_nonneg (accel b₂ st)
+    rw [e]; constructive_arith
 
 /-- G2: with G = 1, on distances from 1 to 10¹⁵ (in units of r_s) and masses between 10⁻²¹·r² and 10⁻¹⁸·r²
 (so `2m/r ≤ 2 × 10⁻³` throughout), the pull is m₁m₂/r² exactly. -/
 theorem g2 : Statement .G2 model := by
   show Goals.G2 grav
-  refine ⟨(1 : Rat), (1 / ratOfInt (10^21) : Rat), (1 / ratOfInt (10^18) : Rat), (1 : Rat), ratOfInt (10^15),
-    show (0 : Rat) < 1 by norm_num,
-    ?_, ratLe _ _ (by decide +kernel), show (0 : Rat) < 1 by norm_num, ratLe _ _ (by decide +kernel),
-    fun (m₁ m₂ r : Rat) hr _ h1 _ h2 _ => ?_⟩
-  · show (0 : Rat) < 1 / ratOfInt (10^21)
-    have : ratOfInt (10^21) = 10^21 := by decide +kernel
-    rw [this]; norm_num
-  · have hr1 : (1 : Rat) ≤ r := hr
-    have hA : 1 / ratOfInt (10^21) = (1 / 10^21 : Rat) := by decide +kernel
-    have h1' : (1 / 10^21 : Rat) * r * r ≤ m₁ := by rw [← hA]; exact h1
-    have h2' : (1 / 10^21 : Rat) * r * r ≤ m₂ := by rw [← hA]; exact h2
-    have hr0 : r * r ≠ 0 := by positivity
-    have hm1 : 0 < m₁ := lt_of_lt_of_le (by positivity) h1'
-    have hm2 : 0 < m₂ := lt_of_lt_of_le (by positivity) h2'
-    show Near (sc := ratScalars) (pull m₁ m₂ r * (r * r) : Rat) (1 * m₁ * m₂ : Rat) (1 * m₁ * m₂ / 100 : Rat)
-    have e : pull m₁ m₂ r * (r * r) = 1 * m₁ * m₂ := by
-      unfold pull; field_simp
-    rw [e]
-    have : (0 : Rat) ≤ 1 * m₁ * m₂ / 100 := by positivity
-    exact ⟨show (1 * m₁ * m₂ - 1 * m₁ * m₂ : Rat) ≤ 1 * m₁ * m₂ / 100 by linarith,
-      show (1 * m₁ * m₂ - 1 * m₁ * m₂ : Rat) ≤ 1 * m₁ * m₂ / 100 by linarith⟩
+  refine ⟨(1 : Fraction), (1 / fracOfInt (10^21) : Fraction), (1 / fracOfInt (10^18) : Fraction), (1 : Fraction), fracOfInt (10^15),
+    show (0 : Fraction) < 1 by decide +kernel,
+    ?_, fracLe _ _ (by decide +kernel), show (0 : Fraction) < 1 by decide +kernel, fracLe _ _ (by decide +kernel),
+    fun (m₁ m₂ r : Fraction) hr _ h1 _ h2 _ => ?_⟩
+  · show (0 : Fraction) < 1 / fracOfInt (10^21)
+    decide +kernel
+  · have hr1 : (1 : Fraction) ≤ r := hr
+    have hA : (0 : Fraction) < 1 / fracOfInt (10^21) := by decide +kernel
+    have h1' : 1 / fracOfInt (10^21) * r * r ≤ m₁ := h1
+    have h2' : 1 / fracOfInt (10^21) * r * r ≤ m₂ := h2
+    have hr' : 0 < r := by constructive_arith
+    have hr0 : r * r ≠ 0 := OrderedFieldFacts.ne_of_gt (OrderedFieldFacts.mul_pos hr' hr')
+    have hA' := OrderedFieldFacts.mul_pos (OrderedFieldFacts.mul_pos hA hr') hr'
+    have hm := OrderedFieldFacts.mul_pos (OrderedFieldFacts.lt_of_lt_of_le hA' h1') (OrderedFieldFacts.lt_of_lt_of_le hA' h2')
+    show Near (sc := fractionScalars) (pull m₁ m₂ r * (r * r) : Fraction) (1 * m₁ * m₂ : Fraction) (1 * m₁ * m₂ / 100 : Fraction)
+    refine Near.of_eq ?_ (show (0 : Fraction) ≤ 1 * m₁ * m₂ / 100 by constructive_arith)
+    show m₂ * ((2 * m₁) / (2 * (r * r))) * (r * r) = 1 * m₁ * m₂
+    constructive_field
 
 /-- G5: c = 1; far away the potential is 0; places come with a potential as weak as you like; and with K = 2 the
 difference of two clocks' rates is the difference of the potentials, up to the second-order allowance: a clock at
 rate `s` sits at potential `a = −(1 − s²)/2`, and `s − (1 + a) = −(1 − s)²/2`, which is at most `2a²` in size. -/
 theorem g5 : Statement .G5 model := by
   show Goals.G5 consts grav
-  refine ⟨show (0 : Rat) < 1 by norm_num, ⟨⟨1, by norm_num, le_refl _⟩, ?_⟩, ?_, ⟨(2 : Rat), ?_⟩⟩
-  · show potential ⟨1, _, _⟩ = (0 : Rat)
-    simp [potential]
-  · intro (ε : Rat) hε
-    have hε' : (0 : Rat) < ε := hε
-    set t : Rat := min ε 1 / 2 with ht
-    have ht0 : 0 < t := by positivity
-    have ht1 : t ≤ 1 / 2 := by have := min_le_right ε 1; linarith
-    have htε : t ≤ ε / 2 := by have := min_le_left ε 1; linarith
-    refine ⟨⟨1 - t, by linarith, by linarith⟩, ?_, ?_, ?_⟩
-    · show potential ⟨1 - t, _, _⟩ ≠ (0 : Rat)
-      simp only [potential]
-      intro h
-      nlinarith
+  refine ⟨show (0 : Fraction) < 1 by decide +kernel, ⟨⟨1, by decide +kernel, by decide +kernel⟩, ?_⟩, ?_, ⟨(2 : Fraction), ?_⟩⟩
+  · show potential ⟨1, _, _⟩ = (0 : Fraction)
+    decide +kernel
+  · intro (ε : Fraction) hε
+    have hε' : (0 : Fraction) < ε := hε
+    -- a place whose clock runs at 1 − t, with t half of ε or a half, whichever is less
+    obtain ⟨t, ht0, ht1, htε⟩ : ∃ t : Fraction, 0 < t ∧ t ≤ 1 / 2 ∧ t ≤ ε / 2 := by
+      rcases OrderedFieldFacts.le_total (a := ε) (b := 1) with h | h
+      · exact ⟨ε / 2, by constructive_arith, by constructive_arith, OrderedFieldFacts.le_refl⟩
+      · exact ⟨1 / 2, by decide +kernel, OrderedFieldFacts.le_refl, by constructive_arith⟩
+    have e : ∀ h h', potential ⟨1 - t, h, h'⟩ = -t + t * t / 2 := fun _ _ => by
+      show -(1 - (1 - t) * (1 - t)) / 2 = _; constructive_field
+    have tt := OrderedFieldFacts.mul_pos ht0 ht0
+    have t2 := OrderedFieldFacts.mul_le_mul_of_nonneg_left ht1 (OrderedFieldFacts.le_of_lt ht0)
+    refine ⟨⟨1 - t, by constructive_arith, by constructive_arith⟩, ?_, ?_, ?_⟩
+    · show potential ⟨1 - t, _, _⟩ ≠ (0 : Fraction)
+      rw [e]; intro h; constructive_arith
     · show -ε ≤ potential ⟨1 - t, _, _⟩
-      simp only [potential]
-      nlinarith
+      rw [e]; constructive_arith
     · show potential ⟨1 - t, _, _⟩ ≤ ε
-      simp only [potential]
-      nlinarith
-  · intro (p : Place) (p' : Place) (d : Rat) hd hd0
-    have h6 : ratOfInt (10^6) = (10^6 : Rat) := by decide +kernel
-    have key : ∀ q : Place, |q.s - 1 - potential q| ≤ 2 * (potential q * potential q) := by
+      rw [e]; constructive_arith
+  · intro (p : Place) (p' : Place) (d : Fraction) hd hd0
+    -- one place: s − (1 + a) = −(1 − s)²/2, no bigger than 2a² = (1 − s)²(1 + s)²/2
+    have key : ∀ q : Place, q.s - 1 - potential q ≤ 0 ∧ -(2 * (potential q * potential q)) ≤ q.s - 1 - potential q := by
       intro q
       have h0 := q.nonneg
-      have h1 := q.le_one
-      have e : q.s - 1 - potential q = -((1 - q.s) * (1 - q.s)) / 2 := by simp [potential]; ring
-      have e2 : 2 * (potential q * potential q) = (1 - q.s) * (1 - q.s) * ((1 + q.s) * (1 + q.s)) / 2 := by
-        simp [potential]; ring
-      rw [e, e2, abs_le]
-      constructor <;> nlinarith [mul_nonneg (mul_self_nonneg (1 - q.s)) (mul_nonneg h0 h0),
-        mul_nonneg (mul_self_nonneg (1 - q.s)) h0]
-    have hd0' : (0 : Rat) ≤ d := hd0
-    show Near (sc := ratScalars) (p.s - p'.s : Rat) ((potential p - potential p') / (1 * 1) : Rat)
-      (52 * d / (ratOfInt (10^6) * (1 * 1)) + 2 * (potential p * potential p + potential p' * potential p') / (1 * 1 * 1 * 1) : Rat)
-    rw [h6]
-    have k1 := abs_le.mp (key p)
-    have k2 := abs_le.mp (key p')
-    have hdd : (0 : Rat) ≤ 52 * d / (10^6 * (1 * 1)) := by positivity
-    have e1 : (p.s - p'.s - (potential p - potential p') / (1 * 1) : Rat)
-        = (p.s - 1 - potential p) - (p'.s - 1 - potential p') := by ring
-    have e2 : ((potential p - potential p') / (1 * 1) - (p.s - p'.s) : Rat)
-        = (p'.s - 1 - potential p') - (p.s - 1 - potential p) := by ring
-    have e3 : (2 * (potential p * potential p + potential p' * potential p') / (1 * 1 * 1 * 1) : Rat)
-        = 2 * (potential p * potential p) + 2 * (potential p' * potential p') := by ring
-    refine ⟨?_, ?_⟩
-    · show (p.s - p'.s - (potential p - potential p') / (1 * 1) : Rat) ≤
-        (52 * d / (10^6 * (1 * 1)) + 2 * (potential p * potential p + potential p' * potential p') / (1 * 1 * 1 * 1) : Rat)
-      rw [e1, e3]; linarith [k1.2, k2.1]
-    · show ((potential p - potential p') / (1 * 1) - (p.s - p'.s) : Rat) ≤
-        (52 * d / (10^6 * (1 * 1)) + 2 * (potential p * potential p + potential p' * potential p') / (1 * 1 * 1 * 1) : Rat)
-      rw [e2, e3]; linarith [k1.1, k2.2]
+      have e : q.s - 1 - potential q = -((1 - q.s) * (1 - q.s)) / 2 := by unfold potential; constructive_field
+      have e2 : 2 * (potential q * potential q) = (1 - q.s) * (1 - q.s) / 2
+          + (1 - q.s) * (1 - q.s) * q.s + (1 - q.s) * (1 - q.s) * (q.s * q.s) / 2 := by
+        unfold potential; constructive_field
+      have a := OrderedFieldFacts.mul_self_nonneg (1 - q.s)
+      have b := OrderedFieldFacts.mul_nonneg a h0
+      have c := OrderedFieldFacts.mul_nonneg a (OrderedFieldFacts.mul_nonneg h0 h0)
+      rw [e, e2]
+      generalize (1 - q.s) * (1 - q.s) = A at *
+      constructor <;> constructive_linarith
+    have hd0' : (0 : Fraction) ≤ d := hd0
+    have k1 := key p
+    have k2 := key p'
+    have s1 := OrderedFieldFacts.mul_self_nonneg (potential p)
+    have s2 := OrderedFieldFacts.mul_self_nonneg (potential p')
+    have hdd : (0 : Fraction) ≤ 52 * d / (fracOfInt (10^6) * (1 * 1)) := by
+      rw [OrderedFieldFacts.div_def]; exact OrderedFieldFacts.mul_nonneg (by constructive_arith) (by decide +kernel)
+    show Near (sc := fractionScalars) (p.s - p'.s : Fraction) ((potential p - potential p') / (1 * 1) : Fraction)
+      (52 * d / (fracOfInt (10^6) * (1 * 1)) + 2 * (potential p * potential p + potential p' * potential p') / (1 * 1 * 1 * 1) : Fraction)
+    generalize 52 * d / (fracOfInt (10^6) * (1 * 1)) = w at hdd ⊢
+    generalize potential p * potential p = P at k1 s1 ⊢; generalize potential p' * potential p' = P' at k2 s2 ⊢
+    generalize potential p = a at k1 ⊢; generalize potential p' = a' at k2 ⊢
+    rw [show (a - a') / (1 * 1) = a - a' by constructive_field,
+      show 2 * (P + P') / (1 * 1 * 1 * 1) = 2 * (P + P') by constructive_field]
+    constructor
+    · show (p.s - p'.s) - (a - a') ≤ w + 2 * (P + P')
+      constructive_linarith
+    · show (a - a') - (p.s - p'.s) ≤ w + 2 * (P + P')
+      constructive_linarith
 
-theorem turnTT_eq (co si : Rat) (h : TT) :
+theorem turnTT_eq (co si : Fraction) (h : TT) :
     turnTT co si h = ⟨(co * co - si * si) * h.plus - 2 * co * si * h.cross,
       2 * co * si * h.plus + (co * co - si * si) * h.cross⟩ := by
   simp only [turnTT, turnMat, TT.toMat, Mat2.mul, Mat2.transpose, TT.mk.injEq]
-  constructor <;> ring
+  constructor <;> constructive_ring
 
 /-- G6: the waves move at c exactly; a quarter turn about the direction of travel changes the plus shape (it
 becomes minus plus), so the waves aren't purely scalar; and a half turn leaves the plus shape as it is, where a
 pure vector wave's shapes would all be reversed. -/
 theorem g6 : Statement .G6 model := by
   show Goals.G6 consts grav
-  refine ⟨show (0 : Rat) < 1 by norm_num, ?_, ?_, ⟨0, 1, ⟨1, 0⟩, ?_, ?_⟩, ⟨⟨1, 0⟩, ?_⟩⟩
-  · show -(3 * (1 : Rat)) ≤ (1 - 1) * ratOfInt (10^15)
-    have : ratOfInt (10^15) = (10^15 : Rat) := by decide +kernel
-    rw [this]; norm_num
-  · show (1 - 1 : Rat) * ratOfInt (10^16) ≤ 7 * 1
-    have : ratOfInt (10^16) = (10^16 : Rat) := by decide +kernel
-    rw [this]; norm_num
-  · show (0 : Rat) * 0 + 1 * 1 = 1
-    norm_num
+  refine ⟨show (0 : Fraction) < 1 by decide +kernel, ?_, ?_, ⟨0, 1, ⟨1, 0⟩, ?_, ?_⟩, ⟨⟨1, 0⟩, ?_⟩⟩
+  · show -(3 * (1 : Fraction)) ≤ (1 - 1) * fracOfInt (10^15)
+    decide +kernel
+  · show (1 - 1 : Fraction) * fracOfInt (10^16) ≤ 7 * 1
+    decide +kernel
+  · show (0 : Fraction) * 0 + 1 * 1 = 1
+    decide +kernel
   · show turnTT 0 1 ⟨1, 0⟩ ≠ ⟨1, 0⟩
-    rw [turnTT_eq]; simp only [ne_eq, TT.mk.injEq]; norm_num
+    exact fun e => absurd (congrArg TT.plus e) (by decide +kernel)
   · show turnTT (-1) 0 ⟨1, 0⟩ ≠ ⟨-1 * 1, -1 * 0⟩
-    rw [turnTT_eq]; simp only [ne_eq, TT.mk.injEq]; norm_num
+    exact fun e => absurd (congrArg TT.plus e) (by decide +kernel)
 
 /-! ### The local frame: special relativity's algebra at one event of the curved spacetime -/
 
-theorem s₀_pos : (0 : Rat) < s₀ := by norm_num [s₀]
+theorem s₀_pos : (0 : Fraction) < s₀ := by decide +kernel
 
-theorem toLC_ofLC (x : LC) : toLC (ofLC x) = x := by
+theorem toLC_ofLC (x : LC Fraction) : toLC (ofLC x) = x := by
   cases x
   simp only [toLC, ofLC, LC.mk.injEq, s₀]
-  constructor <;> ring
+  constructor <;> constructive_field
 
 theorem ofLC_toLC (d : Step) : ofLC (toLC d) = d := by
   cases d
   simp only [toLC, ofLC, Step.mk.injEq, s₀]
-  constructor <;> ring
+  constructor <;> constructive_field
 
 theorem interval_LC (d : Step) : kin.interval d = LC.interval (toLC d) := by
   show -(s₀ * s₀) * (d.dt * d.dt) + d.dr * d.dr / (s₀ * s₀) = -((s₀ * d.dt + d.dr / s₀) * (s₀ * d.dt - d.dr / s₀))
-  simp only [s₀]; ring
+  have h := OrderedFieldFacts.ne_of_gt s₀_pos
+  constructive_field
 
-theorem mag_eq_abs (x : Rat) : mag x = |x| := by
-  unfold mag; split <;> [rw [abs_of_neg (by assumption)]; rw [abs_of_nonneg (by linarith)]]
+theorem below {v : Vel} (h : kin.speedSq v < consts.c * consts.c) : 0 < v.D :=
+  (speedSq_lt_iff v.D v.nonneg).mp h
 
-theorem speed_nn (D : Rat) : 0 ≤ speed D := mag_nn _
+theorem below_of {D : Fraction} (h0 : 0 ≤ D) (h : 0 < D) : speed D * speed D < 1 * 1 :=
+  (speedSq_lt_iff D h0).mpr h
 
-theorem below {v : Vel} (h : kin.speedSq v < consts.c * consts.c) : 0 < v.D := by
-  have h' : speed v.D * speed v.D < 1 * 1 := h
-  have := speed_nn v.D
-  exact (below_iff v.D v.nonneg).mp (by nlinarith)
+theorem light_of {v : Vel} (h : kin.speedSq v = consts.c * consts.c) : v.D = 0 :=
+  (speedSq_eq_iff v.D v.nonneg).mp h
 
-theorem below_of {D : Rat} (h0 : 0 ≤ D) (h : 0 < D) : speed D * speed D < 1 * 1 := by
-  have h1 := (below_iff D h0).mpr h
-  have := speed_nn D
-  nlinarith
-
-theorem light_of {v : Vel} (h : kin.speedSq v = consts.c * consts.c) : v.D = 0 := by
-  have h' : speed v.D * speed v.D = 1 * 1 := h
-  have := speed_nn v.D
-  have : speed v.D = 1 := by nlinarith
-  exact (light_iff_zero v.D v.nonneg).mp this
-
-theorem speed_zero_sq : speed 0 * speed 0 = 1 * 1 := by decide +kernel
+theorem speed_zero_sq : speed (0 : Fraction) * speed 0 = 1 * 1 := by decide +kernel
 
 /-- L1: in the local frame light has one speed, slower speeds exist, composing keeps light at light and slow below
 it, and two boosts by D = 2 compose to D = 4, faster than either (3/5 and 3/5 make 15/17). -/
 theorem l1 : Statement .L1 model := by
   show Goals.L1 consts kin
-  refine ⟨show (0 : Rat) < 1 by norm_num, ⟨⟨0, le_refl _⟩, speed_zero_sq⟩, ⟨⟨2, by norm_num⟩, ?_, ?_⟩, ?_, ?_,
-    ⟨⟨2, by norm_num⟩, ⟨2, by norm_num⟩, ?_, ?_, ?_, ?_⟩⟩
-  · show (0 : Rat) < speed 2 * speed 2; decide +kernel
-  · exact below_of (by norm_num) (by norm_num)
+  refine ⟨show (0 : Fraction) < 1 by decide +kernel, ⟨⟨0, by decide +kernel⟩, speed_zero_sq⟩, ⟨⟨2, by decide +kernel⟩, ?_, ?_⟩, ?_, ?_,
+    ⟨⟨2, by decide +kernel⟩, ⟨2, by decide +kernel⟩, ?_, ?_, ?_, ?_⟩⟩
+  · show (0 : Fraction) < speed 2 * speed 2; decide +kernel
+  · exact below_of (by decide +kernel) (by decide +kernel)
   · intro u v _ hv
     have hv0 := light_of hv
     show speed (u.D * v.D) * speed (u.D * v.D) = 1 * 1
-    rw [hv0, mul_zero]; exact speed_zero_sq
+    rw [hv0, OrderedFieldFacts.mul_zero]; exact speed_zero_sq
   · intro u v hu hv
-    exact below_of (mul_nonneg u.nonneg v.nonneg) (mul_pos (below hu) (below hv))
-  · exact below_of (by norm_num) (by norm_num)
-  · exact below_of (by norm_num) (by norm_num)
+    exact below_of (OrderedFieldFacts.mul_nonneg u.nonneg v.nonneg) (OrderedFieldFacts.mul_pos (below hu) (below hv))
+  · exact below_of (by decide +kernel) (by decide +kernel)
+  · exact below_of (by decide +kernel) (by decide +kernel)
   · show speed 2 * speed 2 < speed (2 * 2) * speed (2 * 2); decide +kernel
   · show speed 2 * speed 2 < speed (2 * 2) * speed (2 * 2); decide +kernel
 
@@ -492,90 +482,84 @@ keeps it, so light's path stays light's path; the boost by 1/D undoes the boost 
 keeps the forward light cone; a tick backward is not allowed; and a boost by D = 2 moves the tick (1, 0). -/
 theorem l2 : Statement .L2 model := by
   show Goals.L2 consts kin
-  refine ⟨show (0 : Rat) < 1 by norm_num, Goals.L2_light_of_interval (fun d => ?_) ?_, ?_, ?_,
-    fun _ _ _ => rfl, ⟨⟨-1, 0⟩, ?_⟩, ⟨⟨2, by norm_num⟩, ⟨1, 0⟩, ?_, ?_, ?_⟩⟩
+  refine ⟨show (0 : Fraction) < 1 by decide +kernel, Goals.L2_light_of_interval (fun d => ?_) ?_, ?_, ?_,
+    fun _ _ _ => rfl, ⟨⟨-1, 0⟩, ?_⟩, ⟨⟨2, by decide +kernel⟩, ⟨1, 0⟩, ?_, ?_, ?_⟩⟩
   · show -(s₀ * s₀) * (d.dt * d.dt) + d.dr * d.dr / (s₀ * s₀) = d.dr * d.dr / (s₀ * s₀) - 1 * 1 * (s₀ * d.dt * (s₀ * d.dt))
-    ring
+    have h := OrderedFieldFacts.ne_of_gt s₀_pos
+    constructive_field
   · intro (v : Vel) (d : Step) hv
     have e1 := interval_LC (ofLC (LC.boost v.D (toLC d)))
     have e2 := interval_LC d
     rw [toLC_ofLC] at e1
     show kin.interval (ofLC (LC.boost v.D (toLC d))) = kin.interval d
     rw [e1, e2]
-    exact LC.boost_interval v.D (below hv).ne' _
+    exact LC.boost_interval v.D (OrderedFieldFacts.ne_of_gt (below hv)) _
   · intro (v : Vel) hv
     have hD := below hv
-    refine ⟨⟨1 / v.D, by positivity⟩, below_of (by positivity) (by positivity), fun (d : Step) => ?_,
+    have hi := OrderedFieldFacts.one_div_pos hD
+    refine ⟨⟨1 / v.D, OrderedFieldFacts.le_of_lt hi⟩, below_of (OrderedFieldFacts.le_of_lt hi) hi, fun (d : Step) => ?_,
       fun (h : Step) => ?_⟩
     · show ofLC (LC.boost (1 / v.D) (toLC (ofLC (LC.boost v.D (toLC d))))) = d
-      rw [toLC_ofLC, LC.boost_inv v.D hD.ne', ofLC_toLC]
+      rw [toLC_ofLC, LC.boost_inv v.D (OrderedFieldFacts.ne_of_gt hD), ofLC_toLC]
     · show ofLC (LC.boost (1 / v.D) (toLC (ofLC (LC.boost v.D (toLC h))))) = h
-      rw [toLC_ofLC, LC.boost_inv v.D hD.ne', ofLC_toLC]
+      rw [toLC_ofLC, LC.boost_inv v.D (OrderedFieldFacts.ne_of_gt hD), ofLC_toLC]
   · intro (v : Vel) (h : Step) hv hh
     show LC.forward (toLC (ofLC (LC.boost v.D (toLC h))))
     rw [toLC_ofLC]
     exact LC.boost_forward v.D (below hv) _ hh
   · show ¬ LC.forward (toLC ⟨-1, 0⟩)
     intro hf
-    have : (0 : Rat) ≤ s₀ * -1 + 0 / s₀ := hf.1
-    simp [s₀] at this
-    linarith
-  · exact below_of (by norm_num) (by norm_num)
+    have : (0 : Fraction) ≤ s₀ * -1 + 0 / s₀ := hf.1
+    revert this; decide +kernel
+  · exact below_of (by decide +kernel) (by decide +kernel)
   · show LC.forward (toLC ⟨1, 0⟩)
-    refine ⟨?_, ?_⟩ <;> simp [toLC, s₀] <;> norm_num
+    exact ⟨by decide +kernel, by decide +kernel⟩
   · intro e
     have := congrArg Step.dt e
     revert this
     decide +kernel
 
-theorem tol_nn : (0 : Rat) ≤ 5 * (1 * 1) / ratOfInt (10^9) := ratLe _ _ (by decide +kernel)
+theorem tol_nn : (0 : Fraction) ≤ 5 * (1 * 1) / fracOfInt (10^9) := fracLe _ _ (by decide +kernel)
 
 /-- L5: D = 7/5 is a clock at 0.324c; a clock moving below light ticks at a positive rate r with r²c² = c² − v²
 exactly; and r is what boosts give: a tick of the static clock at the event, boosted, lasts 1/r times as long. -/
 theorem l5 : Statement .L5 model := by
   show Goals.L5 consts kin
-  refine ⟨show (0 : Rat) < 1 by norm_num, ⟨⟨7 / 5, by norm_num⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
-  · exact ratLe _ _ (by decide +kernel)
-  · exact ratLe _ _ (by decide +kernel)
+  refine ⟨show (0 : Fraction) < 1 by decide +kernel, ⟨⟨7 / 5, by decide +kernel⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
+  · exact fracLe _ _ (by decide +kernel)
+  · exact fracLe _ _ (by decide +kernel)
   · intro v hv
     exact rate_pos v.D (below hv)
   · intro v _ _
-    have e : rate v.D * rate v.D * (1 * 1) = 1 * 1 - speed v.D * speed v.D := by rw [rate_sq]; ring
-    show Near (sc := ratScalars) (rate v.D * rate v.D * (1 * 1) : Rat) (1 * 1 - speed v.D * speed v.D : Rat)
-      (5 * (1 * 1) / ratOfInt (10^9) : Rat)
-    rw [e]
-    have := tol_nn
-    exact ⟨show (1 * 1 - speed v.D * speed v.D - (1 * 1 - speed v.D * speed v.D) : Rat) ≤ 5 * (1 * 1) / ratOfInt (10^9)
-        by linarith,
-      show (1 * 1 - speed v.D * speed v.D - (1 * 1 - speed v.D * speed v.D) : Rat) ≤ 5 * (1 * 1) / ratOfInt (10^9)
-        by linarith⟩
+    exact Near.of_eq (show rate v.D * rate v.D * (1 * 1) = 1 * 1 - speed v.D * speed v.D by
+      rw [rate_sq]; constructive_ring) tol_nn
   · intro (v : Vel) (d : Step) hv hd
     have hD := below hv
     have hdr : d.dr = 0 := by
-      have h' : d.dr * d.dr / (s₀ * s₀) = (0 : Rat) := hd
-      have : d.dr * d.dr = 0 := by
-        rcases div_eq_zero_iff.mp h' with h | h
-        · exact h
-        · simp [s₀] at h
-      exact mul_self_eq_zero.mp this
+      have h' : d.dr * d.dr / (s₀ * s₀) = (0 : Fraction) := hd
+      have e : d.dr * d.dr = d.dr * d.dr / (s₀ * s₀) * (s₀ * s₀) :=
+        (OrderedFieldFacts.div_mul_cancel (OrderedFieldFacts.ne_of_gt (OrderedFieldFacts.mul_pos s₀_pos s₀_pos))).symm
+      rw [h', OrderedFieldFacts.zero_mul] at e
+      rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero e with h | h <;> exact h
     show s₀ * (ofLC (LC.boost v.D (toLC d))).dt * rate v.D = s₀ * d.dt
-    have hden : 0 < v.D * v.D + 1 := by positivity
-    simp only [ofLC, LC.boost, toLC, hdr, rate, s₀]
-    field_simp
-    ring
+    have hden := OrderedFieldFacts.ne_of_gt (den_pos v.D)
+    have hD0 := OrderedFieldFacts.ne_of_gt hD
+    have hs0 := OrderedFieldFacts.ne_of_gt s₀_pos
+    simp only [ofLC, LC.boost, toLC, hdr, rate]
+    constructive_field
 
 /-- L7: a body at rest that gives off energy E as two equal flashes in opposite directions is left at rest with
 mass M − E (c = 1), so the mass it loses times c² is E exactly. -/
 theorem l7 : Statement .L7 model := by
   show Goals.L7 consts emission
-  refine ⟨show (0 : Rat) < 1 by norm_num, ⟨⟨2, 1⟩, show (0 : Rat) < 1 by norm_num⟩, fun pr _ => ?_⟩
-  have e : (pr.E - (pr.M - pr.left.E) * (1 * 1) : Rat) = 0 := by simp [Process.left]; ring
-  have h8 : ratOfInt (10^8) = (10^8 : Rat) := by decide +kernel
-  have hE : (0 : Rat) < pr.E := by assumption
-  show -(102 * pr.E) ≤ (pr.E - (pr.M - pr.left.E) * (1 * 1)) * ratOfInt (10^8) ∧
-    (pr.E - (pr.M - pr.left.E) * (1 * 1)) * ratOfInt (10^8) ≤ 74 * pr.E
+  refine ⟨show (0 : Fraction) < 1 by decide +kernel, ⟨⟨2, 1⟩, show (0 : Fraction) < 1 by decide +kernel⟩, fun pr _ => ?_⟩
+  have e : (pr.E - (pr.M - pr.left.E) * (1 * 1) : Fraction) = 0 := by
+    show pr.E - (pr.M - (pr.M - pr.E / 2 - pr.E / 2)) * (1 * 1) = 0; constructive_field
+  have hE : (0 : Fraction) < pr.E := by assumption
+  show -(102 * pr.E) ≤ (pr.E - (pr.M - pr.left.E) * (1 * 1)) * fracOfInt (10^8) ∧
+    (pr.E - (pr.M - pr.left.E) * (1 * 1)) * fracOfInt (10^8) ≤ 74 * pr.E
   rw [e]
-  constructor <;> linarith
+  constructor <;> constructive_arith
 
 open Formula in
 /-- 4·GM/(c²·R) radians, in microarcseconds: times 180·3600·10⁶/π. GM is declared in units of 10⁹ m³/s². -/
@@ -583,15 +567,14 @@ def bending : Formula :=
   .div (.mul (.mul (.mul (.nat 4) (.mul (.input "GM_sun") (.nat 1000000000))) (.nat 648000)) (.nat 1000000))
     (.mul (.mul (.pow (.input "c") 2) (.input "R_sun")) (.input "pi"))
 
-theorem g3_number : Statement .G3 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model]
+theorem g3_number : Statement .G3 model := NumGoal.of 1751170 rfl (by decide)
 
 theorem g3_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) bending x ∧ InRange (sc := ratScalars) "G3" x := by
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) bending x ∧ InRange (sc := fractionScalars) "G3" x := by
   refine ⟨_, .div (.mul (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) .nat)
     (.mul (.mul (.pow (.input rfl)) (.input rfl)) (.input rfl)) ?_, ?_⟩
-  · exact ratNe _ _ (by decide +kernel)
-  · exact InRange.of (1750750, 1751450) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact fracNe _ _ (by decide +kernel)
+  · exact InRange.of (1750750, 1751450) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
 open Formula in
 /-- 2·GM/c³ seconds, in picoseconds: times 10¹². The one-way delay of a signal passing the Sun is this
@@ -601,14 +584,13 @@ def delay : Formula :=
   .div (.mul (.mul (.nat 2) (.mul (.input "GM_sun") (.nat 1000000000))) (.nat 1000000000000))
     (.pow (.input "c") 3)
 
-theorem g11_number : Statement .G11 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model]
+theorem g11_number : Statement .G11 model := NumGoal.of 9850982 rfl (by decide)
 
 theorem g11_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) delay x ∧ InRange (sc := ratScalars) "G11" x := by
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) delay x ∧ InRange (sc := fractionScalars) "G11" x := by
   refine ⟨_, .div (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) (.pow (.input rfl)) ?_, ?_⟩
-  · exact ratNe _ _ (by decide +kernel)
-  · exact InRange.of (9850858, 9851312) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact fracNe _ _ (by decide +kernel)
+  · exact InRange.of (9850858, 9851312) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
 open Formula in
 /-- Mercury's perihelion advance, in hundredths of an arcsecond per century: 6π·GM/(c²·a·(1 − e²)) radians an orbit,
@@ -619,16 +601,15 @@ def perihelion : Formula :=
     (.mul (.mul (.mul (.pow (.input "c") 2) (.mul (.input "a_Mercury") (.input "au")))
       (.sub (.nat 1) (.pow (.input "e_Mercury") 2))) (.input "P_Mercury"))
 
-theorem g4_number : Statement .G4 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model]
+theorem g4_number : Statement .G4 model := NumGoal.of 4298 rfl (by decide)
 
 theorem g4_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) perihelion x ∧ InRange (sc := ratScalars) "G4" x := by
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) perihelion x ∧ InRange (sc := fractionScalars) "G4" x := by
   refine ⟨_, .div (.mul (.mul (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) .nat) .nat)
     (.mul (.mul (.mul (.pow (.input rfl)) (.mul (.input rfl) (.input rfl))) (.sub .nat (.pow (.input rfl))))
       (.input rfl)) ?_, ?_⟩
-  · exact ratNe _ _ (by decide +kernel)
-  · exact InRange.of (4297, 4299) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact fracNe _ _ (by decide +kernel)
+  · exact InRange.of (4297, 4299) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
 open Formula in
 /-- Frame dragging for a gyroscope in a polar orbit of radius a, averaged over the orbit: G·J/(2c²a³) with Earth's
@@ -639,16 +620,15 @@ def frameDragging : Formula :=
       (.pow (.input "R_earth") 2)) (.input "omega_earth")) (.nat 31557600)) (.nat 6480000000))
     (.mul (.mul (.mul (.nat 2) (.pow (.input "c") 2)) (.pow (.mul (.input "a_GPB") (.nat 1000)) 3)) (.input "pi"))
 
-theorem g8_number : Statement .G8 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model]
+theorem g8_number : Statement .G8 model := NumGoal.of 408 rfl (by decide)
 
 theorem g8_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) frameDragging x ∧ InRange (sc := ratScalars) "G8" x := by
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) frameDragging x ∧ InRange (sc := fractionScalars) "G8" x := by
   refine ⟨_, .div (.mul (.mul (.mul (.mul (.mul (.mul (.input rfl) .nat) (.input rfl)) (.pow (.input rfl)))
       (.input rfl)) .nat) .nat)
     (.mul (.mul (.mul .nat (.pow (.input rfl))) (.pow (.mul (.input rfl) .nat))) (.input rfl)) ?_, ?_⟩
-  · exact ratNe _ _ (by decide +kernel)
-  · exact InRange.of (228, 516) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  · exact fracNe _ _ (by decide +kernel)
+  · exact InRange.of (228, 516) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
 /-! ### The binary pulsar (G10)
 
@@ -697,67 +677,62 @@ abbrev pulsarPdot : Formula :=
     pulsarF) (.mul pulsarXc (.sub (.nat 1) pulsarXc))) (.nat 1000000000000000))
 
 /-- The input values the proof evaluates at, each within two standard deviations of the declared one. -/
-def eB : Rat := 1726869100000000 / 2798207688853481
-def omegadotB : Rat :=
+def eB : Fraction := 1726869100000000 / 2798207688853481
+def omegadotB : Fraction :=
   1891353146210332339941312533978074638530590749 / 447489684166835361936579537452502136221250000
-def gammaB : Rat :=
+def gammaB : Fraction :=
   126598072865558221509438304481058654142417794891 / 29475686422078060675576675023437500000000000000000
 
-def pulsarEnv (n : String) : Option ratScalars.S :=
+def pulsarEnv (n : String) : Option fractionScalars.S :=
   if n = "e_B1913" then some eB else if n = "omegadot_B1913" then some omegadotB
-  else if n = "gamma_B1913" then some gammaB else inputEnv ratScalars inputs n
+  else if n = "gamma_B1913" then some gammaB else inputEnv fractionScalars inputs n
 
-/-- An equation between two worked-out rationals, checked by computing it (for the square roots). -/
-theorem ratEq (a b : Rat) (h : decide (a = b) = true) : @Eq ratScalars.S a b :=
-  (of_decide_eq_true h : @Eq Rat a b)
-
-theorem pulsarEnv_within : InputsWithin ratScalars inputs pulsarEnv := by
+theorem pulsarEnv_within : InputsWithin fractionScalars inputs pulsarEnv := by
   intro n
   by_cases h1 : n = "e_B1913"
   · subst h1
     rw [show inputs.find? (fun i => i.name == "e_B1913") = some iE from rfl]
-    exact ⟨eB, rfl, Or.inr ⟨ratLe _ _ (by decide +kernel), ratLe _ _ (by decide +kernel)⟩⟩
+    exact ⟨eB, rfl, Or.inr ⟨fracLe _ _ (by decide +kernel), fracLe _ _ (by decide +kernel)⟩⟩
   by_cases h2 : n = "omegadot_B1913"
   · subst h2
     rw [show inputs.find? (fun i => i.name == "omegadot_B1913") = some iOmegadot from rfl]
-    exact ⟨omegadotB, rfl, Or.inr ⟨ratLe _ _ (by decide +kernel), ratLe _ _ (by decide +kernel)⟩⟩
+    exact ⟨omegadotB, rfl, Or.inr ⟨fracLe _ _ (by decide +kernel), fracLe _ _ (by decide +kernel)⟩⟩
   by_cases h3 : n = "gamma_B1913"
   · subst h3
     rw [show inputs.find? (fun i => i.name == "gamma_B1913") = some iGamma from rfl]
-    exact ⟨gammaB, rfl, Or.inr ⟨ratLe _ _ (by decide +kernel), ratLe _ _ (by decide +kernel)⟩⟩
-  have he : pulsarEnv n = inputEnv ratScalars inputs n := by
+    exact ⟨gammaB, rfl, Or.inr ⟨fracLe _ _ (by decide +kernel), fracLe _ _ (by decide +kernel)⟩⟩
+  have he : pulsarEnv n = inputEnv fractionScalars inputs n := by
     simp [pulsarEnv, h1, h2, h3]
-  have := within_declared ratScalars inputs n
+  have := within_declared fractionScalars inputs n
   rw [he]
   exact this
 
-theorem g10_number : Statement .G10 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model]
+theorem g10_number : Statement .G10 model := NumGoal.of (-2402) rfl (by decide)
 
 theorem g10_value :
-    ∃ x : ratScalars.S, Formula.Eval pulsarEnv pulsarPdot x ∧ InRange (sc := ratScalars) "G10" x := by
+    ∃ x : fractionScalars.S, Formula.Eval pulsarEnv pulsarPdot x ∧ InRange (sc := fractionScalars) "G10" x := by
   have hX : Formula.Eval pulsarEnv pulsarX _ :=
     .div (.mul (.mul (.mul (.input rfl) (.sub .nat (.pow (.input rfl)))) (.input rfl)) .nat) (.mul .nat .nat)
-      (ratNe _ _ (by decide +kernel))
+      (fracNe _ _ (by decide +kernel))
   have hY : Formula.Eval pulsarEnv pulsarY _ :=
     .div (.mul (.mul (.input rfl) .nat) (.input rfl)) (.mul (.mul (.mul (.input rfl) .nat) (.input rfl)) hX)
-      (ratNe _ _ (by decide +kernel))
+      (fracNe _ _ (by decide +kernel))
   have hXc : Formula.Eval pulsarEnv pulsarXc _ :=
-    .div (.sub (.sqrt (.add .nat (.mul .nat hY)) (y := (198119073 / 100000000 : Rat))
-      (ratLe _ _ (by decide +kernel)) (ratEq _ _ (by decide +kernel))) .nat) .nat (ratNe _ _ (by decide +kernel))
+    .div (.sub (.sqrt (.add .nat (.mul .nat hY)) (y := (198119073 / 100000000 : Fraction))
+      (fracLe _ _ (by decide +kernel)) (fracEq _ _ (by decide +kernel))) .nat) .nat (fracNe _ _ (by decide +kernel))
   have hF : Formula.Eval pulsarEnv pulsarF _ :=
-    .div (.add (.add .nat (.mul (.div .nat .nat (ratNe _ _ (by decide +kernel))) (.pow (.input rfl))))
-        (.mul (.div .nat .nat (ratNe _ _ (by decide +kernel))) (.pow (.input rfl))))
+    .div (.add (.add .nat (.mul (.div .nat .nat (fracNe _ _ (by decide +kernel))) (.pow (.input rfl))))
+        (.mul (.div .nat .nat (fracNe _ _ (by decide +kernel))) (.pow (.input rfl))))
       (.mul (.pow (.sub .nat (.pow (.input rfl))))
-        (.sqrt (.sub .nat (.pow (.input rfl))) (y := (2201792311146519 / 2798207688853481 : Rat))
-          (ratLe _ _ (by decide +kernel)) (ratEq _ _ (by decide +kernel))))
-      (ratNe _ _ (by decide +kernel))
+        (.sqrt (.sub .nat (.pow (.input rfl))) (y := (2201792311146519 / 2798207688853481 : Fraction))
+          (fracLe _ _ (by decide +kernel)) (fracEq _ _ (by decide +kernel))))
+      (fracNe _ _ (by decide +kernel))
   have hP : Formula.Eval pulsarEnv pulsarPdot _ :=
-    .neg (.mul (.mul (.mul (.mul (.mul (.div (.mul .nat (.input rfl)) .nat (ratNe _ _ (by decide +kernel)))
-      (.pow hX)) (.sqrt hX (y := (3659517 / 2500000000 : Rat)) (ratLe _ _ (by decide +kernel))
-        (ratEq _ _ (by decide +kernel))))
+    .neg (.mul (.mul (.mul (.mul (.mul (.div (.mul .nat (.input rfl)) .nat (fracNe _ _ (by decide +kernel)))
+      (.pow hX)) (.sqrt hX (y := (3659517 / 2500000000 : Fraction)) (fracLe _ _ (by decide +kernel))
+        (fracEq _ _ (by decide +kernel))))
       hF) (.mul hXc (.sub .nat hXc))) .nat)
-  exact ⟨_, hP, InRange.of (-2406, -2390) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))⟩
+  exact ⟨_, hP, InRange.of (-2406, -2390) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))⟩
 
 end GR
 

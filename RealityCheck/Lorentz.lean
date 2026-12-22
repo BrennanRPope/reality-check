@@ -152,6 +152,27 @@ theorem rate_sq (D : α) : rate D * rate D = 1 - speed D * speed D := by
 
 theorem mag_nn (x : α) : 0 ≤ mag x := by unfold mag; split <;> constructive_arith
 
+theorem speed_nn (D : α) : 0 ≤ speed D := mag_nn _
+
+/-- A body is slower than light (its speed squared under c² = 1, the form the goals use) exactly when D > 0. -/
+theorem speedSq_lt_iff (D : α) (h : 0 ≤ D) : speed D * speed D < 1 * 1 ↔ 0 < D := by
+  rw [← below_iff D h]
+  refine ⟨fun k => OrderedFieldFacts.lt_of_not_le fun one => ?_, OrderedFieldFacts.mul_self_lt_mul_self (speed_nn D)⟩
+  exact OrderedFieldFacts.lt_irrefl _ (OrderedFieldFacts.lt_of_lt_of_le k
+    (OrderedFieldFacts.mul_self_le_mul_self (OrderedFieldFacts.le_of_lt OrderedFieldFacts.zero_lt_one) one))
+
+/-- A body moves at the speed of light exactly when D = 0. -/
+theorem speedSq_eq_iff (D : α) (h : 0 ≤ D) : speed D * speed D = 1 * 1 ↔ D = 0 := by
+  rw [← light_iff_zero D h]
+  refine ⟨fun k => ?_, fun k => by rw [k]⟩
+  have one : (0 : α) ≤ 1 := OrderedFieldFacts.le_of_lt OrderedFieldFacts.zero_lt_one
+  rcases OrderedFieldFacts.le_total (a := speed D) (b := 1) with l | l <;>
+    rcases OrderedFieldFacts.lt_or_eq_of_le l with l | l
+  · exact absurd (k ▸ OrderedFieldFacts.mul_self_lt_mul_self (speed_nn D) l) (OrderedFieldFacts.lt_irrefl _)
+  · exact l
+  · exact absurd (k ▸ OrderedFieldFacts.mul_self_lt_mul_self one l) (OrderedFieldFacts.lt_irrefl _)
+  · exact l.symm
+
 /-- Every speed off rest is positive: D² ≠ 1 gives speed D > 0. -/
 theorem speed_pos (D : α) (h : D * D ≠ 1) : 0 < speed D := by
   have hs := speed_sq D

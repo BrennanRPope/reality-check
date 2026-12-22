@@ -228,7 +228,7 @@ def targetJson (th : Theory) (cf : ChoiceFree th) (tg : Target) : String :=
   jobj [("id", jstr tg.id), ("area", jstr tg.area.key), ("observed", jstr tg.observed),
         ("measured", jstr tg.measured), ("via", jstr tg.via), ("test", jstr tg.test), ("goal", goalJson tg.goal),
         ("met", if r.1 then "true" else "false"), ("verdict", jstr r.2),
-        ("choiceFree", if r.1 && cf.covers tg then "true" else "false"),
+        ("choiceFree", if !cf.known then "null" else if r.1 && cf.covers tg then "true" else "false"),
         ("goalMet", match a? with | some a => if goalMet th tg a then "true" else "false" | none => "false"),
         ("piecesWrittenIn", match a? with
           | some a => if goalMet th tg a && writtenIn tg a then "true" else "false" | none => "false"),

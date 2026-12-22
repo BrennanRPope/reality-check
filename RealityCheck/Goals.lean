@@ -261,6 +261,12 @@ def Predicts (m : Model) (key : String) (r : Int × Int) : Prop :=
 (`RealityCheck/Derive.lean`). -/
 def NumGoal (i : TId) (m : Model) : Prop := Predicts m i.name (range i)
 
+/-- How to show a number goal: name the predicted number, then check it is what the model predicts and that it lies in
+the window (`NumGoal.of 1751170 rfl (by decide)`). -/
+theorem NumGoal.of {i : TId} {m : Model} (x : Int) (h : m.predict i.name = some x)
+    (w : (range i).1 ≤ x ∧ x ≤ (range i).2) : NumGoal i m := by
+  unfold NumGoal Predicts; rw [h]; exact w
+
 namespace Goals
 
 section
