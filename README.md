@@ -52,7 +52,8 @@ kit (a velocity named by its Doppler factor, composed by multiplying) built from
 light's speed limit (L1), boosts (L2), causes (L4) and moving clocks (L5) for it, using the Lorentz kit's algebra.
 [examples/ToyTheory.lean](examples/ToyTheory.lean) is a smaller complete sheet. End the sheet with
 `#reality_check_audit`: it fails if any proof rests on `sorry`, `native_decide` or an axiom of your own, and the
-workflow runs it on every sheet either way. If a goal says something your theory denies, mark it ruled out; a theory that is wrong
+workflow runs it on every sheet either way. A theory that wants the stricter bar adds `logic := .constructive`
+([proofs without choice](#proofs-without-choice)). If a goal says something your theory denies, mark it ruled out; a theory that is wrong
 about the world should say where.
 
 ## The rule
@@ -103,11 +104,40 @@ is the theory's own, and the score page shows a progress bar split by these labe
 | **Ruled out** | vermillion | the theory gets it wrong: it predicts something outside what was measured | `.ruledOut` |
 | **Not yet** | grey | nothing yet | `.notYet` |
 
-A score page opens with four figures: `Met m of N in its own domains · true but not yet in Lean t · inputs needed
-k · ruled out r`. Only **m** is the score. **N** is how many targets sit in the domains the theory declares (the whole list for
+A score page opens with these figures: `Met m of N in its own domains, of which c choice-free · true but not yet in
+Lean t · inputs needed k · ruled out r`. Only **m** is the score; **c** says how much of it is proved
+[without choice](#proofs-without-choice). **N** is how many targets sit in the domains the theory declares (the whole list for
 a theory that claims to unify, or that declares none). **t** keeps "nobody has formalized it" apart from "the
 theory fails"; **k** counts the measured constants a theory needs handed to it, which is its own honest measure.
-Under it the page gives the same four figures for the whole list, labelled as such.
+Under it the page gives the same figures for the whole list, labelled as such.
+
+## Proofs without choice
+
+Every score is shown twice: how many targets are met, and how many of those are **choice-free**, proved without the
+axiom of choice (Lean's `Classical.choice`, which also brings in excluded middle: "this holds or it doesn't", with no
+way to tell which). A proof without it is a construction. When it says that something exists, it can in principle be
+run to produce it, and it doesn't lean on an assumption no experiment could check.
+
+- **Choice doesn't cost a theory its score.** A target proved with choice is met, as before, and its line on the score
+  page says so. Most published mathematics uses choice, Mathlib and its real numbers included, and those proofs are
+  welcome here.
+- **The library holds itself to the bar.** The goals, the runner and the core kits use no choice, and CI fails if one
+  starts to. So does the default number system: core Lean's `Rat` comes with proofs that use choice, so the library has
+  its own fractions ([Fraction](RealityCheck/Fraction.lean)), the same numbers with every fact about them proved
+  without it.
+- **A theory can ask for the bar.** With `logic := .constructive` on its sheet, the audit turns the sheet down if
+  anything in it reaches choice ([examples/ChoiceProof.lean](examples/ChoiceProof.lean) is one that gets turned down).
+- **Lean does the counting.** A target is choice-free when Lean's own list of the axioms behind its proof and behind
+  the goal (`#print axioms`) has no `Classical.choice` in it. A sheet can't set the figure by hand
+  ([RealityCheck/ChoiceFree.lean](RealityCheck/ChoiceFree.lean)).
+- **A model on Mathlib's reals uses choice in every proof**, because the reals themselves do. If its exact part also
+  lives on the fractions, the sheet can hand that over beside it (`exactModel`, `exactMet`, `exactDerived`): a target
+  met by the model, and proved again there without choice, counts as choice-free.
+  [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) does this.
+
+What would take it further: real numbers built without choice as a second number system for the core. Two such numbers
+can't always be told apart by a finite check, so the goals that ask whether a number is zero would need a second,
+constructive wording. With that, the targets now proved only on Mathlib's reals could become choice-free too.
 
 ## Domains, and the overlap tier
 
@@ -134,7 +164,8 @@ own"; "they're claiming to cover what they cover, but then they don't agree with
 - **A theory that claims to unify everything** sets `unifies := true`. It is graded on every domain, its headline
   is the full experimental score, and the overlap tier is shown beside it, apart.
 - **Nothing about what counts as met has changed.** Met still needs a typed Lean proof, and the axiom audit still
-  allows only propext, Classical.choice and Quot.sound. No target's wording, window or goal moved.
+  allows only propext, Classical.choice and Quot.sound. No target's wording, window or goal moved. (Since Dec 22, 2026
+  the page also says which proofs do without choice.)
 
 The colours are the Okabe–Ito palette, chosen to stay distinct with colour blindness, and the words are always shown
 beside them. Blues are the theory's own work; warm colours come from outside. An idea that came from another theory
@@ -217,9 +248,9 @@ Reality Check comes in layers, so nobody is locked out:
 
 | Layer | Needs | What is in it |
 |---|---|---|
-| `RealityCheck` (core) | core Lean only | the targets, the goals, the runner, the audit and the core kits. The workflow above compiles this layer with plain `lean`, in about a minute, next to any library on any recent Lean 4. A core-only sheet never touches the packages below |
-| `RealityCheckCalculus` | [Mathlib](https://github.com/leanprover-community/mathlib4) | the real numbers as a theory's numbers, and kits about derivatives, exponentials and square roots |
-| `RealityCheckPhyslib` | Mathlib and [PhysLean](https://github.com/HEPLean/PhysLean) | results proved in PhysLean (the `Physlib` package), restated under plain names with credit |
+| `RealityCheck` (core) | core Lean only | the targets, the goals, the runner, the audit and the core kits, all without the axiom of choice. The workflow above compiles this layer with plain `lean`, in about a minute, next to any library on any recent Lean 4. A core-only sheet never touches the packages below |
+| `RealityCheckCalculus` | [Mathlib](https://github.com/leanprover-community/mathlib4) | the real numbers as a theory's numbers, and kits about derivatives, exponentials and square roots. Mathlib's reals use choice, so proofs on this layer do |
+| `RealityCheckPhyslib` | Mathlib and [PhysLean](https://github.com/HEPLean/PhysLean) | results proved in PhysLean (the `Physlib` package), restated under plain names with credit; uses choice, as PhysLean does |
 
 Mathlib and PhysLean are pinned to one release each (`v4.36.0` of both, on Lean 4.36.0; PhysLean's own pin of
 Mathlib is the same release). CI fetches Mathlib's prebuilt files with `lake exe cache get` and never builds it
@@ -249,10 +280,14 @@ lake exe reality-check
 Theory-neutral Lean facts any theory can cite or copy, so it only has to supply its own step. Each is known
 mathematics in core Lean, and **none hands over a model**: citing a kit meets no target, because the theory still
 has to build its own pieces and prove the goal for them. CI audits the kits too (`#reality_check_audit_kits`), so
-a kit can't lean on `sorry`, `native_decide` or an added axiom.
+a kit can't lean on `sorry`, `native_decide` or an added axiom, and a core kit can't lean on choice. The kits work over
+any ordered field, so a theory can cite them on the fractions, on `Rat` or on the reals.
 
 | Kit | For | What it proves |
 |---|---|---|
+| [Fraction](RealityCheck/Fraction.lean) | every target | The library's own fractions, the default numbers: whole-number pairs with a positive bottom, equal when they cross-multiply. An ordered field with equality and order decided by a finite check, so closed facts go by `decide`; `cast` carries a fraction to any other ordered field and keeps sums, products and order. |
+| [OrderedField](RealityCheck/OrderedField.lean) | every target | The everyday facts about any ordered field (signs, squares, dividing), each proved without choice. |
+| [Provers](RealityCheck/Provers.lean) | every target | Tactics that do without choice what `grind` and Mathlib's `linarith` do with it, for the arithmetic a sheet needs: `constructive_ring` (identities), `constructive_field` (identities with division) and `constructive_arith` (inequalities). |
 | [Lorentz](RealityCheck/Lorentz.lean) | L1, L2, L4, L5, L6 | A velocity named by its Doppler factor (Bondi's k-calculus): its speed, its clock rate, when it is below or at light, that speeds add up (`speed_lt_speed`) by Einstein's rule w·(1 + u·v) = u + v (`vel_add`); and boosts in light-cone coordinates: they keep the interval and the forward cone, compose by multiplying factors, and are undone by the inverse factor. |
 | [FourMomentum](RealityCheck/FourMomentum.lean) | L7, C1, C2 | Energy and momentum on a line in light-cone form (E + p, E − p), boosted like a displacement: a body of mass m and Doppler factor D, flashes of light, mass squared E² − p² the same in every frame, a boost carrying a balance to a balance (`boost_sub`); and Einstein's 1905 emission: a body at rest that gives off light of energy E stays at rest and its mass falls by E (`emit_rest`, `emit_massSq`). |
 | [Light](RealityCheck/Light.lean) | F1, T4, C1, C2 | Maxwell's electromagnetism on a line: Coulomb's and Ampère's force laws in any units (ke, km); a plane wave solving Faraday's and the Ampère–Maxwell equations moves at a speed s with s²·km = ke (`PlaneWave.speed_sq`); d'Alembert's step on whole field profiles, undone by stepping back (`step_back`); pulses, how much of each lies on either side of x = 0 (`Pulse.split`), and the energy density of crossing waves having no cross term (`density_split`). |
@@ -263,7 +298,7 @@ a kit can't lean on `sorry`, `native_decide` or an added axiom.
 | [Reversible](RealityCheck/Reversible.lean) | T4, L4 | A two-step update next = cur + μ·(cur − prev) + F(cur) undoes exactly for any F when μ is invertible; undoing is the same kind of step with 1/μ; one step's determinant is μ. |
 | [Mixing](RealityCheck/Mixing.lean) | T2, T4 | Mixing two cells keeps the total and lowers p² + q² by exactly 2λ(1 − λ)(p − q)², so spread (linear entropy) never falls and rises when there is something to even out (`spread_never_falls`); and an undoable step keeps the count of distinct states (`count_kept`), which is why rising entropy needs a coarser description. |
 | [Decay](RealityCheck/Decay.lean) | M2, K3 | The memoryless curve read once per step: rⁿ⁺ᵐ = rⁿ·rᵐ, positive, never rising, below 1 after a step; `stepSurvival_m2` is M2's whole survival clause for the staircase r^⌊t⌋; `planck` and `planck_mul` give 1 + 1/n = xᵏ for n = 1/(xᵏ − 1), K3's blackbody rule per frequency step. |
-| [Complex](RealityCheck/Complex.lean) | Q1 to Q6 | Complex numbers with rational parts as a ring `grind` understands, usable as a theory's amplitudes: i² = −1, a squared size that multiplies and vanishes only at zero, the interference term (`normSq_add`), a dark fringe (`dark`), a two-state step that keeps total probability (`mix_unitary`), and probabilities of a unit pair adding to 1 (`born_total`). |
+| [Complex](RealityCheck/Complex.lean) | Q1 to Q6 | Complex numbers with parts in any ordered field (the fractions by default), usable as a theory's amplitudes: i² = −1, a squared size that multiplies and vanishes only at zero, the interference term (`normSq_add`), a dark fringe (`dark`), a two-state step that keeps total probability (`mix_unitary`), and probabilities of a unit pair adding to 1 (`born_total`). |
 | [Derive](RealityCheck/Derive.lean) | every derived-number target | Formulas in declared inputs (`Formula`, with sums, products, quotients, powers and roots), what it means for one to take a value (`Eval`), and the proof a derived number needs (`Derived`): for input values within two standard deviations of the declared ones, the formula lands in the measured range; `within_override` lets one input with an uncertainty take a value inside its two standard deviations, where a formula needs an exact root. |
 | [Contextual](RealityCheck/Contextual.lean) | Q10 | Nine yes-or-no results fixed in advance give the square's sum (three row products and two column products, less the third column's) a value within ±4 (`ksRow_bound`), and any weighted mix of fixed results stays within 4 (`ks_mix`), so no model with pre-existing values meets Q10 (`noncontextual_misses_q10`). |
 | [Bell](RealityCheck/Bell.lean) | Q5 | Fixed answers give a CHSH sum of exactly ±2, and any weighted mix of them stays within 2 (`chsh_mix`), so no local model meets Q5 (`local_misses_q5`); correlations that are dot products of unit directions lie in [−1, 1], have S² ≤ 8 (Tsirelson, as a sum of squares and as an inequality), reach 2√2 where √2 exists, and reach 2.8 with rational settings from the 3-4-5 triangle (`chsh_345`). |
@@ -334,8 +369,8 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   covers two analyses that differ by more than their errors, and the best runs sit up to 1% below the formula;
   the target says so. One planned clause was
   left out for that reason: L1 does not yet hold the Fizeau window for how speeds compose.
-- **Few sheets use the calculus layer yet.** The layer and its kits are there; the sample sheets' proofs are
-  still over the rationals. A richer shared language for fields, states and time evolution is in
+- **Few sheets use the calculus layer yet.** The layer and its kits are there; most of the sample sheets' proofs
+  are over the library's fractions, which also keeps them choice-free. A richer shared language for fields, states and time evolution is in
   [PhysLean](https://github.com/HEPLean/PhysLean), which the third layer now leans on.
 - **The overlap tier is words, not Lean goals.** Its three requirements are stated precisely with sources, but
   none has a Lean goal yet, so a theory's answer there is a label and never a score. The domain tags are a first

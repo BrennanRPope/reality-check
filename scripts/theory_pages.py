@@ -67,6 +67,10 @@ def main():
         "interiors, the very early universe, black hole entropy). Those are not measurements, none has a Lean goal "
         "yet, and they are never counted in a score.",
         "",
+        "**Choice-free** counts the met targets whose proofs do without the axiom of choice, so each could in principle "
+        "be run to produce what it says exists. It never lowers a score: a target proved with choice is met just the "
+        "same ([why both are shown](../README.md#proofs-without-choice)).",
+        "",
         "**Read the gaps with care.** The distance between string theory or loop quantum gravity (0) and the "
         "Standard Model is mostly formalization effort, not physics: their results are established in the "
         "literature (\"Not yet in Lean\") and nobody has built them in Lean here. The score measures what has been "

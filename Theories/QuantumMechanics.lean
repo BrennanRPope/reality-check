@@ -114,7 +114,7 @@ theorem hq : 5 * q = 4 := by have : (4:Fraction) / 5 * 5 = 4 := OrderedFieldFact
 theorem pq : p * p + q * q = 1 := by have := hp; have := hq; constructive_arith
 
 /-- The state (3/5)·up + (4/5)·down. -/
-def tilted : Spinor := ⟨ofRat p, ofRat q⟩
+def tilted : Spinor := ⟨ofScalar p, ofScalar q⟩
 
 theorem tilted_unit : inner tilted tilted = 1 := by
   have := pq
@@ -122,7 +122,7 @@ theorem tilted_unit : inner tilted tilted = 1 := by
   apply Cx.ext' <;> simp [one_re, one_im] <;> constructive_arith
 
 theorem prob_tilted : prob true tilted = p * p := by
-  unfold prob; rw [inner_up]; exact normSq_ofRat p
+  unfold prob; rw [inner_up]; exact normSq_ofScalar p
 
 theorem pp_between : 0 < p * p ∧ p * p < 1 := by
   have := hp; have := pq
@@ -132,7 +132,7 @@ theorem pp_between : 0 < p * p ∧ p * p < 1 := by
   constructor <;> constructive_arith
 
 /-- The state (−4/5)·up + (3/5)·down, at right angles to `tilted`. -/
-def tiltedDown : Spinor := ⟨ofRat (-q), ofRat p⟩
+def tiltedDown : Spinor := ⟨ofScalar (-q), ofScalar p⟩
 
 theorem tiltedDown_unit : inner tiltedDown tiltedDown = 1 := by
   have := pq
@@ -168,7 +168,7 @@ structure Dir where
 
 /-- Spin along a direction, σ·n = [[z, x − iy], [x + iy, −z]], acting on one spin. -/
 def spinAlong (n : Dir) (s : Spinor) : Spinor :=
-  ⟨ofRat n.z * s.up + (ofRat n.x - I * ofRat n.y) * s.down, (ofRat n.x + I * ofRat n.y) * s.up - ofRat n.z * s.down⟩
+  ⟨ofScalar n.z * s.up + (ofScalar n.x - I * ofScalar n.y) * s.down, (ofScalar n.x + I * ofScalar n.y) * s.up - ofScalar n.z * s.down⟩
 
 /-- Alice's spin along a, on the first spin of a pair. -/
 def onA (a : Dir) (t : Pair) : Pair :=
@@ -300,8 +300,8 @@ def square (row : Bool) (j : Fin 3) : Bool → Bool → Bool → Fraction :=
 
 /-- A step of evolution that keeps total probability: the rotation (x, y) ↦ (p·x + q·y, p·y − q·x) with
 p² + q² = 1. -/
-def step (s : Spinor) : Spinor := ⟨ofRat p * s.up + ofRat q * s.down, ofRat p * s.down - ofRat q * s.up⟩
-def back (s : Spinor) : Spinor := ⟨ofRat p * s.up - ofRat q * s.down, ofRat q * s.up + ofRat p * s.down⟩
+def step (s : Spinor) : Spinor := ⟨ofScalar p * s.up + ofScalar q * s.down, ofScalar p * s.down - ofScalar q * s.up⟩
+def back (s : Spinor) : Spinor := ⟨ofScalar p * s.up - ofScalar q * s.down, ofScalar q * s.up + ofScalar p * s.down⟩
 
 theorem back_step (s : Spinor) : back (step s) = s := by
   have := pq
@@ -421,7 +421,7 @@ def quanta : Quanta fractionScalars where
 
 /-- The state (4/5)·up + (3/5)·down, mostly up like `eigen true`; one step keeps it mostly up while it turns
 `eigen true` mostly down. -/
-def mostlyUp : Spinor := ⟨ofRat (4 / 5), ofRat (3 / 5)⟩
+def mostlyUp : Spinor := ⟨ofScalar (4 / 5), ofScalar (3 / 5)⟩
 
 /-- Time and information (T4). The coarse cell is the likelier result of measuring up or down (0 for up, 1 for
 down), and the start is two states that are both likelier up. One step of the evolution sends them to different
@@ -546,6 +546,18 @@ def predictQM (k : String) : Option Int :=
 /-- The finite core: every piece above, in the rationals. -/
 def modelQ : Model := { quanta := some quanta, thermo := some thermo, predict := predictQM }
 
+
+/-- The three derived numbers, on the fractions. -/
+def derivedQ : List (Derived fractionScalars inputs) := [
+  { key := "G13", formula := cowFormula, note := "2π·λ·m²·g·A/h², in units of 0.01 rad", proof := Derived.atDeclared g13_value },
+  { key := "G14", formula := bounceFormula,
+    note := "a₁·(h²/(8π²m²g))^(1/3), in units of 0.1 µm, at a g within two standard deviations of the declared one",
+    proof := ⟨_, g14_within, g14_value⟩ },
+  { key := "Q12", formula := fluxFormula, note := "h/2e, in units of 10⁻¹⁸ Wb", proof := Derived.atDeclared q12_value } ]
+
+theorem g13Q : Statement .G13 modelQ := NumGoal.of 22378 rfl (by decide)
+theorem g14Q : Statement .G14 modelQ := NumGoal.of 137 rfl (by decide)
+theorem q12Q : Statement .Q12 modelQ := NumGoal.of 2068 rfl (by decide)
 
 def pathA : Spinor := ⟨1, 1⟩
 def pathB : Spinor := ⟨-1, 1⟩
@@ -700,7 +712,7 @@ theorem q5Q : Statement .Q5 modelQ := by
     unfold Bell.chshDot Bell.dot; constructive_arith
 
 /-- A scalar of this sheet read as the rational it is. -/
-def asRat (x : Fraction) : Fraction := x
+def asFraction (x : Fraction) : Fraction := x
 
 theorem square_nn : ∀ (row : Bool) (j : Fin 3) (x y z : Bool), decide ((0 : Fraction) ≤ square row j x y z) = true := by
   decide +kernel
@@ -712,10 +724,10 @@ theorem square_total : ∀ (row : Bool) (j : Fin 3),
   decide +kernel
 
 theorem square_odds : ∀ j k : Fin 3,
-    decide (asRat (quanta.squareOdds true j k) = asRat (quanta.squareOdds false k j)) = true := by
+    decide (asFraction (quanta.squareOdds true j k) = asFraction (quanta.squareOdds false k j)) = true := by
   decide +kernel
 
-theorem square_sum : decide ((538 : Fraction) ≤ 100 * asRat quanta.squareSum) = true := by decide +kernel
+theorem square_sum : decide ((538 : Fraction) ≤ 100 * asFraction quanta.squareSum) = true := by decide +kernel
 
 /-- Q10: the singlet's table of chances for the nine measurements of the square. Each row's and column's chances
 are the average of its three projectors, so none is negative and each eight add to 1; a measurement's own odds
@@ -1041,10 +1053,10 @@ abbrev Sp := EuclideanSpace ℂ (Fin 2)
 abbrev W := 𝓢(ℝ, Sp)
 
 /-- The fraction core's complex numbers, read as complex numbers. -/
-def castC (z : Cx Fraction) : ℂ := ⟨(z.re : ℝ), (z.im : ℝ)⟩
+noncomputable def castC (z : Cx Fraction) : ℂ := ⟨toR z.re, toR z.im⟩
 
-@[simp] theorem castC_re (z : Cx Fraction) : (castC z).re = (z.re : ℝ) := rfl
-@[simp] theorem castC_im (z : Cx Fraction) : (castC z).im = (z.im : ℝ) := rfl
+@[simp] theorem castC_re (z : Cx Fraction) : (castC z).re = toR z.re := rfl
+@[simp] theorem castC_im (z : Cx Fraction) : (castC z).im = toR z.im := rfl
 
 theorem castC_add (z w : Cx Fraction) : castC (z + w) = castC z + castC w := by
   apply Complex.ext <;> simp [castC]
@@ -1052,11 +1064,11 @@ theorem castC_mul (z w : Cx Fraction) : castC (z * w) = castC z * castC w := by
   apply Complex.ext <;> simp [castC]
 theorem castC_conj (z : Cx Fraction) : castC (Cx.conj z) = (starRingEnd ℂ) (castC z) := by
   apply Complex.ext <;> simp [castC]
-theorem castC_normSq (z : Cx Fraction) : ‖castC z‖ ^ 2 = ((Cx.normSq z : ℚ) : ℝ) := by
+theorem castC_normSq (z : Cx Fraction) : ‖castC z‖ ^ 2 = toR (Cx.normSq z) := by
   rw [Complex.sq_norm, Complex.normSq_apply]; simp [castC, Cx.normSq]
 
 /-- A fraction-core spinor as a spin value. -/
-def castS (s : Spinor) : Sp := WithLp.toLp 2 ![castC s.up, castC s.down]
+noncomputable def castS (s : Spinor) : Sp := WithLp.toLp 2 ![castC s.up, castC s.down]
 
 theorem inner_castS (s t : Spinor) : Inner.inner ℂ (castS s) (castS t) = castC (QM.inner s t) := by
   simp only [castS, PiLp.inner_apply, Fin.sum_univ_two, QM.inner, castC_add, castC_mul, castC_conj]
@@ -1066,7 +1078,7 @@ theorem inner_castS (s t : Spinor) : Inner.inner ℂ (castS s) (castS t) = castC
 local notation "⟪" x ", " y "⟫" => Inner.inner ℂ x y
 
 /-- The spin states each measurement leaves (along z, and along the tilted axis), as spin values. -/
-def eC (o r : Bool) : Sp := castS (eigenAx o r)
+noncomputable def eC (o r : Bool) : Sp := castS (eigenAx o r)
 
 theorem eC_unit (o r : Bool) : ⟪eC o r, eC o r⟫ = 1 := by
   rw [eC, inner_castS]
@@ -1076,7 +1088,7 @@ theorem eC_unit (o r : Bool) : ⟪eC o r, eC o r⟫ = 1 := by
     · exact tilted_unit
     · simp only [eigenAx]; rw [inner_down]; rfl
     · simp only [eigenAx]; rw [inner_up]; rfl
-  rw [this]; apply Complex.ext <;> simp [castC] <;> rfl
+  rw [this]; apply Complex.ext <;> simp [castC, Cx.one_re, Cx.one_im]
 
 /-- The amplitude a measurement sees at each place: `x ↦ ⟨e, ψ x⟩`. -/
 noncomputable def probe (o r : Bool) : W →L[ℂ] 𝓢(ℝ, ℂ) := postcompCLM (innerSL ℂ (eC o r))
@@ -1142,7 +1154,7 @@ theorem size_g0 : size g0 = 1 := size_bump 1 one_ne_zero 1 one_pos
 
 /-- The link to the fraction core: for spin state `s` carried by the wave `g0`, every chance is the fraction the
 core computes, read as a real number. -/
-theorem prob_core (o r : Bool) (s : Spinor) : prob o r (prodW g0 (castS s)) = ((probAx o r s : ℚ) : ℝ) := by
+theorem prob_core (o r : Bool) (s : Spinor) : prob o r (prodW g0 (castS s)) = toR (probAx o r s) := by
   rw [prob_prodW, size_g0, mul_one, eC, inner_castS, castC_normSq]; rfl
 
 theorem g0_zero : g0 0 ≠ 0 := by
@@ -1204,32 +1216,34 @@ theorem fullTurn_eq (ψ : W) : fullTurn ψ = (-1 : ℂ) • ψ := by
 
 /-- One step of the spin echo (the fraction core's `step`), at every place, and the step back. -/
 noncomputable def stepW : W →L[ℂ] W :=
-  postcompCLM (mat2 (castC (Cx.ofRat p)) (castC (Cx.ofRat q)) (castC (-Cx.ofRat q)) (castC (Cx.ofRat p)))
+  postcompCLM (mat2 (castC (Cx.ofScalar p)) (castC (Cx.ofScalar q)) (castC (-Cx.ofScalar q)) (castC (Cx.ofScalar p)))
 noncomputable def backW : W →L[ℂ] W :=
-  postcompCLM (mat2 (castC (Cx.ofRat p)) (castC (-Cx.ofRat q)) (castC (Cx.ofRat q)) (castC (Cx.ofRat p)))
+  postcompCLM (mat2 (castC (Cx.ofScalar p)) (castC (-Cx.ofScalar q)) (castC (Cx.ofScalar q)) (castC (Cx.ofScalar p)))
 
 theorem stepW_prodW (s : Spinor) : stepW (prodW g0 (castS s)) = prodW g0 (castS (QM.step s)) := by
   ext1 x
   simp only [stepW, postcompCLM_apply, prodW_apply, map_smul, mat2_castS]
   congr 2; simp only [QM.step]; congr 1; constructive_arith
 
-theorem castC_ofRat (r : ℚ) : castC (Cx.ofRat r) = ((r : ℝ) : ℂ) := by apply Complex.ext <;> simp [castC]
+theorem castC_ofScalar (r : Fraction) : castC (Cx.ofScalar r) = ((toR r : ℝ) : ℂ) := by apply Complex.ext <;> simp [castC]
 theorem castC_neg (z : Cx Fraction) : castC (-z) = -castC z := by apply Complex.ext <;> simp [castC]
 
-theorem pq_C : ((p : ℝ) : ℂ) * ((p : ℝ) : ℂ) + ((q : ℝ) : ℂ) * ((q : ℝ) : ℂ) = 1 := by
-  have := congrArg (fun r : ℚ => ((r : ℝ) : ℂ)) pq; push_cast at this; exact this
+theorem pq_C : (toR p : ℂ) * (toR p : ℂ) + (toR q : ℂ) * (toR q : ℂ) = 1 := by
+  have h : toR p * toR p + toR q * toR q = 1 := by
+    rw [← toR_mul, ← toR_mul, ← toR_add, ← toR_one]; exact congrArg toR pq
+  exact_mod_cast h
 
 /-- The spin echo is undone exactly, at every place. -/
 theorem back_stepW (ψ : W) : backW (stepW ψ) = ψ := by
   ext1 x
-  simp only [backW, stepW, postcompCLM_apply, mat2_apply, castC_ofRat, castC_neg]
+  simp only [backW, stepW, postcompCLM_apply, mat2_apply, castC_ofScalar, castC_neg]
   ext i; fin_cases i
   · simp; linear_combination (ψ x 0) * pq_C
   · simp; linear_combination (ψ x 1) * pq_C
 
 theorem step_backW (ψ : W) : stepW (backW ψ) = ψ := by
   ext1 x
-  simp only [backW, stepW, postcompCLM_apply, mat2_apply, castC_ofRat, castC_neg]
+  simp only [backW, stepW, postcompCLM_apply, mat2_apply, castC_ofScalar, castC_neg]
   ext i; fin_cases i
   · simp; linear_combination (ψ x 0) * pq_C
   · simp; linear_combination (ψ x 1) * pq_C
@@ -1244,12 +1258,12 @@ structure PairC where
   dd : ℂ
 
 /-- Spin along a direction (σ·n) on one spin value, with the direction's fractions read as reals. -/
-def alongC (n : Dir) (a b : ℂ) : ℂ × ℂ :=
-  ((n.z : ℝ) * a + ((n.x : ℝ) - Complex.I * (n.y : ℝ)) * b, ((n.x : ℝ) + Complex.I * (n.y : ℝ)) * a - (n.z : ℝ) * b)
+noncomputable def alongC (n : Dir) (a b : ℂ) : ℂ × ℂ :=
+  (toR n.z * a + (toR n.x - Complex.I * toR n.y) * b, (toR n.x + Complex.I * toR n.y) * a - toR n.z * b)
 
-def onAC (n : Dir) (t : PairC) : PairC :=
+noncomputable def onAC (n : Dir) (t : PairC) : PairC :=
   ⟨(alongC n t.uu t.du).1, (alongC n t.ud t.dd).1, (alongC n t.uu t.du).2, (alongC n t.ud t.dd).2⟩
-def onBC (n : Dir) (t : PairC) : PairC :=
+noncomputable def onBC (n : Dir) (t : PairC) : PairC :=
   ⟨(alongC n t.uu t.ud).1, (alongC n t.uu t.ud).2, (alongC n t.du t.dd).1, (alongC n t.du t.dd).2⟩
 
 def pinnerC (s t : PairC) : ℂ :=
@@ -1291,8 +1305,8 @@ theorem expectW_both_swap (n : Dir) (ψ φ : W) : expectW n (bothW φ ψ) = expe
 those are left 0, so no target that needs them is met. -/
 noncomputable def constsW : Constants realScalars := { c := 0, hbar := 1, kB := 0, year := 0 }
 
-def up : Sp := castS (eigen true)
-def down : Sp := castS (eigen false)
+noncomputable def up : Sp := castS (eigen true)
+noncomputable def down : Sp := castS (eigen false)
 
 theorem prob_sadd_three (o r : Bool) (a b c : W) :
     prob o r (a + b + c) - prob o r (a + b) - prob o r (a + c) - prob o r (b + c) + prob o r a + prob o r b
@@ -1332,8 +1346,8 @@ theorem inner_self_W (ψ : W) : quantaW.inner ψ ψ = ((size ψ : ℝ) : ℂ) :=
   rw [inner_self_eq_norm_sq_to_K]; push_cast; rfl
 
 @[simp] theorem up_zero : up 0 = 1 := by apply Complex.ext <;> simp [up, castS, castC, eigen, Cx.one_re, Cx.one_im]
-@[simp] theorem up_one : up 1 = 0 := by apply Complex.ext <;> simp [up, castS, castC, eigen] <;> rfl
-@[simp] theorem down_zero : down 0 = 0 := by apply Complex.ext <;> simp [down, castS, castC, eigen] <;> rfl
+@[simp] theorem up_one : up 1 = 0 := by apply Complex.ext <;> simp [up, castS, castC, eigen, Cx.zero_re, Cx.zero_im]
+@[simp] theorem down_zero : down 0 = 0 := by apply Complex.ext <;> simp [down, castS, castC, eigen, Cx.zero_re, Cx.zero_im]
 @[simp] theorem down_one : down 1 = 1 := by
   apply Complex.ext <;> simp [down, castS, castC, eigen, Cx.one_re, Cx.one_im]
 
@@ -1389,14 +1403,14 @@ theorem m5W : Goals.M5 quantaW := by
   · have h' : (1 : Nat) % 2 = 0 := h
     constructive_arith
 
-theorem core_pos (o r : Bool) (s : Spinor) (h : (0 : ℚ) < probAx o r s) : 0 < prob o r (prodW g0 (castS s)) := by
-  rw [prob_core]; exact_mod_cast h
+theorem core_pos (o r : Bool) (s : Spinor) (h : (0 : Fraction) < probAx o r s) : 0 < prob o r (prodW g0 (castS s)) := by
+  rw [prob_core, ← toR_zero]; exact toR_lt.mpr h
 theorem core_lt_one (o r : Bool) (s : Spinor) (h : probAx o r s < 1) : prob o r (prodW g0 (castS s)) < 1 := by
-  rw [prob_core]; exact_mod_cast h
+  rw [prob_core, ← toR_one]; exact toR_lt.mpr h
 theorem core_eq_one (o r : Bool) (s : Spinor) (h : probAx o r s = 1) : prob o r (prodW g0 (castS s)) = 1 := by
-  rw [prob_core]; exact_mod_cast h
+  rw [prob_core, ← toR_one]; exact congrArg toR h
 theorem core_eq_zero (o r : Bool) (s : Spinor) (h : probAx o r s = 0) : prob o r (prodW g0 (castS s)) = 0 := by
-  rw [prob_core]; exact_mod_cast h
+  rw [prob_core, ← toR_zero]; exact congrArg toR h
 
 /-- Q6: an ideal measurement repeated gives the same result, and some outcome is a real chance. -/
 theorem q6W : Goals.Q6 quantaW := by
@@ -1405,13 +1419,13 @@ theorem q6W : Goals.Q6 quantaW := by
 
 /-- A spin state with phase c, times the wave g0: its chances are the fraction core's. -/
 theorem prob_core' (o r : Bool) (c : ℂ) (hc : ‖c‖ = 1) (e : Spinor) :
-    prob o r (prodW g0 (c • castS e)) = ((probAx o r e : ℚ) : ℝ) := by
+    prob o r (prodW g0 (c • castS e)) = toR (probAx o r e) := by
   rw [prob_prodW_smul, hc, one_pow, one_mul, prob_core]
 
-theorem after_core (o r : Bool) (c : ℂ) (hc : ‖c‖ = 1) (e : Spinor) (h : (0 : ℚ) < probAx o r e) :
+theorem after_core (o r : Bool) (c : ℂ) (hc : ‖c‖ = 1) (e : Spinor) (h : (0 : Fraction) < probAx o r e) :
     ∃ c' : ℂ, ‖c'‖ = 1 ∧ after o r (prodW g0 (c • castS e)) = prodW g0 (c' • castS (eigenAx o r)) := by
   apply after_prodW
-  rw [prob_core' o r c hc e]; exact_mod_cast h.ne'
+  rw [prob_core' o r c hc e, ← toR_zero]; exact fun k => OrderedFieldFacts.ne_of_gt h (toR_inj.mp k)
 
 theorem one_castS (e : Spinor) : prodW g0 (castS e) = prodW g0 ((1 : ℂ) • castS e) := by rw [one_smul]
 
@@ -1434,26 +1448,26 @@ theorem q3W : Goals.Q3 quantaW := by
 phase) times the same wave. -/
 theorem q1W : Goals.Q1 quantaW := by
   obtain ⟨(o : Bool), (o' : Bool), (r : Bool), (r' : Bool), (s : Spinor), h1, h2, h3, h4⟩ := q1Q
-  have h1' : (0 : ℚ) < probAx o r s := h1
+  have h1' : (0 : Fraction) < probAx o r s := h1
   obtain ⟨c, hc, e1⟩ := after_core o r 1 (by simp) s h1'
-  have h3' : (0 : ℚ) < probAx o' r' (eigenAx o r) := h3
+  have h3' : (0 : Fraction) < probAx o' r' (eigenAx o r) := h3
   obtain ⟨c', hc', e2⟩ := after_core o' r' c hc (eigenAx o r) h3'
   refine ⟨o, o', r, r', prodW g0 (castS s), core_pos o r s h1, ?_, ?_, ?_⟩
   · show prob o r (after o r (prodW g0 (castS s))) = 1
-    rw [one_castS, e1, prob_core' o r c hc]; exact_mod_cast (h2 : probAx o r (eigenAx o r) = 1)
+    rw [one_castS, e1, prob_core' o r c hc, ← toR_one]; exact congrArg toR h2
   · show 0 < prob o' r' (after o r (prodW g0 (castS s)))
-    rw [one_castS, e1, prob_core' o' r' c hc]; exact_mod_cast h3'
+    rw [one_castS, e1, prob_core' o' r' c hc, ← toR_zero]; exact toR_lt.mpr h3'
   · show prob o r (after o' r' (after o r (prodW g0 (castS s)))) < 1
-    rw [one_castS, e1, e2, prob_core' o r c' hc']
-    exact_mod_cast (h4 : probAx o r (eigenAx o' r') < 1)
+    rw [one_castS, e1, e2, prob_core' o r c' hc', ← toR_one]
+    exact toR_lt.mpr h4
 
 theorem expectW_zero (n : Dir) : expectW n (fun _ => ⟨0, 0, 0, 0⟩) = 0 := by
   simp [expectW, totalSpinC, pinnerC, onAC, onBC, alongC]
 
 theorem spin_upup (a b : ℂ) : totalSpinC zdir (bothC (a • up) (b • up)) = 2 * (‖a‖ ^ 2 * ‖b‖ ^ 2) := by
-  have hz : ((zdir.z : ℚ) : ℝ) = 1 := by norm_num [zdir]
-  have hx : ((zdir.x : ℚ) : ℝ) = 0 := by norm_num [zdir]
-  have hy : ((zdir.y : ℚ) : ℝ) = 0 := by norm_num [zdir]
+  have hz : toR zdir.z = 1 := toR_one
+  have hx : toR zdir.x = 0 := toR_zero
+  have hy : toR zdir.y = 0 := toR_zero
   simp only [totalSpinC, pinnerC, onAC, onBC, alongC, bothC, hz, hx, hy, PiLp.smul_apply, smul_eq_mul,
     up_zero, up_one, Complex.ofReal_one, Complex.ofReal_zero]
   simp only [mul_one, mul_zero, zero_mul, add_zero, sub_zero, one_mul, map_mul]
@@ -1510,11 +1524,11 @@ noncomputable def cellW (ψ : W) : Nat := if prob true false ψ ≤ prob true tr
 theorem cellW_emb (s : Spinor) : cellW (emb s) = thermo.cell s := by
   show (if prob true false (emb s) ≤ prob true true (emb s) then 0 else 1)
     = if Cx.normSq s.down ≤ Cx.normSq s.up then 0 else 1
-  have hd : prob true false (emb s) = ((Cx.normSq s.down : ℚ) : ℝ) := by
-    rw [emb, prob_core]; show ((Cx.normSq (QM.inner (eigen false) s) : ℚ) : ℝ) = _; rw [inner_down]
-  have hu : prob true true (emb s) = ((Cx.normSq s.up : ℚ) : ℝ) := by
-    rw [emb, prob_core]; show ((Cx.normSq (QM.inner (eigen true) s) : ℚ) : ℝ) = _; rw [inner_up]
-  rw [hd, hu]; simp only [OrderedFieldFacts.cast_le]
+  have hd : prob true false (emb s) = toR (Cx.normSq s.down) := by
+    rw [emb, prob_core]; show toR (Cx.normSq (QM.inner (eigen false) s)) = _; rw [inner_down]
+  have hu : prob true true (emb s) = toR (Cx.normSq s.up) := by
+    rw [emb, prob_core]; show toR (Cx.normSq (QM.inner (eigen true) s)) = _; rw [inner_up]
+  rw [hd, hu]; simp only [toR_le]
 
 /-- Time and information on waves: the states are the spin-and-wave states and the step is `stepW`, the same as
 `quantaW`'s. The two starting states are the fraction core's, each times the wave g0. -/
@@ -1621,12 +1635,12 @@ def quantumMechanics : Theory := {
   domains := [.quantum],
   about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for states that are spin and wave together, a spin ½ at each place, and pairs of them, each from one of the theory's starting rules, with the uncertainty principle worked out from the wave, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. The model is on the reals, built on an exact rational core: an excited atom's decay is proved as the limit of equal ticks, and two coupled spins passing energy between them as the limit of first-order steps; the same pair, read as two particles, trades momentum in a joined box and angular momentum on a ring. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
   model := QM.model, inputs := QM.inputs,
+  exactModel := QM.modelQ,
+  exactMet := [⟨.M5, QM.m5Q⟩, ⟨.M7, QM.m7Q⟩, ⟨.Q1, QM.q1Q⟩, ⟨.Q2, QM.q2Q⟩, ⟨.Q3, QM.q3Q⟩, ⟨.Q5, QM.q5Q⟩, ⟨.Q6, QM.q6Q⟩,
+    ⟨.Q7, QM.q7Q⟩, ⟨.Q10, QM.q10Q⟩, ⟨.T4, QM.t4Q⟩, ⟨.G13, QM.g13Q⟩, ⟨.G14, QM.g14Q⟩, ⟨.Q12, QM.q12Q⟩],
   met := [⟨.M2, QM.m2⟩, ⟨.C1, QM.c1⟩, ⟨.C2, QM.c2⟩, ⟨.C3, QM.c3⟩, ⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q9, QM.q9⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
     ⟨.G13, QM.g13⟩, ⟨.G14, QM.g14⟩, ⟨.Q12, QM.q12⟩],
-  derived := [
-    { key := "G13", formula := QM.cowFormula, note := "2π·λ·m²·g·A/h², in units of 0.01 rad", proof := derived_toReals (Derived.atDeclared QM.g13_value) },
-    { key := "G14", formula := QM.bounceFormula, note := "a₁·(h²/(8π²m²g))^(1/3), in units of 0.1 µm, at a g within two standard deviations of the declared one", proof := derived_toReals ⟨_, QM.g14_within, QM.g14_value⟩ },
-    { key := "Q12", formula := QM.fluxFormula, note := "h/2e, in units of 10⁻¹⁸ Wb", proof := derived_toReals (Derived.atDeclared QM.q12_value) } ],
+  derived := QM.derivedQ.map Derived.toReals, exactDerived := QM.derivedQ,
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },

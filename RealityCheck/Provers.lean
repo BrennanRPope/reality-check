@@ -2440,8 +2440,12 @@ partial def complete (basis : Array Tracked) (pairs : List (Nat × Nat)) (fuel :
   match pairs with
   | [] => basis
   | (i, j) :: rest =>
-    match Poly.lead (basis[i]!).1, Poly.lead (basis[j]!).1 with
-    | some (ci, mi), some (cj, mj) =>
+    match Poly.lead (basis[i]!).1 with
+    | none => complete basis rest (fuel - 1)
+    | some (ci, mi) =>
+    match Poly.lead (basis[j]!).1 with
+    | none => complete basis rest (fuel - 1)
+    | some (cj, mj) =>
       let l := Mon.lcmM mi mj
       -- coprime leading monomials: the pair reduces to zero (Buchberger's first criterion)
       if l == Mon.mul mi mj then complete basis rest (fuel - 1) else
@@ -2450,7 +2454,6 @@ partial def complete (basis : Array Tracked) (pairs : List (Nat × Nat)) (fuel :
       if r.1.isEmpty || r.1.length > 60 then complete basis rest (fuel - 1) else
         let k := basis.size
         complete (basis.push r) (rest ++ (List.range k).map (fun i => (i, k))) (fuel - 1)
-    | _, _ => complete basis rest (fuel - 1)
 
 /-- Express s·p as a combination of the facts, s a nonzero whole number, through their Gröbner completion. -/
 def groebnerCofactors (facts : Array Poly) (p : Poly) : Option (Int × Array Poly) :=

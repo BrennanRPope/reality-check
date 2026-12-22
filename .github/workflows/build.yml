@@ -136,12 +136,38 @@ jobs:
           grep -q "Reality Check audit failed" "$RUNNER_TEMP/sorry.txt"
           grep -q "sorryAx" "$RUNNER_TEMP/sorry.txt"
 
+      - name: A sheet that asks for the strict bar is turned down for one use of choice; without that line it runs, and the target counts as met but not choice-free
+        run: |
+          set +e
+          lake env lean examples/ChoiceProof.lean > "$RUNNER_TEMP/choice.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/choice.txt"
+          [ "$code" != 0 ] || { echo "expected examples/ChoiceProof.lean to fail the audit"; exit 1; }
+          grep -q "Reality Check audit failed" "$RUNNER_TEMP/choice.txt"
+          grep -q "axiom of choice" "$RUNNER_TEMP/choice.txt"
+          grep -v "logic := .constructive" examples/ChoiceProof.lean > "$RUNNER_TEMP/ChoiceAllowed.lean"
+          set +e
+          REALITY_CHECK_JSON="$RUNNER_TEMP/choice.json" lake env lean --run "$RUNNER_TEMP/ChoiceAllowed.lean"
+          code=$?
+          set -e
+          [ "$code" = 1 ] || { echo "expected exit 1 (targets open), got $code"; exit 1; }
+          python3 - "$RUNNER_TEMP/choice.json" "$RUNNER_TEMP/toy.json" <<'PY'
+          import json, sys
+          uses, free = (json.load(open(p)) for p in sys.argv[1:3])
+          for d, want in ((uses, False), (free, True)):
+              t4 = next(t for t in d["targets"] if t["id"] == "T4")
+              assert d["choiceFreeKnown"] and t4["met"] and t4["choiceFree"] is want, t4
+              assert (d["headline"]["met"], d["headline"]["choiceFree"]) == (1, int(want)), d["headline"]
+          print("ok: the same target is met both ways, and only the proof without choice is counted as choice-free")
+          PY
+
       - name: An empty-handed model meets no statement goal (the goals' own fairness check)
         run: |
           lake env lean examples/Degenerate.lean | tee "$RUNNER_TEMP/degenerate.txt"
           grep -q "Reality Check audit:" "$RUNNER_TEMP/degenerate.txt"
 
-      - name: The shared kits rest only on the standard axioms
+      - name: The shared kits rest only on the standard axioms, and the core layer uses no choice
         run: |
           printf 'import RealityCheck\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits.lean"
           lake env lean "$RUNNER_TEMP/Kits.lean"
@@ -222,6 +248,10 @@ jobs:
           assert h["of"] == len(inside) >= 1 and w["of"] == len(d["targets"]), (name, h, w)
           assert h["met"] == sum(t["met"] for t in inside) and w["met"] == sum(t["met"] for t in d["targets"]), name
           assert h["met"] <= w["met"] and h["ruledOut"] <= w["ruledOut"], name
+          # the second figure: worked out by Lean, only for met targets, and the same count on the sheet's own list
+          assert d["choiceFreeKnown"] and all(t["choiceFree"] in (True, False) for t in d["targets"] if t["met"]), name
+          assert h["choiceFree"] == sum(t["met"] and t["choiceFree"] for t in inside) <= h["met"], (name, h)
+          assert w["choiceFree"] == sum(t["met"] and bool(t["choiceFree"]) for t in d["targets"]) <= w["met"], (name, w)
           # the overlap tier has its own ids, is asked only of a unifier, and nothing in it is ever met or derived
           ids = {t["id"] for t in d["targets"]}
           for r in d["overlap"]:
@@ -232,6 +262,7 @@ jobs:
           # the page shows the domain count beside the score, the whole-list figure, and the overlap tier apart
           page = (out / "REALITY-CHECK.md").read_text(encoding="utf-8")
           assert f"Met {h['met']} of {h['of']} " in page.splitlines()[2], page.splitlines()[2]
+          assert f"of which {h['choiceFree']} choice-free" in page.splitlines()[2], page.splitlines()[2]
           assert f"({len(scope)} of 7" in page and f"Whole list: met {w['met']} of {w['of']}" in page, name
           assert "## Overlap tier" in page, name
           badge = json.load(open(out / "badge.json"))["message"]

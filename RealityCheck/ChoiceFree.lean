@@ -82,7 +82,7 @@ syntax (name := findChoiceFree) "find_choice_free" : tactic
       if (← whnf (mkApp (mkConst ``Theory.logic) th)).isConstOf ``Logic.constructive then
         unless other.isEmpty && otherNumbers.isEmpty do
           throwError "{th} sets `logic := .constructive`, and these entries use the axiom of choice:{indentD
-            (MessageData.joinSep ((other ++ otherNumbers).toList.map toMessageData) ", ")}"
+            (MessageData.joinSep ((other ++ otherNumbers).toList.map fun e => m!"{e.constName?.map (·.getString!) |>.getD (toString e)}") ", ")}"
       make (mkConst ``Bool.true) ((clean ++ exact).toList.map (mkApp (mkConst ``TId.name))) (numbers ++ exactNumbers).toList
     catch e =>
       if (← whnf (mkApp (mkConst ``Theory.logic) th)).isConstOf ``Logic.constructive then throw e

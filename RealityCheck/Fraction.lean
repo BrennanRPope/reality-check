@@ -177,7 +177,9 @@ def ofInt (n : Int) : Fraction := mk (FractionPair.ofInt n)
 
 instance : IntCast Fraction := ⟨ofInt⟩
 instance : NatCast Fraction := ⟨fun n => ofInt n⟩
-instance (n : Nat) : OfNat Fraction n := ⟨ofInt n⟩
+/-- High priority, so that next to Mathlib (which has an instance of its own for anything with a `NatCast`) a sheet's
+numerals are still these. -/
+instance (priority := high) (n : Nat) : OfNat Fraction n := ⟨ofInt n⟩
 
 def add (x y : Fraction) : Fraction :=
   Quotient.lift₂ (fun p q => mk (FractionPair.add p q)) (fun _ _ _ _ hp hq => Quotient.sound (add_same hp hq)) x y

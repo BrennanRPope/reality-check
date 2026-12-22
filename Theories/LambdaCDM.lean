@@ -1,7 +1,9 @@
 import RealityCheck.Basic
+import RealityCheck.Provers
 import RealityCheckCalculus.Ripples
 import RealityCheckCalculus.Planck
 import RealityCheckCalculus.Growth
+import RealityCheckCalculus.Lift
 import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -34,7 +36,7 @@ for everything else, so the other targets are outside its domain.
 
 namespace Theories
 
-open RealityCheck
+open RealityCheck Constructive
 
 namespace LCDM
 
@@ -56,12 +58,12 @@ to `η = 1/2`, so `a` from 1/100 to 1/4 (redshift 99 to 3), where radiation (abo
 the cosmological constant (about 3% at the end) are left out. `δ₀ = 10⁻⁵`, the ripples' size, is one of the model's
 fitted numbers.
 
-This kit is on the rationals and is no longer the sheet's own model (that is `model`, on the reals, below); the
-combined Standard Model and gravity sheet, whose numbers are the rationals, hands it over for K5. Only K5 is
+This kit is on the library's fractions and is no longer the sheet's own model (that is `model`, on the reals, below); the
+combined Standard Model and gravity sheet, whose numbers are those fractions, hands it over for K5. Only K5 is
 claimed from it. The scale factor is matter's alone at every time, so it is not ΛCDM's today, when the
 cosmological constant dominates, and K1 and K2 are not claimed from it. The occupancy is left at 0 and the
 afterglow at one even temperature, 2.725 K, so K3 is not claimed from it either. -/
-def matterEra : Cosmos ratScalars :=
+def matterEra : Cosmos fractionScalars :=
   { scale := fun η => η * η, now := 1,
     recession := fun d => 2 * d,
     stretch := fun t => 1 / (t * t),
@@ -74,44 +76,47 @@ def matterEra : Cosmos ratScalars :=
 /-- The one number this sheet predicts: K7's, in millikelvin. -/
 def predictLCDM : String → Option Int := fun k => if k = "K7" then some 5151 else none
 
-/-- The matter era alone, on the rationals. The combined Standard Model and gravity sheet hands this over (its
-numbers are the rationals); this sheet's own model, below, is on the reals. -/
+/-- The matter era alone, on the library's fractions. The combined Standard Model and gravity sheet hands this over
+(its numbers are those fractions); this sheet's own model, below, is on the reals. -/
 def matterModel : Model := { cosmos := some matterEra, predict := predictLCDM }
 
-/-- The sheet's scale factor is the calculus kit's `a(η) = η²`, at every rational time. -/
-theorem scale_from_friedmann (q : Rat) :
-    ((q * q : Rat) : ℝ) = Ripples.scale q ∧ deriv Ripples.scale q ^ 2 = 4 * Ripples.scale q := by
-  refine ⟨?_, Ripples.friedmann q⟩
-  push_cast; simp [Ripples.scale]; ring
+/-- The sheet's scale factor is the calculus kit's `a(η) = η²`, at every fraction of the way. -/
+theorem scale_from_friedmann (q : fractionScalars.S) :
+    toR (matterEra.scale q) = Ripples.scale (toR q) ∧
+      deriv Ripples.scale (toR q) ^ 2 = 4 * Ripples.scale (toR q) := by
+  refine ⟨?_, Ripples.friedmann (toR q)⟩
+  show toR (q * q) = _
+  rw [toR_mul]; simp only [Ripples.scale]; ring
 
-/-- The sheet's ripple is the calculus kit's `δ₀·a(η)`, and solves the growth equation at every rational time
-but 0. -/
-theorem contrast_from_growth (q : Rat) (hq : q ≠ 0) :
-    ((q * q / 100000 : Rat) : ℝ) = (1 / 100000 : ℝ) * Ripples.scale q ∧
-      Ripples.growthOp (fun η => (1 / 100000 : ℝ) * Ripples.scale η) q = 0 := by
-  refine ⟨?_, Ripples.growing_mode _ _ (by exact_mod_cast hq)⟩
-  push_cast; simp [Ripples.scale]; ring
+/-- The sheet's ripple is the calculus kit's `δ₀·a(η)`, and solves the growth equation at every time but 0. -/
+theorem contrast_from_growth (q : fractionScalars.S) (hq : q ≠ 0) :
+    toR (matterEra.contrast q) = (1 / 100000 : ℝ) * Ripples.scale (toR q) ∧
+      Ripples.growthOp (fun η => (1 / 100000 : ℝ) * Ripples.scale η) (toR q) = 0 := by
+  have hq' : toR q ≠ 0 := fun h => hq (toR_inj.mp (h.trans toR_zero.symm))
+  refine ⟨?_, Ripples.growing_mode _ _ hq'⟩
+  show toR (q * q / 100000) = _
+  rw [toR_div, toR_mul, toR_ofNat]; simp only [Ripples.scale]; push_cast; ring
 
 /-- K5 for the matter era alone: from redshift 99 to 3 the ripple keeps growing, in step with the scale factor. -/
 theorem k5_matter : Statement .K5 matterModel := by
   show Goals.K5 matterEra
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · show (1 / 10 : Rat) < 1 / 2; norm_num
-  · show (0 : Rat) < 1 / 10 * (1 / 10) / 100000; norm_num
-  · show (0 : Rat) < 1 / 10 * (1 / 10); norm_num
-  · intro (t : Rat) (t' : Rat) h1 h2 h3
-    show t * t / 100000 < t' * t' / 100000
-    have h1' : (1 / 10 : Rat) ≤ t := h1
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_, ?_⟩
+  · intro (t : Fraction) (t' : Fraction) h1 h2 _
+    have h1' : (1 / 10 : Fraction) ≤ t := h1
     have h2' : t < t' := h2
-    have : t * t < t' * t' := by nlinarith
-    linarith
-  · intro (t : Rat) h1 _
-    have h1' : (1 / 10 : Rat) ≤ t := h1
-    show t * t / 100000 * (1 / 10 * (1 / 10)) - 1 / 10 * (1 / 10) / 100000 * (t * t) ≤
-        1 / 10 * (1 / 10) / 100000 * (t * t) / 10 ∧
-      1 / 10 * (1 / 10) / 100000 * (t * t) - t * t / 100000 * (1 / 10 * (1 / 10)) ≤
-        1 / 10 * (1 / 10) / 100000 * (t * t) / 10
-    constructor <;> nlinarith [sq_nonneg t]
+    have h0 : (0 : Fraction) < 1 / 10 := by decide +kernel
+    have ht : (0 : Fraction) ≤ t := OrderedFieldFacts.le_of_lt (OrderedFieldFacts.lt_of_lt_of_le h0 h1')
+    have h := OrderedFieldFacts.mul_lt_mul_of_pos_right (OrderedFieldFacts.mul_self_lt_mul_self ht h2')
+      (show (0 : Fraction) < (100000 : Fraction)⁻¹ by decide +kernel)
+    rw [← OrderedFieldFacts.div_def, ← OrderedFieldFacts.div_def] at h
+    exact h
+  · intro (t : Fraction) h1 _
+    refine Near.of_eq ?_ ?_
+    · show t * t / 100000 * (1 / 10 * (1 / 10)) = 1 / 10 * (1 / 10) / 100000 * (t * t)
+      constructive_field
+    · show (0 : Fraction) ≤ 1 / 10 * (1 / 10) / 100000 * (t * t) / 10
+      have := OrderedFieldFacts.mul_self_nonneg t
+      constructive_arith
 
 open Formula in
 /-- T₀·(1 + z), in millikelvin: radiation in an expanding universe cools in step with the stretch of its
@@ -120,9 +125,9 @@ def earlierTemp : Formula := .mul (.input "T0") (.add (.nat 1) (.input "z"))
 
 
 theorem k7_value :
-    ∃ x : Rat, Formula.Eval (inputEnv ratScalars inputs) earlierTemp x ∧ InRange (sc := ratScalars) "K7" x := by
+    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) earlierTemp x ∧ InRange (sc := fractionScalars) "K7" x := by
   refine ⟨_, .mul (.input rfl) (.add .nat (.input rfl)), ?_⟩
-  exact InRange.of (4880, 5280) (by decide) (ratLe _ _ (by decide +kernel)) (ratLe _ _ (by decide +kernel))
+  exact InRange.of (4880, 5280) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
 /-! ### The sheet's model, on the reals
 
@@ -310,15 +315,14 @@ theorem scaleR_matterStart : scaleR (Real.arsinh (Real.sinh u0 / 1000)) = 1 / 10
   rw [h, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
   norm_num [Real.rpow_two]
 
-theorem k7_number : Statement .K7 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model, predictLCDM]
+theorem k7_number : Statement .K7 model := NumGoal.of 5151 rfl (by decide)
 
-/-- K7's number on the reals: the same formula at the same declared inputs. -/
-theorem k7_valueR :
-    ∃ x : ℝ, Formula.Eval (inputEnv realScalars inputs) earlierTemp x ∧ InRange (sc := realScalars) "K7" x := by
-  refine ⟨_, .mul (.input rfl) (.add .nat (.input rfl)), ?_⟩
-  refine InRange.of (4880, 5280) (by decide) ?_ ?_ <;>
-    simp only [Input.value, ofInt_real] <;> norm_num [inputs]
+/-- K7 again from the predicted number alone, with nothing on the reals in sight: the proof that needs no choice. -/
+theorem k7_exact : Statement .K7 runModel := NumGoal.of 5151 rfl (by decide)
+
+/-- K7's number, on the fractions. -/
+def derivedExact : List (Derived fractionScalars inputs) := [
+  { key := "K7", formula := earlierTemp, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared k7_value } ]
 
 end LCDM
 
@@ -327,8 +331,8 @@ def lambdaCDM : Theory := {
   domains := [.cosmology],
   model := LCDM.model, inputs := LCDM.inputs,
   met := [⟨.K1, LCDM.k1⟩, ⟨.K3, LCDM.k3⟩, ⟨.K5, LCDM.k5⟩, ⟨.K7, LCDM.k7_number⟩],
-  derived := [
-    { key := "K7", formula := LCDM.earlierTemp, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared LCDM.k7_valueR } ],
+  derived := LCDM.derivedExact.map Derived.toReals,
+  exactModel := LCDM.runModel, exactMet := [⟨.K7, LCDM.k7_exact⟩], exactDerived := LCDM.derivedExact,
   about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, and four are proved in Lean on Mathlib's reals: the expansion now at the rate galaxies recede, from ΛCDM's own scale factor; Planck's spectrum; ripples growing in step with the scale factor in the matter era; and the afterglow's temperature at an earlier time, worked out from declared inputs. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
   answers := [
   { id := "M1", evidence := .unproven,
@@ -481,7 +485,7 @@ def lambdaCDM : Theory := {
   { id := "K6", evidence := .forcedFit, value := some 0,
     note := "Flat space is assumed in the six-parameter model; inflation, outside it, is the usual reason given.",
     origin := "Guth (1981); Planck Collaboration, 2018 results VI: cosmological parameters (2020)" },
-  { id := "K7", evidence := .proved, value := some 5151, proofs := [``LCDM.k7_valueR],
+  { id := "K7", evidence := .proved, value := some 5151, proofs := [``LCDM.k7_value, ``LCDM.k7_exact],
     note := "5.151 K: today's 2.72548 K times 1 + z = 1.89, worked out in Lean from declared inputs and proved to lie in the measured window. That radiation cools as 1 + z is the model's own result for light in an expanding universe, written in as the formula, not yet derived in Lean from the expansion. It is one multiplication, so this is a thin pass.",
     origin := "Tolman (1934); Muller et al. (2013)" },
   { id := "N1", evidence := .notYet,

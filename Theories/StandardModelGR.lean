@@ -103,20 +103,13 @@ theorem g5 : Statement .G5 model := GR.g5
 theorem g6 : Statement .G6 model := GR.g6
 theorem k5 : Statement .K5 model := LCDM.k5_matter
 
-theorem q12 : Statement .Q12 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM]
-theorem g3 : Statement .G3 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
-theorem g4 : Statement .G4 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
-theorem g8 : Statement .G8 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
-theorem g10 : Statement .G10 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
-theorem g11 : Statement .G11 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model]
-theorem k7 : Statement .K7 model := by
-  simp [Statement, NumGoal, Predicts, TId.name, range, model, predict, SM.predictSM, GR.model, LCDM.predictLCDM]
+theorem q12 : Statement .Q12 model := NumGoal.of _ rfl (by decide)
+theorem g3 : Statement .G3 model := NumGoal.of _ rfl (by decide)
+theorem g4 : Statement .G4 model := NumGoal.of _ rfl (by decide)
+theorem g8 : Statement .G8 model := NumGoal.of _ rfl (by decide)
+theorem g10 : Statement .G10 model := NumGoal.of _ rfl (by decide)
+theorem g11 : Statement .G11 model := NumGoal.of _ rfl (by decide)
+theorem k7 : Statement .K7 model := NumGoal.of _ rfl (by decide)
 
 /-- Which sheet each met target's answer comes from. The light and motion targets come from the Standard Model
 sheet, because its flat spacetime is the one handed over. -/

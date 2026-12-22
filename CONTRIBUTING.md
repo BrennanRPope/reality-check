@@ -29,5 +29,23 @@ Three cases need care:
 - **A first or famous measurement.** History, such as who first saw it and with what value, may stay in the
   measured column when it is a measurement. Who predicted it belongs in docs/PREDICTIONS.md.
 
-After editing, run `python3 scripts/targets_md.py`, `python3 scripts/regimes.py` and, if you touched the theory
+## The library stays choice-free
+
+The goals, the runner, the core kits and the default numbers use no axiom of choice
+([why, and how scores show it](README.md#proofs-without-choice)). `#reality_check_audit_kits` checks this on every push
+and names whatever reaches it. When it fails, these are the usual causes and what to write instead:
+
+| Uses choice | Write instead |
+|---|---|
+| `grind`, `by_contra`, `Classical.em` | `constructive_ring`, `constructive_field` or `constructive_arith`; `Decidable.byCases` or `cases` on a decidable fact |
+| core Lean's `Rat` | the library's `Fraction` (`fractionScalars`); closed facts go by `decide +kernel` |
+| `omega` or `simp` on some goals | the lemma by name; `#print axioms` on the theorem says which one did it |
+| a `match` on two things at once, or with a catch-all `_` over many cases | one `match` inside another, with the cases listed |
+
+The calculus and PhysLean layers use Mathlib, so they use choice and sit outside this check. A proof with choice on an
+answer sheet is fine: it is met, and marked.
+
+## After editing
+
+Run `python3 scripts/targets_md.py`, `python3 scripts/regimes.py` and, if you touched the theory
 column, `python3 scripts/predictions.py`, and record the change in [CHANGELOG.md](CHANGELOG.md).

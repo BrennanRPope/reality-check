@@ -48,6 +48,8 @@ def main():
         "A theory that claims to unify everything sets `unifies := true` instead: it is graded on every domain and",
         "asked for the overlap tier, answered in `overlap := [{ id := \"O1\", evidence := .notYet }, ...]`.",
         "The last line audits every proof here: nothing may rest on sorry, native_decide or an axiom of your own.",
+        "Add `logic := .constructive` to have it turn down any use of the axiom of choice too; without it, the score page",
+        "marks which met targets are proved without choice.",
         "-/",
         "",
         "namespace RealityCheckAnswers",

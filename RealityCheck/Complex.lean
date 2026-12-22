@@ -42,7 +42,7 @@ namespace Cx
 theorem ext' {z w : Cx α} (h1 : z.re = w.re) (h2 : z.im = w.im) : z = w := by
   cases z; cases w; simp only at h1 h2; subst h1; subst h2; rfl
 
-def ofRat (r : α) : Cx α := ⟨r, 0⟩
+def ofScalar (r : α) : Cx α := ⟨r, 0⟩
 /-- The imaginary unit. -/
 def I : Cx α := ⟨0, 1⟩
 def add (z w : Cx α) : Cx α := ⟨z.re + w.re, z.im + w.im⟩
@@ -58,11 +58,11 @@ instance : Add (Cx α) := ⟨add⟩
 instance : Mul (Cx α) := ⟨mul⟩
 instance : Neg (Cx α) := ⟨neg⟩
 instance : Sub (Cx α) := ⟨sub⟩
-instance : NatCast (Cx α) := ⟨fun n => ofRat (n : α)⟩
-instance : IntCast (Cx α) := ⟨fun n => ofRat (n : α)⟩
-instance (n : Nat) : OfNat (Cx α) n := ⟨ofRat (OfNat.ofNat n)⟩
-instance : SMul Nat (Cx α) := ⟨fun n z => ofRat (n : α) * z⟩
-instance : SMul Int (Cx α) := ⟨fun n z => ofRat (n : α) * z⟩
+instance : NatCast (Cx α) := ⟨fun n => ofScalar (n : α)⟩
+instance : IntCast (Cx α) := ⟨fun n => ofScalar (n : α)⟩
+instance (n : Nat) : OfNat (Cx α) n := ⟨ofScalar (OfNat.ofNat n)⟩
+instance : SMul Nat (Cx α) := ⟨fun n z => ofScalar (n : α) * z⟩
+instance : SMul Int (Cx α) := ⟨fun n z => ofScalar (n : α) * z⟩
 
 def npow (z : Cx α) : Nat → Cx α
   | 0 => 1
@@ -84,8 +84,8 @@ instance : HPow (Cx α) Nat (Cx α) := ⟨npow⟩
 @[simp] theorem natCast_im (n : Nat) : ((n : Cx α)).im = 0 := rfl
 @[simp] theorem intCast_re (n : Int) : ((n : Cx α)).re = (n : α) := rfl
 @[simp] theorem intCast_im (n : Int) : ((n : Cx α)).im = 0 := rfl
-@[simp] theorem ofRat_re (r : α) : (ofRat r).re = r := rfl
-@[simp] theorem ofRat_im (r : α) : (ofRat r).im = 0 := rfl
+@[simp] theorem ofScalar_re (r : α) : (ofScalar r).re = r := rfl
+@[simp] theorem ofScalar_im (r : α) : (ofScalar r).im = 0 := rfl
 @[simp] theorem conj_re (z : Cx α) : (conj z).re = z.re := rfl
 @[simp] theorem conj_im (z : Cx α) : (conj z).im = -z.im := rfl
 
@@ -151,11 +151,11 @@ theorem normSq_eq_zero (z : Cx α) (h : normSq z = 0) : z = 0 := by
   exact ext' r0 i0
 
 /-- z times its conjugate is its squared size. -/
-theorem mul_conj (z : Cx α) : z * conj z = ofRat (normSq z) := ext' (by unfold normSq; simp; constructive_arith) (by simp; constructive_arith)
+theorem mul_conj (z : Cx α) : z * conj z = ofScalar (normSq z) := ext' (by unfold normSq; simp; constructive_arith) (by simp; constructive_arith)
 
 theorem normSq_conj (z : Cx α) : normSq (conj z) = normSq z := by unfold normSq; simp; constructive_arith
 theorem normSq_neg (z : Cx α) : normSq (-z) = normSq z := by unfold normSq; simp; constructive_arith
-theorem normSq_ofRat (r : α) : normSq (ofRat r) = r * r := by unfold normSq; simp; constructive_arith
+theorem normSq_ofScalar (r : α) : normSq (ofScalar r) = r * r := by unfold normSq; simp; constructive_arith
 theorem normSq_one : normSq (1 : Cx α) = 1 := by unfold normSq; rw [one_re, one_im]; constructive_arith
 theorem normSq_I : normSq (I : Cx α) = 1 := by unfold normSq I; constructive_arith
 

@@ -44,6 +44,12 @@ where
   isMeta (type : Expr) : Bool :=
     type.getUsedConstants.any fun c => (`Lean).isPrefixOf c && !(`Lean.Grind).isPrefixOf c && !(``Name).isPrefixOf c
 
+/-- Whether a declaration is left out of the check on choice: a program, a function that makes text, or the case split
+Lean compiles for one of those (`program.match_1`, whose own type doesn't say what it serves). -/
+def leftOut (env : Environment) (c : Name) : Bool :=
+  let program (c : Name) := (env.find? c).any (isProgramOrText ·.type)
+  program c || (Meta.isMatcherCore env c && program c.getPrefix)
+
 /-- Whether a declaration speaks of core Lean's `Rat`. -/
 def aboutRat (info : ConstantInfo) : Bool :=
   let cs := info.type.getUsedConstants ++ (info.value?.map (·.getUsedConstants)).getD #[]
@@ -80,7 +86,7 @@ syntax (name := auditCmd) "#reality_check_audit" : command
       (no sorry, no native_decide, no axiom of its own).\n{MessageData.joinSep bad.toList "\n"}"
   let strict ← liftTermElabM (Audit.strictTheories names)
   if !strict.isEmpty then
-    let checked := names.filter fun c => !(env.find? c).any (Audit.isProgramOrText ·.type)
+    let checked := names.filter (!Audit.leftOut env ·)
     let choice ← liftCoreM (Audit.reachChoice checked)
     if !choice.isEmpty then
       problems := problems.push m!"{strict.toList} set `logic := .constructive`, so nothing in the sheet may use the \
@@ -110,7 +116,7 @@ syntax (name := auditKitsCmd) "#reality_check_audit_kits" : command
   -- `Target.inferred` reads the first word of a text; it is about how a page is written, not about any goal
   let core := names.filter fun c => (env.getModuleIdxFor? c).any (fun i =>
       (`RealityCheck).isPrefixOf (env.header.moduleNames[i.toNat]!) && env.header.moduleNames[i.toNat]! != `RealityCheck.Run)
-    && !(env.find? c).any (fun info => Audit.isProgramOrText info.type || Audit.aboutRat info) && c != ``Target.inferred
+    && !Audit.leftOut env c && !(env.find? c).any Audit.aboutRat && c != ``Target.inferred
   let choice ← liftCoreM (Audit.reachChoice core)
   bad := bad ++ choice.map fun c => m!"{c} uses the axiom of choice, which the core layer does without"
   if bad.isEmpty then
