@@ -300,11 +300,11 @@ theorem evenly : EvenlySettles fun n q => sum q n := by
   generalize ε * (1 / 2) * (1 / 2) = v at *; generalize ε * (1 / 2) = u at *
   constructive_linarith
 
-/-- **Near zero the exponential is 1 + t, to within t²**: at every step from the second on, for |t| ≤ 1. -/
-theorem sum_near_zero {t e : Fraction} (he : 0 ≤ e) (he1 : e ≤ 1) (ht : t ≤ e ∧ -e ≤ t) (n : Nat) (hn : 2 ≤ n) :
+/-- **Near zero the exponential is 1 + t, to within t²**: at every step from the second on, for |t| up to one and a half. -/
+theorem sum_near_zero {t e : Fraction} (he : 0 ≤ e) (he1 : 2 * e ≤ 3) (ht : t ≤ e ∧ -e ≤ t) (n : Nat) (hn : 2 ≤ n) :
     sum t n ≤ 1 + t + e * e ∧ 1 + t - e * e ≤ sum t n := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
-  have two : 2 * e ≤ ((2 + 1 : Nat) : Fraction) := le_trans (show 2 * e ≤ 3 by constructive_linarith) (by decide +kernel)
+  have two : 2 * e ≤ ((2 + 1 : Nat) : Fraction) := le_trans he1 (by decide +kernel)
   have a := sum_sub_le ht 2 j; have b := tail_le he two j
   have s : sum t 2 = 1 + t := by
     show 0 + 1 + 1 * t * ((1 : Nat) : Fraction)⁻¹ = _
@@ -323,6 +323,61 @@ end ExpSeries
 
 /-- **The exponential on the constructive reals.** -/
 def ConstructiveReal.exp : ConstructiveReal → ConstructiveReal := ConstructiveReal.ofFamily _ ExpSeries.evenly
+
+/-- e⁰ = 1. -/
+theorem ConstructiveReal.exp_zero : exp 0 = 1 := by
+  refine sound (x := runOf _ ExpSeries.evenly (const 0)) (y := const 1) fun ε hε => ⟨2, fun n hn => ?_⟩
+  have h := ExpSeries.sum_near_zero (t := 0) (e := 0) le_refl (by decide +kernel) (by decide +kernel) n hn
+  have z : (0 : Fraction) * 0 = 0 := zero_mul 0
+  rw [z] at h
+  show ExpSeries.sum 0 n - 1 ≤ ε ∧ 1 - ExpSeries.sum 0 n ≤ ε
+  obtain ⟨a, b⟩ := h
+  constructor <;> constructive_linarith
+
+/-- **Near zero the exponential is 1 + t, to within e²**, for |t| ≤ e ≤ 1. -/
+theorem ConstructiveReal.exp_near_zero {t e : ConstructiveReal} (he : 0 ≤ e) (he1 : e ≤ 1) (ht : t ≤ e) (ht' : -e ≤ t) :
+    exp t ≤ 1 + t + e * e ∧ 1 + t + -(e * e) ≤ exp t := by
+  induction t using ind with | h t =>
+  induction e using ind with | h e =>
+  -- at a late enough step the fractions meet the bounds to within κ, and a slack of κ in e costs at most 5κ in e²
+  have step : ∀ ε : Fraction, 0 < ε → ∃ N, ∀ n, N ≤ n →
+      ExpSeries.sum (t.at_ n) n ≤ 1 + t.at_ n + e.at_ n * e.at_ n + ε ∧
+        1 + t.at_ n + -(e.at_ n * e.at_ n) ≤ ExpSeries.sum (t.at_ n) n + ε := by
+    intro ε hε
+    obtain ⟨κ, hκ, k5, k1⟩ : ∃ κ : Fraction, 0 < κ ∧ 5 * κ ≤ ε ∧ 8 * κ ≤ 1 := by
+      if h : ε ≤ 5 / 8 then
+        refine ⟨ε * (1 / 5), mul_pos hε (by decide +kernel), ?_, ?_⟩
+        · rw [show 5 * (ε * (1 / 5)) = ε * (5 * (1 / 5)) by constructive_ring,
+            show (5 : Fraction) * (1 / 5) = 1 by decide +kernel, mul_one]; exact le_refl
+        · have := mul_le_mul_of_nonneg_right h (show (0 : Fraction) ≤ 8 * (1 / 5) by decide +kernel)
+          rw [show (5 : Fraction) / 8 * (8 * (1 / 5)) = 1 by decide +kernel] at this
+          rwa [show 8 * (ε * (1 / 5)) = ε * (8 * (1 / 5)) by constructive_ring]
+      else
+        exact ⟨1 / 8, by decide +kernel, le_trans (by decide +kernel) (le_of_lt (lt_of_not_le h)), by decide +kernel⟩
+    obtain ⟨N1, h1⟩ := (mk_le_mk_iff (x := const 0)).mp he κ hκ
+    obtain ⟨N2, h2⟩ := (mk_le_mk_iff (y := const 1)).mp he1 κ hκ
+    obtain ⟨N3, h3⟩ := mk_le_mk_iff.mp ht κ hκ
+    obtain ⟨N4, h4⟩ := (mk_le_mk_iff (x := neg e)).mp ht' κ hκ
+    refine ⟨N1 + N2 + N3 + N4 + 2, fun n hn => ?_⟩
+    have h1 : (0 : Fraction) ≤ e.at_ n + κ := h1 n (by omega)
+    have h2 : e.at_ n ≤ (1 : Fraction) + κ := h2 n (by omega)
+    have h3 := h3 n (by omega); have h4 : -e.at_ n ≤ t.at_ n + κ := h4 n (by omega)
+    generalize e.at_ n = q at *; generalize t.at_ n = p at *
+    have s := ExpSeries.sum_near_zero (t := p) (e := q + κ) h1 (by constructive_linarith)
+      ⟨h3, by constructive_linarith⟩ n (by omega)
+    -- (q + κ)² ≤ q² + 5κ
+    have b : (q + κ) * (q + κ) ≤ q * q + 5 * κ := by
+      have c := mul_nonneg (le_of_lt hκ) (show 0 ≤ 5 - 2 * q - κ by constructive_linarith)
+      rw [show κ * (5 - 2 * q - κ) = q * q + 5 * κ - (q + κ) * (q + κ) by constructive_ring] at c
+      generalize (q + κ) * (q + κ) = Q at *; generalize q * q = Q' at *; constructive_linarith
+    generalize (q + κ) * (q + κ) = Q at *; generalize q * q = Q' at *
+    obtain ⟨s1, s2⟩ := s
+    constructor <;> constructive_linarith
+  constructor
+  · refine (mk_le_mk_iff (x := runOf _ ExpSeries.evenly t) (y := add (add (const 1) t) (mul e e))).mpr fun ε hε => ?_
+    obtain ⟨N, h⟩ := step ε hε; exact ⟨N, fun n hn => (h n hn).1⟩
+  · refine (mk_le_mk_iff (x := add (add (const 1) t) (neg (mul e e))) (y := runOf _ ExpSeries.evenly t)).mpr fun ε hε => ?_
+    obtain ⟨N, h⟩ := step ε hε; exact ⟨N, fun n hn => (h n hn).2⟩
 
 /-! ## Roots -/
 

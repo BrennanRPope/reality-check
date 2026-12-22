@@ -277,7 +277,8 @@ instance : Mul ConstructiveReal := ⟨Quotient.lift₂ (fun x y => mk (mul x y))
 instance : Sub ConstructiveReal := ⟨fun a b => a + -b⟩
 instance : NatCast ConstructiveReal := ⟨fun n => ofFraction n⟩
 instance : IntCast ConstructiveReal := ⟨fun i => ofFraction i⟩
-instance (n : Nat) : OfNat ConstructiveReal n := ⟨ofFraction (OfNat.ofNat n)⟩
+/-- High priority, for the reason `Fraction`'s has it: next to Mathlib a sheet's numerals stay these. -/
+instance (priority := high) (n : Nat) : OfNat ConstructiveReal n := ⟨ofFraction (OfNat.ofNat n)⟩
 def pow (a : ConstructiveReal) : Nat → ConstructiveReal
   | 0 => 1
   | n + 1 => pow a n * a

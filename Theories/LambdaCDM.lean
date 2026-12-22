@@ -1,5 +1,6 @@
 import RealityCheck.Basic
 import RealityCheck.Provers
+import RealityCheck.Expansion
 import RealityCheckCalculus.Ripples
 import RealityCheckCalculus.Planck
 import RealityCheckCalculus.Growth
@@ -315,14 +316,85 @@ theorem scaleR_matterStart : scaleR (Real.arsinh (Real.sinh u0 / 1000)) = 1 / 10
   rw [h, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
   norm_num [Real.rpow_two]
 
+/-- K7's number, on the fractions. -/
+def derivedQ : List (Derived fractionScalars inputs) := [
+  { key := "K7", formula := earlierTemp, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared k7_value } ]
+
 theorem k7_number : Statement .K7 model := NumGoal.of 5151 rfl (by decide)
 
-/-- K7 again from the predicted number alone, with nothing on the reals in sight: the proof that needs no choice. -/
-theorem k7_exact : Statement .K7 runModel := NumGoal.of 5151 rfl (by decide)
+/-! ### The sheet's model again, without choice
 
-/-- K7's number, on the fractions. -/
-def derivedExact : List (Derived fractionScalars inputs) := [
-  { key := "K7", formula := earlierTemp, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared k7_value } ]
+The same curve on the library's constructive reals (`RealityCheck/Expansion.lean`): read from now, the scale factor is the
+cube root of g(t)² with g(t) = ((1 + μ)eᵗ + (1 − μ)e⁻ᵗ)/2 and μ = 1/√Ω_Λ. `scaleR_is_curve` checks that it is the curve
+above. It carries K1 and K7; Planck's spectrum and the ripples (K3, K5) are proved on Mathlib's reals only, so far. -/
+
+/-- tanh u₀ = √Ω_Λ, so coth u₀ is the exact curve's μ. -/
+theorem lam_cosh_u0 : lam * Real.cosh u0 = Real.sinh u0 := by
+  have h1 : 0 < 1 - lam := by linarith [lam_lt_one]
+  have hE : Real.exp u0 * Real.exp u0 = (1 + lam) / (1 - lam) := by
+    rw [← Real.exp_add, show u0 + u0 = Real.log ((1 + lam) / (1 - lam)) by unfold u0; ring,
+      Real.exp_log (div_pos (by linarith [lam_pos]) h1)]
+  rw [eq_div_iff h1.ne'] at hE
+  have hF : Real.exp u0 * Real.exp (-u0) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  rw [Real.cosh_eq, Real.sinh_eq]
+  refine mul_right_cancel₀ (Real.exp_pos u0).ne' ?_
+  linear_combination (-1 / 2) * hE + ((1 + lam) / 2) * hF
+
+/-- μ² = (1/√Ω_Λ)² = 200/137, the number the exact curve takes the root of. -/
+theorem inv_lam_sq : (1 / lam) ^ 2 = 200 / 137 := by
+  rw [div_pow, show lam ^ 2 = 685 / 1000 from Real.sq_sqrt (by norm_num)]; norm_num
+
+/-- **The exact curve is this one.** From the start on, the cube of the scale factor at u₀ + t is g(t)², with
+g(t) = ((1 + μ)eᵗ + (1 − μ)e⁻ᵗ)/2 and μ = 1/√Ω_Λ: what `RealityCheck/Expansion.lean` takes the cube root of. -/
+theorem scaleR_is_curve {t : ℝ} (ht : -u0 ≤ t) :
+    scaleR (u0 + t) ^ 3 = (((1 + 1 / lam) * Real.exp t + (1 - 1 / lam) * Real.exp (-t)) / 2) ^ 2 := by
+  have hl := lam_pos
+  have hc := Real.cosh_pos u0
+  have h0 : 0 ≤ Real.sinh (u0 + t) / Real.sinh u0 :=
+    div_nonneg (Real.sinh_nonneg_iff.mpr (by linarith)) sinh_u0_pos.le
+  have c : scaleR (u0 + t) ^ 3 = (Real.sinh (u0 + t) / Real.sinh u0) ^ 2 := by
+    unfold scaleR
+    rw [← Real.rpow_natCast, ← Real.rpow_mul h0, ← Real.rpow_natCast _ 2]
+    congr 1; norm_num
+  rw [c]; congr 1
+  rw [Real.sinh_add, ← lam_cosh_u0, Real.cosh_eq t, Real.sinh_eq t]
+  field_simp
+  ring
+
+/-- The sheet's model on the constructive reals. -/
+def exact : Model := { sc := constructiveRealScalars, cosmos := some Expansion.cosmos, predict := predictLCDM }
+
+theorem k1_exact : Statement .K1 exact := Expansion.k1
+
+/-- K7 again from the predicted number alone, with nothing on Mathlib's reals in sight: the proof that needs no choice. -/
+theorem k7_exact : Statement .K7 exact := NumGoal.of 5151 rfl (by decide)
+
+/-- T₀·(1 + z) lands in the measured window on the constructive reals too: with r = 1/100, it is 5151.1572 as r²·51511572. -/
+theorem k7_value_exact : ∃ x : constructiveRealScalars.S,
+    Formula.Eval (inputEnv constructiveRealScalars inputs) earlierTemp x ∧ InRange (sc := constructiveRealScalars) "K7" x := by
+  refine ⟨_, .mul (.input rfl) (.add .nat (.input rfl)), ?_⟩
+  have e : (100 : ConstructiveReal) * ConstructiveReal.reciprocal 100 (ConstructiveOrderedField.natCast_pos 99) = 1 := ConstructiveOrderedField.mul_recip _ _
+  refine InRange.of (4880, 5280) (by decide) ?_ ?_
+  · show (4880 : ConstructiveReal) ≤ 272548 * ConstructiveReal.reciprocal 100 (ConstructiveOrderedField.natCast_pos 99) *
+      (1 + 89 * ConstructiveReal.reciprocal 100 (ConstructiveOrderedField.natCast_pos 99))
+    generalize ConstructiveReal.reciprocal 100 _ = r at *
+    have rr := ConstructiveOrderedField.mul_nonneg (show (0 : ConstructiveReal) ≤ 2711572 from Expansion.num_nonneg 2711572) (ConstructiveOrderedField.mul_self_nonneg r)
+    refine Expansion.le_of_eq_add ?_ rr
+    calc _ = 272548 * r * (100 * r + 89 * r) := by rw [e]
+      _ = 4880 * ((100 * r) * (100 * r)) + 2711572 * (r * r) := by constructive_ring
+      _ = _ := by rw [e]; constructive_ring
+  · show 272548 * ConstructiveReal.reciprocal 100 (ConstructiveOrderedField.natCast_pos 99) *
+      (1 + 89 * ConstructiveReal.reciprocal 100 (ConstructiveOrderedField.natCast_pos 99)) ≤ (5280 : ConstructiveReal)
+    generalize ConstructiveReal.reciprocal 100 _ = r at *
+    have rr := ConstructiveOrderedField.mul_nonneg (show (0 : ConstructiveReal) ≤ 1288428 from Expansion.num_nonneg 1288428) (ConstructiveOrderedField.mul_self_nonneg r)
+    refine Expansion.le_of_eq_add ?_ rr
+    calc (5280 : ConstructiveReal) = 5280 * ((100 * r) * (100 * r)) := by rw [e]; constructive_ring
+      _ = 272548 * r * (100 * r + 89 * r) + 1288428 * (r * r) := by constructive_ring
+      _ = _ := by rw [e]
+
+/-- K7's number, on the constructive reals. -/
+def derivedExact : List (Derived exact.sc inputs) := [
+  { key := "K7", formula := earlierTemp, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared k7_value_exact } ]
 
 end LCDM
 
@@ -331,8 +403,8 @@ def lambdaCDM : Theory := {
   domains := [.cosmology],
   model := LCDM.model, inputs := LCDM.inputs,
   met := [⟨.K1, LCDM.k1⟩, ⟨.K3, LCDM.k3⟩, ⟨.K5, LCDM.k5⟩, ⟨.K7, LCDM.k7_number⟩],
-  derived := LCDM.derivedExact.map Derived.toReals,
-  exactModel := LCDM.runModel, exactMet := [⟨.K7, LCDM.k7_exact⟩], exactDerived := LCDM.derivedExact,
+  derived := LCDM.derivedQ.map Derived.toReals,
+  exactModel := LCDM.exact, exactMet := [⟨.K1, LCDM.k1_exact⟩, ⟨.K7, LCDM.k7_exact⟩], exactDerived := LCDM.derivedExact,
   about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, and four are proved in Lean on Mathlib's reals: the expansion now at the rate galaxies recede, from ΛCDM's own scale factor; Planck's spectrum; ripples growing in step with the scale factor in the matter era; and the afterglow's temperature at an earlier time, worked out from declared inputs. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
   answers := [
   { id := "M1", evidence := .unproven,

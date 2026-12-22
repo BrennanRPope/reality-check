@@ -7,6 +7,7 @@ import RealityCheck.Goals
 import RealityCheck.Agreement
 import RealityCheck.ConstructiveReal
 import RealityCheck.ConstructiveFunctions
+import RealityCheck.Expansion
 import RealityCheck.Derive
 import RealityCheck.Basic
 import RealityCheck.Bell
