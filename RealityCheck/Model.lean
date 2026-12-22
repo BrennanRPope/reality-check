@@ -1,3 +1,5 @@
+import RealityCheck.Fraction
+
 /-!
 # Reality Check: what a theory hands over
 
@@ -18,13 +20,14 @@ What Lean can't check: that the pieces a theory hands over really are its own (i
 particle list). Readers judge that from the theory's definitions, as with any formal statement of a physical theory.
 
 Core Lean only. Core Lean has no real numbers, so a theory picks its own number system (`Scalars`): any ordered
-field, such as `Rat`, or Mathlib's reals from the calculus layer (`RealityCheckCalculus.Reals`). A model on the
-reals goes through the run as `Model.runPart` says.
+field, such as the fractions (`fractionScalars`, the default, proved without choice), core Lean's `Rat`
+(`ratScalars`, whose own proofs use choice), or Mathlib's reals from the calculus layer (`RealityCheckCalculus.Reals`).
+A model on the reals goes through the run as `Model.runPart` says.
 -/
 
 namespace RealityCheck
 
-/-- The theory's numbers: an ordered field. `Rat` is the default. -/
+/-- The theory's numbers: an ordered field. The fractions (`fractionScalars`) are the default. -/
 structure Scalars where
   S : Type
   [field : Lean.Grind.Field S]
@@ -36,7 +39,11 @@ structure Scalars where
 
 attribute [instance] Scalars.field Scalars.le Scalars.lt Scalars.linear Scalars.lawfulLt Scalars.ordered
 
-/-- The rationals, the default number system. -/
+/-- The fractions, the default number system: built without choice (`RealityCheck/Fraction.lean`). -/
+def fractionScalars : Scalars := { S := Fraction }
+
+/-- Core Lean's rationals. They are the same numbers, but core Lean's own proofs about them use choice, so a proof on
+them can be met and is never choice-free. -/
 def ratScalars : Scalars := { S := Rat }
 
 section Helpers
@@ -270,7 +277,7 @@ structure Cosmos (sc : Scalars) where
 
 /-- Everything a theory hands over. Leave out what it doesn't have. -/
 structure Model where
-  sc : Scalars := ratScalars
+  sc : Scalars := fractionScalars
   consts : Option (Constants sc) := none
   kin : Option (Kinematics sc) := none
   grav : Option (Gravity sc) := none

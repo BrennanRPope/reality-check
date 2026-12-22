@@ -1,3 +1,5 @@
+import RealityCheck.Provers
+
 /-!
 # A shared kit: complex numbers with rational parts, as amplitudes
 
@@ -20,173 +22,174 @@ probabilities and prove the goals for them.
 
 namespace RealityCheck
 
+open Lean.Grind Constructive
+
+set_option linter.unusedSectionVars false
+
+attribute [local instance] Semiring.natCast Ring.intCast OrderedFieldFacts.decEqOfDecLE OrderedFieldFacts.decLtOfDecLE
+
+-- Any ordered field whose order can be decided, such as the fractions.
+variable {α : Type} [Field α] [LE α] [LT α] [Std.IsLinearOrder α] [Std.LawfulOrderLT α] [OrderedRing α] [DecidableLE α]
+
 /-- A complex number with rational real and imaginary parts. -/
-structure Cx where
-  re : Rat
-  im : Rat
+structure Cx (α : Type) where
+  re : α
+  im : α
   deriving DecidableEq, Repr
 
 namespace Cx
 
-theorem ext' {z w : Cx} (h1 : z.re = w.re) (h2 : z.im = w.im) : z = w := by
+theorem ext' {z w : Cx α} (h1 : z.re = w.re) (h2 : z.im = w.im) : z = w := by
   cases z; cases w; simp only at h1 h2; subst h1; subst h2; rfl
 
-def ofRat (r : Rat) : Cx := ⟨r, 0⟩
+def ofRat (r : α) : Cx α := ⟨r, 0⟩
 /-- The imaginary unit. -/
-def I : Cx := ⟨0, 1⟩
-def add (z w : Cx) : Cx := ⟨z.re + w.re, z.im + w.im⟩
-def mul (z w : Cx) : Cx := ⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩
-def neg (z : Cx) : Cx := ⟨-z.re, -z.im⟩
-def sub (z w : Cx) : Cx := ⟨z.re - w.re, z.im - w.im⟩
+def I : Cx α := ⟨0, 1⟩
+def add (z w : Cx α) : Cx α := ⟨z.re + w.re, z.im + w.im⟩
+def mul (z w : Cx α) : Cx α := ⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩
+def neg (z : Cx α) : Cx α := ⟨-z.re, -z.im⟩
+def sub (z w : Cx α) : Cx α := ⟨z.re - w.re, z.im - w.im⟩
 /-- The conjugate a − b·i. -/
-def conj (z : Cx) : Cx := ⟨z.re, -z.im⟩
+def conj (z : Cx α) : Cx α := ⟨z.re, -z.im⟩
 /-- The squared size a² + b². -/
-def normSq (z : Cx) : Rat := z.re * z.re + z.im * z.im
+def normSq (z : Cx α) : α := z.re * z.re + z.im * z.im
 
-instance : Add Cx := ⟨add⟩
-instance : Mul Cx := ⟨mul⟩
-instance : Neg Cx := ⟨neg⟩
-instance : Sub Cx := ⟨sub⟩
-instance : NatCast Cx := ⟨fun n => ofRat (((n : Int) : Rat))⟩
-instance : IntCast Cx := ⟨fun n => ofRat (n : Rat)⟩
-instance (n : Nat) : OfNat Cx n := ⟨ofRat (((n : Int) : Rat))⟩
-instance : SMul Nat Cx := ⟨fun n z => ofRat (((n : Int) : Rat)) * z⟩
-instance : SMul Int Cx := ⟨fun n z => ofRat (n : Rat) * z⟩
+instance : Add (Cx α) := ⟨add⟩
+instance : Mul (Cx α) := ⟨mul⟩
+instance : Neg (Cx α) := ⟨neg⟩
+instance : Sub (Cx α) := ⟨sub⟩
+instance : NatCast (Cx α) := ⟨fun n => ofRat (n : α)⟩
+instance : IntCast (Cx α) := ⟨fun n => ofRat (n : α)⟩
+instance (n : Nat) : OfNat (Cx α) n := ⟨ofRat (OfNat.ofNat n)⟩
+instance : SMul Nat (Cx α) := ⟨fun n z => ofRat (n : α) * z⟩
+instance : SMul Int (Cx α) := ⟨fun n z => ofRat (n : α) * z⟩
 
-def npow (z : Cx) : Nat → Cx
+def npow (z : Cx α) : Nat → Cx α
   | 0 => 1
   | n + 1 => npow z n * z
 
-instance : HPow Cx Nat Cx := ⟨npow⟩
+instance : HPow (Cx α) Nat (Cx α) := ⟨npow⟩
 
-@[simp] theorem add_re (z w : Cx) : (z + w).re = z.re + w.re := rfl
-@[simp] theorem add_im (z w : Cx) : (z + w).im = z.im + w.im := rfl
-@[simp] theorem mul_re (z w : Cx) : (z * w).re = z.re * w.re - z.im * w.im := rfl
-@[simp] theorem mul_im (z w : Cx) : (z * w).im = z.re * w.im + z.im * w.re := rfl
-@[simp] theorem neg_re (z : Cx) : (-z).re = -z.re := rfl
-@[simp] theorem neg_im (z : Cx) : (-z).im = -z.im := rfl
-@[simp] theorem sub_re (z w : Cx) : (z - w).re = z.re - w.re := rfl
-@[simp] theorem sub_im (z w : Cx) : (z - w).im = z.im - w.im := rfl
-@[simp] theorem ofNat_re (n : Nat) : (OfNat.ofNat n : Cx).re = ((n : Int) : Rat) := rfl
-@[simp] theorem ofNat_im (n : Nat) : (OfNat.ofNat n : Cx).im = 0 := rfl
-@[simp] theorem natCast_re (n : Nat) : ((n : Cx)).re = ((n : Int) : Rat) := rfl
-@[simp] theorem natCast_im (n : Nat) : ((n : Cx)).im = 0 := rfl
-@[simp] theorem intCast_re (n : Int) : ((n : Cx)).re = (n : Rat) := rfl
-@[simp] theorem intCast_im (n : Int) : ((n : Cx)).im = 0 := rfl
-@[simp] theorem ofRat_re (r : Rat) : (ofRat r).re = r := rfl
-@[simp] theorem ofRat_im (r : Rat) : (ofRat r).im = 0 := rfl
-@[simp] theorem conj_re (z : Cx) : (conj z).re = z.re := rfl
-@[simp] theorem conj_im (z : Cx) : (conj z).im = -z.im := rfl
+@[simp] theorem add_re (z w : Cx α) : (z + w).re = z.re + w.re := rfl
+@[simp] theorem add_im (z w : Cx α) : (z + w).im = z.im + w.im := rfl
+@[simp] theorem mul_re (z w : Cx α) : (z * w).re = z.re * w.re - z.im * w.im := rfl
+@[simp] theorem mul_im (z w : Cx α) : (z * w).im = z.re * w.im + z.im * w.re := rfl
+@[simp] theorem neg_re (z : Cx α) : (-z).re = -z.re := rfl
+@[simp] theorem neg_im (z : Cx α) : (-z).im = -z.im := rfl
+@[simp] theorem sub_re (z w : Cx α) : (z - w).re = z.re - w.re := rfl
+@[simp] theorem sub_im (z w : Cx α) : (z - w).im = z.im - w.im := rfl
+@[simp] theorem ofNat_re (n : Nat) : (OfNat.ofNat n : Cx α).re = OfNat.ofNat n := rfl
+@[simp] theorem ofNat_im (n : Nat) : (OfNat.ofNat n : Cx α).im = 0 := rfl
+@[simp] theorem natCast_re (n : Nat) : ((n : Cx α)).re = (n : α) := rfl
+@[simp] theorem natCast_im (n : Nat) : ((n : Cx α)).im = 0 := rfl
+@[simp] theorem intCast_re (n : Int) : ((n : Cx α)).re = (n : α) := rfl
+@[simp] theorem intCast_im (n : Int) : ((n : Cx α)).im = 0 := rfl
+@[simp] theorem ofRat_re (r : α) : (ofRat r).re = r := rfl
+@[simp] theorem ofRat_im (r : α) : (ofRat r).im = 0 := rfl
+@[simp] theorem conj_re (z : Cx α) : (conj z).re = z.re := rfl
+@[simp] theorem conj_im (z : Cx α) : (conj z).im = -z.im := rfl
 
-theorem zero_re : (0 : Cx).re = 0 := rfl
-theorem zero_im : (0 : Cx).im = 0 := rfl
-theorem one_re : (1 : Cx).re = 1 := rfl
-theorem one_im : (1 : Cx).im = 0 := rfl
+theorem zero_re : (0 : Cx α).re = 0 := rfl
+theorem zero_im : (0 : Cx α).im = 0 := rfl
+theorem one_re : (1 : Cx α).re = 1 := rfl
+theorem one_im : (1 : Cx α).im = 0 := rfl
 
-instance : Lean.Grind.Semiring Cx where
-  add_zero z := ext' (by show z.re + 0 = z.re; grind) (by show z.im + 0 = z.im; grind)
-  add_comm z w := ext' (by simp; grind) (by simp; grind)
-  add_assoc z w v := ext' (by simp; grind) (by simp; grind)
-  mul_assoc z w v := ext' (by simp; grind) (by simp; grind)
-  mul_one z := ext' (by show z.re * 1 - z.im * 0 = z.re; grind) (by show z.re * 0 + z.im * 1 = z.im; grind)
-  one_mul z := ext' (by show 1 * z.re - 0 * z.im = z.re; grind) (by show 1 * z.im + 0 * z.re = z.im; grind)
-  left_distrib z w v := ext' (by simp; grind) (by simp; grind)
-  right_distrib z w v := ext' (by simp; grind) (by simp; grind)
-  zero_mul z := ext' (by show 0 * z.re - 0 * z.im = 0; grind) (by show 0 * z.im + 0 * z.re = 0; grind)
-  mul_zero z := ext' (by show z.re * 0 - z.im * 0 = 0; grind) (by show z.re * 0 + z.im * 0 = 0; grind)
+instance : Lean.Grind.Semiring (Cx α) where
+  add_zero z := ext' (by show z.re + 0 = z.re; constructive_arith) (by show z.im + 0 = z.im; constructive_arith)
+  add_comm z w := ext' (by simp; constructive_arith) (by simp; constructive_arith)
+  add_assoc z w v := ext' (by simp; constructive_arith) (by simp; constructive_arith)
+  mul_assoc z w v := ext' (by simp; constructive_arith) (by simp; constructive_arith)
+  mul_one z := ext' (by show z.re * 1 - z.im * 0 = z.re; constructive_arith) (by show z.re * 0 + z.im * 1 = z.im; constructive_arith)
+  one_mul z := ext' (by show 1 * z.re - 0 * z.im = z.re; constructive_arith) (by show 1 * z.im + 0 * z.re = z.im; constructive_arith)
+  left_distrib z w v := ext' (by simp; constructive_arith) (by simp; constructive_arith)
+  right_distrib z w v := ext' (by simp; constructive_arith) (by simp; constructive_arith)
+  zero_mul z := ext' (by show 0 * z.re - 0 * z.im = 0; constructive_arith) (by show 0 * z.im + 0 * z.re = 0; constructive_arith)
+  mul_zero z := ext' (by show z.re * 0 - z.im * 0 = 0; constructive_arith) (by show z.re * 0 + z.im * 0 = 0; constructive_arith)
   pow_zero _ := rfl
   pow_succ _ _ := rfl
   ofNat_succ a := ext' (by
-    show (((a + 1 : Nat) : Int) : Rat) = ((a : Int) : Rat) + 1
-    rw [show ((a + 1 : Nat) : Int) = (a : Int) + 1 from rfl, Rat.intCast_add]; rfl) (by
-    show (0 : Rat) = 0 + 0; grind)
-  ofNat_eq_natCast _ := rfl
+    show (OfNat.ofNat (a + 1) : α) = OfNat.ofNat a + 1; exact Semiring.ofNat_succ a) (by
+    show (0 : α) = 0 + 0; constructive_arith)
+  ofNat_eq_natCast n := ext' (Semiring.ofNat_eq_natCast n) rfl
   nsmul_eq_natCast_mul _ _ := rfl
 
-instance : Lean.Grind.Ring Cx where
-  neg_add_cancel z := ext' (by show -z.re + z.re = 0; grind) (by show -z.im + z.im = 0; grind)
-  sub_eq_add_neg z w := ext' (by simp; grind) (by simp; grind)
+instance : Lean.Grind.Ring (Cx α) where
+  neg_add_cancel z := ext' (by show -z.re + z.re = 0; constructive_arith) (by show -z.im + z.im = 0; constructive_arith)
+  sub_eq_add_neg z w := ext' (by simp; constructive_arith) (by simp; constructive_arith)
   neg_zsmul i z := ext' (by
-    show ((-i : Int) : Rat) * z.re - 0 * z.im = -((i : Rat) * z.re - 0 * z.im)
-    rw [Rat.intCast_neg]; grind) (by
-    show ((-i : Int) : Rat) * z.im + 0 * z.re = -((i : Rat) * z.im + 0 * z.re)
-    rw [Rat.intCast_neg]; grind)
-  zsmul_natCast_eq_nsmul _ _ := rfl
-  intCast_ofNat _ := rfl
-  intCast_neg i := ext' (by show ((-i : Int) : Rat) = -(i : Rat); rw [Rat.intCast_neg]) (by
-    show (0 : Rat) = -0; grind)
+    show ((-i : Int) : α) * z.re - 0 * z.im = -((i : α) * z.re - 0 * z.im)
+    rw [Ring.intCast_neg]; constructive_arith) (by
+    show ((-i : Int) : α) * z.im + 0 * z.re = -((i : α) * z.im + 0 * z.re)
+    rw [Ring.intCast_neg]; constructive_arith)
+  zsmul_natCast_eq_nsmul n z := congrArg (· * z) (ext' (OrderedFieldFacts.intCast_natCast n) rfl)
+  intCast_ofNat n := ext' (Ring.intCast_ofNat n) rfl
+  intCast_neg i := ext' (by show ((-i : Int) : α) = -(i : α); rw [Ring.intCast_neg]) (by
+    show (0 : α) = -0; constructive_arith)
 
-instance : Lean.Grind.CommRing Cx where
-  mul_comm z w := ext' (by simp; grind) (by simp; grind)
+instance : Lean.Grind.CommRing (Cx α) where
+  mul_comm z w := ext' (by simp; constructive_arith) (by simp; constructive_arith)
 
 /-- i² = −1. -/
-theorem I_mul_I : I * I = -1 := ext' (by show (0:Rat) * 0 - 1 * 1 = -1; grind) (by show (0:Rat) * 1 + 1 * 0 = -0; grind)
-
-theorem sq_nn (r : Rat) : 0 ≤ r * r := by
-  rcases (@Rat.le_total 0 r) with h | h
-  · exact Rat.mul_nonneg h h
-  · have h1 : 0 ≤ -r := by grind
-    have := Rat.mul_nonneg h1 h1
-    grind
+theorem I_mul_I : (I : Cx α) * I = -1 := ext' (by show (0:α) * 0 - 1 * 1 = -1; constructive_arith) (by show (0:α) * 1 + 1 * 0 = -0; constructive_arith)
 
 /-- A squared size is never negative. -/
-theorem normSq_nonneg (z : Cx) : 0 ≤ normSq z := by
-  have := sq_nn z.re; have := sq_nn z.im; unfold normSq; grind
+theorem normSq_nonneg (z : Cx α) : 0 ≤ normSq z := by
+  have := OrderedFieldFacts.mul_self_nonneg z.re; have := OrderedFieldFacts.mul_self_nonneg z.im; unfold normSq; constructive_arith
 
 /-- Squared sizes multiply: |z·w|² = |z|²·|w|². -/
-theorem normSq_mul (z w : Cx) : normSq (z * w) = normSq z * normSq w := by
-  unfold normSq; simp; grind
+theorem normSq_mul (z w : Cx α) : normSq (z * w) = normSq z * normSq w := by
+  unfold normSq; simp; constructive_arith
 
 /-- Only zero has squared size zero. -/
-theorem normSq_eq_zero (z : Cx) (h : normSq z = 0) : z = 0 := by
-  have a := sq_nn z.re; have b := sq_nn z.im
+theorem normSq_eq_zero (z : Cx α) (h : normSq z = 0) : z = 0 := by
+  have a := OrderedFieldFacts.mul_self_nonneg z.re; have b := OrderedFieldFacts.mul_self_nonneg z.im
   unfold normSq at h
-  have ha : z.re * z.re = 0 := by grind
-  have hb : z.im * z.im = 0 := by grind
-  have r0 : z.re = 0 := by cases Rat.mul_eq_zero.mp ha <;> assumption
-  have i0 : z.im = 0 := by cases Rat.mul_eq_zero.mp hb <;> assumption
+  have ha : z.re * z.re = 0 := by constructive_arith
+  have hb : z.im * z.im = 0 := by constructive_arith
+  have r0 : z.re = 0 := by cases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero ha <;> assumption
+  have i0 : z.im = 0 := by cases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero hb <;> assumption
   exact ext' r0 i0
 
 /-- z times its conjugate is its squared size. -/
-theorem mul_conj (z : Cx) : z * conj z = ofRat (normSq z) := ext' (by unfold normSq; simp; grind) (by simp; grind)
+theorem mul_conj (z : Cx α) : z * conj z = ofRat (normSq z) := ext' (by unfold normSq; simp; constructive_arith) (by simp; constructive_arith)
 
-theorem normSq_conj (z : Cx) : normSq (conj z) = normSq z := by unfold normSq; simp; grind
-theorem normSq_neg (z : Cx) : normSq (-z) = normSq z := by unfold normSq; simp; grind
-theorem normSq_ofRat (r : Rat) : normSq (ofRat r) = r * r := by unfold normSq; simp; grind
-theorem normSq_one : normSq 1 = 1 := by unfold normSq; rw [one_re, one_im]; grind
-theorem normSq_I : normSq I = 1 := by unfold normSq I; grind
+theorem normSq_conj (z : Cx α) : normSq (conj z) = normSq z := by unfold normSq; simp; constructive_arith
+theorem normSq_neg (z : Cx α) : normSq (-z) = normSq z := by unfold normSq; simp; constructive_arith
+theorem normSq_ofRat (r : α) : normSq (ofRat r) = r * r := by unfold normSq; simp; constructive_arith
+theorem normSq_one : normSq (1 : Cx α) = 1 := by unfold normSq; rw [one_re, one_im]; constructive_arith
+theorem normSq_I : normSq (I : Cx α) = 1 := by unfold normSq I; constructive_arith
 
 /-- Two paths: |z + w|² is |z|² + |w|² plus the interference term 2·Re(z·w̄). -/
-theorem normSq_add (z w : Cx) : normSq (z + w) = normSq z + normSq w + 2 * (z * conj w).re := by
-  unfold normSq; simp; grind
+theorem normSq_add (z w : Cx α) : normSq (z + w) = normSq z + normSq w + 2 * (z * conj w).re := by
+  unfold normSq; simp; constructive_arith
 
 /-- A dark fringe: z and −z each have size, and together they have none. -/
-theorem dark (z : Cx) (h : z ≠ 0) : 0 < normSq z ∧ 0 < normSq (-z) ∧ normSq (z + -z) = 0 := by
+theorem dark (z : Cx α) (h : z ≠ 0) : 0 < normSq z ∧ 0 < normSq (-z) ∧ normSq (z + -z) = 0 := by
   have hn := normSq_nonneg z
   have hz : normSq z ≠ 0 := fun e => h (normSq_eq_zero z e)
-  refine ⟨by grind, by rw [normSq_neg]; grind, ?_⟩
-  unfold normSq; simp; grind
+  refine ⟨by constructive_arith, by rw [normSq_neg]; constructive_arith, ?_⟩
+  unfold normSq; simp; constructive_arith
 
 /-- The two-state map (x, y) ↦ (a·x + b·y, −b̄·x + ā·y) multiplies the total squared size by |a|² + |b|². -/
-theorem mix_norm (a b x y : Cx) :
+theorem mix_norm (a b x y : Cx α) :
     normSq (a * x + b * y) + normSq (-(conj b) * x + conj a * y) = (normSq a + normSq b) * (normSq x + normSq y) := by
-  unfold normSq; simp; grind
+  unfold normSq; simp; constructive_arith
 
 /-- So with |a|² + |b|² = 1 it keeps total probability: a reversible (unitary) step on two states. -/
-theorem mix_unitary (a b x y : Cx) (h : normSq a + normSq b = 1) :
+theorem mix_unitary (a b x y : Cx α) (h : normSq a + normSq b = 1) :
     normSq (a * x + b * y) + normSq (-(conj b) * x + conj a * y) = normSq x + normSq y := by
-  rw [mix_norm, h]; grind
+  rw [mix_norm, h]; constructive_arith
 
 /-- The Born rule's total: for a unit pair (x, y), the two outcomes' probabilities |x|² and |y|² are each between
 0 and 1 and add to 1. -/
-theorem born_total (x y : Cx) (h : normSq x + normSq y = 1) :
+theorem born_total (x y : Cx α) (h : normSq x + normSq y = 1) :
     0 ≤ normSq x ∧ normSq x ≤ 1 ∧ 0 ≤ normSq y ∧ normSq y ≤ 1 := by
   have := normSq_nonneg x; have := normSq_nonneg y
-  refine ⟨by grind, by grind, by grind, by grind⟩
+  refine ⟨by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith⟩
 
 /-- A ring identity in amplitudes, proved by `grind` through the instance above: a check that the kit can be used
 as a theory's amplitudes. -/
-example (z w : Cx) : (z + w) * (z - w) = z * z - w * w := by grind
+example (z w : Cx α) : (z + w) * (z - w) = z * z - w * w := by constructive_arith
 
 end Cx
 

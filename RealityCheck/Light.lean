@@ -1,4 +1,4 @@
-import RealityCheck.Basic
+import RealityCheck.Provers
 
 /-!
 # A shared kit: Maxwell's light on a line, in rationals
@@ -32,37 +32,39 @@ mathematics (d'Alembert 1747; Maxwell 1865; Poynting 1884; Jackson 1998).
 
 namespace RealityCheck.Light
 
+open Lean.Grind Constructive
+
+set_option linter.unusedSectionVars false
+
+attribute [local instance] Semiring.natCast Ring.intCast OrderedFieldFacts.decEqOfDecLE OrderedFieldFacts.decLtOfDecLE
+
+-- Any ordered field whose order can be decided, such as the fractions.
+variable {α : Type} [Field α] [LE α] [LT α] [Std.IsLinearOrder α] [Std.LawfulOrderLT α] [OrderedRing α] [DecidableLE α]
+
 /-! ## Force laws -/
 
 /-- Coulomb's law with force constant `ke`. -/
-def coulomb (ke q₁ q₂ r : Rat) : Rat := ke * q₁ * q₂ / (r * r)
+def coulomb (ke q₁ q₂ r : α) : α := ke * q₁ * q₂ / (r * r)
 
 /-- Ampère's force per length between parallel currents, with magnetic constant `km`. -/
-def ampere (km i₁ i₂ r : Rat) : Rat := 2 * km * i₁ * i₂ / r
+def ampere (km i₁ i₂ r : α) : α := 2 * km * i₁ * i₂ / r
 
-theorem sq_nn (r : Rat) : 0 ≤ r * r := by
-  rcases (@Rat.le_total 0 r) with h | h
-  · exact Rat.mul_nonneg h h
-  · have h1 : 0 ≤ -r := by grind
-    have := Rat.mul_nonneg h1 h1
-    grind
+theorem coulomb_mul (ke q₁ q₂ r : α) (hr : r ≠ 0) : coulomb ke q₁ q₂ r * (r * r) = ke * q₁ * q₂ := by
+  have hrr : r * r ≠ 0 := fun h => by rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero h with h | h <;> exact hr h
+  exact OrderedFieldFacts.div_mul_cancel hrr
 
-theorem coulomb_mul (ke q₁ q₂ r : Rat) (hr : r ≠ 0) : coulomb ke q₁ q₂ r * (r * r) = ke * q₁ * q₂ := by
-  have hrr : r * r ≠ 0 := fun h => by rcases Rat.mul_eq_zero.mp h with h | h <;> exact hr h
-  exact Rat.div_mul_cancel hrr
-
-theorem ampere_mul (km i₁ i₂ r : Rat) (hr : r ≠ 0) : ampere km i₁ i₂ r * r = 2 * km * i₁ * i₂ :=
-  Rat.div_mul_cancel hr
+theorem ampere_mul (km i₁ i₂ r : α) (hr : r ≠ 0) : ampere km i₁ i₂ r * r = 2 * km * i₁ * i₂ :=
+  OrderedFieldFacts.div_mul_cancel hr
 
 /-! ## Light's speed from Maxwell's equations -/
 
 /-- A plane wave along x with E = e·(x − s·t) along y and B = b·(x − s·t) along z, moving forward at speed s, that
 solves the source-free Faraday and Ampère–Maxwell equations in units with constants `ke` and `km`, and is not
 zero. -/
-structure PlaneWave (ke km : Rat) where
-  e : Rat
-  b : Rat
-  s : Rat
+structure PlaneWave {α : Type} [Field α] [LT α] (ke km : α) where
+  e : α
+  b : α
+  s : α
   /-- Faraday: ∂E/∂x = −∂B/∂t, that is e = −(−s·b). -/
   faraday : e = s * b
   /-- Ampère with the displacement current: −∂B/∂x = (km/ke)·∂E/∂t, that is −b = (km/ke)·(−s·e), times ke. -/
@@ -71,49 +73,49 @@ structure PlaneWave (ke km : Rat) where
   forward : 0 < s
 
 /-- Maxwell's result: a wave of the equations moves at a speed whose square times km is ke. -/
-theorem PlaneWave.speed_sq {ke km : Rat} (w : PlaneWave ke km) : w.s * w.s * km = ke := by
+theorem PlaneWave.speed_sq {ke km : α} (w : PlaneWave ke km) : w.s * w.s * km = ke := by
   have h := w.ampereMaxwell
   rw [w.faraday] at h
-  have h2 : (ke - w.s * w.s * km) * w.b = 0 := by grind
-  rcases Rat.mul_eq_zero.mp h2 with h3 | h3
-  · grind
+  have h2 : (ke - w.s * w.s * km) * w.b = 0 := by constructive_arith
+  rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero h2 with h3 | h3
+  · constructive_arith
   · exact absurd h3 w.live
 
 /-- When ke = km·s² with s > 0 there is such a wave (with b = 1). -/
-def PlaneWave.ofSpeed (ke km s : Rat) (hs : 0 < s) (h : ke = km * (s * s)) : PlaneWave ke km :=
-  ⟨s, 1, s, by grind, by rw [h]; grind, by decide, hs⟩
+def PlaneWave.ofSpeed (ke km s : α) (hs : 0 < s) (h : ke = km * (s * s)) : PlaneWave ke km :=
+  ⟨s, 1, s, by constructive_arith, by rw [h]; constructive_arith, OrderedFieldFacts.ofNat_ne_zero 0, hs⟩
 
 /-! ## d'Alembert's step -/
 
 /-- A field on a line: E (along y) and B (along z) at each place, in units where they are measured alike. -/
-structure Fields where
-  E : Rat → Rat
-  B : Rat → Rat
+structure Fields (α : Type) where
+  E : α → α
+  B : α → α
 
 /-- The field a time τ later, for light speed c: the right-moving part (E + B)/2 has moved c·τ to the right, the
 left-moving part (E − B)/2 as far to the left. -/
-def step (c τ : Rat) (F : Fields) : Fields :=
+def step (c τ : α) (F : Fields α) : Fields α :=
   ⟨fun x => ((F.E (x - c * τ) + F.B (x - c * τ)) + (F.E (x + c * τ) - F.B (x + c * τ))) / 2,
    fun x => ((F.E (x - c * τ) + F.B (x - c * τ)) - (F.E (x + c * τ) - F.B (x + c * τ))) / 2⟩
 
-theorem half (a b : Rat) : (a + b) / 2 + (a - b) / 2 = a ∧ (a + b) / 2 - (a - b) / 2 = b := by
+theorem half (a b : α) : (a + b) / 2 + (a - b) / 2 = a ∧ (a + b) / 2 - (a - b) / 2 = b := by
   constructor
-  · rw [Rat.div_def, Rat.div_def]; grind
-  · rw [Rat.div_def, Rat.div_def]; grind
+  · rw [OrderedFieldFacts.div_def, OrderedFieldFacts.div_def]; constructive_arith
+  · rw [OrderedFieldFacts.div_def, OrderedFieldFacts.div_def]; constructive_arith
 
 /-- Stepping by τ then σ is stepping by τ + σ. -/
-theorem step_add (c τ σ : Rat) (F : Fields) : step c σ (step c τ F) = step c (σ + τ) F := by
-  have e1 : ∀ x : Rat, x - c * σ - c * τ = x - c * (σ + τ) := fun x => by grind
-  have e2 : ∀ x : Rat, x + c * σ + c * τ = x + c * (σ + τ) := fun x => by grind
-  have e3 : ∀ x : Rat, x - c * σ + c * τ = x - c * (σ - τ) := fun x => by grind
-  have e4 : ∀ x : Rat, x + c * σ - c * τ = x - c * (τ - σ) := fun x => by grind
-  have hr : ∀ y : Rat, (step c τ F).E y + (step c τ F).B y = F.E (y - c * τ) + F.B (y - c * τ) :=
+theorem step_add (c τ σ : α) (F : Fields α) : step c σ (step c τ F) = step c (σ + τ) F := by
+  have e1 : ∀ x : α, x - c * σ - c * τ = x - c * (σ + τ) := fun x => by constructive_arith
+  have e2 : ∀ x : α, x + c * σ + c * τ = x + c * (σ + τ) := fun x => by constructive_arith
+  have e3 : ∀ x : α, x - c * σ + c * τ = x - c * (σ - τ) := fun x => by constructive_arith
+  have e4 : ∀ x : α, x + c * σ - c * τ = x - c * (τ - σ) := fun x => by constructive_arith
+  have hr : ∀ y : α, (step c τ F).E y + (step c τ F).B y = F.E (y - c * τ) + F.B (y - c * τ) :=
     fun y => (half _ _).1
-  have hl : ∀ y : Rat, (step c τ F).E y - (step c τ F).B y = F.E (y + c * τ) - F.B (y + c * τ) :=
+  have hl : ∀ y : α, (step c τ F).E y - (step c τ F).B y = F.E (y + c * τ) - F.B (y + c * τ) :=
     fun y => (half _ _).2
-  have r1 : ∀ x : Rat, (step c τ F).E (x - c * σ) + (step c τ F).B (x - c * σ)
+  have r1 : ∀ x : α, (step c τ F).E (x - c * σ) + (step c τ F).B (x - c * σ)
       = F.E (x - c * (σ + τ)) + F.B (x - c * (σ + τ)) := fun x => by rw [hr, e1]
-  have l1 : ∀ x : Rat, (step c τ F).E (x + c * σ) - (step c τ F).B (x + c * σ)
+  have l1 : ∀ x : α, (step c τ F).E (x + c * σ) - (step c τ F).B (x + c * σ)
       = F.E (x + c * (σ + τ)) - F.B (x + c * (σ + τ)) := fun x => by rw [hl, e2]
   unfold step
   congr 1 <;> funext x
@@ -124,64 +126,64 @@ theorem step_add (c τ σ : Rat) (F : Fields) : step c σ (step c τ F) = step c
         - ((step c τ F).E (x + c * σ) - (step c τ F).B (x + c * σ))) / 2 = _
     rw [r1, l1]
 
-theorem step_zero (c : Rat) (F : Fields) : step c 0 F = F := by
+theorem step_zero (c : α) (F : Fields α) : step c 0 F = F := by
   cases F with
   | mk E B =>
     unfold step
     congr 1 <;> funext x
-    · rw [show x - c * 0 = x by grind, show x + c * 0 = x by grind]
-      rw [Rat.div_def]; grind
-    · rw [show x - c * 0 = x by grind, show x + c * 0 = x by grind]
-      rw [Rat.div_def]; grind
+    · rw [show x - c * 0 = x by constructive_arith, show x + c * 0 = x by constructive_arith]
+      rw [OrderedFieldFacts.div_def]; constructive_arith
+    · rw [show x - c * 0 = x by constructive_arith, show x + c * 0 = x by constructive_arith]
+      rw [OrderedFieldFacts.div_def]; constructive_arith
 
 /-- A step by −τ undoes a step by τ. -/
-theorem step_back (c τ : Rat) (F : Fields) : step c (-τ) (step c τ F) = F := by
-  rw [step_add, show -τ + τ = 0 by grind, step_zero]
+theorem step_back (c τ : α) (F : Fields α) : step c (-τ) (step c τ F) = F := by
+  rw [step_add, show -τ + τ = 0 by constructive_arith, step_zero]
 
 /-! ## Pulses, and how much of an interval lies on each side of x = 0 -/
 
 /-- The smaller of x and 0. -/
-def lo (x : Rat) : Rat := if x ≤ 0 then x else 0
+def lo (x : α) : α := if x ≤ 0 then x else 0
 
 /-- How much of the interval [p, q] lies left of 0, and how much right of it (for p ≤ q). -/
-def negLen (p q : Rat) : Rat := lo q - lo p
-def posLen (p q : Rat) : Rat := (q - lo q) - (p - lo p)
+def negLen (p q : α) : α := lo q - lo p
+def posLen (p q : α) : α := (q - lo q) - (p - lo p)
 
 /-- The two pieces add up to the length. -/
-theorem len_split (p q : Rat) : negLen p q + posLen p q = q - p := by
-  unfold negLen posLen; grind
+theorem len_split (p q : α) : negLen p q + posLen p q = q - p := by
+  unfold negLen posLen; constructive_arith
 
 /-- A pulse of height `amp` on [start, start + len], moving one way. -/
-structure Pulse where
-  start : Rat
-  len : Rat
-  amp : Rat
+structure Pulse (α : Type) [Field α] [LE α] where
+  start : α
+  len : α
+  amp : α
   len_nn : 0 ≤ len
 
 /-- The pulse moved a distance d. -/
-def Pulse.move (d : Rat) (p : Pulse) : Pulse := ⟨p.start + d, p.len, p.amp, p.len_nn⟩
+def Pulse.move (d : α) (p : Pulse α) : Pulse α := ⟨p.start + d, p.len, p.amp, p.len_nn⟩
 
 /-- The pulse's weight A²·ℓ (its field energy, up to the units' constant) left and right of 0. -/
-def Pulse.left (p : Pulse) : Rat := p.amp * p.amp * negLen p.start (p.start + p.len)
-def Pulse.right (p : Pulse) : Rat := p.amp * p.amp * posLen p.start (p.start + p.len)
+def Pulse.left (p : Pulse α) : α := p.amp * p.amp * negLen p.start (p.start + p.len)
+def Pulse.right (p : Pulse α) : α := p.amp * p.amp * posLen p.start (p.start + p.len)
 
-theorem Pulse.split (p : Pulse) : p.left + p.right = p.amp * p.amp * p.len := by
+theorem Pulse.split (p : Pulse α) : p.left + p.right = p.amp * p.amp * p.len := by
   unfold Pulse.left Pulse.right
   have := len_split p.start (p.start + p.len)
-  grind
+  constructive_arith
 
-theorem Pulse.move_add (a b : Rat) (p : Pulse) : Pulse.move a (Pulse.move b p) = Pulse.move (a + b) p := by
-  cases p; simp only [Pulse.move, Pulse.mk.injEq]; grind
+theorem Pulse.move_add (a b : α) (p : Pulse α) : Pulse.move a (Pulse.move b p) = Pulse.move (a + b) p := by
+  cases p; simp only [Pulse.move, Pulse.mk.injEq]; constructive_arith
 
-theorem Pulse.move_zero (p : Pulse) : Pulse.move 0 p = p := by
-  cases p; simp only [Pulse.move, Pulse.mk.injEq]; grind
+theorem Pulse.move_zero (p : Pulse α) : Pulse.move 0 p = p := by
+  cases p; simp only [Pulse.move, Pulse.mk.injEq]; constructive_arith
 
 /-- Where a right-moving part f and a left-moving part g overlap, E = f + g and B = f − g, the energy density
 ½(E² + B²) is f² + g² and the momentum density E·B is f² − g²: no cross terms. -/
-theorem density_split (f g : Rat) :
+theorem density_split (f g : α) :
     ((f + g) * (f + g) + (f - g) * (f - g)) / 2 = f * f + g * g ∧ (f + g) * (f - g) = f * f - g * g := by
   constructor
-  · rw [Rat.div_def]; grind
-  · grind
+  · rw [OrderedFieldFacts.div_def]; constructive_arith
+  · constructive_arith
 
 end RealityCheck.Light

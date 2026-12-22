@@ -25,8 +25,8 @@ isn't a derived number has no window. -/
 def rangeAgrees (i : TId) : Bool :=
   match targets.find? (fun tg => tg.id == i.name) with
   | some tg => match tg.goal with
-    | .interval _ lo hi => range i == (lo, hi)
-    | .words => range i == (0, 0)
+    | .interval _ lo hi => decide (range i = (lo, hi))
+    | .words => decide (range i = (0, 0))
   | none => false
 
 set_option maxRecDepth 16384 in

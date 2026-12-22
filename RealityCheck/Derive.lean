@@ -27,6 +27,10 @@ and source "mathematics", to as many digits as the range needs.
 
 namespace RealityCheck
 
+/-- Names are compared by deciding whether they are equal. (Lean would otherwise find `==` on strings through their
+alphabetical order, whose facts core Lean proves with the axiom of choice.) -/
+instance (priority := high) : BEq String := instBEqOfDecidableEq
+
 /-- Every target id. -/
 def TId.all : List TId :=
   [.M1, .M2, .M3, .M4, .M5, .M6, .M7, .M8, .M9, .M10, .M11, .M12, .M13, .M14, .M15, .M16, .M17, .M18, .M19, .M20, .M21, .M22, .M23, .M24, .M25, .M26, .M27, .M28, .M29, .F1, .F2, .F3, .F4, .F5, .F6, .F7, .F8, .F9, .G1, .G2, .G3, .G4, .G5, .G6, .G7, .G8, .G9, .G10, .G11, .G12, .G13, .G14, .G15, .G16, .G17, .G18, .G19, .G20, .G21, .G22, .G23, .G24, .G25, .G26, .G27, .G28, .G29, .G30, .G31, .G32, .L1, .L2, .L3, .L4, .L5, .L6, .L7, .L8, .Q1, .Q2, .Q3, .Q4, .Q5, .Q6, .Q7, .Q8, .Q9, .Q10, .Q11, .Q12, .Q13, .Q14, .Q15, .Q16, .Q17, .Q18, .Q19, .Q20, .Q21, .Q22, .T1, .T2, .T3, .T4, .T5, .T6, .C1, .C2, .C3, .C4, .K1, .K2, .K3, .K4, .K5, .K6, .K7, .K8, .K9, .K10, .N1, .N2, .N3, .N4, .N5, .N6]
@@ -165,20 +169,40 @@ theorem InRange.of {sc : Scalars} {key : String} {x : sc.S} (r : Int × Int) (h 
     (lo : ofInt r.1 ≤ x) (hi : x ≤ ofInt r.2) : InRange key x := by
   unfold InRange; rw [h]; exact ⟨lo, hi⟩
 
-/-- For a sheet whose numbers are the rationals: an inequality between two worked-out rationals, checked by
-computing it. Use as `ratLe _ _ (by decide +kernel)`. -/
+/-! ### Facts about particular fractions, checked by computing them
+
+For a sheet whose numbers are the fractions (`fractionScalars`): `fracLe _ _ (by decide +kernel)`, and the same for
+<, ≠ and =. The kernel computes both sides, and no choice is used. The `rat` versions are for a sheet on core Lean's
+`Rat` (`ratScalars`), where choice comes in with `Rat` itself. -/
+
+instance : DecidableLE fractionScalars.S := inferInstanceAs (DecidableLE Fraction)
+instance : DecidableLE ratScalars.S := inferInstanceAs (DecidableLE Rat)
+
+/-- A whole number as a fraction: what `ofInt` is on a sheet whose numbers are the fractions. Stating a goal's large
+constants with it (`show … fracOfInt (10^8) …`) keeps Lean's arithmetic on `Fraction`. -/
+def fracOfInt (n : Int) : Fraction := @ofInt fractionScalars n
+
+theorem fracLe (a b : Fraction) (h : decide (a ≤ b) = true) : @LE.le fractionScalars.S _ a b :=
+  (of_decide_eq_true h : @LE.le Fraction _ a b)
+
+theorem fracLt (a b : Fraction) (h : decide (a < b) = true) : @LT.lt fractionScalars.S _ a b :=
+  (of_decide_eq_true h : @LT.lt Fraction _ a b)
+
+theorem fracNe (a b : Fraction) (h : decide (a = b) = false) : @Ne fractionScalars.S a b :=
+  (of_decide_eq_false h : ¬ @Eq Fraction a b)
+
+theorem fracEq (a b : Fraction) (h : decide (a = b) = true) : @Eq fractionScalars.S a b :=
+  (of_decide_eq_true h : @Eq Fraction a b)
+
 theorem ratLe (a b : Rat) (h : decide (a ≤ b) = true) : @LE.le ratScalars.S _ a b :=
   (of_decide_eq_true h : @LE.le Rat _ a b)
 
-/-- A whole number as a rational: what `ofInt` is on a sheet whose numbers are the rationals. Stating a goal's
-large constants with it (`show … ratOfInt (10^8) …`) keeps Lean's arithmetic on `Rat`. -/
+/-- A whole number as a core rational: what `ofInt` is on a sheet whose numbers are `Rat`. -/
 def ratOfInt (n : Int) : Rat := @ofInt ratScalars n
 
-/-- The same for "not equal" (a divisor that isn't zero): `ratNe _ _ (by decide +kernel)`. -/
 theorem ratNe (a b : Rat) (h : decide (a = b) = false) : @Ne ratScalars.S a b :=
   (of_decide_eq_false h : ¬ @Eq Rat a b)
 
-/-- The same for an equation, such as an exact root `y ^ n = x`: `ratEq _ _ (by decide +kernel)`. -/
 theorem ratEq (a b : Rat) (h : decide (a = b) = true) : @Eq ratScalars.S a b :=
   (of_decide_eq_true h : @Eq Rat a b)
 
@@ -237,7 +261,7 @@ theorem Derived.widen {sc : Scalars} {small big : List Input} {key : String} {f 
     intro n i hi
     have hp := List.find?_some hi
     have hmem := List.mem_of_find?_eq_some hi
-    have hn : i.name = n := by simpa using hp
+    have hn : i.name = n := of_decide_eq_true hp
     have := (List.all_eq_true.mp hag) i hmem
     subst hn
     simpa [hi] using this

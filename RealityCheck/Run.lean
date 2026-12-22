@@ -46,13 +46,6 @@ def shownValue (th : Theory) (tg : Target) (a? : Option Answer) : Option Int :=
 /-- The theory's `met` list holds a typed proof of this target's goal. -/
 def hasProof (th : Theory) (tg : Target) : Bool := th.met.any (fun p => p.id.name == tg.id)
 
-/-- A goal with a predicted number in it. Lean can check that a number lies in its range, but not that the theory
-derived it: any theory can write the number into `predict`. So these targets cap at Adapted unless the number is
-derived from declared inputs (`derivedProblem` below). -/
-def Goal.isNumber : Goal → Bool
-  | .interval .. => true
-  | .words => false
-
 /-- The key a number target needs a derived number for: its id. -/
 def numberKeys (tg : Target) : List String := [tg.id]
 

@@ -1,3 +1,6 @@
+import RealityCheck.OrderedField
+import RealityCheck.Provers
+import RealityCheck.Fraction
 import RealityCheck.Model
 import RealityCheck.Goals
 import RealityCheck.Derive

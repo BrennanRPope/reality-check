@@ -31,65 +31,74 @@ Known physics; the kit hands over no model and meets no target by itself.
 
 namespace RealityCheck.MatterWaves
 
+open Lean.Grind Constructive
+
+set_option linter.unusedSectionVars false
+
+attribute [local instance] Semiring.natCast Ring.intCast OrderedFieldFacts.decEqOfDecLE OrderedFieldFacts.decLtOfDecLE
+
+-- Any ordered field whose order can be decided, such as the fractions.
+variable {α : Type} [Field α] [LE α] [LT α] [Std.IsLinearOrder α] [Std.LawfulOrderLT α] [OrderedRing α] [DecidableLE α]
+
 /-! ## A neutron's phase in gravity -/
 
 /-- The squared wavenumber at height `z` of a wave with wavenumber `k₀` at height 0, for a particle of mass `m`
 in the potential m·g·z: Schrödinger's dispersion with the energy fixed. -/
-def kSq (ħ m g k₀ z : Rat) : Rat := k₀ * k₀ - 2 * m * m * g * z / (ħ * ħ)
+def kSq (ħ m g k₀ z : α) : α := k₀ * k₀ - 2 * m * m * g * z / (ħ * ħ)
 
 /-- The drop in wavenumber at height `H`, to first order: 2k₀·δ = k₀² − k(H)². -/
-def shift (ħ m g k₀ H : Rat) : Rat := (k₀ * k₀ - kSq ħ m g k₀ H) / (2 * k₀)
+def shift (ħ m g k₀ H : α) : α := (k₀ * k₀ - kSq ħ m g k₀ H) / (2 * k₀)
 
 /-- What the first-order drop leaves out: k(H)² = (k₀ − δ)² − δ². -/
-theorem kSq_eq (ħ m g k₀ H : Rat) (hk : k₀ ≠ 0) :
+theorem kSq_eq (ħ m g k₀ H : α) (hk : k₀ ≠ 0) :
     kSq ħ m g k₀ H = (k₀ - shift ħ m g k₀ H) * (k₀ - shift ħ m g k₀ H)
       - shift ħ m g k₀ H * shift ħ m g k₀ H := by
-  have h2 : (2 * k₀) ≠ 0 := by grind
-  have e := Rat.div_mul_cancel (a := k₀ * k₀ - kSq ħ m g k₀ H) h2
+  have h2 : (2 * k₀) ≠ 0 := by constructive_arith
+  have e := OrderedFieldFacts.div_mul_cancel (a := k₀ * k₀ - kSq ħ m g k₀ H) h2
   unfold shift
   generalize (k₀ * k₀ - kSq ħ m g k₀ H) / (2 * k₀) = d at e
-  grind
+  constructive_arith
 
 /-- The interferometer's phase: two paths of horizontal length `L`, one `H` above the other, for neutrons of
 mass `m` and wavelength `λ`; the lower path runs ahead by L·δ, with ħ = h/2π and k₀ = 2π/λ. -/
-def cowPhase (h π m g lam L H : Rat) : Rat := L * shift (h / (2 * π)) m g (2 * π / lam) H
+def cowPhase (h π m g lam L H : α) : α := L * shift (h / (2 * π)) m g (2 * π / lam) H
 
 /-- The phase is 2π·λ·m²·g·A/h², with A = L·H the area the two paths enclose. -/
-theorem cowPhase_eq {h π m g lam L H : Rat} (h0 : h ≠ 0) (π0 : π ≠ 0) (lam0 : lam ≠ 0) :
+theorem cowPhase_eq {h π m g lam L H : α} (h0 : h ≠ 0) (π0 : π ≠ 0) (lam0 : lam ≠ 0) :
     cowPhase h π m g lam L H = 2 * π * lam * m * m * g * (L * H) / (h * h) := by
   unfold cowPhase shift kSq
-  have e1 : h / (2 * π) * (2 * π) = h := Rat.div_mul_cancel (by grind)
-  have e2 : 2 * π / lam * lam = 2 * π := Rat.div_mul_cancel lam0
+  have e1 : h / (2 * π) * (2 * π) = h := OrderedFieldFacts.div_mul_cancel (by constructive_arith)
+  have e2 : 2 * π / lam * lam = 2 * π := OrderedFieldFacts.div_mul_cancel lam0
   generalize hħ : h / (2 * π) = ħ at e1
   generalize hk : 2 * π / lam = k₀ at e2
-  have ħ0 : ħ ≠ 0 := by intro z; rw [z] at e1; grind
-  have k0 : k₀ ≠ 0 := by intro z; rw [z] at e2; grind
-  have e3 : 2 * m * m * g * H / (ħ * ħ) * (ħ * ħ) = 2 * m * m * g * H := Rat.div_mul_cancel (by grind)
+  have ħ0 : ħ ≠ 0 := by intro z; rw [z] at e1; constructive_arith
+  have k0 : k₀ ≠ 0 := by intro z; rw [z] at e2; constructive_arith
+  have e3 : 2 * m * m * g * H / (ħ * ħ) * (ħ * ħ) = 2 * m * m * g * H := OrderedFieldFacts.div_mul_cancel (by constructive_arith)
   generalize 2 * m * m * g * H / (ħ * ħ) = u at e3
   have e4 : (k₀ * k₀ - (k₀ * k₀ - u)) / (2 * k₀) * (2 * k₀) = k₀ * k₀ - (k₀ * k₀ - u) :=
-    Rat.div_mul_cancel (by grind)
+    OrderedFieldFacts.div_mul_cancel (by constructive_arith)
   generalize (k₀ * k₀ - (k₀ * k₀ - u)) / (2 * k₀) = δ at e4
   have e5 : 2 * π * lam * m * m * g * (L * H) / (h * h) * (h * h) = 2 * π * lam * m * m * g * (L * H) :=
-    Rat.div_mul_cancel (by grind)
+    OrderedFieldFacts.div_mul_cancel (by constructive_arith)
   generalize 2 * π * lam * m * m * g * (L * H) / (h * h) = w at e5
   -- multiply both sides by 2k₀·ħ²·(2π)² ... compare L·δ with w through h = 2πħ and 2π = k₀λ
-  have hh : h = 2 * π * ħ := by grind
-  have hπ : 2 * π = k₀ * lam := by grind
+  have hh : h = 2 * π * ħ := by constructive_arith
+  have hπ : 2 * π = k₀ * lam := by constructive_arith
   -- δ = u / (2 k₀) and u·ħ² = 2m²gH, w·h² = 2πλm²gLH
   have key : (L * δ - w) * (2 * k₀ * (ħ * ħ) * (k₀ * k₀)) = 0 := by
     rw [hh, hπ] at e5
-    grind
+    constructive_arith
   have nz : 2 * k₀ * (ħ * ħ) * (k₀ * k₀) ≠ 0 := by
     intro z
-    rcases Rat.mul_eq_zero.mp z with z | z
-    · rcases Rat.mul_eq_zero.mp z with z | z
-      · rcases Rat.mul_eq_zero.mp z with z | z
-        · exact absurd z (by decide)
+    rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero z with z | z
+    · rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero z with z | z
+      · rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero z with z | z
+        · exact absurd z (OrderedFieldFacts.ofNat_ne_zero 1)
         · exact k0 z
-      · rcases Rat.mul_eq_zero.mp z with z | z <;> exact ħ0 z
-    · rcases Rat.mul_eq_zero.mp z with z | z <;> exact k0 z
-  rcases Rat.mul_eq_zero.mp key with z | z
-  · grind
+      · rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero z with z | z <;> exact ħ0 z
+    · rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero z with z | z <;> exact k0 z
+  rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero key with z | z
+  · constructive_arith
   · exact absurd z nz
 
 /-! ## A neutron above a mirror -/
@@ -97,75 +106,75 @@ theorem cowPhase_eq {h π m g lam L H : Rat} (h0 : h ≠ 0) (π0 : π ≠ 0) (la
 /-- With the gravitational length ℓ (2m²gℓ³ = ħ²), the substitution ψ(z) = f(z/ℓ − a) with f'' = x·f turns
 Schrödinger's equation into an identity at every height: ψ'' = (z/ℓ − a)·ψ/ℓ², and
 −(ħ²/2m)·(z/ℓ − a)/ℓ² + m·g·z = m·g·ℓ·a, the energy. -/
-theorem bounce_schrodinger {ħ m g ℓ a : Rat} (hℓ : 2 * m * m * g * (ℓ * ℓ * ℓ) = ħ * ħ) (ℓ0 : ℓ ≠ 0)
-    (m0 : m ≠ 0) (z : Rat) :
+theorem bounce_schrodinger {ħ m g ℓ a : α} (hℓ : 2 * m * m * g * (ℓ * ℓ * ℓ) = ħ * ħ) (ℓ0 : ℓ ≠ 0)
+    (m0 : m ≠ 0) (z : α) :
     -(ħ * ħ / (2 * m)) * ((z / ℓ - a) / (ℓ * ℓ)) + m * g * z = m * g * ℓ * a := by
-  have e1 : ħ * ħ / (2 * m) * (2 * m) = ħ * ħ := Rat.div_mul_cancel (by grind)
-  have ℓℓ : ℓ * ℓ ≠ 0 := by intro h; rcases Rat.mul_eq_zero.mp h with h | h <;> exact ℓ0 h
-  have e2 : (z / ℓ - a) / (ℓ * ℓ) * (ℓ * ℓ) = z / ℓ - a := Rat.div_mul_cancel ℓℓ
-  have e3 : z / ℓ * ℓ = z := Rat.div_mul_cancel ℓ0
+  have e1 : ħ * ħ / (2 * m) * (2 * m) = ħ * ħ := OrderedFieldFacts.div_mul_cancel (by constructive_arith)
+  have ℓℓ : ℓ * ℓ ≠ 0 := by intro h; rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero h with h | h <;> exact ℓ0 h
+  have e2 : (z / ℓ - a) / (ℓ * ℓ) * (ℓ * ℓ) = z / ℓ - a := OrderedFieldFacts.div_mul_cancel ℓℓ
+  have e3 : z / ℓ * ℓ = z := OrderedFieldFacts.div_mul_cancel ℓ0
   generalize ħ * ħ / (2 * m) = A at e1
   generalize (z / ℓ - a) / (ℓ * ℓ) = B at e2
   generalize z / ℓ = C at e2 e3
   -- A = m²gℓ³·... : A·2m = 2m²gℓ³, so A = m·g·ℓ³
   have hA : A = m * g * (ℓ * ℓ * ℓ) := by
-    have : (A - m * g * (ℓ * ℓ * ℓ)) * (2 * m) = 0 := by grind
-    rcases Rat.mul_eq_zero.mp this with h | h
-    · grind
-    · exact absurd h (by grind)
-  have hB : B * (ℓ * ℓ) * ℓ = z - a * ℓ := by grind
+    have : (A - m * g * (ℓ * ℓ * ℓ)) * (2 * m) = 0 := by constructive_arith
+    rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero this with h | h
+    · constructive_arith
+    · exact absurd h (by constructive_arith)
+  have hB : B * (ℓ * ℓ) * ℓ = z - a * ℓ := by constructive_arith
   rw [hA]
-  have : m * g * (ℓ * ℓ * ℓ) * B = m * g * (B * (ℓ * ℓ) * ℓ) := by grind
-  grind
+  have : m * g * (ℓ * ℓ * ℓ) * B = m * g * (B * (ℓ * ℓ) * ℓ) := by constructive_arith
+  constructive_arith
 
 /-- The state with energy m·g·ℓ·a reaches up to its classical turning point, the height a·ℓ. -/
-theorem bounce_turning {m g ℓ a : Rat} (hmg : m * g ≠ 0) (zt : Rat) (h : m * g * zt = m * g * ℓ * a) :
+theorem bounce_turning {m g ℓ a : α} (hmg : m * g ≠ 0) (zt : α) (h : m * g * zt = m * g * ℓ * a) :
     zt = a * ℓ := by
-  have : (zt - a * ℓ) * (m * g) = 0 := by grind
-  rcases Rat.mul_eq_zero.mp this with h | h
-  · grind
+  have : (zt - a * ℓ) * (m * g) = 0 := by constructive_arith
+  rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero this with h | h
+  · constructive_arith
   · exact absurd h hmg
 
 /-- The gravitational length from Planck's constant h: ℓ³ = h²/(8π²m²g) is 2m²gℓ³ = ħ² with ħ = h/2π. -/
-theorem gravLength_hbar {h π m g ℓ : Rat} (π0 : π ≠ 0) (hD : 8 * π * π * (m * m * g) ≠ 0)
+theorem gravLength_hbar {h π m g ℓ : α} (π0 : π ≠ 0) (hD : 8 * π * π * (m * m * g) ≠ 0)
     (hℓ : ℓ * ℓ * ℓ = h * h / (8 * π * π * (m * m * g))) :
     2 * m * m * g * (ℓ * ℓ * ℓ) = h / (2 * π) * (h / (2 * π)) := by
-  have e1 : h / (2 * π) * (2 * π) = h := Rat.div_mul_cancel (by grind)
-  have e2 : h * h / (8 * π * π * (m * m * g)) * (8 * π * π * (m * m * g)) = h * h := Rat.div_mul_cancel hD
+  have e1 : h / (2 * π) * (2 * π) = h := OrderedFieldFacts.div_mul_cancel (by constructive_arith)
+  have e2 : h * h / (8 * π * π * (m * m * g)) * (8 * π * π * (m * m * g)) = h * h := OrderedFieldFacts.div_mul_cancel hD
   rw [← hℓ] at e2
   generalize h / (2 * π) = ħ at e1
   -- both sides times 4π²: 8π²m²gℓ³ = h² = (2πħ)²
-  have hπ : π * π ≠ 0 := by intro z; rcases Rat.mul_eq_zero.mp z with z | z <;> exact π0 z
+  have hπ : π * π ≠ 0 := by intro z; rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero z with z | z <;> exact π0 z
   have : (2 * m * m * g * (ℓ * ℓ * ℓ) - ħ * ħ) * (4 * (π * π)) = 0 := by
-    rw [← e1] at e2; grind
-  rcases Rat.mul_eq_zero.mp this with z | z
-  · grind
-  · exact absurd z (by grind)
+    rw [← e1] at e2; constructive_arith
+  rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero this with z | z
+  · constructive_arith
+  · exact absurd z (by constructive_arith)
 
 /-! ## Flux in a superconducting ring -/
 
 /-- A flux Φ through the ring is allowed when carriers of charge q have a single-valued phase round it: the phase
 winds by 2πn, and q·Φ = n·h. -/
-def FluxAllowed (h q Φ : Rat) : Prop := ∃ n : Int, q * Φ = (n : Rat) * h
+def FluxAllowed (h q Φ : α) : Prop := ∃ n : Int, q * Φ = (n : α) * h
 
 /-- The allowed fluxes are the whole multiples of h/q. -/
-theorem fluxAllowed_iff {h q Φ : Rat} (q0 : q ≠ 0) : FluxAllowed h q Φ ↔ ∃ n : Int, Φ = (n : Rat) * (h / q) := by
-  have e : h / q * q = h := Rat.div_mul_cancel q0
+theorem fluxAllowed_iff {h q Φ : α} (q0 : q ≠ 0) : FluxAllowed h q Φ ↔ ∃ n : Int, Φ = (n : α) * (h / q) := by
+  have e : h / q * q = h := OrderedFieldFacts.div_mul_cancel q0
   constructor
   · rintro ⟨n, hn⟩
     refine ⟨n, ?_⟩
-    have : (Φ - (n : Rat) * (h / q)) * q = 0 := by grind
-    rcases Rat.mul_eq_zero.mp this with z | z
-    · grind
+    have : (Φ - (n : α) * (h / q)) * q = 0 := by constructive_arith
+    rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero this with z | z
+    · constructive_arith
     · exact absurd z q0
   · rintro ⟨n, rfl⟩
-    exact ⟨n, by grind⟩
+    exact ⟨n, by constructive_arith⟩
 
 /-- The charge of a bound pair of electrons, each of charge e. -/
-def pairCharge (e : Rat) : Rat := e + e
+def pairCharge (e : α) : α := e + e
 
 /-- For pairs, the step is h/2e. -/
-theorem pair_step (h e : Rat) : h / pairCharge e = h / (2 * e) := by
-  unfold pairCharge; congr 1; grind
+theorem pair_step (h e : α) : h / pairCharge e = h / (2 * e) := by
+  unfold pairCharge; congr 1; constructive_arith
 
 end RealityCheck.MatterWaves

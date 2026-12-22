@@ -1,3 +1,5 @@
+import RealityCheck.Provers
+
 /-!
 # A shared kit: what stays the same when parts only trade (for C1 to C4)
 
@@ -18,17 +20,20 @@ hands over no model: a theory has to build its own system and show its changes a
 
 namespace RealityCheck.Exchange
 
-open Lean.Grind
+open Lean.Grind Constructive
+
+set_option linter.unusedSectionVars false
+
 
 section Ring
 variable {R : Type} [CommRing R]
 
 /-- One part hands δ to the other: the total stays. -/
-theorem transfer_total (a b δ : R) : (a - δ) + (b + δ) = a + b := by grind
+theorem transfer_total (a b δ : R) : (a - δ) + (b + δ) = a + b := by constructive_arith
 
 /-- And the giver's share changes when something was handed over. -/
 theorem transfer_moves (a δ : R) (h : δ ≠ 0) : a - δ ≠ a := by
-  intro e; apply h; grind
+  intro e; apply h; constructive_arith
 
 /-- The sum g 0 + g 1 + … + g (n − 1). -/
 def sumTo (n : Nat) (g : Nat → R) : R :=
@@ -38,13 +43,13 @@ def sumTo (n : Nat) (g : Nat → R) : R :=
 
 theorem sumTo_add (n : Nat) (g h : Nat → R) : sumTo n (fun i => g i + h i) = sumTo n g + sumTo n h := by
   induction n with
-  | zero => show (0 : R) = 0 + 0; grind
-  | succ n ih => show sumTo n (fun i => g i + h i) + (g n + h n) = sumTo n g + g n + (sumTo n h + h n); rw [ih]; grind
+  | zero => show (0 : R) = 0 + 0; constructive_arith
+  | succ n ih => show sumTo n (fun i => g i + h i) + (g n + h n) = sumTo n g + g n + (sumTo n h + h n); rw [ih]; constructive_arith
 
 theorem sumTo_zero (n : Nat) (g : Nat → R) (h : ∀ i, g i = 0) : sumTo n g = 0 := by
   induction n with
   | zero => rfl
-  | succ n ih => show sumTo n g + g n = 0; rw [ih, h n]; grind
+  | succ n ih => show sumTo n g + g n = 0; rw [ih, h n]; constructive_arith
 
 /-- Pairwise trades among n parts: if what i gains from j is what j loses to i, and nothing trades with itself,
 then the gains of all the parts add to nothing. -/
@@ -57,12 +62,12 @@ theorem pairwise_total (f : Nat → Nat → R) (anti : ∀ i j, f i j + f j i = 
     rw [sumTo_add, ih, self n]
     have : sumTo n (fun i => f i n) + sumTo n (f n) = 0 := by
       rw [← sumTo_add]; exact sumTo_zero n _ (fun i => anti i n)
-    grind
+    constructive_arith
 
 /-- So the total after the trades is the total before. -/
 theorem total_after_trades (p : Nat → R) (f : Nat → Nat → R) (anti : ∀ i j, f i j + f j i = 0)
     (self : ∀ i, f i i = 0) (n : Nat) : sumTo n (fun i => p i + sumTo n (f i)) = sumTo n p := by
-  rw [sumTo_add, pairwise_total f anti self n]; grind
+  rw [sumTo_add, pairwise_total f anti self n]; constructive_arith
 
 end Ring
 

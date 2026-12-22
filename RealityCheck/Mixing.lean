@@ -1,3 +1,5 @@
+import RealityCheck.Provers
+
 /-!
 # A shared kit: mixing never sharpens (an entropy-type fact for T2), and exact steps keep the count (T4)
 
@@ -23,71 +25,72 @@ model.
 
 namespace RealityCheck.Mixing
 
-open Lean.Grind
+open Lean.Grind Constructive
+
+set_option linter.unusedSectionVars false
+
+attribute [local instance] Semiring.natCast Ring.intCast OrderedFieldFacts.decEqOfDecLE OrderedFieldFacts.decLtOfDecLE
+
+-- Any ordered field whose order can be decided, such as the fractions.
+variable {α : Type} [Field α] [LE α] [LT α] [Std.IsLinearOrder α] [Std.LawfulOrderLT α] [OrderedRing α] [DecidableLE α]
+
 
 /-- One mixing step between two cells: a fraction l of each moves to the other. -/
-def mix (l : Rat) (pq : Rat × Rat) : Rat × Rat := ((1 - l) * pq.1 + l * pq.2, l * pq.1 + (1 - l) * pq.2)
+def mix (l : α) (pq : α × α) : α × α := ((1 - l) * pq.1 + l * pq.2, l * pq.1 + (1 - l) * pq.2)
 
 /-- Sharpness: p² + q². -/
-def sharp (pq : Rat × Rat) : Rat := pq.1 * pq.1 + pq.2 * pq.2
+def sharp (pq : α × α) : α := pq.1 * pq.1 + pq.2 * pq.2
 
 /-- Spread: 1 − (p² + q²), the linear entropy of two shares that add to 1. -/
-def spread (pq : Rat × Rat) : Rat := 1 - sharp pq
+def spread (pq : α × α) : α := 1 - sharp pq
 
 /-- Mixing keeps the total. -/
-theorem mix_total (l : Rat) (pq : Rat × Rat) : (mix l pq).1 + (mix l pq).2 = pq.1 + pq.2 := by
-  unfold mix; simp only; grind
+theorem mix_total (l : α) (pq : α × α) : (mix l pq).1 + (mix l pq).2 = pq.1 + pq.2 := by
+  unfold mix; simp only; constructive_arith
 
 /-- Mixing shrinks the gap by 1 − 2λ. -/
-theorem mix_gap (l : Rat) (pq : Rat × Rat) : (mix l pq).1 - (mix l pq).2 = (1 - 2 * l) * (pq.1 - pq.2) := by
-  unfold mix; simp only; grind
+theorem mix_gap (l : α) (pq : α × α) : (mix l pq).1 - (mix l pq).2 = (1 - 2 * l) * (pq.1 - pq.2) := by
+  unfold mix; simp only; constructive_arith
 
 /-- The sharpness lost in one mixing step, exactly. -/
-theorem mix_sharpness (l : Rat) (pq : Rat × Rat) :
+theorem mix_sharpness (l : α) (pq : α × α) :
     sharp pq - sharp (mix l pq) = 2 * l * (1 - l) * ((pq.1 - pq.2) * (pq.1 - pq.2)) := by
-  unfold sharp mix; simp only; grind
-
-theorem sq_nn (r : Rat) : 0 ≤ r * r := by
-  rcases (@Rat.le_total 0 r) with h | h
-  · exact Rat.mul_nonneg h h
-  · have h1 : 0 ≤ -r := by grind
-    have := Rat.mul_nonneg h1 h1
-    grind
+  unfold sharp mix; simp only; constructive_arith
 
 /-- Mixing never sharpens. -/
-theorem sharpness_falls (l : Rat) (h0 : 0 ≤ l) (h1 : l ≤ 1) (pq : Rat × Rat) : sharp (mix l pq) ≤ sharp pq := by
+theorem sharpness_falls (l : α) (h0 : 0 ≤ l) (h1 : l ≤ 1) (pq : α × α) : sharp (mix l pq) ≤ sharp pq := by
   have e := mix_sharpness l pq
-  have a : 0 ≤ l * (1 - l) := Rat.mul_nonneg h0 (by grind)
-  have b := Rat.mul_nonneg a (sq_nn (pq.1 - pq.2))
-  grind
+  have a : 0 ≤ l * (1 - l) := OrderedFieldFacts.mul_nonneg h0 (by constructive_arith)
+  have b := OrderedFieldFacts.mul_nonneg a (OrderedFieldFacts.mul_self_nonneg (pq.1 - pq.2))
+  constructive_arith
 
 /-- And it blunts whenever there is something to even out. -/
-theorem sharpness_falls_strictly (l : Rat) (h0 : 0 < l) (h1 : l < 1) (pq : Rat × Rat) (hne : pq.1 ≠ pq.2) :
+theorem sharpness_falls_strictly (l : α) (h0 : 0 < l) (h1 : l < 1) (pq : α × α) (hne : pq.1 ≠ pq.2) :
     sharp (mix l pq) < sharp pq := by
   have e := mix_sharpness l pq
-  have a : 0 < l * (1 - l) := Rat.mul_pos h0 (by grind)
-  have d : pq.1 - pq.2 ≠ 0 := by grind
+  have a : 0 < l * (1 - l) := OrderedFieldFacts.mul_pos h0 (by constructive_arith)
+  have d : pq.1 - pq.2 ≠ 0 := by constructive_arith
   have c : 0 < (pq.1 - pq.2) * (pq.1 - pq.2) := by
-    have := sq_nn (pq.1 - pq.2)
-    have : (pq.1 - pq.2) * (pq.1 - pq.2) ≠ 0 := fun z => by cases Rat.mul_eq_zero.mp z <;> exact d ‹_›
-    grind
-  have b := Rat.mul_pos a c
-  grind
+    have := OrderedFieldFacts.mul_self_nonneg (pq.1 - pq.2)
+    have : (pq.1 - pq.2) * (pq.1 - pq.2) ≠ 0 := fun z => by cases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero z <;> exact d ‹_›
+    constructive_arith
+  have b := OrderedFieldFacts.mul_pos a c
+  constructive_arith
 
 /-- A run of mixing steps with fractions l 0, l 1, … from a starting pair. -/
-def run (l : Nat → Rat) (start : Rat × Rat) : Nat → Rat × Rat
+def run (l : Nat → α) (start : α × α) : Nat → α × α
   | 0 => start
   | n + 1 => mix (l n) (run l start n)
 
 /-- Spread never falls along a run of mixing steps: the shape of T2's first half. -/
-theorem spread_never_falls (l : Nat → Rat) (hl : ∀ n, 0 ≤ l n ∧ l n ≤ 1) (start : Rat × Rat) (n : Nat) :
+theorem spread_never_falls (l : Nat → α) (hl : ∀ n, 0 ≤ l n ∧ l n ≤ 1) (start : α × α) (n : Nat) :
     spread (run l start n) ≤ spread (run l start (n + 1)) := by
   have := sharpness_falls (l n) (hl n).1 (hl n).2 (run l start n)
   show 1 - sharp (run l start n) ≤ 1 - sharp (mix (l n) (run l start n))
-  grind
+  constructive_arith
 
 /-- The total is the same all along the run. -/
-theorem run_total (l : Nat → Rat) (start : Rat × Rat) (n : Nat) :
+theorem run_total (l : Nat → α) (start : α × α) (n : Nat) :
     (run l start n).1 + (run l start n).2 = start.1 + start.2 := by
   induction n with
   | zero => rfl

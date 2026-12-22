@@ -246,7 +246,10 @@ def range : TId → Int × Int
   | .K8 => (665, 752)                            -- 0.1 km/s/Mpc: the local Hubble constant, hull of two ladders ± 2σ
   | .K9 => (-12, 16)                             -- 10⁻⁵: α in JWST galaxies against today, ± 2σ
   | .K10 => (1185, 1261)                         -- 10⁻³: DESI's D_M/D_H at z = 0.934, ± 2σ
-  | _ => (0, 0)
+  -- the targets with no measured window (listed, not `_`: Lean compiles a catch-all through a step that uses choice)
+  | .M1 | .M2 | .M3 | .M4 | .M5 | .M6 | .M7 | .M8 | .M9 | .M10 | .F1 | .F2 | .F3 | .F4 | .F5 | .G1 | .G2 | .G5 |
+    .G6 | .L1 | .L2 | .L3 | .L4 | .L5 | .L6 | .L7 | .Q1 | .Q2 | .Q3 | .Q4 | .Q5 | .Q6 | .Q7 | .Q9 | .Q10 | .T1 |
+    .T2 | .T3 | .T4 | .C1 | .C2 | .C3 | .C4 | .K1 | .K2 | .K3 | .K5 | .K6 => (0, 0)
 
 /-- The theory predicts, under `key`, a whole number inside `[lo, hi]`. -/
 def Predicts (m : Model) (key : String) (r : Int × Int) : Prop :=
@@ -488,8 +491,10 @@ theorem L2_light_of_interval {cs : Constants sc} {k : Kinematics sc}
       k.distSq (k.boost v d) = cs.c * cs.c * (k.time (k.boost v d) * k.time (k.boost v d)) := by
   intro v d hv hd
   have h := hkeep v d hv
-  rw [hform, hform] at h
-  grind
+  rw [hform, hform, hd, show cs.c * cs.c * (k.time d * k.time d) - cs.c * cs.c * (k.time d * k.time d) = 0 by
+    rw [Lean.Grind.Ring.sub_eq_add_neg]; exact Constructive.OrderedFieldFacts.add_neg_cancel _] at h
+  rw [Lean.Grind.Ring.sub_eq_add_neg] at h
+  exact Constructive.OrderedFieldFacts.eq_of_sub_eq_zero h
 
 /-- A combination a₀e₀ + a₁e₁ + a₂e₂ + a₃e₃ of four displacements. -/
 def _root_.RealityCheck.Kinematics.comb (k : Kinematics sc) (e : Fin 4 → k.Disp) (a : Fin 4 → sc.S) : k.Disp :=
@@ -825,7 +830,7 @@ open Goals in
 /-- The Lean statement a theory must prove to meet each target. Merged targets (M3, L6, Q4, T1) keep their ids
 and have no goal. -/
 def Statement : TId → Model → Prop
-  | .M1, m => match m.consts, m.quanta with | some c, some q => M1 c q | _, _ => False
+  | .M1, m => match m.consts with | none => False | some c => match m.quanta with | none => False | some q => M1 c q
   | .M2, m => match m.quanta with | some q => M2 q | none => False
   | .M3, _ => False
   | .M4, m => match m.quanta with | some q => M4 q | none => False
@@ -854,7 +859,7 @@ def Statement : TId → Model → Prop
   | .M27, m => NumGoal .M27 m
   | .M28, m => NumGoal .M28 m
   | .M29, m => NumGoal .M29 m
-  | .F1, m => match m.consts, m.quanta with | some c, some q => F1 c q | _, _ => False
+  | .F1, m => match m.consts with | none => False | some c => match m.quanta with | none => False | some q => F1 c q
   | .F2, m => match m.quanta with | some q => F2 q | none => False
   | .F3, m => match m.quanta with | some q => F3 q | none => False
   | .F4, m => match m.quanta with | some q => F4 q | none => False
@@ -867,8 +872,8 @@ def Statement : TId → Model → Prop
   | .G2, m => match m.grav with | some g => G2 g | none => False
   | .G3, m => NumGoal .G3 m
   | .G4, m => NumGoal .G4 m
-  | .G5, m => match m.consts, m.grav with | some c, some g => G5 c g | _, _ => False
-  | .G6, m => match m.consts, m.grav with | some c, some g => G6 c g | _, _ => False
+  | .G5, m => match m.consts with | none => False | some c => match m.grav with | none => False | some g => G5 c g
+  | .G6, m => match m.consts with | none => False | some c => match m.grav with | none => False | some g => G6 c g
   | .G7, m => NumGoal .G7 m
   | .G8, m => NumGoal .G8 m
   | .G9, m => NumGoal .G9 m
@@ -895,13 +900,13 @@ def Statement : TId → Model → Prop
   | .G30, m => NumGoal .G30 m
   | .G31, m => NumGoal .G31 m
   | .G32, m => NumGoal .G32 m
-  | .L1, m => match m.consts, m.kin with | some c, some k => L1 c k | _, _ => False
-  | .L2, m => match m.consts, m.kin with | some c, some k => L2 c k | _, _ => False
-  | .L3, m => match m.consts, m.kin with | some c, some k => L3 c k | _, _ => False
-  | .L4, m => match m.consts, m.kin with | some c, some k => L4 c k | _, _ => False
-  | .L5, m => match m.consts, m.kin with | some c, some k => L5 c k | _, _ => False
+  | .L1, m => match m.consts with | none => False | some c => match m.kin with | none => False | some k => L1 c k
+  | .L2, m => match m.consts with | none => False | some c => match m.kin with | none => False | some k => L2 c k
+  | .L3, m => match m.consts with | none => False | some c => match m.kin with | none => False | some k => L3 c k
+  | .L4, m => match m.consts with | none => False | some c => match m.kin with | none => False | some k => L4 c k
+  | .L5, m => match m.consts with | none => False | some c => match m.kin with | none => False | some k => L5 c k
   | .L6, _ => False
-  | .L7, m => match m.consts, m.emission with | some c, some e => L7 c e | _, _ => False
+  | .L7, m => match m.consts with | none => False | some c => match m.emission with | none => False | some e => L7 c e
   | .L8, m => NumGoal .L8 m
   | .Q1, m => match m.quanta with | some q => Q1 q | none => False
   | .Q2, m => match m.quanta with | some q => Q2 q | none => False
@@ -911,7 +916,7 @@ def Statement : TId → Model → Prop
   | .Q6, m => match m.quanta with | some q => Q6 q | none => False
   | .Q7, m => match m.quanta with | some q => Q7 q | none => False
   | .Q8, m => NumGoal .Q8 m
-  | .Q9, m => match m.consts, m.quanta with | some c, some q => Q9 c q | _, _ => False
+  | .Q9, m => match m.consts with | none => False | some c => match m.quanta with | none => False | some q => Q9 c q
   | .Q10, m => match m.quanta with | some q => Q10 q | none => False
   | .Q11, m => NumGoal .Q11 m
   | .Q12, m => NumGoal .Q12 m
@@ -927,7 +932,7 @@ def Statement : TId → Model → Prop
   | .Q22, m => NumGoal .Q22 m
   | .T1, _ => False
   | .T2, m => match m.thermo with | some t => T2 t | none => False
-  | .T3, m => match m.consts, m.thermo with | some c, some t => T3 c t | _, _ => False
+  | .T3, m => match m.consts with | none => False | some c => match m.thermo with | none => False | some t => T3 c t
   | .T4, m => match m.thermo with | some t => T4 t | none => False
   | .T5, m => NumGoal .T5 m
   | .T6, m => NumGoal .T6 m
@@ -940,7 +945,7 @@ def Statement : TId → Model → Prop
   | .K3, m => match m.cosmos with | some u => K3 u | none => False
   | .K4, m => NumGoal .K4 m
   | .K5, m => match m.cosmos with | some u => K5 u | none => False
-  | .K6, m => match m.consts, m.cosmos with | some c, some u => K6 c u | _, _ => False
+  | .K6, m => match m.consts with | none => False | some c => match m.cosmos with | none => False | some u => K6 c u
   | .K7, m => NumGoal .K7 m
   | .K8, m => NumGoal .K8 m
   | .K9, m => NumGoal .K9 m

@@ -1,3 +1,5 @@
+import RealityCheck.Provers
+
 /-!
 # A shared kit: the light cone of a local rule on a line (for L4)
 
@@ -15,6 +17,10 @@ forward is not settled by the cone: a rule that can be run backward has the same
 
 namespace RealityCheck.Cone
 
+open Lean.Grind Constructive
+
+set_option linter.unusedSectionVars false
+
 /-- A run of the rule `F` (left, own, right in the latest row; own one row back) from rows `r0` and `r1`. -/
 def run {α : Type} (F : α → α → α → α → α) (r0 r1 : Int → α) : Nat → Int → α
   | 0 => r0
@@ -26,22 +32,25 @@ def run {α : Type} (F : α → α → α → α → α) (r0 r1 : Int → α) : 
 theorem cone {α : Type} (F : α → α → α → α → α) (r0 r1 s0 s1 : Int → α) (j : Int)
     (h0 : ∀ i, i ≠ j → r0 i = s0 i) (h1 : ∀ i, i ≠ j → r1 i = s1 i) :
     ∀ n : Nat, ∀ i : Int, (i - j > n ∨ j - i > n) → run F r0 r1 n i = run F s0 s1 n i := by
-  intro n
-  induction n using Nat.strongRecOn with
-  | _ n ih =>
-    match n, ih with
-    | 0, _ => intro i hi; exact h0 i (by omega)
-    | 1, _ => intro i hi; exact h1 i (by omega)
-    | m + 2, ih =>
-      intro i hi
-      simp only [run]
-      rw [ih (m + 1) (by omega) (i - 1) (by omega), ih (m + 1) (by omega) i (by omega),
-        ih (m + 1) (by omega) (i + 1) (by omega), ih m (by omega) i (by omega)]
+  -- two rows at a time: row m and row m + 1 together give row m + 2
+  have both : ∀ n : Nat, (∀ i : Int, (i - j > n ∨ j - i > n) → run F r0 r1 n i = run F s0 s1 n i) ∧
+      (∀ i : Int, (i - j > (n + 1 : Nat) ∨ j - i > (n + 1 : Nat)) → run F r0 r1 (n + 1) i = run F s0 s1 (n + 1) i) := by
+    intro n
+    induction n with
+    | zero => exact ⟨fun i hi => h0 i (by constructive_arith), fun i hi => h1 i (by constructive_arith)⟩
+    | succ m ih =>
+      refine ⟨ih.2, fun i hi => ?_⟩
+      show F _ _ _ _ = F _ _ _ _
+      rw [ih.2 (i - 1) (by constructive_arith), ih.2 i (by constructive_arith), ih.2 (i + 1) (by constructive_arith),
+        ih.1 i (by constructive_arith)]
+  exact fun n => (both n).1
 
 /-- Read the other way: if the two runs differ at cell `i` in row `n`, then `i` is within `n` cells of `j`. -/
 theorem inside {α : Type} (F : α → α → α → α → α) (r0 r1 s0 s1 : Int → α) (j : Int)
     (h0 : ∀ i, i ≠ j → r0 i = s0 i) (h1 : ∀ i, i ≠ j → r1 i = s1 i) (n : Nat) (i : Int)
     (h : run F r0 r1 n i ≠ run F s0 s1 n i) : i - j ≤ n ∧ j - i ≤ n :=
-  Classical.byContradiction fun hc => h (cone F r0 r1 s0 s1 j h0 h1 n i (by omega))
+  if a : i - j ≤ n then
+    if b : j - i ≤ n then ⟨a, b⟩ else absurd (cone F r0 r1 s0 s1 j h0 h1 n i (.inr (Int.not_le.mp b))) h
+  else absurd (cone F r0 r1 s0 s1 j h0 h1 n i (.inl (Int.not_le.mp a))) h
 
 end RealityCheck.Cone

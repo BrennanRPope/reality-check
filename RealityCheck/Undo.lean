@@ -1,3 +1,5 @@
+import RealityCheck.Provers
+
 /-!
 # A shared kit: steps that can be undone (for T4)
 
@@ -19,6 +21,10 @@ theory's own step, which this kit doesn't supply. For a two-step (second-order) 
 -/
 
 namespace RealityCheck.Undo
+
+open Lean.Grind Constructive
+
+set_option linter.unusedSectionVars false
 
 variable {α : Type}
 
@@ -71,7 +77,7 @@ theorem past_from_present (step back : α → α) (h : ∀ x, back (step x) = x)
     (hH : ∀ n, H (n + 1) = step (H n)) (hK : ∀ n, K (n + 1) = step (K n)) (n : Nat) (e : H n = K n) :
     ∀ m, m ≤ n → H m = K m := by
   induction n with
-  | zero => intro m hm; have : m = 0 := by omega
+  | zero => intro m hm; have : m = 0 := by constructive_arith
             subst this; exact e
   | succ n ih =>
     intro m hm
@@ -79,6 +85,6 @@ theorem past_from_present (step back : α → α) (h : ∀ x, back (step x) = x)
       rw [hH, hK] at e; exact no_merge step back h _ _ e
     by_cases q : m = n + 1
     · subst q; exact e
-    · exact ih e' m (by omega)
+    · exact ih e' m (by constructive_arith)
 
 end RealityCheck.Undo

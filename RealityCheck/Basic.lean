@@ -80,6 +80,13 @@ inductive Goal where
   | interval (unit : String) (lo hi : Int)
   deriving Repr, Inhabited
 
+/-- A goal with a predicted number in it. Lean can check that a number lies in its range, but not that the theory
+derived it: any theory can write the number into `predict`. So these targets cap at Adapted unless the number is
+derived from declared inputs (`derivedProblem` in Run.lean). -/
+def Goal.isNumber : Goal → Bool
+  | .interval .. => true
+  | .words => false
+
 /-- The form of a target's goal: a statement about the theory's pieces (S), a windowed statement (W: the
 theory's own function, at the experiment's setting, inside the measured window), or a derived number (D: a
 formula in declared inputs inside the measured window). -/
@@ -137,7 +144,7 @@ def t (id : String) (area : Area) (domains : List Domain) (form : Form) (observe
 
 /-- Whether a proof of the target's goal can be had by writing the answer in: a weak target, or a derived number
 (whose formula is typed in). On these a met answer needs `Answer.built` to count. -/
-def Target.writable (tg : Target) : Bool := !tg.weak.isEmpty || tg.goal matches .interval ..
+def Target.writable (tg : Target) : Bool := !tg.weak.isEmpty || tg.goal.isNumber
 
 /-- One requirement of the **overlap tier**: a consistency requirement for where domains meet and data is scarce
 or absent. It is not a measurement, it is not one of the experimental targets, and it never counts toward the
