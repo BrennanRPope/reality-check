@@ -351,13 +351,16 @@ theorem ConstructiveReal.exp_near_zero {t e : ConstructiveReal} (he : 0 ≤ e) (
     obtain ⟨N2, h2⟩ := (mk_le_mk_iff (y := const 1)).mp he1 κ hκ
     obtain ⟨N3, h3⟩ := mk_le_mk_iff.mp ht κ hκ
     obtain ⟨N4, h4⟩ := (mk_le_mk_iff (x := neg e)).mp ht' κ hκ
-    refine ⟨N1 + N2 + N3 + N4 + 2, fun n hn => ?_⟩
-    have h1 : (0 : Fraction) ≤ e.at_ n + κ := h1 n (by omega)
-    have h2 : e.at_ n ≤ (1 : Fraction) + κ := h2 n (by omega)
-    have h3 := h3 n (by omega); have h4 : -e.at_ n ≤ t.at_ n + κ := h4 n (by omega)
+    refine ⟨2 + N1 + N2 + N3 + N4, fun n hn => ?_⟩
+    have n3 := Nat.le_trans (Nat.le_add_right _ N4) hn
+    have n2 := Nat.le_trans (Nat.le_add_right _ N3) n3
+    have n1 := Nat.le_trans (Nat.le_add_right _ N2) n2
+    have h1 : (0 : Fraction) ≤ e.at_ n + κ := h1 n (Nat.le_trans (Nat.le_add_left N1 2) n1)
+    have h2 : e.at_ n ≤ (1 : Fraction) + κ := h2 n (Nat.le_trans (Nat.le_add_left N2 _) n2)
+    have h3 := h3 n (Nat.le_trans (Nat.le_add_left N3 _) n3); have h4 : -e.at_ n ≤ t.at_ n + κ := h4 n (Nat.le_trans (Nat.le_add_left N4 _) hn)
     generalize e.at_ n = q at *; generalize t.at_ n = p at *
     have s := ExpSeries.sum_near_zero (t := p) (e := q + κ) h1 (by constructive_linarith)
-      ⟨h3, by constructive_linarith⟩ n (by omega)
+      ⟨h3, by constructive_linarith⟩ n (Nat.le_trans (Nat.le_add_right 2 N1) n1)
     -- (q + κ)² ≤ q² + 5κ
     have b : (q + κ) * (q + κ) ≤ q * q + 5 * κ := by
       have c := mul_nonneg (le_of_lt hκ) (show 0 ≤ 5 - 2 * q - κ by constructive_linarith)
