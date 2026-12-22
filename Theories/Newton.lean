@@ -29,7 +29,7 @@ open RealityCheck RealityCheck.Constructive
 /-! ## Newton's own pieces
 
 **Motion (C1 to C3, T4).** Two bodies of mass 2 come together along x, push each other apart with a force of 4
-while they are closer than 1, and fly apart (tightened Dec 6, 2026, Brennan: "Tighten them"). The push is equal and
+while they are closer than 1, and fly apart (tightened Dec 6, 2026). The push is equal and
 opposite and acts along the line joining them (Newton's third law, in its strong form). They share their sideways
 position and velocity, so the collision is head on. Before and after the push each body moves in a straight line,
 as it would alone (the first law); during it the separation follows a parabola (the second law). The potential

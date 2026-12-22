@@ -256,7 +256,7 @@ what it carries is one function of that state (the same function for both parts)
 when it is alone. Energy may also be held between the parts while they act on each other (`between`, zero when they
 are apart). Charge is on the particle kinds (C4).
 
-Tightened Dec 6, 2026 (Brennan: "Tighten them"). Before, the two parts could be two regions of space, and one free
+Tightened Dec 6, 2026. Before, the two parts could be two regions of space, and one free
 body crossing from one to the other met C1 to C3 with nothing acting on anything. -/
 structure Conserved (sc : Scalars) where
   Sys : Type
@@ -312,7 +312,7 @@ structure Model where
   conserved : Option (Conserved sc) := none
   /-- More closed systems, for a theory whose one model can't show every conservation target (quantum spins carry
   no momentum, say). Each C target is met if any one of the theory's conservation models meets it. Added Dec 7,
-  2026 (Brennan: "I'd like to do both"). -/
+  2026. -/
   moreConserved : List (Conserved sc) := []
   cosmos : Option (Cosmos sc) := none
   emission : Option (Emission sc) := none

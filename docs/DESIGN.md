@@ -6,11 +6,8 @@ now is described in the [README](../README.md); each section below says what is 
 
 ## The goal
 
-In the owner's words: *"I want a tool that any researcher can use to ... see what a theory matches, what a theory
-can claim, and then either choose a domain based on what they can see has been claimed, or have a goal like here's
-the domain I want to be able to cover, and here's the pieces I haven't been able to prove yet."*
-
-So Reality Check should answer two questions for anyone:
+Reality Check is meant as a tool that any researcher can use to see what a theory matches and what it can claim, and then
+to choose where to work. So it should answer two questions for anyone:
 
 1. **Where do I stand?** For a theory: which targets it meets, which it claims but hasn't proved, and which it
    doesn't reach.

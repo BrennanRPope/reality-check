@@ -5,20 +5,17 @@ on what each new target lets a theory prove, side notes on where the older targe
 looked at and left out, each with its reason. The list itself lives in [RealityCheck/Targets.lean](../RealityCheck/Targets.lean);
 this page changes no target, goal or score. Parent: [README.md](../README.md).
 
-## The ask
+## The aim
 
-The owner, Dec 17, 2026, on a call: "I want to add anything to reality check that is a strong observation that
-physicists actually use. To check their theories", because "there's not enough data in our observations to really
-give it enough information." The bar he set: "Only those things that we think would help ... systems to actually
-prove something about physics." He wants the list to be "a playground where they can go and figure out the laws of
-the universe", so the data had to be easy for an agent to load, and history kept to side notes.
+Since Dec 17, 2026 the list takes any strong observation that physicists actually use to check their theories, because a
+short list doesn't give a theory, or a program searching for one, enough to work with. The bar was that an observation should
+help to prove something about physics. The data had to be easy for an agent to load, and history kept to side notes.
 
-Dec 18, 2026, after a review of this page, on a call: "I just want to make sure we have as much coverage as possible of
-the natural world ... I think we should err on the side of having too much data as opposed to not enough", because "if
-you take it to the extreme of not having any data, then obviously you could not infer anything." And: "As far as the
-hidden assumptions, I want to avoid those. That's why we're going through all this trouble with the constructive reals.
-The same problem, really." Inclusion was left to judgment. So the bar moved: a strong observation read through another
-theory now goes in, with that theory named on the target, and only what isn't an observation stays out.
+On Dec 18, 2026, after a review of this page, the bar moved toward coverage: as much of the natural world as possible,
+leaning toward too much data rather than too little, since with no data nothing can be inferred. The other half of the
+aim is that no assumption stays hidden, for the same reason the project builds real numbers without choice. So a strong
+observation read through another theory now goes in, with that theory named on the target, and only what isn't an
+observation stays out.
 
 ## How a new target was chosen
 
@@ -34,8 +31,8 @@ theory now goes in, with that theory named on the target, and only what isn't an
 
 ## The new targets, and what each lets a theory prove
 
-**Matter and chemistry.** Brennan: "if we are able to derive the periodic table from observational data only ...
-we've done a good job." [PERIODIC-TABLE.md](PERIODIC-TABLE.md) says how these fit that test.
+**Matter and chemistry.** One test of the list is whether a theory could derive the periodic
+table from it. [PERIODIC-TABLE.md](PERIODIC-TABLE.md) says how these fit that test.
 
 - **M13** Three light neutrino kinds: a theory has to say how many families there are. Read through the Standard
   Model's Z line shape, as the audit advised (the rawer width ratios conflict).
@@ -54,7 +51,7 @@ we've done a good job." [PERIODIC-TABLE.md](PERIODIC-TABLE.md) says how these fi
 - **M26** Silicon's cohesive energy: what holds a solid together. Inferred through classical thermodynamics.
 - **M27** One gas constant for every dilute gas: the ideal gas holds whatever the atom.
 - **M28** (Dec 18) Graphene's breaking strength: the strength of a crystal with no flaws, the materials-strength
-  target Brennan asked for. A sample's flaws and making set the strength of steel or concrete; a perfect sheet's is a
+  target asked for in the review. A sample's flaws and making set the strength of steel or concrete; a perfect sheet's is a
   property of the bonds. Read through a nonlinear elastic model of the pressed sheet.
 - **M29** (Dec 18) Water's critical point: where liquid and vapour stop being two things. It tests the forces between
   molecules at high density, which the triple point (M23) does not. Partly read through fitted equations of state.
@@ -126,7 +123,7 @@ we've done a good job." [PERIODIC-TABLE.md](PERIODIC-TABLE.md) says how these fi
 **Heat.**
 
 - **T6** The Stefan–Boltzmann constant measured directly: the blackbody's fourth-power law and its size. With T1's
-  spectrum, the blackbody Brennan asked for.
+  spectrum, the blackbody.
 
 **Cosmos.**
 

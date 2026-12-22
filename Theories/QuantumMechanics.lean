@@ -42,15 +42,13 @@ of finite steps: an excited atom's decay (M2), the limit of equal ticks, and two
 between them (C1), whose evolution is the limit of first-order steps. The same pair, read as two particles in plane
 waves, trades momentum in a box with its ends joined (C2) and angular momentum on a ring (C3), each handed over as
 a conservation model of its own.
-Dec 7, 2026 (Brennan: "building for the future", not an intermediate step): the scored model's states are spin and
+Dec 7, 2026: the scored model's states are spin and
 wave together, a spin value at each place (`Waves.quantaW`). The fraction core sits inside it exactly, so the
 thirteen earlier quantum results are proved again on it, and the uncertainty principle (Q9) is proved with both
-spreads worked out from the wave (RealityCheckCalculus.Uncertainty). Dec 8, 2026 (Brennan: "Let's prove the known
-finite version"): the commutation rule behind Q9, in Weyl's form, is the limit of a clock and a shift on a ring of N
-points (RealityCheckCalculus.FiniteWeyl). Dec 8, 2026 (Brennan: "Go for it"): the bound itself is the limit of an
+spreads worked out from the wave (RealityCheckCalculus.Uncertainty). Dec 8, 2026: the commutation rule behind Q9, in Weyl's form, is the limit of a clock and a shift on a ring of N
+points (RealityCheckCalculus.FiniteWeyl). Dec 8, 2026: the bound itself is the limit of an
 exact bound on a segment of N points, the finite spreads of a sampled wave tending to the wave's
-(RealityCheckCalculus.FiniteUncertainty); Q9 is proved through that limit. Dec 8, 2026 (Brennan: "Prove the
-averages too"): the segment's own averages tend to the wave's, so each finite bound can be taken about the
+(RealityCheckCalculus.FiniteUncertainty); Q9 is proved through that limit. Dec 8, 2026: the segment's own averages tend to the wave's, so each finite bound can be taken about the
 averages the segment works out itself, and the limit is the same.
 Dec 22, 2026: the exact model beside it (`modelL`) has spin and wave together too, with the wave a finite mix of oscillator
 levels and every number a fraction, and it meets Q9 with no use of choice (RealityCheck.Oscillator, SharpPosition).

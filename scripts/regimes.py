@@ -568,7 +568,7 @@ def page(doms, live, overlap, ths, cells):
         "![The targets placed on a grid of regimes: slow or fast, classical or quantum, with or without gravity, "
         "plus many bodies and the whole universe](regimes-grid.svg)",
         "",
-        "Added Dec 5, 2026, on the owner's yes to: \"map the checks onto a regime grid so you can see the gaps.\" "
+        "Added Dec 5, 2026, to map the checks onto a grid of regimes so that the gaps show. "
         "This page changes no target, goal or score. It is a second way to look at the same "
         f"{len(live)} targets and {len(overlap)} overlap requirements.",
         "",
@@ -806,7 +806,7 @@ def page(doms, live, overlap, ths, cells):
           "",
           "### Added on Dec 6, 2026",
           "",
-          "The owner's word was \"Add the gaps first\". Seven measured results became targets that day: G13 and "
+          "The gaps were filled first. Seven measured results became targets that day: G13 and "
           "G14 in ħ G, M14 and F6 in c ħ, Q12 and T5 in ħ and many, and K7 in the cosmic box. "
           "[CHANGELOG.md](../CHANGELOG.md) gives each one's source and window.",
           "",
@@ -833,7 +833,7 @@ def page(doms, live, overlap, ths, cells):
           "[Root Composition](https://github.com/BrennanRPope/root-composition) is the owner's own theory, built on "
           "one operation, a ∘ₖ b = a + b + k·ab, read as lines y = mx + b. It claims to unify, so it is graded on all "
           f"{len(live)} targets, and on Dec 5, 2026 it has met none. The owner's question was which regime it can "
-          "claim first: \"I'm trying to cover both the small and the large, but we have 0 right now.\" What follows "
+          "claim first, since it means to cover both the small and the large. What follows "
           "is read from its answer sheet and its own status page on that day. It is advice, not a score.",
           "",
           "**Nothing is close in the sense of needing only more Lean.** Its own survey says no target can count "

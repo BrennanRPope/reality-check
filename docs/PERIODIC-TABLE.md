@@ -1,7 +1,7 @@
 # The periodic table from observation alone
 
-**What this is.** A test Brennan set on Dec 17, 2026: "if we are able to derive the periodic table from observational
-data only ... we've done a good job." This page says which targets in [TARGETS.md](../TARGETS.md) carry that test,
+**What this is.** A test set on Dec 17, 2026: can a theory derive the periodic table from observational data
+only? This page says which targets in [TARGETS.md](../TARGETS.md) carry that test,
 gives the measured numbers behind them, and lists the checks a derivation would face. Status: open; no theory on the
 list attempts it yet. Parent: [CURATION.md](CURATION.md).
 

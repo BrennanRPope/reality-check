@@ -370,7 +370,7 @@ def M9 (q : Quanta sc) : Prop :=
 
 /-- M10 (S). No free fractional charge: some charged kind exists alone, and every kind that exists alone carries a
 whole number of its charge. Tightened Dec 6, 2026: it asks for what the searches measure, not for the theory's
-word "colourless". Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for quark kinds with charges
+word "colourless". Reworded Dec 17, 2026: it no longer asks for quark kinds with charges
 in thirds, which are read through the quark model, not seen. -/
 def M10 (q : Quanta sc) : Prop :=
   ∃ e, q.free e ∧ Apart (q.charge e) 0 ∧ ∀ k, q.free k → ∃ n : Int, q.charge k = ofInt n * q.charge e
@@ -391,7 +391,7 @@ def F1 (cs : Constants sc) (q : Quanta sc) : Prop :=
     ∀ w, NearPart (10^4) (q.waveSpeed w * q.waveSpeed w * km) ke ke ∧ NearPart (10^8) (q.waveSpeed w) cs.c cs.c
 
 /-- F2 (S). The charged weak force tells left from right: some massive kind feels it differently in its
-left-handed and right-handed parts. Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for the
+left-handed and right-handed parts. Reworded Dec 17, 2026: it no longer asks for the
 exchange of strengths between a kind and its antikind, or for no kind to feel both handednesses, which are the
 V − A theory's form, not what the decays measured. -/
 def F2 (q : Quanta sc) : Prop :=
@@ -406,7 +406,7 @@ def F3 (q : Quanta sc) : Prop :=
     2 * q.strongCoupling (51 * μ₀) h₁ ≤ q.strongCoupling μ₀ h₀
 
 /-- F4 (S). The photon has spin 1, and there are two massive spin-1 kinds, a charged one and a heavier neutral
-one (the W and Z). Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks which kinds are force
+one (the W and Z). Reworded Dec 17, 2026: it no longer asks which kinds are force
 carriers, or that every carrier has whole spin, which is how the theory files these particles, not a
 measurement. -/
 def F4 (q : Quanta sc) : Prop :=
@@ -458,7 +458,7 @@ def _root_.RealityCheck.Gravity.comb2 (g : Gravity sc) (e₀ e₁ : g.Mode) (a b
 /-- G6 (W). Gravitational waves move at c to within −3 parts in 10¹⁵ and +7 parts in 10¹⁶, and their stretching
 is neither purely scalar nor purely vector: some turn about the direction of travel (cos θ = c, sin θ = s)
 changes some mode, so not every mode is left alone by turns; and some mode is not reversed by a half turn, as
-every mode of a pure vector wave is. Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for
+every mode of a pure vector wave is. Reworded Dec 17, 2026: it no longer asks for
 exactly two modes turning by twice the angle (spin 2), which is general relativity's prediction; the detectors
 measured only that the pure scalar and pure vector patterns are disfavoured. -/
 def G6 (cs : Constants sc) (g : Gravity sc) : Prop :=
@@ -483,7 +483,7 @@ def L1 (cs : Constants sc) (k : Kinematics sc) : Prop :=
 distance c·time, boosted below light, still covers c times its time), and every boost is undone by another, on
 displacements and on histories. Boosting an allowed history gives an allowed history, made of the boosted
 displacements; the rules do rule something out; and some boost changes some allowed history. Reworded Dec 17,
-2026 (Brennan: "Reword them"): it no longer fixes the interval as distance² − c²·time² or asks that boosts keep
+2026: it no longer fixes the interval as distance² − c²·time² or asks that boosts keep
 it and change times, which is special relativity's form; Michelson and Morley's kind of experiment measures that
 light's speed doesn't change with the laboratory's motion. -/
 def L2 (cs : Constants sc) (k : Kinematics sc) : Prop :=
@@ -518,7 +518,7 @@ def _root_.RealityCheck.Kinematics.comb (k : Kinematics sc) (e : Fin 4 → k.Dis
 /-- L3 (S; takes L6's clause). Four displacements give every displacement exactly one way; the first is the
 time direction (c·time is its coefficient) and the other three carry the distance. Two boosts make a boost (with
 the speed the composition rule gives) after a rotation, a map keeping time and distance; and for some pair the
-rotation can't be left out. Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for the interval
+rotation can't be left out. Reworded Dec 17, 2026: it no longer asks for the interval
 −a₀² + a₁² + a₂² + a₃², or that boosts keep it and change times, which is special relativity's form. -/
 def L3 (cs : Constants sc) (k : Kinematics sc) : Prop :=
   (∃ e : Fin 4 → k.Disp, (∀ d, ∃ a, k.comb e a = d) ∧ (∀ a b, k.comb e a = k.comb e b → a = b) ∧
@@ -612,7 +612,7 @@ def _root_.RealityCheck.Quanta.chsh (q : Quanta sc) (a c : q.SetA) (b d : q.SetB
 /-- Q5 (W). The table of joint chances is a table of chances (none negative, each setting pair's four add to 1);
 neither side's own odds depend on the other's setting (no signal either way); and some settings reach at least
 2.8266, the measured 2.82759 ± 0.00051 less two standard deviations, well past Bell's limit of 2. Reworded
-Dec 17, 2026 (Brennan: "Reword them"): it no longer asks that the CHSH sum never pass 2√2 for any settings,
+Dec 17, 2026: it no longer asks that the CHSH sum never pass 2√2 for any settings,
 which is quantum theory's cap (Tsirelson's bound); experiments measure the sum at the settings they choose. -/
 def Q5 (q : Quanta sc) : Prop :=
   (∀ a b x y, 0 ≤ q.joint a b x y) ∧
@@ -687,8 +687,8 @@ def spread4 (q : Quanta sc) (op : q.State → q.State) (s : q.State) : sc.S :=
 observables); position alone can be made as
 sharp as you like (so the bound is a trade, not two fixed spreads); and in every unit state the spreads of
 position and momentum multiply to at least ħ/2, written with fourth powers: `ħ⁴ ≤ 16 σₓ⁴ σₚ⁴`. Tightened Dec 7,
-2026 (Brennan: "Tighten it"): until then the spreads were handed over by the theory, so they could be written to
-fit. Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for the canonical rule `x p − p x = i h`,
+2026: until then the spreads were handed over by the theory, so they could be written to
+fit. Reworded Dec 17, 2026: it no longer asks for the canonical rule `x p − p x = i h`,
 which is how quantum theory gets the bound, not something measured; the spreads are still worked out from the
 theory's own position and momentum. -/
 def Q9 (cs : Constants sc) (q : Quanta sc) : Prop :=
@@ -730,7 +730,7 @@ def T3 (cs : Constants sc) (t : Thermo sc) : Prop :=
 
 /-- T4 (S). An evolution that scrambles is undone exactly, as in a spin echo: from an ordered start (every listed
 state of one coarse cell) the states spread among cells, and yet the step can be undone exactly, so running it
-back brings the start back. Tightened Dec 6, 2026 (Brennan: "Tighten them"): before, any step that moved one
+back brings the start back. Tightened Dec 6, 2026: before, any step that moved one
 state passed. -/
 def T4 (t : Thermo sc) : Prop :=
   t.start ≠ [] ∧ (∃ n, t.together n < t.together 0) ∧

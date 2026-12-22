@@ -144,8 +144,8 @@ run to produce it, and it doesn't lean on an assumption no experiment could chec
 
 ## Domains, and the overlap tier
 
-The owner's reason for grading by domain, Dec 5, 2026: "these theories aren't claiming to cover everything on their
-own"; "they're claiming to cover what they cover, but then they don't agree with each other in certain areas."
+Why grade by domain (since Dec 5, 2026): most theories don't claim to cover everything. Each covers its own ground, and
+where two of them meet they don't always agree.
 
 - **Every target carries one or more domains**, written on the target in Lean
   ([RealityCheck/Targets.lean](RealityCheck/Targets.lean)) and shown as a column in [TARGETS.md](TARGETS.md). Lean
@@ -373,7 +373,8 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   a model with nothing in it: [examples/Degenerate.lean](examples/Degenerate.lean) proves an empty-handed model
   meets none of the structure and window goals, and [CHANGELOG.md](CHANGELOG.md) lists the loopholes closed.
 - **Some targets are provisional.** Where a tolerance or a source has not been re-opened, the target carries a
-  note saying which part, and no unconfirmed number sets a window that scores a target. Seven are provisional
+  note saying which part, and no unconfirmed number sets a window that scores a target. [TARGETS.md](TARGETS.md) marks
+  each one. Seven of the first 69 stayed provisional
   after the Dec 7, 2026 pass back to the sources: M2, F1, G2, L1, T5, K3 and K5 (G7, G4, Q12 and Q7 were
   confirmed, Q7's window tightened to 2 parts in 10⁶, and G7, the shadow of the black hole at our galaxy's centre, now has a goal anyone can meet). T5, one
   of the targets added on Dec 6, is provisional in its width only (the window is the spread of samples in a data
@@ -410,11 +411,11 @@ relativity's five derived numbers, the Standard Model's fitted pieces and every 
 no longer count. The history below gives the scores as they stood on each date.
 
 Reading it: only a target proved in Lean counts. On Dec 6, 2026 most of the results the theories are known to give
-were proved here (the owner: "Can we work on proving the things we know are true in Lean"): the Standard Model now
+were proved here: the Standard Model now
 meets twenty-five of its forty-nine, general relativity and quantum mechanics thirteen each, special relativity ten
 of fourteen, Newton six of twenty-four and ΛCDM two of ten, each with a model or a derived number built on its own
 sheet. Where a formula is written in rather than derived, or a sheet's model is thin, its note says so. Later
-that day six loose targets were tightened (the owner: "Tighten them"): conservation (C1 to C3) now needs two parts
+that day six loose targets were tightened: conservation (C1 to C3) now needs two parts
 that each move as if alone until they meet, and trade what the total keeps; T4 needs an echo, a coarse state that
 changes and then comes back undone; M1 needs every decaying kind to decay; M10 asks only for what is seen. The
 scores held: Newton and special relativity now pass C1 to C3 with a real collision, and Maxwell's two conservation
@@ -430,7 +431,7 @@ quanta meet, so it does not claim to unify and is not asked for the overlap tier
 ([docs/DOMAINS.md](docs/DOMAINS.md) says why for each sheet). Since Dec 7, 2026 it hands over the Standard Model,
 general relativity and ΛCDM sheets' pieces side by side and meets what each of them meets (36 of the 69 targets listed then), with their
 proofs; nothing couples quanta to gravity, so the two targets where they meet (G13, G14) stay open. Also on Dec 7, 2026 the run began taking models built on
-Mathlib's reals (the owner: "Go on"): Lean can't compile the reals, so the run reads only such a model's predicted
+Mathlib's reals: Lean can't compile the reals, so the run reads only such a model's predicted
 numbers, and every proof is checked as usual. ΛCDM moved to the reals and meets four of ten: its own scale factor
 for matter and the cosmological constant grows now at the rate galaxies recede (K1), Planck's spectrum (K3), the
 ripples (K5, now with ΛCDM's own expansion and the matter era's growing mode, the cosmological constant's small

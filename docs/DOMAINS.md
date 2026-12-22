@@ -1,7 +1,7 @@
 # Domains: grading a theory on what it claims to cover
 
-Added Dec 5, 2026. The owner's reason, in his words: "these theories aren't claiming to cover everything on their
-own"; "they're claiming to cover what they cover, but then they don't agree with each other in certain areas."
+Added Dec 5, 2026. The reason: most theories don't claim to cover everything. Each covers its own
+ground, and where two of them meet they don't always agree.
 
 So a theory is graded on the targets in the domains it claims, the places where theories meet get their own
 tier, and a theory that claims to unify everything is graded on all of it.
