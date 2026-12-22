@@ -132,31 +132,31 @@ theorem level_gaps (n : Nat) :
   constructive_field
 
 /-- The gaps in the form goal Q7 asks for. -/
-theorem level_ratio {sc : Scalars} [DecidableLE sc.S] : ∀ n : Nat, 1 ≤ n → n ≤ 5 →
-    Near (sc := sc) ((level n - level 0) * ofInt (3 * ((n + 1) * (n + 1))))
+theorem level_ratio : ∀ n : Nat, 1 ≤ n → n ≤ 5 →
+    NearPart (sc := fieldScalars α) 500000 ((level n - level 0) * ofInt (3 * ((n + 1) * (n + 1))))
       ((level 1 - level 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)))
-      ((level 1 - level 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)) / 500000) := by
+      ((level 1 - level 0) * ofInt (4 * ((n + 1) * (n + 1) - 1))) := by
   intro n _ _
-  have e := level_gaps (α := sc.S) n
-  have c1 : (ofInt (3 * ((n + 1) * (n + 1))) : sc.S) = 3 * ((((n : Int) : sc.S) + 1) * (((n : Int) : sc.S) + 1)) := by
-    show ((3 * (((n : Int) + 1) * ((n : Int) + 1)) : Int) : sc.S) = _
+  have e := level_gaps (α := α) n
+  have c1 : (ofInt (3 * ((n + 1) * (n + 1))) : (fieldScalars α).S) = 3 * ((((n : Int) : α) + 1) * (((n : Int) : α) + 1)) := by
+    show ((3 * (((n : Int) + 1) * ((n : Int) + 1)) : Int) : α) = _
     rw [OrderedFieldFacts.intCast_mul, OrderedFieldFacts.intCast_mul, OrderedFieldFacts.intCast_add, Ring.intCast_one,
-      show ((3 : Int) : sc.S) = 3 from Ring.intCast_ofNat 3]
-  have c2 : (ofInt (4 * ((n + 1) * (n + 1) - 1)) : sc.S)
-      = 4 * ((((n : Int) : sc.S) + 1) * (((n : Int) : sc.S) + 1) - 1) := by
-    show ((4 * (((n : Int) + 1) * ((n : Int) + 1) - 1) : Int) : sc.S) = _
+      show ((3 : Int) : α) = 3 from Ring.intCast_ofNat 3]
+  have c2 : (ofInt (4 * ((n + 1) * (n + 1) - 1)) : (fieldScalars α).S)
+      = 4 * ((((n : Int) : α) + 1) * (((n : Int) : α) + 1) - 1) := by
+    show ((4 * (((n : Int) + 1) * ((n : Int) + 1) - 1) : Int) : α) = _
     rw [OrderedFieldFacts.intCast_mul, Int.sub_eq_add_neg, OrderedFieldFacts.intCast_add, OrderedFieldFacts.intCast_mul,
       OrderedFieldFacts.intCast_add, Ring.intCast_neg, Ring.intCast_one,
-      show ((4 : Int) : sc.S) = 4 from Ring.intCast_ofNat 4, Ring.sub_eq_add_neg]
+      show ((4 : Int) : α) = 4 from Ring.intCast_ofNat 4, Ring.sub_eq_add_neg]
   rw [c1, c2, e]
-  have up : level (α := sc.S) 0 < level 1 := level_steps 0
-  have a0 := natRat_nonneg (α := sc.S) n
-  have sq : (0 : sc.S) ≤ (((n : Int) : sc.S) + 1) * (((n : Int) : sc.S) + 1) - 1 := by
+  have up : level (α := α) 0 < level 1 := level_steps 0
+  have a0 := natRat_nonneg (α := α) n
+  have sq : (0 : α) ≤ (((n : Int) : α) + 1) * (((n : Int) : α) + 1) - 1 := by
     have := OrderedFieldFacts.mul_nonneg a0 a0; constructive_linarith
-  have p := OrderedFieldFacts.mul_nonneg (show (0 : sc.S) ≤ level 1 - level 0 by constructive_linarith)
-    (show (0 : sc.S) ≤ 4 * ((((n : Int) : sc.S) + 1) * (((n : Int) : sc.S) + 1) - 1) by constructive_linarith)
-  generalize (level (α := sc.S) 1 - level 0) * (4 * ((((n : Int) : sc.S) + 1) * (((n : Int) : sc.S) + 1) - 1)) = X at p
-  constructor <;> constructive_linarith
+  have p := OrderedFieldFacts.mul_nonneg (show (0 : α) ≤ level 1 - level 0 by constructive_linarith)
+    (show (0 : α) ≤ 4 * ((((n : Int) : α) + 1) * (((n : Int) : α) + 1) - 1) by constructive_linarith)
+  generalize (level (α := α) 1 - level 0) * (4 * ((((n : Int) : α) + 1) * (((n : Int) : α) + 1) - 1)) = X at p
+  exact NearPart.of_eq rfl (ConstructiveOrderedField.le_iff_not_lt.mpr (OrderedFieldFacts.not_lt.mpr p))
 
 /-! ## Bohr's orbits -/
 

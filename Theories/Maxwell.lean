@@ -88,14 +88,14 @@ def quanta : Quanta fractionScalars where
   decays := fun _ => []
   survival := fun _ _ => (0 : Fraction)
   becomes := fun _ _ => False
-  coulomb := coulomb 1
-  ampere := ampere 1
+  coulomb := fun q₁ q₂ r _ => coulomb 1 q₁ q₂ r
+  ampere := fun i₁ i₂ r _ => ampere 1 i₁ i₂ r
   Wave := LightWave
   waveSpeed := fun w => w.s
   weakL := fun _ => (0 : Fraction)
   weakR := fun _ => (0 : Fraction)
   weakStrength := (0 : Fraction)
-  strongCoupling := fun _ => (0 : Fraction)
+  strongCoupling := fun _ _ => (0 : Fraction)
   yukawa := fun _ => (0 : Fraction)
   hydrogenLevel := fun _ => (0 : Fraction)
   boundEnergy := fun _ => False
@@ -136,9 +136,8 @@ theorem wave_speed (w : LightWave) : w.s = 1 := by
 light waves exist; and every one moves at a speed whose square times km is ke (from Faraday's and the
 Ampère–Maxwell equations), which is c. -/
 theorem f1 : Statement .F1 model := by
-  show Goals.F1 consts quanta
-  refine ⟨show (0:Fraction) < 1 by constructive_arith, 1, 1, 1, 1, 10, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith,
-    fun (q₁ q₂ r : Fraction) _ _ hr _ => ?_, fun (i₁ i₂ r : Fraction) hr _ => ?_,
+  refine (Agreement.F1_iff (α := Fraction) consts quanta).mpr ⟨show (0:Fraction) < 1 by constructive_arith, 1, 1, 1, 1, 10, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith,
+    fun (q₁ q₂ r : Fraction) _ _ _ hr _ => ?_, fun (i₁ i₂ r : Fraction) _ hr _ => ?_,
     ⟨PlaneWave.ofSpeed 1 1 1 (by decide +kernel) (by decide +kernel), trivial⟩, fun (w : LightWave) => ?_⟩
   · have hr' : (1:Fraction) ≤ r := hr
     have hr0 : r ≠ 0 := fun e => absurd (e ▸ hr') (by decide)

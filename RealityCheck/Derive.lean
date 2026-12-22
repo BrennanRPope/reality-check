@@ -95,8 +95,9 @@ def npow (x : sc.S) : Nat → sc.S
   | 0 => 1
   | n + 1 => npow x n * x
 
-/-- `Eval env f x`: the formula `f` has the value `x` when each input has the value `env` gives it. A quotient
-needs a nonzero divisor, and a square root is the value `y ≥ 0` with `y·y = x` (an n-th root, with `yⁿ = x`),
+/-- `Eval env f x`: the formula `f` has the value `x` when each input has the value `env` gives it. A quotient is the
+value `z` with `z·y = x`, for a divisor `y` apart from zero (`Eval.over` gives it as `x / y` where the numbers can
+divide), and a square root is the value `y ≥ 0` with `y·y = x` (an n-th root, with `yⁿ = x`),
 where the theory's numbers have one. An input `env` doesn't know has no value. -/
 inductive Eval (env : String → Option sc.S) : Formula → sc.S → Prop
   | input {n x} : env n = some x → Eval env (.input n) x
@@ -104,23 +105,35 @@ inductive Eval (env : String → Option sc.S) : Formula → sc.S → Prop
   | add {a b x y} : Eval env a x → Eval env b y → Eval env (.add a b) (x + y)
   | sub {a b x y} : Eval env a x → Eval env b y → Eval env (.sub a b) (x - y)
   | mul {a b x y} : Eval env a x → Eval env b y → Eval env (.mul a b) (x * y)
-  | div {a b x y} : Eval env a x → Eval env b y → y ≠ 0 → Eval env (.div a b) (x / y)
+  | div {a b x y z} : Eval env a x → Eval env b y → Apart y 0 → z * y = x → Eval env (.div a b) z
   | neg {a x} : Eval env a x → Eval env (.neg a) (-x)
   | pow {a x n} : Eval env a x → Eval env (.pow a n) (npow x n)
   | sqrt {a x y} : Eval env a x → 0 ≤ y → y * y = x → Eval env (.sqrt a) y
   | root {a x y n} : Eval env a x → 0 ≤ y → npow y n = x → Eval env (.root a n) y
 
+open Constructive in
+/-- A quotient where the numbers can divide: over an ordered field with a decided order, `x / y` for `y ≠ 0`. -/
+theorem Eval.over {α : Type} [Lean.Grind.Field α] [LE α] [LT α] [Std.IsLinearOrder α] [Std.LawfulOrderLT α]
+    [Lean.Grind.OrderedRing α] [DecidableLE α] {env : String → Option ({ S := α } : Scalars).S} {a b : Formula} {x y : α}
+    (ha : Eval env a x) (hb : Eval env b y) (h : y ≠ 0) : Eval (sc := { S := α }) env (.div a b) (x / y) :=
+  .div ha hb (apart_iff_ne.mpr h) (OrderedFieldFacts.div_mul_cancel h)
+
 end Formula
 
+/-- A whole number divided by a counting number, in the theory's numbers (0 if the counting number is 0). -/
+def ofRatio (sc : Scalars) (n : Int) : Nat → sc.S
+  | 0 => 0
+  | d + 1 => ofInt n * ConstructiveOrderedField.recip _ (ConstructiveOrderedField.natCast_pos d)
+
 /-- The value of a declared input in the theory's numbers. -/
-def Input.value (sc : Scalars) (i : Input) : sc.S := ofInt i.num / ofInt (Int.ofNat i.den)
+def Input.value (sc : Scalars) (i : Input) : sc.S := ofRatio sc i.num i.den
 
 /-- The values of the declared inputs, by name (the first with that name). -/
 def inputEnv (sc : Scalars) (inputs : List Input) (n : String) : Option sc.S :=
   (inputs.find? (fun i => i.name == n)).map (Input.value sc)
 
 /-- One standard deviation of a declared input, in the theory's numbers. -/
-def Input.sigma (sc : Scalars) (i : Input) : sc.S := ofInt (Int.ofNat i.sigmaNum) / ofInt (Int.ofNat i.den)
+def Input.sigma (sc : Scalars) (i : Input) : sc.S := ofRatio sc (Int.ofNat i.sigmaNum) i.den
 
 /-- `env` gives every declared input a value within two standard deviations of its declared value (or exactly
 it), and knows no other name. -/
@@ -238,7 +251,7 @@ theorem Formula.Eval.mono {sc : Scalars} {env env' : String → Option sc.S}
   | add _ _ ha hb => exact .add ha hb
   | sub _ _ ha hb => exact .sub ha hb
   | mul _ _ ha hb => exact .mul ha hb
-  | div _ _ hy ha hb => exact .div ha hb hy
+  | div _ _ hy hz ha hb => exact .div ha hb hy hz
   | neg _ ha => exact .neg ha
   | pow _ ha => exact .pow ha
   | sqrt _ hy hyy ha => exact .sqrt ha hy hyy

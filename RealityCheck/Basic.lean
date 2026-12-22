@@ -1,5 +1,6 @@
 import RealityCheck.Goals
 import RealityCheck.Derive
+import RealityCheck.Agreement
 
 /-!
 # Reality Check: the pieces

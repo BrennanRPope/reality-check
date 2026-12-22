@@ -67,14 +67,14 @@ def quanta : Quanta fractionScalars where
   decays := fun _ => []
   survival := fun _ _ => (0 : Fraction)
   becomes := fun _ _ => False
-  coulomb := fun _ _ _ => (0 : Fraction)
-  ampere := fun _ _ _ => (0 : Fraction)
+  coulomb := fun _ _ _ _ => (0 : Fraction)
+  ampere := fun _ _ _ _ => (0 : Fraction)
   Wave := Empty
   waveSpeed := fun w => nomatch w
   weakL := fun _ => (0 : Fraction)
   weakR := fun _ => (0 : Fraction)
   weakStrength := (0 : Fraction)
-  strongCoupling := fun _ => (0 : Fraction)
+  strongCoupling := fun _ _ => (0 : Fraction)
   yukawa := fun _ => (0 : Fraction)
   hydrogenLevel := Hydrogen.level
   boundEnergy := Hydrogen.bohrBound 1 1 1

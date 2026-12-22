@@ -16,6 +16,15 @@ Every goal has one of three forms (docs/TARGET-AUDIT.md):
 - **D, a derived number**: a formula in declared inputs lands in the measured window
   (`RealityCheck/Derive.lean`). No goal mixes a derived number with anything else.
 
+Three rules keep every goal within reach of numbers whose zero can't be decided (`RealityCheck/Numbers.lean`), and
+change nothing on numbers whose zero can (`RealityCheck/Agreement.lean` proves it, goal by goal):
+
+- **No dividing.** A tolerance of 32 parts in 10¹² is written `NearPart (10^12) x y (32 * y)`: 10¹² times the
+  difference is at most 32 times the size.
+- **Two numbers differ when they are `Apart`**, one below the other, not merely when they are "not equal". "Not equal"
+  is still used between a theory's own things (two bodies, two states), where there is no order to use.
+- **A piece that grows without limit somewhere is asked for only where it applies**, and gets the proof of it.
+
 Lean checks that a proof proves the statement. It can't check that a theory's pieces are its real ones: readers
 judge that from the theory's definitions.
 
@@ -278,7 +287,7 @@ variable {sc : Scalars}
 (added Dec 8, 2026: a survival of 0 at time 0 used to pass); a kind with no decay survives for certain and
 a kind with a decay is at some time less than certain to survive (tightened Dec 6, 2026, so survival is tied to
 the decays); some baryon-carrying kind does decay; and some baryon-carrying kind that exists alone (the proton) survives a
-time `t` with chance at least `1 − t/(9 × 10²⁹ years)`, the measured bound. An exponential with a longer
+time `t` with chance at least `1 − t/(9 × 10²⁹ years)`, the measured bound (written multiplied out). An exponential with a longer
 lifetime meets the last clause, and so does "never decays". -/
 def M1 (cs : Constants sc) (q : Quanta sc) : Prop :=
   0 < cs.year ∧ (∀ k, 0 ≤ q.mass k) ∧
@@ -288,21 +297,21 @@ def M1 (cs : Constants sc) (q : Quanta sc) : Prop :=
   (∀ k, q.decays k ≠ [] → ∃ t, 0 ≤ t ∧ q.survival k t < 1) ∧
   (∃ k ch, ch ∈ q.decays k ∧ q.baryon k ≠ 0) ∧
   ∃ p, q.free p ∧ q.baryon p ≠ 0 ∧
-    ∀ t, 0 ≤ t → 1 - t / (ofInt (9 * 10^29) * cs.year) ≤ q.survival p t
+    ∀ t, 0 ≤ t → ofInt (9 * 10^29) * cs.year * (1 - q.survival p t) ≤ t
 
 /-- M2 (W, provisional tolerance). Some kind decays with a survival chance that starts at 1, never rises, and is
 exponential within 1 part in 20 over 40 steps of some time τ: S((n+1)τ) is S(τ)·S(nτ) within a twentieth. -/
 def M2 (q : Quanta sc) : Prop :=
   ∃ k τ, q.decays k ≠ [] ∧ 0 < τ ∧ q.survival k 0 = 1 ∧ q.survival k τ < 1 ∧ 0 < q.survival k τ ∧
     (∀ t s, 0 ≤ t → t ≤ s → q.survival k s ≤ q.survival k t) ∧
-    ∀ n : Nat, n ≤ 40 → Near (q.survival k (ofInt (n + 1) * τ)) (q.survival k τ * q.survival k (ofInt n * τ))
-      (q.survival k τ * q.survival k (ofInt n * τ) / 20)
+    ∀ n : Nat, n ≤ 40 → NearPart 20 (q.survival k (ofInt (n + 1) * τ)) (q.survival k τ * q.survival k (ofInt n * τ))
+      (q.survival k τ * q.survival k (ofInt n * τ))
 
 /-- M4 (W). There is a unit charge e: every kind that exists alone carries a whole multiple of e to within
 e/10²¹, and some such kind is charged. -/
 def M4 (q : Quanta sc) : Prop :=
-  ∃ e : sc.S, 0 < e ∧ (∀ k, q.free k → ∃ n : Int, Near (q.charge k) (ofInt n * e) (e / ofInt (10^21))) ∧
-    ∃ k, q.free k ∧ q.charge k ≠ 0
+  ∃ e : sc.S, 0 < e ∧ (∀ k, q.free k → ∃ n : Int, NearPart (10^21) (q.charge k) (ofInt n * e) e) ∧
+    ∃ k, q.free k ∧ Apart (q.charge k) 0
 
 /-- M5 (S). A full turn multiplies every half-odd-spin state by −1, two full turns bring it back, such a state exists
 that −1 changes, and a full turn leaves every whole-spin state alone. -/
@@ -329,7 +338,7 @@ def M7 (q : Quanta sc) : Prop :=
   (∀ o s t, q.kindOf s = q.kindOf t → q.expect o (q.both t s) = q.expect o (q.both s t)) ∧
   (∀ s, q.restMass s = q.mass (q.kindOf s)) ∧
   (∃ s t, s ≠ t ∧ q.kindOf s = q.kindOf t ∧ q.both s t ≠ q.pzero) ∧
-  ∃ o p p', q.expect o p ≠ q.expect o p'
+  ∃ o p p', Apart (q.expect o p) (q.expect o p')
 
 /-- M8 (W). Every kind has an antikind (whose antikind is itself) with opposite charge and baryon number and the
 same spin; for kinds that exist alone the masses agree to 1 part in 10⁸ (a loose round figure), and for charged
@@ -338,24 +347,24 @@ particle and its antiparticle can turn into two photons. -/
 def M8 (q : Quanta sc) : Prop :=
   (∀ k, q.anti (q.anti k) = k ∧ q.charge (q.anti k) = -q.charge k ∧ q.baryon (q.anti k) = -q.baryon k ∧
     q.spin2 (q.anti k) = q.spin2 k) ∧
-  (∀ k, q.free k → Near (q.mass (q.anti k)) (q.mass k) (q.mass k / ofInt (10^8))) ∧
-  (∀ k, q.free k → q.baryon k ≠ 0 → q.charge k ≠ 0 →
-    Near (q.mass (q.anti k)) (q.mass k) (32 * q.mass k / ofInt (10^12))) ∧
+  (∀ k, q.free k → NearPart (10^8) (q.mass (q.anti k)) (q.mass k) (q.mass k)) ∧
+  (∀ k, q.free k → q.baryon k ≠ 0 → Apart (q.charge k) 0 →
+    NearPart (10^12) (q.mass (q.anti k)) (q.mass k) (32 * q.mass k)) ∧
   q.charge q.photon = 0 ∧
-  ∃ k, q.charge k ≠ 0 ∧ 0 < q.mass k ∧ q.becomes [k, q.anti k] [q.photon, q.photon]
+  ∃ k, Apart (q.charge k) 0 ∧ 0 < q.mass k ∧ q.becomes [k, q.anti k] [q.photon, q.photon]
 
 /-- M9 (S). Three charged kinds that are not made of others differ only in mass (the electron, muon and tau):
 same nonzero charge, spin ½, baryon number 0, colourless, the same weak strength to 13 parts in 1000, three
 different masses; and every such kind lighter than 56 tau masses (the searched range) is one of them. -/
 def M9 (q : Quanta sc) : Prop :=
   ∃ e μ τ : q.Kind,
-    q.charge e ≠ 0 ∧ q.charge μ = q.charge e ∧ q.charge τ = q.charge e ∧
+    Apart (q.charge e) 0 ∧ q.charge μ = q.charge e ∧ q.charge τ = q.charge e ∧
     q.spin2 e = 1 ∧ q.spin2 μ = 1 ∧ q.spin2 τ = 1 ∧
     q.baryon e = 0 ∧ q.baryon μ = 0 ∧ q.baryon τ = 0 ∧
     q.colourless e ∧ q.colourless μ ∧ q.colourless τ ∧
     ¬ q.composite e ∧ ¬ q.composite μ ∧ ¬ q.composite τ ∧
-    Near (q.weakL μ) (q.weakL e) (13 * q.weakL e / 1000) ∧ Near (q.weakL τ) (q.weakL e) (13 * q.weakL e / 1000) ∧
-    q.mass e ≠ q.mass μ ∧ q.mass μ ≠ q.mass τ ∧ q.mass e ≠ q.mass τ ∧
+    NearPart 1000 (q.weakL μ) (q.weakL e) (13 * q.weakL e) ∧ NearPart 1000 (q.weakL τ) (q.weakL e) (13 * q.weakL e) ∧
+    Apart (q.mass e) (q.mass μ) ∧ Apart (q.mass μ) (q.mass τ) ∧ Apart (q.mass e) (q.mass τ) ∧
     ∀ k, ¬ q.composite k → q.charge k = q.charge e → q.spin2 k = 1 → q.baryon k = 0 → q.colourless k →
       q.mass k < 56 * q.mass τ → k = e ∨ k = μ ∨ k = τ
 
@@ -364,7 +373,7 @@ whole number of its charge. Tightened Dec 6, 2026: it asks for what the searches
 word "colourless". Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for quark kinds with charges
 in thirds, which are read through the quark model, not seen. -/
 def M10 (q : Quanta sc) : Prop :=
-  ∃ e, q.free e ∧ q.charge e ≠ 0 ∧ ∀ k, q.free k → ∃ n : Int, q.charge k = ofInt n * q.charge e
+  ∃ e, q.free e ∧ Apart (q.charge e) 0 ∧ ∀ k, q.free k → ∃ n : Int, q.charge k = ofInt n * q.charge e
 
 /-! ## Forces -/
 
@@ -375,26 +384,26 @@ of the electric and magnetic units is light's speed) and equals c to 1 part in 1
 def F1 (cs : Constants sc) (q : Quanta sc) : Prop :=
   0 < cs.c ∧
   ∃ ke km Q R₁ R₂ : sc.S, 0 < ke ∧ 0 < km ∧ 0 < Q ∧ 0 < R₁ ∧ 10 * R₁ ≤ R₂ ∧
-    (∀ q₁ q₂ r, q₁ * q₁ ≤ Q * Q → q₂ * q₂ ≤ Q * Q → R₁ ≤ r → r ≤ R₂ →
-      Near (q.coulomb q₁ q₂ r * (r * r)) (ke * q₁ * q₂) (3 * ke * (q₁ * q₁ + q₂ * q₂) / ofInt (10^15))) ∧
-    (∀ i₁ i₂ r, R₁ ≤ r → r ≤ R₂ → q.ampere i₁ i₂ r * r = 2 * km * i₁ * i₂) ∧
+    (∀ q₁ q₂ r hr, q₁ * q₁ ≤ Q * Q → q₂ * q₂ ≤ Q * Q → R₁ ≤ r → r ≤ R₂ →
+      NearPart (10^15) (q.coulomb q₁ q₂ r hr * (r * r)) (ke * q₁ * q₂) (3 * ke * (q₁ * q₁ + q₂ * q₂))) ∧
+    (∀ i₁ i₂ r hr, R₁ ≤ r → r ≤ R₂ → q.ampere i₁ i₂ r hr * r = 2 * km * i₁ * i₂) ∧
     (∃ _w : q.Wave, True) ∧
-    ∀ w, Near (q.waveSpeed w * q.waveSpeed w * km) ke (ke / ofInt (10^4)) ∧
-      Near (q.waveSpeed w) cs.c (cs.c / ofInt (10^8))
+    ∀ w, NearPart (10^4) (q.waveSpeed w * q.waveSpeed w * km) ke ke ∧ NearPart (10^8) (q.waveSpeed w) cs.c cs.c
 
 /-- F2 (S). The charged weak force tells left from right: some massive kind feels it differently in its
 left-handed and right-handed parts. Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks for the
 exchange of strengths between a kind and its antikind, or for no kind to feel both handednesses, which are the
 V − A theory's form, not what the decays measured. -/
 def F2 (q : Quanta sc) : Prop :=
-  ∃ k, 0 < q.mass k ∧ q.weakL k ≠ q.weakR k
+  ∃ k, 0 < q.mass k ∧ Apart (q.weakL k) (q.weakR k)
 
 /-- F3 (W). Over a range of energies of a factor 1000 the strong coupling is positive and falls as the energy
 rises, and it at least halves over a factor 51 (measured: a factor of about 2.6 from 1.78 to 91 GeV). -/
 def F3 (q : Quanta sc) : Prop :=
-  ∃ μ₀ : sc.S, 0 < μ₀ ∧ (∀ μ, μ₀ ≤ μ → μ ≤ 1000 * μ₀ → 0 < q.strongCoupling μ) ∧
-    (∀ μ ν, μ₀ ≤ μ → μ < ν → ν ≤ 1000 * μ₀ → q.strongCoupling ν < q.strongCoupling μ) ∧
-    2 * q.strongCoupling (51 * μ₀) ≤ q.strongCoupling μ₀
+  ∃ (μ₀ : sc.S) (h₀ : 0 < μ₀) (h₁ : 0 < 51 * μ₀),
+    (∀ μ hμ, μ₀ ≤ μ → μ ≤ 1000 * μ₀ → 0 < q.strongCoupling μ hμ) ∧
+    (∀ μ ν hμ hν, μ₀ ≤ μ → μ < ν → ν ≤ 1000 * μ₀ → q.strongCoupling ν hν < q.strongCoupling μ hμ) ∧
+    2 * q.strongCoupling (51 * μ₀) h₁ ≤ q.strongCoupling μ₀ h₀
 
 /-- F4 (S). The photon has spin 1, and there are two massive spin-1 kinds, a charged one and a heavier neutral
 one (the W and Z). Reworded Dec 17, 2026 (Brennan: "Reword them"): it no longer asks which kinds are force
@@ -402,7 +411,7 @@ carriers, or that every carrier has whole spin, which is how the theory files th
 measurement. -/
 def F4 (q : Quanta sc) : Prop :=
   q.spin2 q.photon = 2 ∧
-  ∃ w z, q.spin2 w = 2 ∧ q.spin2 z = 2 ∧ q.charge w ≠ 0 ∧ q.charge z = 0 ∧ 0 < q.mass w ∧ q.mass w < q.mass z
+  ∃ w z, q.spin2 w = 2 ∧ q.spin2 z = 2 ∧ Apart (q.charge w) 0 ∧ q.charge z = 0 ∧ 0 < q.mass w ∧ q.mass w < q.mass z
 
 /-- F5 (S). A neutral spin-0 kind that is not made of others exists, with a mass; there is a value v > 0 such
 that every charged spin-½ kind that is not made of others has mass equal to its coupling times v within 16%
@@ -410,16 +419,16 @@ that every charged spin-½ kind that is not made of others has mass equal to its
 the weak strength both declared this is close to a definition; it gains teeth when the kit has decay rates. -/
 def F5 (q : Quanta sc) : Prop :=
   ∃ (h : q.Kind) (v : sc.S), q.spin2 h = 0 ∧ q.charge h = 0 ∧ ¬ q.composite h ∧ 0 < q.mass h ∧ 0 < v ∧
-    (∀ k, ¬ q.composite k → q.charge k ≠ 0 → q.spin2 k = 1 →
-      Near (q.yukawa k * v) (q.mass k) (16 * q.mass k / 100)) ∧
-    ∃ w, q.carrier w ∧ q.charge w ≠ 0 ∧ 2 * q.mass w = q.weakStrength * v
+    (∀ k, ¬ q.composite k → Apart (q.charge k) 0 → q.spin2 k = 1 →
+      NearPart 100 (q.yukawa k * v) (q.mass k) (16 * q.mass k)) ∧
+    ∃ w, q.carrier w ∧ Apart (q.charge w) 0 ∧ 2 * q.mass w = q.weakStrength * v
 
 /-! ## Gravity -/
 
 /-- G1 (W). Bodies of different makeup exist, something does fall, and from the same start any two bodies'
 accelerations agree to 7 parts in 10¹⁵ (written with squares). -/
 def G1 (g : Gravity sc) : Prop :=
-  (∃ b₁ b₂ : g.Body, b₁ ≠ b₂) ∧ (∃ b s, g.accel b s ≠ 0) ∧
+  (∃ b₁ b₂ : g.Body, b₁ ≠ b₂) ∧ (∃ b s, Apart (g.accel b s) 0) ∧
   ∀ b₁ b₂ s, (g.accel b₁ s - g.accel b₂ s) * (g.accel b₁ s - g.accel b₂ s) * ofInt (10^30)
     ≤ 49 * (g.accel b₁ s * g.accel b₁ s)
 
@@ -427,20 +436,20 @@ def G1 (g : Gravity sc) : Prop :=
 factor 1000, both chosen by the theory, the pull is G·m₁m₂/r² to 1 part in 100. -/
 def G2 (g : Gravity sc) : Prop :=
   ∃ G A₁ A₂ R₁ R₂ : sc.S, 0 < G ∧ 0 < A₁ ∧ 1000 * A₁ ≤ A₂ ∧ 0 < R₁ ∧ ofInt (10^15) * R₁ ≤ R₂ ∧
-    ∀ m₁ m₂ r, R₁ ≤ r → r ≤ R₂ → A₁ * r * r ≤ m₁ → m₁ ≤ A₂ * r * r → A₁ * r * r ≤ m₂ → m₂ ≤ A₂ * r * r →
-      Near (g.pull m₁ m₂ r * (r * r)) (G * m₁ * m₂) (G * m₁ * m₂ / 100)
+    ∀ m₁ m₂ r hr, R₁ ≤ r → r ≤ R₂ → A₁ * r * r ≤ m₁ → m₁ ≤ A₂ * r * r → A₁ * r * r ≤ m₂ → m₂ ≤ A₂ * r * r →
+      NearPart 100 (g.pull m₁ m₂ r hr * (r * r)) (G * m₁ * m₂) (G * m₁ * m₂)
 
 /-- G5 (W). With c > 0: clock rates at two places differ by the potential difference over c², to the measured
 52 parts in 10⁶ of that difference, plus an allowance of second order in the potentials. Some place has
 potential 0 and there are places with a potential as weak as you like but not 0, so the second-order allowance
-can't swallow the first-order effect. -/
+can't swallow the first-order effect. (Written multiplied by c²; `d` is any number at least the size of the
+difference.) -/
 def G5 (cs : Constants sc) (g : Gravity sc) : Prop :=
   0 < cs.c ∧ (∃ p, g.potential p = 0) ∧
-  (∀ ε, 0 < ε → ∃ p, g.potential p ≠ 0 ∧ -ε ≤ g.potential p ∧ g.potential p ≤ ε) ∧
-  ∃ K : sc.S, ∀ p p' d, (d = g.potential p - g.potential p' ∨ d = g.potential p' - g.potential p) → 0 ≤ d →
-    Near (g.clockRate p - g.clockRate p') ((g.potential p - g.potential p') / (cs.c * cs.c))
-      (52 * d / (ofInt (10^6) * (cs.c * cs.c)) +
-        K * (g.potential p * g.potential p + g.potential p' * g.potential p') / (cs.c * cs.c * cs.c * cs.c))
+  (∀ ε, 0 < ε → ∃ p, Apart (g.potential p) 0 ∧ -ε ≤ g.potential p ∧ g.potential p ≤ ε) ∧
+  ∃ K : sc.S, ∀ p p' d, g.potential p - g.potential p' ≤ d → g.potential p' - g.potential p ≤ d →
+    NearPart (10^6) ((g.clockRate p - g.clockRate p') * (cs.c * cs.c)) (g.potential p - g.potential p')
+      (52 * d + K * (g.potential p * g.potential p + g.potential p' * g.potential p'))
 
 /-- A wave's mode a·e₀ + b·e₁. -/
 def _root_.RealityCheck.Gravity.comb2 (g : Gravity sc) (e₀ e₁ : g.Mode) (a b : sc.S) : g.Mode :=
@@ -540,8 +549,8 @@ def L5 (cs : Constants sc) (k : Kinematics sc) : Prop :=
   (∃ v, 1024 * (cs.c * cs.c) ≤ 10000 * k.speedSq v ∧ 10000 * k.speedSq v ≤ 1225 * (cs.c * cs.c)) ∧
   (∀ v, k.speedSq v < cs.c * cs.c → 0 < k.clockRate v) ∧
   (∀ v, 1089 * (cs.c * cs.c) ≤ 10000 * k.speedSq v → 10000 * k.speedSq v ≤ 1225 * (cs.c * cs.c) →
-    Near (k.clockRate v * k.clockRate v * (cs.c * cs.c)) (cs.c * cs.c - k.speedSq v)
-      (5 * (cs.c * cs.c) / ofInt (10^9))) ∧
+    NearPart (10^9) (k.clockRate v * k.clockRate v * (cs.c * cs.c)) (cs.c * cs.c - k.speedSq v)
+      (5 * (cs.c * cs.c))) ∧
   ∀ v d, k.speedSq v < cs.c * cs.c → k.distSq d = 0 → k.time (k.boost v d) * k.clockRate v = k.time d
 
 /-- L7 (W). With c > 0: some system gives off energy, and whenever a system at rest gives off an energy E > 0
@@ -559,8 +568,8 @@ def L7 (cs : Constants sc) (e : Emission sc) : Prop :=
 /-- Q1 (S). Some measurements disturb each other: an outcome r of A that can occur repeats for certain straight
 away, but after an outcome of B in between, r is no longer certain. -/
 def Q1 (q : Quanta sc) : Prop :=
-  ∃ o o' r r' s, 0 < q.prob o r s ∧ q.prob o r (q.after o r s) = 1 ∧
-    0 < q.prob o' r' (q.after o r s) ∧ q.prob o r (q.after o' r' (q.after o r s)) < 1
+  ∃ o o' r r' s h h', 0 < q.prob o r s ∧ q.prob o r (q.after o r s h) = 1 ∧
+    0 < q.prob o' r' (q.after o r s h) ∧ q.prob o r (q.after o' r' (q.after o r s h) h') < 1
 
 /-- Q2 (S). Two paths interfere: for some detector outcome each path alone gives clicks but both together give
 none (a dark fringe), while another outcome still gets clicks. -/
@@ -583,7 +592,7 @@ def Q3 (q : Quanta sc) : Prop :=
   (∀ o r a b c x y z, 0 ≤ x → x * x = q.pairTerm o r a b * q.pairTerm o r a b →
     0 ≤ y → y * y = q.pairTerm o r a c * q.pairTerm o r a c →
     0 ≤ z → z * z = q.pairTerm o r b c * q.pairTerm o r b c →
-    Near (q.third o r a b c) 0 (36 * (x + y + z) / 10000)) ∧
+    NearPart 10000 (q.third o r a b c) 0 (36 * (x + y + z))) ∧
   Q2 q
 
 /-- The correlation of the two results for settings a, b: the chance they agree minus the chance they differ. -/
@@ -651,7 +660,8 @@ def Q10 (q : Quanta sc) : Prop :=
 chance 1 in the state it leaves, and some outcome is a real chance, neither certain nor impossible, before the
 first measurement. -/
 def Q6 (q : Quanta sc) : Prop :=
-  (∃ o r s, 0 < q.prob o r s ∧ q.prob o r s < 1) ∧ ∀ o r s, q.prob o r s ≠ 0 → q.prob o r (q.after o r s) = 1
+  (∃ o r s, 0 < q.prob o r s ∧ q.prob o r s < 1) ∧
+  ∀ o r s h, q.prob o r (q.after o r s h) = 1
 
 /-- Q7 (W). Hydrogen's bound levels rise in steps, are all below zero (the ionized atom) and crowd up to it, and
 are its only bound energies; and the gaps from the ground level follow 1 − 1/n² to 2 parts in 10⁶ for the first
@@ -661,9 +671,9 @@ def Q7 (q : Quanta sc) : Prop :=
   (∀ ε, 0 < ε → ∃ n, -ε < q.hydrogenLevel n) ∧
   (∀ x, q.boundEnergy x ↔ ∃ n, x = q.hydrogenLevel n) ∧
   ∀ n : Nat, 1 ≤ n → n ≤ 5 →
-    Near ((q.hydrogenLevel n - q.hydrogenLevel 0) * ofInt (3 * ((n + 1) * (n + 1))))
+    NearPart 500000 ((q.hydrogenLevel n - q.hydrogenLevel 0) * ofInt (3 * ((n + 1) * (n + 1))))
       ((q.hydrogenLevel 1 - q.hydrogenLevel 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)))
-      ((q.hydrogenLevel 1 - q.hydrogenLevel 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)) / 500000)
+      ((q.hydrogenLevel 1 - q.hydrogenLevel 0) * ofInt (4 * ((n + 1) * (n + 1) - 1)))
 
 /-- The spread of an observable `op` in a state `s`, to the fourth power, worked out from the state: with
 `w = op s − ⟨s|op s⟩ s`, the part of `op s` off the mean, it is `|⟨w|w⟩|²`. (The fourth power keeps square roots
@@ -745,22 +755,22 @@ and in some process the first part's energy, measured while nothing is held betw
 changed. A free body crossing from one region to another doesn't meet it. -/
 def C1 (k : Conserved sc) : Prop :=
   k.flow ∧ k.parts ∧ (∀ t p, k.energyOf (k.alone t p) = k.energyOf p) ∧
-  (∀ t x, k.energy (k.evolve t x) = k.energy x) ∧ (∃ x y, k.energy x ≠ k.energy y) ∧
+  (∀ t x, k.energy (k.evolve t x) = k.energy x) ∧ (∃ x y, Apart (k.energy x) (k.energy y)) ∧
   ∃ t x, k.between x = 0 ∧ k.between (k.evolve t x) = 0 ∧
-    k.energyOf (k.part 0 (k.evolve t x)) ≠ k.energyOf (k.part 0 x)
+    Apart (k.energyOf (k.part 0 (k.evolve t x))) (k.energyOf (k.part 0 x))
 
 /-- C2 (S). Momentum passes from one part to the other while the total stays the same: as C1, for momentum. -/
 def C2 (k : Conserved sc) : Prop :=
   k.flow ∧ k.parts ∧ (∀ t p i, k.momentumOf (k.alone t p) i = k.momentumOf p i) ∧
-  (∀ t x i, k.momentum (k.evolve t x) i = k.momentum x i) ∧ (∃ x y i, k.momentum x i ≠ k.momentum y i) ∧
-  ∃ t x i, k.momentumOf (k.part 0 (k.evolve t x)) i ≠ k.momentumOf (k.part 0 x) i
+  (∀ t x i, k.momentum (k.evolve t x) i = k.momentum x i) ∧ (∃ x y i, Apart (k.momentum x i) (k.momentum y i)) ∧
+  ∃ t x i, Apart (k.momentumOf (k.part 0 (k.evolve t x)) i) (k.momentumOf (k.part 0 x) i)
 
 /-- C3 (S). Angular momentum passes from one part to the other while the total stays the same: as C1, for angular
 momentum. -/
 def C3 (k : Conserved sc) : Prop :=
   k.flow ∧ k.parts ∧ (∀ t p i, k.angMomOf (k.alone t p) i = k.angMomOf p i) ∧
-  (∀ t x i, k.angMom (k.evolve t x) i = k.angMom x i) ∧ (∃ x y i, k.angMom x i ≠ k.angMom y i) ∧
-  ∃ t x i, k.angMomOf (k.part 0 (k.evolve t x)) i ≠ k.angMomOf (k.part 0 x) i
+  (∀ t x i, k.angMom (k.evolve t x) i = k.angMom x i) ∧ (∃ x y i, Apart (k.angMom x i) (k.angMom y i)) ∧
+  ∃ t x i, Apart (k.angMomOf (k.part 0 (k.evolve t x)) i) (k.angMomOf (k.part 0 x) i)
 
 /-- C4 (S). Electric charge is never made or lost: whatever turns into whatever, the total charge stays; every
 decay is such a turning; something charged does turn into something else; and some charged kind that exists
@@ -768,8 +778,8 @@ alone has no decay at all (the electron). -/
 def C4 (q : Quanta sc) : Prop :=
   (∀ a b, q.becomes a b → (a.map q.charge).sum = (b.map q.charge).sum) ∧
   (∀ k ch, ch ∈ q.decays k → q.becomes [k] ch) ∧
-  (∃ a b, q.becomes a b ∧ a ≠ b ∧ ∃ k, k ∈ a ∧ q.charge k ≠ 0) ∧
-  ∃ k, q.free k ∧ q.charge k ≠ 0 ∧ q.decays k = []
+  (∃ a b, q.becomes a b ∧ a ≠ b ∧ ∃ k, k ∈ a ∧ Apart (q.charge k) 0) ∧
+  ∃ k, q.free k ∧ Apart (q.charge k) 0 ∧ q.decays k = []
 
 /-! ## The universe as a whole -/
 
@@ -790,8 +800,8 @@ slowed by the factor the universe has grown since, to 2%. No value of H is asked
 def K1 (u : Cosmos sc) : Prop :=
   0 < u.scale u.now ∧
   (∃ H : sc.S, 0 < H ∧ u.growsAt H ∧ u.hubble H) ∧
-  ∀ t, t ≤ u.now → 0 < u.scale t → u.scale u.now ≤ 22 * u.scale t / 10 →
-    Near (u.stretch t * u.scale t) (u.scale u.now) (2 * u.scale u.now / 100)
+  ∀ t h, t ≤ u.now → 10 * u.scale u.now ≤ 22 * u.scale t →
+    NearPart 100 (u.stretch t h * u.scale t) (u.scale u.now) (2 * u.scale u.now)
 
 /-- K2 (S). The expansion has been speeding up: the scale factor grows now at a rate H > 0, and near now it
 bends upward. -/
@@ -801,17 +811,18 @@ def K2 (u : Cosmos sc) : Prop :=
 
 /-- K3 (W, provisional evenness bound). Heat radiation is a blackbody at every temperature T > 0: photons per
 mode n(ν) is positive, never rises with frequency, and 1 + 1/n multiplies when a frequency step ν₀ > 0 is added
-(which is n = 1/(e^(hν/kT) − 1) read every ν₀; one step keeps the goal within reach of the rationals); the
-spectrum depends on frequency over temperature only. The afterglow's temperature is positive, even in every
+(which is n = 1/(e^(hν/kT) − 1) read every ν₀, and is written multiplied out; one step keeps the goal within reach
+of the rationals); the spectrum depends on frequency over temperature only. The afterglow's temperature is positive, even in every
 direction to 1 part in 10³, and not perfectly even. Its value is data, not a goal. -/
 def K3 (u : Cosmos sc) : Prop :=
-  (∀ T ν, 0 < T → 0 < ν → 0 < u.occupancyT T ν) ∧
-  (∀ T ν ν', 0 < T → 0 < ν → ν ≤ ν' → u.occupancyT T ν' ≤ u.occupancyT T ν) ∧
-  (∀ T, 0 < T → ∃ ν₀, 0 < ν₀ ∧ ∀ ν, 0 < ν →
-    1 + 1 / u.occupancyT T (ν + ν₀) = (1 + 1 / u.occupancyT T ν₀) * (1 + 1 / u.occupancyT T ν)) ∧
-  (∀ l T ν, 0 < l → 0 < T → 0 < ν → u.occupancyT (l * T) (l * ν) = u.occupancyT T ν) ∧
-  (∀ d d', 0 < u.afterglowTemp d ∧ Near (u.afterglowTemp d) (u.afterglowTemp d') (u.afterglowTemp d / 1000)) ∧
-  ∃ d d', u.afterglowTemp d ≠ u.afterglowTemp d'
+  (∀ T ν hT hν, 0 < u.occupancyT T ν hT hν) ∧
+  (∀ T ν ν' hT hν hν', ν ≤ ν' → u.occupancyT T ν' hT hν' ≤ u.occupancyT T ν hT hν) ∧
+  (∀ T hT, ∃ ν₀ h₀, ∀ ν hν h,
+    u.occupancyT T ν₀ hT h₀ * u.occupancyT T ν hT hν * (u.occupancyT T (ν + ν₀) hT h + 1) =
+      u.occupancyT T (ν + ν₀) hT h * (u.occupancyT T ν₀ hT h₀ + 1) * (u.occupancyT T ν hT hν + 1)) ∧
+  (∀ l T ν hT hν hT' hν', 0 < l → u.occupancyT (l * T) (l * ν) hT' hν' = u.occupancyT T ν hT hν) ∧
+  (∀ d d', 0 < u.afterglowTemp d ∧ NearPart 1000 (u.afterglowTemp d) (u.afterglowTemp d') (u.afterglowTemp d)) ∧
+  ∃ d d', Apart (u.afterglowTemp d) (u.afterglowTemp d')
 
 /-- K5 (W, provisional tolerance). In the matter era a small positive ripple keeps growing, in step with the
 scale factor to 10%. -/
@@ -819,14 +830,14 @@ def K5 (u : Cosmos sc) : Prop :=
   u.matterStart < u.matterEnd ∧ 0 < u.contrast u.matterStart ∧ 0 < u.scale u.matterStart ∧
   (∀ t t', u.matterStart ≤ t → t < t' → t' ≤ u.matterEnd → u.contrast t < u.contrast t') ∧
   ∀ t, u.matterStart ≤ t → t ≤ u.matterEnd →
-    Near (u.contrast t * u.scale u.matterStart) (u.contrast u.matterStart * u.scale t)
-      (u.contrast u.matterStart * u.scale t / 10)
+    NearPart 10 (u.contrast t * u.scale u.matterStart) (u.contrast u.matterStart * u.scale t)
+      (u.contrast u.matterStart * u.scale t)
 
 /-- K6 (W). Space is flat to 1%: with H > 0 the Hubble rate, a triangle of side L up to c/H has angles adding
 to 180° within 0.0044·(H·L/c)² radians (1% of its area in units of (c/H)²). -/
 def K6 (cs : Constants sc) (u : Cosmos sc) : Prop :=
   0 < cs.c ∧ ∃ H : sc.S, 0 < H ∧ u.hubble H ∧ ∀ L, 0 < L → H * L ≤ cs.c →
-    Near (u.angleExcess L) 0 (44 * (H * L) * (H * L) / (10000 * cs.c * cs.c))
+    NearPart 10000 (u.angleExcess L * (cs.c * cs.c)) 0 (44 * (H * L) * (H * L))
 
 end
 

@@ -157,7 +157,7 @@ def grav : Gravity fractionScalars where
   Body := Body
   Start := Start
   accel := accel
-  pull := pull
+  pull := fun m₁ m₂ r _ => pull m₁ m₂ r
   Place := Fraction
   potential := fun h => h
   clockRate := fun _ => (1 : Fraction)
@@ -265,8 +265,7 @@ energy) stays; it differs between states; and the first body comes in with 9/4 a
 acting before or after. -/
 theorem c1 : Statement .C1 model := by
   left
-  show Goals.C1 kit
-  refine ⟨flow, parts, fun _ _ => rfl, fun (t : Fraction) (x : Sys) => ?_, ⟨early, rest, ?_⟩, ⟨2, early, ?_, ?_, ?_⟩⟩
+  refine (Agreement.C1_iff (α := Fraction) kit).mpr ⟨flow, parts, fun _ _ => rfl, fun (t : Fraction) (x : Sys) => ?_, ⟨early, rest, ?_⟩, ⟨2, early, ?_, ?_, ?_⟩⟩
   · show (part 0 (evolve t x)).energy + (part 1 (evolve t x)).energy + (evolve t x).held
       = (part 0 x).energy + (part 1 x).energy + x.held
     rw [energy_eq, energy_eq]; rfl
@@ -280,8 +279,7 @@ theorem c1 : Statement .C1 model := by
 /-- C2: the third law: the push is equal and opposite, so the total momentum stays while the first body's changes. -/
 theorem c2 : Statement .C2 model := by
   left
-  show Goals.C2 kit
-  refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Fraction) (x : Sys) (j : Fin 3) => ?_, ⟨early, rest, 0, ?_⟩,
+  refine (Agreement.C2_iff (α := Fraction) kit).mpr ⟨flow, parts, fun _ _ _ => rfl, fun (t : Fraction) (x : Sys) (j : Fin 3) => ?_, ⟨early, rest, 0, ?_⟩,
     ⟨2, early, 0, ?_⟩⟩
   · show (part 0 (evolve t x)).mom j + (part 1 (evolve t x)).mom j = (part 0 x).mom j + (part 1 x).mom j
     rw [momentum_eq, momentum_eq]; rfl
@@ -293,8 +291,7 @@ theorem c2 : Statement .C2 model := by
 momentum about the origin stays while the first body's changes. -/
 theorem c3 : Statement .C3 model := by
   left
-  show Goals.C3 kit
-  refine ⟨flow, parts, fun (t : Fraction) p j => alone_angMom t p j, fun (t : Fraction) (x : Sys) (j : Fin 3) => ?_,
+  refine (Agreement.C3_iff (α := Fraction) kit).mpr ⟨flow, parts, fun (t : Fraction) p j => alone_angMom t p j, fun (t : Fraction) (x : Sys) (j : Fin 3) => ?_,
     ⟨early, rest, 2, ?_⟩, ⟨2, early, 2, ?_⟩⟩
   · show (part 0 (evolve t x)).angMom j + (part 1 (evolve t x)).angMom j
       = (part 0 x).angMom j + (part 1 x).angMom j
@@ -334,8 +331,7 @@ def wood : Body := ⟨"wood", 2, by decide⟩
 /-- G1: bodies of different makeup exist, a body a unit from a unit mass falls, and from any start any two bodies'
 accelerations are exactly equal, so inside the measured window. -/
 theorem g1 : Statement .G1 model := by
-  show Goals.G1 grav
-  refine ⟨⟨gold, wood, ?_⟩, ⟨gold, ⟨1, 1⟩, ?_⟩, fun (b₁ b₂ : Body) (s : Start) => ?_⟩
+  refine (Agreement.G1_iff (α := Fraction) grav).mpr ⟨⟨gold, wood, ?_⟩, ⟨gold, ⟨1, 1⟩, ?_⟩, fun (b₁ b₂ : Body) (s : Start) => ?_⟩
   · intro e; have := congrArg Body.makeup e; exact absurd this (by decide)
   · show accel gold ⟨1, 1⟩ ≠ 0
     rw [accel_eq]; have := G_pos; constructive_arith
@@ -347,9 +343,8 @@ theorem g1 : Statement .G1 model := by
 /-- G2: on distances from 1 m to 10¹⁵ m and masses between r² and 1000·r² (any accelerations of a factor 1000),
 the pull times r² is exactly G·m₁m₂, so inside the window. -/
 theorem g2 : Statement .G2 model := by
-  show Goals.G2 grav
-  refine ⟨G, 1, 1000, 1, fracOfInt (10^15), G_pos, by constructive_arith, by constructive_arith, by constructive_arith, fracLe _ _ (by decide +kernel),
-    fun (m₁ m₂ r : Fraction) hr _ h1 _ h2 _ => ?_⟩
+  refine (Agreement.G2_iff (α := Fraction) grav).mpr ⟨G, 1, 1000, 1, fracOfInt (10^15), G_pos, by constructive_arith, by constructive_arith, by constructive_arith, fracLe _ _ (by decide +kernel),
+    fun (m₁ m₂ r : Fraction) _ hr _ h1 _ h2 _ => ?_⟩
   have hr1 : (1 : Fraction) ≤ r := hr
   have h1' : 1 * r * r ≤ m₁ := h1
   have h2' : 1 * r * r ≤ m₂ := h2

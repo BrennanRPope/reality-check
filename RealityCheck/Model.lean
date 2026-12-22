@@ -1,4 +1,5 @@
 import RealityCheck.Fraction
+import RealityCheck.Numbers
 
 /-!
 # Reality Check: what a theory hands over
@@ -19,25 +20,34 @@ are built (`Answer.built`; review of Dec 8, 2026).
 What Lean can't check: that the pieces a theory hands over really are its own (its real velocity rule, its real
 particle list). Readers judge that from the theory's definitions, as with any formal statement of a physical theory.
 
-Core Lean only. Core Lean has no real numbers, so a theory picks its own number system (`Scalars`): any ordered
-field, such as the fractions (`fractionScalars`, the default, proved without choice), core Lean's `Rat`
-(`ratScalars`, whose own proofs use choice), or Mathlib's reals from the calculus layer (`RealityCheckCalculus.Reals`).
-A model on the reals goes through the run as `Model.runPart` says.
+Core Lean only. Core Lean has no real numbers, so a theory picks its own number system (`Scalars`), which only has to
+meet `ConstructiveOrderedField` (`RealityCheck/Numbers.lean`): the fractions (`fractionScalars`, the default, proved
+without choice), the constructive reals (`constructiveRealScalars`, `RealityCheck/ConstructiveReal.lean`, without choice
+too), core Lean's `Rat` (`ratScalars`, whose own proofs use choice), or Mathlib's reals from the calculus layer
+(`RealityCheckCalculus.Reals`). A model on Mathlib's reals goes through the run as `Model.runPart` says.
+
+**A piece that takes a number and grows without limit somewhere says where it applies.** A force at distance r, the
+photons in a mode, the state a measurement leaves: each divides by something that can be zero, so it is handed over
+together with the proof that it isn't (`0 < r`, `Apart (prob o r s) 0`). On the fractions a theory can simply leave the
+proof unused. On constructive reals nothing else is possible, since no rule can say of every number whether it is zero.
 -/
 
 namespace RealityCheck
 
-/-- The theory's numbers: an ordered field. The fractions (`fractionScalars`) are the default. -/
+/-- The theory's numbers: a constructive ordered field (`ConstructiveOrderedField`), which every ordered field with a
+decided order is. The fractions (`fractionScalars`) are the default. -/
 structure Scalars where
   S : Type
-  [field : Lean.Grind.Field S]
+  [ring : Lean.Grind.CommRing S]
   [le : LE S]
   [lt : LT S]
-  [linear : Std.IsLinearOrder S]
-  [lawfulLt : Std.LawfulOrderLT S]
-  [ordered : Lean.Grind.OrderedRing S]
+  [order : ConstructiveOrderedField S]
 
-attribute [instance] Scalars.field Scalars.le Scalars.lt Scalars.linear Scalars.lawfulLt Scalars.ordered
+attribute [instance] Scalars.ring Scalars.le Scalars.lt Scalars.order
+
+/-- An ordered field with a decided order, as a theory's numbers. -/
+abbrev fieldScalars (α : Type) [Lean.Grind.Field α] [LE α] [LT α] [Std.IsLinearOrder α] [Std.LawfulOrderLT α] [Lean.Grind.OrderedRing α]
+    [DecidableLE α] : Scalars := { S := α }
 
 /-- The fractions, the default number system: built without choice (`RealityCheck/Fraction.lean`). -/
 abbrev fractionScalars : Scalars := { S := Fraction }
@@ -55,10 +65,20 @@ def ofInt (n : Int) : sc.S := @Int.cast sc.S Lean.Grind.Ring.intCast n
 /-- `x` is within `tol` of `y`. -/
 def Near (x y tol : sc.S) : Prop := x - y ≤ tol ∧ y - x ≤ tol
 
+/-- `x` is within an `n`-th of `tol` of `y`, said without dividing: `n` times the difference is at most `tol`. -/
+def NearPart (n : Int) (x y tol : sc.S) : Prop := ofInt n * (x - y) ≤ tol ∧ ofInt n * (y - x) ≤ tol
+
+open Constructive ConstructiveOrderedField in
 /-- A number is within any tolerance that isn't negative of itself: how an exact answer meets a measured window. -/
 theorem Near.of_eq {x y tol : sc.S} (e : x = y) (h : 0 ≤ tol) : Near x y tol := by
   subst e
-  have z : x - x = 0 := by rw [Lean.Grind.Ring.sub_eq_add_neg]; exact Constructive.OrderedFieldFacts.add_neg_cancel x
+  have z : x - x = 0 := by constructive_ring
+  exact ⟨by rw [z]; exact h, by rw [z]; exact h⟩
+
+open Constructive ConstructiveOrderedField in
+theorem NearPart.of_eq {n : Int} {x y tol : sc.S} (e : x = y) (h : 0 ≤ tol) : NearPart n x y tol := by
+  subst e
+  have z : (ofInt n : sc.S) * (x - x) = 0 := by constructive_ring
   exact ⟨by rw [z]; exact h, by rw [z]; exact h⟩
 
 end Helpers
@@ -106,8 +126,8 @@ structure Gravity (sc : Scalars) where
   Body : Type
   Start : Type
   accel : Body → Start → sc.S
-  /-- The attraction between masses `m₁`, `m₂` a distance `r` apart. -/
-  pull : sc.S → sc.S → sc.S → sc.S
+  /-- The attraction between masses `m₁`, `m₂` a distance `r > 0` apart. -/
+  pull : (m₁ m₂ r : sc.S) → 0 < r → sc.S
   /-- Places, their gravitational potential, and the rate of a clock resting there (against one far away). -/
   Place : Type
   potential : Place → sc.S
@@ -136,11 +156,11 @@ structure Quanta (sc : Scalars) where
   sadd : State → State → State
   ssmul : Amp → State → State
   inner : State → State → Amp
-  /-- Measurements: outcomes, the rate of each, and the state each outcome leaves. -/
+  /-- Measurements: outcomes, the rate of each, and the state an outcome leaves when it can occur. -/
   Obs : Type
   Outcome : Type
   prob : Obs → Outcome → State → sc.S
-  after : Obs → Outcome → State → State
+  after : (o : Obs) → (r : Outcome) → (s : State) → Apart (prob o r s) 0 → State
   /-- Position and momentum, each acting on states (in a wave model, multiplying by `x` and `−iħ d/dx`). The
   spreads Q9 asks about are worked out from these and `inner`, so a theory can't hand over spreads chosen to fit.
   Left out, both are the identity, which fails Q9's commutation rule. -/
@@ -176,18 +196,18 @@ structure Quanta (sc : Scalars) where
   decays : Kind → List (List Kind)
   survival : Kind → sc.S → sc.S
   becomes : List Kind → List Kind → Prop
-  /-- Forces: the electric force between charges `q₁`, `q₂` a distance `r` apart; the magnetic force per length
-  between currents `i₁`, `i₂` a distance `r` apart; light waves and their speed; how strongly the charged weak
+  /-- Forces: the electric force between charges `q₁`, `q₂` a distance `r > 0` apart; the magnetic force per length
+  between currents `i₁`, `i₂` a distance `r > 0` apart; light waves and their speed; how strongly the charged weak
   force acts on each kind's left-handed and right-handed part, and its overall strength; the strong coupling at
-  an energy; and each kind's coupling to the mass-giving field. -/
-  coulomb : sc.S → sc.S → sc.S → sc.S
-  ampere : sc.S → sc.S → sc.S → sc.S
+  an energy above zero; and each kind's coupling to the mass-giving field. -/
+  coulomb : (q₁ q₂ r : sc.S) → 0 < r → sc.S
+  ampere : (i₁ i₂ r : sc.S) → 0 < r → sc.S
   Wave : Type
   waveSpeed : Wave → sc.S
   weakL : Kind → sc.S
   weakR : Kind → sc.S
   weakStrength : sc.S
-  strongCoupling : sc.S → sc.S
+  strongCoupling : (μ : sc.S) → 0 < μ → sc.S
   yukawa : Kind → sc.S
   /-- Hydrogen: its bound levels in order from the ground state, and which energies are bound levels. -/
   hydrogenLevel : Nat → sc.S
@@ -267,11 +287,11 @@ structure Cosmos (sc : Scalars) where
   now : sc.S
   /-- Recession speed of a galaxy at a distance, today. -/
   recession : sc.S → sc.S
-  /-- How much slower an event that happened at time `t` is seen to run today. -/
-  stretch : sc.S → sc.S
-  /-- Heat radiation: photons per mode at a temperature and a frequency; and the afterglow's temperature in
+  /-- How much slower an event that happened at time `t`, when the scale factor was above zero, is seen to run today. -/
+  stretch : (t : sc.S) → 0 < scale t → sc.S
+  /-- Heat radiation: photons per mode at a temperature and a frequency, both above zero; and the afterglow's temperature in
   each direction with the motion of the Sun taken out. -/
-  occupancyT : sc.S → sc.S → sc.S
+  occupancyT : (T ν : sc.S) → 0 < T → 0 < ν → sc.S
   Dir : Type
   afterglowTemp : Dir → sc.S
   /-- A small early ripple's density contrast over time, and the span when matter dominates. -/

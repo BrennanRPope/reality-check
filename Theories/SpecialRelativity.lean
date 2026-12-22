@@ -286,14 +286,14 @@ def quanta : Quanta fractionScalars where
   decays := fun _ => []
   survival := fun _ _ => (0 : Fraction)
   becomes := fun _ _ => False
-  coulomb := Light.coulomb 1
-  ampere := Light.ampere 1
+  coulomb := fun q₁ q₂ r _ => Light.coulomb 1 q₁ q₂ r
+  ampere := fun i₁ i₂ r _ => Light.ampere 1 i₁ i₂ r
   Wave := LightWave
   waveSpeed := fun w => w.s
   weakL := fun _ => (0 : Fraction)
   weakR := fun _ => (0 : Fraction)
   weakStrength := (0 : Fraction)
-  strongCoupling := fun _ => (0 : Fraction)
+  strongCoupling := fun _ _ => (0 : Fraction)
   yukawa := fun _ => (0 : Fraction)
   hydrogenLevel := fun _ => (0 : Fraction)
   boundEnergy := fun _ => False
@@ -399,8 +399,7 @@ theorem no_dist {d : LC Fraction} (h : LC.dist d * LC.dist d = 0) : d.u = d.w :=
 exactly (so inside the measured window); and r is what boosts give: a tick of a resting clock, boosted, lasts
 1/r times as long. -/
 theorem l5 : Statement .L5 model := by
-  show Goals.L5 consts kin
-  refine ⟨show (0:Fraction) < 1 by constructive_arith, ⟨⟨7 / 5, fracLe _ _ (by decide +kernel)⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
+  refine (Agreement.L5_iff (α := Fraction) consts kin).mpr ⟨show (0:Fraction) < 1 by constructive_arith, ⟨⟨7 / 5, fracLe _ _ (by decide +kernel)⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
   · exact fracLe _ _ (by decide +kernel)
   · exact fracLe _ _ (by decide +kernel)
   · intro v hv
@@ -454,9 +453,8 @@ theorem wave_speed (w : LightWave) : w.s = 1 := by
 light waves exist; and every one moves at a speed whose square times km is ke (from Faraday's and the
 Ampère–Maxwell equations), which is c. -/
 theorem f1 : Statement .F1 model := by
-  show Goals.F1 consts quanta
-  refine ⟨show (0:Fraction) < 1 by constructive_arith, 1, 1, 1, 1, 10, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith,
-    fun (q₁ q₂ r : Fraction) _ _ hr _ => ?_, fun (i₁ i₂ r : Fraction) hr _ => ?_,
+  refine (Agreement.F1_iff (α := Fraction) consts quanta).mpr ⟨show (0:Fraction) < 1 by constructive_arith, 1, 1, 1, 1, 10, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith, by constructive_arith,
+    fun (q₁ q₂ r : Fraction) _ _ _ hr _ => ?_, fun (i₁ i₂ r : Fraction) _ hr _ => ?_,
     ⟨Light.PlaneWave.ofSpeed 1 1 1 (by decide +kernel) (by decide +kernel), trivial⟩, fun (w : LightWave) => ?_⟩
   · have hr' : (1:Fraction) ≤ r := hr
     have hr0 : r ≠ 0 := fun e => absurd (e ▸ hr') (by decide)
@@ -559,8 +557,7 @@ theorem parts : conserved.parts :=
 
 theorem c1 : Statement .C1 model := by
   left
-  show Goals.C1 conserved
-  refine ⟨flow, parts, fun _ _ => rfl, fun (t : Fraction) (s : Sys) => ?_, ⟨sampleSys, sample', ?_⟩, ⟨2, sampleSys, rfl, rfl, ?_⟩⟩
+  refine (Agreement.C1_iff (α := Fraction) conserved).mpr ⟨flow, parts, fun _ _ => rfl, fun (t : Fraction) (s : Sys) => ?_, ⟨sampleSys, sample', ?_⟩, ⟨2, sampleSys, rfl, rfl, ?_⟩⟩
   · show FourMomentum.energy ((Sys.evolve t s).mom 0) + FourMomentum.energy ((Sys.evolve t s).mom 1) + 0
       = FourMomentum.energy (s.mom 0) + FourMomentum.energy (s.mom 1) + 0
     rw [total_energy, total_energy]; rfl
@@ -572,8 +569,7 @@ theorem c1 : Statement .C1 model := by
 
 theorem c2 : Statement .C2 model := by
   left
-  show Goals.C2 conserved
-  refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Fraction) (s : Sys) (j : Fin 3) => ?_, ⟨sampleSys, sample', 0, ?_⟩,
+  refine (Agreement.C2_iff (α := Fraction) conserved).mpr ⟨flow, parts, fun _ _ _ => rfl, fun (t : Fraction) (s : Sys) (j : Fin 3) => ?_, ⟨sampleSys, sample', 0, ?_⟩,
     ⟨2, sampleSys, 0, ?_⟩⟩
   · show (if j = 0 then FourMomentum.momentum ((Sys.evolve t s).mom 0) else 0)
         + (if j = 0 then FourMomentum.momentum ((Sys.evolve t s).mom 1) else 0)
@@ -590,8 +586,7 @@ theorem c2 : Statement .C2 model := by
 
 theorem c3 : Statement .C3 model := by
   left
-  show Goals.C3 conserved
-  refine ⟨flow, parts, fun _ _ _ => rfl, fun (t : Fraction) (s : Sys) (j : Fin 3) => ?_, ⟨sampleSys, sample', 2, ?_⟩,
+  refine (Agreement.C3_iff (α := Fraction) conserved).mpr ⟨flow, parts, fun _ _ _ => rfl, fun (t : Fraction) (s : Sys) (j : Fin 3) => ?_, ⟨sampleSys, sample', 2, ?_⟩,
     ⟨2, sampleSys, 2, ?_⟩⟩
   · show (if j = 2 then -((Sys.evolve t s).y * FourMomentum.momentum ((Sys.evolve t s).mom 0)) else 0)
         + (if j = 2 then -((Sys.evolve t s).y * FourMomentum.momentum ((Sys.evolve t s).mom 1)) else 0)
