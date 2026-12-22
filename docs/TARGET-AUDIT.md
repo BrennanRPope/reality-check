@@ -22,9 +22,9 @@ and re-opened the sources. This page is the summary. The full notes are in [docs
 | Merged (the id stays listed and no longer counts) | 4 | M3 into M7, L6 into L3, Q4 into Q5, T1 into T2 |
 | Retired outright | 0 | |
 | **Targets that count after the audit** | **56** | |
-| Added on the owner's word, Dec 5, 2026 ("Add all six") | 6 | G10 (split from G6), N6 (split from F5), L7, G11, Q10, Q11 |
+| Added Dec 5, 2026 | 6 | G10 (split from G6), N6 (split from F5), L7, G11, Q10, Q11 |
 | **Targets that count after those six** | **62** | |
-| Added on the owner's word, Dec 6, 2026 ("Add the gaps first") | 7 | M14, F6, G13, G14, Q12, T5, K7: measured results for the gaps the regime grid showed ([REGIMES.md](REGIMES.md)) |
+| Added Dec 6, 2026 | 7 | M14, F6, G13, G14, Q12, T5, K7: measured results for the gaps the regime grid showed ([REGIMES.md](REGIMES.md)) |
 | **Targets that count after those seven** | **69** | |
 
 More were added on Dec 17 and 18, 2026, listed at the end of this page; [TARGETS.md](../TARGETS.md) opens with how many
@@ -100,7 +100,7 @@ explains are kept on purpose as open: why three generations (M9), the matter exc
 
 ## Proposed, awaiting approval
 
-The owner approved six of the audit's eight proposals on Dec 5, 2026 ("Add all six"), and they are counted
+The owner approved six of the audit's eight proposals on Dec 5, 2026, and they are counted
 targets now: the two splits (G10 out of G6, N6 out of F5) and four new targets (L7, G11, Q10, Q11).
 [CHANGELOG.md](../CHANGELOG.md) says how each is stated.
 
@@ -110,7 +110,7 @@ other than general relativity can pass G3 and G11 and still fail Gravity Probe B
 
 ## Added after the audit, Dec 6, 2026
 
-Seven targets were added on the owner's word "Add the gaps first": M14, F6, G13, G14, Q12, T5 and K7. They were not
+Seven targets were added on Dec 6, 2026, to fill the gaps in the regime grid: M14, F6, G13, G14, Q12, T5 and K7. They were not
 part of the audit above. Each was checked the same three ways by one reader: the number was read in a source
 that is named on the target, the goal is a derived number in the measured window, and where a theory gives the
 number its value was compared with the window (G13, G14, Q12, T5, K7 all land inside). M14 and F6 are numbers the
@@ -119,8 +119,8 @@ Standard Model takes in through measured inputs and does not predict. [CHANGELOG
 
 ## Added Dec 17, 2026
 
-The owner asked for "anything ... that is a strong observation that physicists actually use. To check their
-theories", and approved the list on a call ("I approve all of those"). Thirty-nine targets were added, M13 and G12
+The aim was to add any strong observation that physicists actually use to check their theories, and the owner approved
+the list. Thirty-nine targets were added, M13 and G12
 among them. They were not checked by the three-reader audit above; each was read in the source named on it, and the
 ones whose source wasn't re-opened for the window are marked provisional. [CURATION.md](CURATION.md) gives the reason
 for each, and the observations looked at and left out.
@@ -128,7 +128,7 @@ for each, and the observations looked at and left out.
 ## Added Dec 18, 2026
 
 After a review of the Dec 17 list, the owner asked for as much coverage of the natural world as possible, with no
-hidden assumptions ("err on the side of having too much data"; "the hidden assumptions, I want to avoid those"), and
+hidden assumptions, and
 left inclusion to judgment. Fourteen targets were added (M28, M29, Q20 to Q22, G26 to G32, K9, K10), each read in the
 source named on it, with every theory or model it was read through named in its `via` line; eight are provisional,
 each with its reason. Like the Dec 17 targets, they were not checked by the three-reader audit above.

@@ -24,7 +24,7 @@ here, and this sheet imports nothing beyond Reality Check and the three sheets i
 A first pass, written Dec 3, 2026, to show how a mainstream theory fares under the same rule as any other.
 Corrections welcome.
 
-Filled Dec 7, 2026 (the owner: "Go on"): the sheet now hands over the pieces of the Standard Model, general
+Filled Dec 7, 2026: the sheet now hands over the pieces of the Standard Model, general
 relativity and ΛCDM sheets side by side, and meets what each of them meets, with the same proofs: the particle,
 quantum, light and motion targets through the Standard Model's model, the gravity targets through general
 relativity's, and the matter-era ripples through ΛCDM's. Its derived numbers are theirs, carried over to the

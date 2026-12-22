@@ -4,7 +4,7 @@ Written by `scripts/regimes.py` from the Lean lists, the sample sheets and the p
 
 ![The targets placed on a grid of regimes: slow or fast, classical or quantum, with or without gravity, plus many bodies and the whole universe](regimes-grid.svg)
 
-Added Dec 5, 2026, on the owner's yes to: "map the checks onto a regime grid so you can see the gaps." This page changes no target, goal or score. It is a second way to look at the same 122 targets and 3 overlap requirements.
+Added Dec 5, 2026, to map the checks onto a grid of regimes so that the gaps show. This page changes no target, goal or score. It is a second way to look at the same 122 targets and 3 overlap requirements.
 
 A domain in [DOMAINS.md](DOMAINS.md) is a subject: gravity, light, particles. A **regime** is a place in nature, set by how fast, how small and how heavy things are. Theories are built for regimes, and the famous open problems sit where regimes meet. So the grid answers a question the domains can't: in which parts of nature does the list hold measurements, and in which does it hold none?
 
@@ -266,7 +266,7 @@ Each theory on a corner of the cube is meant to give back its neighbours when a 
 
 ### Added on Dec 6, 2026
 
-The owner's word was "Add the gaps first". Seven measured results became targets that day: G13 and G14 in ħ G, M14 and F6 in c ħ, Q12 and T5 in ħ and many, and K7 in the cosmic box. [CHANGELOG.md](../CHANGELOG.md) gives each one's source and window.
+The gaps were filled first. Seven measured results became targets that day: G13 and G14 in ħ G, M14 and F6 in c ħ, Q12 and T5 in ħ and many, and K7 in the cosmic box. [CHANGELOG.md](../CHANGELOG.md) gives each one's source and window.
 
 ### Still proposed, with the reason each was not added
 
@@ -295,7 +295,7 @@ Not targets. None of these counts, none has an id, a Lean goal or a window, and 
 
 **Update, Dec 6, 2026:** the recommendation was taken. Root Composition derived the speed ruler and, on the owner's yes, widened its axiom 2 to the relativity principle (with one observed fact, a finite invariant speed, picking Einstein's case over Galileo's), so L1 and L5 now count as met (2 targets, both in the c cell). The rest of this section is kept as written on Dec 5.
 
-[Root Composition](https://github.com/BrennanRPope/root-composition) is the owner's own theory, built on one operation, a ∘ₖ b = a + b + k·ab, read as lines y = mx + b. It claims to unify, so it is graded on all 122 targets, and on Dec 5, 2026 it has met none. The owner's question was which regime it can claim first: "I'm trying to cover both the small and the large, but we have 0 right now." What follows is read from its answer sheet and its own status page on that day. It is advice, not a score.
+[Root Composition](https://github.com/BrennanRPope/root-composition) is the owner's own theory, built on one operation, a ∘ₖ b = a + b + k·ab, read as lines y = mx + b. It claims to unify, so it is graded on all 122 targets, and on Dec 5, 2026 it has met none. The owner's question was which regime it can claim first, since it means to cover both the small and the large. What follows is read from its answer sheet and its own status page on that day. It is advice, not a score.
 
 **Nothing is close in the sense of needing only more Lean.** Its own survey says no target can count today without a flag coming off an axiom or a new core result. So the honest question is which is least far.
 

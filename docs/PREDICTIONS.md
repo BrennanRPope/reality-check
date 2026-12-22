@@ -4,7 +4,7 @@
 
 Written by `scripts/predictions.py`; edit the rows in that file, not this page.
 
-The owner asked (Dec 5, 2026) to "show where experimental results were predicted before, like where theory predicted experimental results and which theory predicted it." This page is that record: one row for each target in [TARGETS.md](../TARGETS.md) whose history has been written, then one for each proposal; the targets still waiting for theirs are listed at the end. It is history only. It changes no target, goal or score.
+Which experimental results did a theory predict before they were measured, and which theory? This page is that record (since Dec 5, 2026): one row for each target in [TARGETS.md](../TARGETS.md) whose history has been written, then one for each proposal; the targets still waiting for theirs are listed at the end. It is history only. It changes no target, goal or score.
 
 How to read it:
 

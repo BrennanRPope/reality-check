@@ -48,9 +48,8 @@ targets are proved without it ([README.md](README.md#proofs-without-choice) has 
 
 ## Dec 18, 2026: fourteen more observations, and the rule for what goes in
 
-The owner, after a review of the list, on a call: "I just want to make sure we have as much coverage as possible of
-the natural world ... I think we should err on the side of having too much data as opposed to not enough", and "as far
-as the hidden assumptions, I want to avoid those." So a strong observation read through another theory now goes in,
+After a review of the list, the owner set two aims: cover as much of the natural world as possible, leaning toward too
+much data rather than too little, and leave no assumption hidden. So a strong observation read through another theory now goes in,
 and the target names that theory in its `via` line; [docs/CURATION.md](docs/CURATION.md) has the rule and re-weighs
 everything it had left out. Each new target is a derived-number goal with a measured window (±2σ rounded outward, or
 the stated tolerance or hull the target names), was read in the source named on it, and has its history row in
@@ -77,8 +76,8 @@ Cleanups with it:
 
 ## Dec 17, 2026: thirty-nine observations added
 
-The owner: "I want to add anything to reality check that is a strong observation that physicists actually use. To
-check their theories", and on the list put to him, "I approve all of those." Each new target is a derived-number goal
+The aim: any strong observation that physicists actually use to check their theories belongs on the list. The owner
+approved each one. Each new target is a derived-number goal
 with a measured window (±2σ, rounded outward); [docs/CURATION.md](docs/CURATION.md) says what each lets a theory prove
 and lists what was left out. No existing goal changed, so every sample theory meets what it met before; only the
 number of targets grew.
@@ -112,7 +111,7 @@ Cleanups with it:
 
 ## Dec 17, 2026: nine goals ask only for what was measured
 
-The owner, asked whether to reword the goals still phrased in one theory's terms: "Reword them." Each goal below
+Some goals were still phrased in one theory's terms, and the owner decided to reword them. Each goal below
 now asks only for what the experiments measured; what it used to ask for beyond that moved to the theory column of
 docs/PREDICTIONS.md. Every sample theory that met one of these goals still meets it, so no score changes.
 
@@ -146,7 +145,7 @@ docs/PREDICTIONS.md. Every sample theory that met one of these goals still meets
 
 ## Dec 17, 2026: targets state observations only
 
-The owner: "Let's fix reality check to be observations only." The observed and measured columns of 25 targets
+Targets should state observations only. The observed and measured columns of 25 targets
 said what a theory predicts, or compared the measurement with one. They now say only what was seen and measured,
 with the same values, uncertainties and sources. No goal, window, range, form or source label changed, so no score
 changes.
@@ -162,8 +161,8 @@ changes.
 ## Dec 8, 2026: weak goals marked, and a written-in answer no longer counts
 
 Two outside reviews of Reality Check, read the same day, found that many goals pass if the known answer is typed
-into a piece only that goal reads, so "Derived" overstated those passes. The owner: "I need to take these as things
-that are reviewed as findings and we need to fix them." No goal's statement changes except M1's (below); what changes
+into a piece only that goal reads, so "Derived" overstated those passes. They were taken as
+findings to fix. No goal's statement changes except M1's (below); what changes
 is how a proof of a weak goal is counted.
 
 - **Weak targets.** 19 targets carry a `weak` note saying how the answer can be written in: M1, M2, M5, F1, F3, F5,
@@ -195,7 +194,7 @@ is how a proof of a weak goal is counted.
 ## Dec 7, 2026: Q9's spreads are worked out from position and momentum
 
 Asked whether to tighten the uncertainty target so a theory has to work its spreads out from the wave, instead of
-handing over spreads chosen to fit, the owner said "Tighten it". Until now a theory gave two numbers per state,
+handing over spreads chosen to fit, the owner chose to tighten it. Until now a theory gave two numbers per state,
 `spreadX` and `spreadP`, tied to nothing, so any pair written to fit passed. Those two fields are gone. A theory now
 gives position and momentum acting on its states (`xOp`, `pOp`), and the goal asks that both be symmetric, that
 they obey the canonical rule x p − p x = i h with |h|² = ħ², that position alone can be made as sharp as you like,
@@ -218,7 +217,7 @@ states, so a theory meets Q9 only with infinitely many: the continuum note on th
 
 ## Dec 7, 2026: Q7's window tightened to 2 parts in a million
 
-The owner said "Tighten it" when asked whether to tighten hydrogen's window once the quantum sheet was done with
+The owner chose to tighten hydrogen's window once the quantum sheet was done with
 it. The sheet now meets Q7 on the reals, so the window moved from 1 part in 10⁴ to 2 parts in 10⁶, the rule's
 figure from the confirmed 1S–3S line (Grinin et al., Science 370, 1061, 2020) with Parthey et al.'s 1S–2S: the
 measured ratio sits 1.31 parts in 10⁶ above the series' 32/27. Q7 is no longer provisional, which leaves seven.
@@ -261,7 +260,7 @@ The provisional count went from eleven to eight. Ids did not change.
 
 ## Dec 7, 2026: a sheet may hand over more than one conservation model (C1 to C3)
 
-The owner: "I'd like to do both". The goals did not change. A model may now list more conservation models besides
+The goals did not change. A model may now list more conservation models besides
 its main one (`moreConserved`), and each of C1 to C3 is met if any one of them meets it; each must still meet the
 whole goal on its own. The reason: quantum spins carry no momentum, so one model could not show all three. The
 fairness check still holds: a model with none meets none. No sample theory's score changed except quantum
@@ -269,7 +268,7 @@ mechanics, which now also meets C2 and C3 (outside its declared domain).
 
 ## Dec 6, 2026: six loose goals tightened (C1 to C3, T4, M1, M10)
 
-The owner, asked whether to tighten the targets a thin model could pass: "Tighten them". The measured results and
+The owner chose to tighten the targets that a thin model could pass. The measured results and
 their windows did not change; only what a model has to show did.
 
 - **C1 to C3 (energy, momentum, angular momentum).** A model now hands over two parts as things, each with its own
@@ -292,8 +291,8 @@ became "Not yet in Lean" (outside his domain); the toy example passes T4 with a 
 
 ## Dec 6, 2026: seven targets added for the gaps, and the list is 69
 
-The owner, on the gaps the regime grid and its review showed: "Add the gaps first". So measured results were added
-for those gaps before any other work. The standing rule held: a target is an experimental result.
+The regime grid and its review showed gaps, so measured results were added
+for them before any other work. The standing rule held: a target is an experimental result.
 
 The rule used to choose: keep the list one idea, not a catalog. A result was added if it fills an empty or thin
 regime, or is a major experimental fact no target covered. Near-duplicates of existing targets were skipped.
@@ -419,8 +418,8 @@ holds only consistency requirements (c ħ G), and none is empty. Counts of measu
 
 ## Dec 5, 2026: the checks on a regime grid
 
-The owner said yes, on a call, to: "map the checks onto a regime grid so you can see the gaps." He had also pointed
-out that special relativity is a theory and not a domain, and asked what the domains really are.
+The checks are now mapped onto a grid of regimes, so that the gaps show. Special relativity is a
+theory and not a domain.
 
 No target, goal, window, score or Lean file changed. This is a page and a picture.
 
@@ -452,7 +451,7 @@ No target, goal, window, score or Lean file changed. This is a page and a pictur
 
 ## Dec 5, 2026: six targets added, and the list is 62
 
-The owner, on the six proposals the audit recommended: "Add all six". They are counted targets now, with ids G10,
+The owner approved the six proposals the audit recommended. They are counted targets now, with ids G10,
 G11, L7, Q10, Q11 and N6. M13 and G12 stay proposed, as the audit advised, and so do O4 to O6 for the overlap
 tier.
 
@@ -535,10 +534,8 @@ page say why.
 
 ## Dec 5, 2026: theories are graded on the domains they claim; an overlap tier for where domains meet
 
-The owner, on why a theory should not be marked down for what it never claimed: "these theories aren't claiming to
-cover everything on their own"; "they're claiming to cover what they cover, but then they don't agree with each
-other in certain areas." His standing rule is that the targets are mostly experimental results. He approved the
-plan with "Make it so".
+A theory should not be marked down for what it never claimed: most theories cover their own ground, and don't always
+agree where they meet. The standing rule is that the targets are mostly experimental results.
 
 **No target changed.** No wording, window or goal moved, and no id. This entry is about grouping and scoring only.
 Met still needs a typed Lean proof, and the audit still allows only propext, Classical.choice and Quot.sound.
@@ -645,8 +642,7 @@ Without that fix, grading by domain would have hidden Maxwell's one real failure
 
 ## Dec 5, 2026: a record of which came first, prediction or measurement
 
-The owner asked to "show where experimental results were predicted before, like where theory predicted experimental
-results and which theory predicted it." [docs/PREDICTIONS.md](docs/PREDICTIONS.md) is that record: one row for each of
+Which results did a theory predict before they were measured, and which theory? [docs/PREDICTIONS.md](docs/PREDICTIONS.md) is that record: one row for each of
 the 56 counted targets and each of the 8 proposals, with the theory and year, the first measurement and year, and the
 sources read. Of the counted targets, 22 were predicted first, 22 were measured first and 12 are mixed. A timeline
 figure, docs/predictions-timeline.svg, sits at the top of the page. Both files are written by `scripts/predictions.py`.
@@ -655,7 +651,7 @@ goal, score or Lean file changed.
 
 ## Dec 5, 2026: proposed L7 reworded as a measurement
 
-The owner said a formula is not an experimental result: "what I want is the experimental result ... of that 2005 study."
+A formula is not an experimental result; the 2005 study's measurement is.
 Proposed L7 is now worded as the measurement only, the mass a nucleus loses when it gives off gamma rays set against
 the gamma rays' energy (Rainville et al., Nature 438, 1096, 2005), with no formula in its name. It is still a proposal
 and does not count.
