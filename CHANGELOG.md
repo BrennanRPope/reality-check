@@ -3,6 +3,27 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 22, 2026: the goals accept real numbers built without choice
+
+A theory can now bring real numbers built without the axiom of choice, and the goals are worded so that such numbers can meet
+them. [docs/NUMBERS.md](docs/NUMBERS.md) has the reason, the interface, each goal's wording before and after, and what a
+sheet has to change.
+
+- **Same physics.** Each reworded goal is proved to hold exactly when its old wording does, on any ordered field whose order
+  can be decided, the fractions and Mathlib's reals included (`RealityCheck/Agreement.lean`). No window moved. Every sample
+  theory meets the targets it met before.
+- **The goals reworded:** M1, M2, M4, M7, M8, M9, M10, F1, F2, F3, F4, F5, G1, G2, G5, L5, Q1, Q3, Q6, Q7, C1, C2, C3, C4, K1, K3, K5, K6. Three habits went: asking for numbers to be *not
+  equal* (now *apart*: one above the other), dividing inside a goal (now multiplied out), and asking for a piece where it
+  blows up (the pull at distance zero, the state after an outcome that can't occur).
+- **One interface for numbers**, `ConstructiveOrderedField`, in place of an ordered field with 1/0 = 0. Every ordered field
+  with a decided order is one without further work.
+- **Constructive reals in the library:** `constructiveRealScalars`, with the exponential and roots.
+- **Two more targets proved without choice:** K1 on ΛCDM's sheet, on the constructive reals with ΛCDM's own expansion curve,
+  and Q9 on quantum mechanics' sheet, on exact fractions, with spin and motion on the same states. Both were met before, with
+  choice.
+- **What a sheet has to change:** pieces that blow up take a proof as one more argument, and a sheet's own number system
+  needs a decided order or its own `ConstructiveOrderedField`.
+
 ## Dec 22, 2026: choice-free library, and a second figure on every score
 
 The library now proves everything it needs without the axiom of choice, and every score page says how many of its met

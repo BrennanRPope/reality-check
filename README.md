@@ -136,10 +136,11 @@ run to produce it, and it doesn't lean on an assumption no experiment could chec
   lives on the fractions, the sheet can hand that over beside it (`exactModel`, `exactMet`, `exactDerived`): a target
   met by the model, and proved again there without choice, counts as choice-free.
   [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) does this.
-
-What would take it further: real numbers built without choice as a second number system for the core. Two such numbers
-can't always be told apart by a finite check, so the goals that ask whether a number is zero would need a second,
-constructive wording. With that, the targets now proved only on Mathlib's reals could become choice-free too.
+- **Real numbers built without choice fit too.** Two such numbers can't always be told apart by a finite check, so the
+  goals ask for numbers to be *apart* (one above the other) instead of *not equal*, and never divide by a number that
+  hasn't been shown to be above zero. One interface covers these reals, the fractions and Mathlib's reals, and each
+  reworded goal is proved to say what it said before ([docs/NUMBERS.md](docs/NUMBERS.md)). The library brings its own:
+  `constructiveRealScalars`. [Theories/LambdaCDM.lean](Theories/LambdaCDM.lean) uses it for the expansion of the universe.
 
 ## Domains, and the overlap tier
 
@@ -283,12 +284,21 @@ Theory-neutral Lean facts any theory can cite or copy, so it only has to supply 
 mathematics in core Lean, and **none hands over a model**: citing a kit meets no target, because the theory still
 has to build its own pieces and prove the goal for them. CI audits the kits too (`#reality_check_audit_kits`), so
 a kit can't lean on `sorry`, `native_decide` or an added axiom, and a core kit can't lean on choice. The kits work over
-any ordered field, so a theory can cite them on the fractions, on `Rat` or on the reals.
+any ordered field, so a theory can cite them on the fractions, on `Rat` or on the reals, unless the table says otherwise.
 
 | Kit | For | What it proves |
 |---|---|---|
 | [Fraction](RealityCheck/Fraction.lean) | every target | The library's own fractions, the default numbers: whole-number pairs with a positive bottom, equal when they cross-multiply. An ordered field with equality and order decided by a finite check, so closed facts go by `decide`; `cast` carries a fraction to any other ordered field and keeps sums, products and order. |
 | [OrderedField](RealityCheck/OrderedField.lean) | every target | The everyday facts about any ordered field (signs, squares, dividing), each proved without choice. |
+| [Numbers](RealityCheck/Numbers.lean) | every target | The one interface for a theory's numbers (`ConstructiveOrderedField`), what it means for two numbers to be apart, and the order facts that need nothing more. Every ordered field with a decided order is one. |
+| [Agreement](RealityCheck/Agreement.lean) | the goals worded for every number system | Each reworded goal says exactly what its old wording said, on any ordered field with a decided order ([docs/NUMBERS.md](docs/NUMBERS.md)). |
+| [ConstructiveReal](RealityCheck/ConstructiveReal.lean) | every target | Real numbers built without choice, as runs of fractions that settle down (Cauchy), with order, products and reciprocals of positive numbers: `constructiveRealScalars`. |
+| [WholeRoot](RealityCheck/WholeRoot.lean) | roots | The largest number of n-ths whose power is at most a given fraction, found by whole numbers alone. |
+| [ConstructiveFunctions](RealityCheck/ConstructiveFunctions.lean) | exponentials and roots | A rule on fractions that settles down evenly gives a function on the constructive reals (`ofFamily`); the exponential, with its first-order bound at zero, and n-th roots. |
+| [Expansion](RealityCheck/Expansion.lean) | K1 | The scale factor of a flat universe of matter and a cosmological constant on the constructive reals, read from now, and its rate now by squeezing it between cubes (`near_rate`). |
+| [Uncertainty](RealityCheck/Uncertainty.lean) | Q9 | Cauchy and Schwarz's and Robertson's inequalities from the four rules of an inner product alone, over any ordered field with a decided order; spreads stay squared, so no root is taken. |
+| [Oscillator](RealityCheck/Oscillator.lean) | Q9 | A spin ½ on a line on exact fractions: finite mixes of oscillator levels, where position and momentum step up and down; both are symmetric, and the uncertainty bound holds in every unit state. |
+| [SharpPosition](RealityCheck/SharpPosition.lean) | Q9 | On the same states, position alone can be made as sharp as you like in a state of length exactly 1: averaged cut-offs of a squeezed mix, and a rational point of the circle for the length. |
 | [Provers](RealityCheck/Provers.lean) | every target | Tactics that do without choice what `grind` and Mathlib's `linarith` do with it, for the arithmetic a sheet needs: `constructive_ring` (identities), `constructive_field` (identities with division) and `constructive_arith` (inequalities). |
 | [Lorentz](RealityCheck/Lorentz.lean) | L1, L2, L4, L5, L6 | A velocity named by its Doppler factor (Bondi's k-calculus): its speed, its clock rate, when it is below or at light, that speeds add up (`speed_lt_speed`) by Einstein's rule w·(1 + u·v) = u + v (`vel_add`); and boosts in light-cone coordinates: they keep the interval and the forward cone, compose by multiplying factors, and are undone by the inverse factor. |
 | [FourMomentum](RealityCheck/FourMomentum.lean) | L7, C1, C2 | Energy and momentum on a line in light-cone form (E + p, E − p), boosted like a displacement: a body of mass m and Doppler factor D, flashes of light, mass squared E² − p² the same in every frame, a boost carrying a balance to a balance (`boost_sub`); and Einstein's 1905 emission: a body at rest that gives off light of energy E stays at rest and its mass falls by E (`emit_rest`, `emit_massSq`). |
