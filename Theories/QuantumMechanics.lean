@@ -378,7 +378,7 @@ def quanta : Quanta fractionScalars where
   Obs := Bool
   Outcome := Bool
   prob := probAx
-  after := fun o r _ => eigenAx o r
+  after := fun o r _ _ => eigenAx o r
   fullTurn := fullTurn
   Pair := Pair
   pzero := ⟨0, 0, 0, 0⟩
@@ -403,14 +403,14 @@ def quanta : Quanta fractionScalars where
   decays := fun k => match k with | .excited => [[.atom, .photon]] | _ => []
   survival := fun _ _ => (0 : Fraction)
   becomes := fun _ _ => False
-  coulomb := fun _ _ _ => (0 : Fraction)
-  ampere := fun _ _ _ => (0 : Fraction)
+  coulomb := fun _ _ _ _ => (0 : Fraction)
+  ampere := fun _ _ _ _ => (0 : Fraction)
   Wave := Empty
   waveSpeed := fun w => nomatch w
   weakL := fun _ => (0 : Fraction)
   weakR := fun _ => (0 : Fraction)
   weakStrength := (0 : Fraction)
-  strongCoupling := fun _ => (0 : Fraction)
+  strongCoupling := fun _ _ => (0 : Fraction)
   yukawa := fun _ => (0 : Fraction)
   hydrogenLevel := hLevel
   boundEnergy := Hydrogen.schrodingerBound
@@ -469,7 +469,7 @@ def cowFormula : Formula :=
 
 theorem g13_value :
     ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) cowFormula x ∧ InRange (sc := fractionScalars) "G13" x := by
-  refine ⟨_, .div (.mul (.mul (.mul (.mul (.mul (.mul .nat (.input rfl)) (.input rfl)) (.pow (.input rfl)))
+  refine ⟨_, .over (.mul (.mul (.mul (.mul (.mul (.mul .nat (.input rfl)) (.input rfl)) (.pow (.input rfl)))
     (.input rfl)) (.input rfl)) .nat) (.pow (.input rfl)) ?_, ?_⟩
   · exact fracNe _ _ (by decide +kernel)
   · exact InRange.of (22125, 22398) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
@@ -493,7 +493,7 @@ def fluxFormula : Formula := .div (.mul (.input "h") (.nat (10 ^ 18))) (.mul (.n
 
 theorem q12_value :
     ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) fluxFormula x ∧ InRange (sc := fractionScalars) "Q12" x := by
-  refine ⟨_, .div (.mul (.input rfl) .nat) (.mul .nat (.input rfl)) ?_, ?_⟩
+  refine ⟨_, .over (.mul (.input rfl) .nat) (.mul .nat (.input rfl)) ?_, ?_⟩
   · exact fracNe _ _ (by decide +kernel)
   · exact InRange.of (1240, 2895) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
@@ -521,7 +521,7 @@ theorem gILL'_near : Near (sc := fractionScalars) gILL' (gILL.value fractionScal
 
 theorem g14_value : ∃ x : Fraction, Formula.Eval (overrideEnv fractionScalars inputs "g_ILL" gILL') bounceFormula x ∧
     InRange (sc := fractionScalars) "G14" x := by
-  refine ⟨_, .mul (.input rfl) (.root (.div (.mul (.pow (.input rfl)) .nat)
+  refine ⟨_, .mul (.input rfl) (.root (.over (.mul (.pow (.input rfl)) .nat)
     (.mul (.mul .nat (.pow (.input rfl))) (.mul (.pow (.input rfl)) (.input rfl))) ?_) (y := ellG) ?_ ?_), ?_⟩
   · exact fracNe _ _ (by decide +kernel)
   · exact fracLe _ _ (by decide +kernel)
@@ -590,7 +590,7 @@ theorem tol_ok (t x y z : Fraction) (ht : t = 0) (hx : 0 ≤ x) (hy : 0 ≤ y) (
 /-- Q3: chances are squared sizes of amplitudes that add (the Born rule), so the three-path term is exactly
 zero, inside any window; and pairs do interfere (Q2). -/
 theorem q3Q : Statement .Q3 modelQ := by
-  show Goals.Q3 quanta
+  refine (Agreement.Q3_iff (α := Fraction) quanta).mpr ?_
   refine ⟨fun (o r : Bool) (a b c : Spinor) x y z hx _ hy _ hz _ => ?_, q2Q⟩
   refine tol_ok _ x y z ?_ hx hy hz
   show normSq (inner (eigenAx o r) (sadd (sadd a b) c)) - normSq (inner (eigenAx o r) (sadd a b))
@@ -601,7 +601,7 @@ theorem q3Q : Statement .Q3 modelQ := by
 
 /-- Q6: after a result the state is that result's own state, so the same measurement gives it again for sure. -/
 theorem q6Q : Statement .Q6 modelQ := by
-  show Goals.Q6 quanta
+  refine (Agreement.Q6_iff (α := Fraction) quanta (fun o r _ => eigenAx o r) fun _ _ _ _ => rfl).mpr ?_
   refine ⟨⟨true, true, tilted, ?_, ?_⟩, fun (o r : Bool) _ _ => ?_⟩
   · show 0 < prob true tilted; rw [prob_tilted]; exact pp_between.1
   · show prob true tilted < 1; rw [prob_tilted]; exact pp_between.2
@@ -615,7 +615,7 @@ theorem q6Q : Statement .Q6 modelQ := by
 /-- Q1: measure spin along z and get up; it repeats for sure. Measure along n in between and get +1 (chance 9/25);
 then z gives up again only with chance 9/25. The projection postulate, with two axes. -/
 theorem q1Q : Statement .Q1 modelQ := by
-  show Goals.Q1 quanta
+  refine (Agreement.Q1_iff (α := Fraction) quanta (fun o r _ => eigenAx o r) fun _ _ _ _ => rfl).mpr ?_
   refine ⟨true, false, true, true, eigen true, ?_, ?_, ?_, ?_⟩
   · show (0 : Fraction) < normSq (inner (eigen true) (eigen true)); rw [inner_up]; decide +kernel
   · show normSq (inner (eigen true) (eigen true)) = (1 : Fraction); rw [inner_up]; decide +kernel
@@ -626,7 +626,7 @@ theorem q1Q : Statement .Q1 modelQ := by
 can't tell the two orders apart; every state of the one kind has its mass; up and down can share a pair; and the
 total spin along z tells "both up" from nothing at all. -/
 theorem m7Q : Statement .M7 modelQ := by
-  show Goals.M7 quanta
+  refine (Agreement.M7_iff (α := Fraction) quanta).mpr ?_
   refine ⟨swap_both, fun (n : Dir) s t _ => ?_, fun _ => rfl, ⟨eigen true, eigen false, ?_, rfl, ?_⟩,
     ⟨zdir, both (eigen true) (eigen true), ⟨0, 0, 0, 0⟩, ?_⟩⟩
   · show totalSpin n (both t s) = totalSpin n (both s t)
@@ -646,7 +646,7 @@ below zero, crowd up to it, and their gaps follow 1 − 1/n². -/
 theorem q7Q : Statement .Q7 modelQ := by
   show Goals.Q7 quanta
   refine ⟨fun n => ⟨Hydrogen.level_steps n, Hydrogen.level_neg n⟩, fun ε hε => Hydrogen.level_crowd (α := Fraction) ε hε,
-    fun x => Hydrogen.schrodingerBound_iff x, Hydrogen.level_ratio⟩
+    fun x => Hydrogen.schrodingerBound_iff x, Hydrogen.level_ratio (α := Fraction)⟩
 
 /-- M5: a full turn about z, two half turns diag(−i, i), multiplies a spin-½ state by −1, and two full turns bring
 it back. -/
@@ -926,6 +926,7 @@ theorem z_sum_evolve (t : ℝ) (x : Sys) :
   rw [z_sum, z_sum]; simp only [evolve, normSq_phase_mul]
 
 theorem c1 : Goals.C1 kit := by
+  refine (Agreement.C1_iff (α := ℝ) kit).mpr ?_
   refine ⟨flow, parts, fun t p => rfl, fun t x => ?_, ⟨⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ?_⟩, Real.pi, upDown, ?_, ?_, ?_⟩
   · show kit.energy (evolve t x) = kit.energy x
     rw [energy_eq (evolve t x), energy_eq x]; simp only [evolve, normSq_phase_mul]
@@ -990,6 +991,7 @@ theorem ring_total (x : Sys) (i : Fin 3) :
 
 /-- C2: momentum passes from one particle to the other in the box while the total stays the same. -/
 theorem c2 : Goals.C2 boxKit := by
+  refine (Agreement.C2_iff (α := ℝ) boxKit).mpr ?_
   refine ⟨flow, parts, fun t p i => rfl, fun t (x : Sys) i => ?_, ⟨⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, 0, ?_⟩,
     Real.pi, upDown, 0, ?_⟩
   · show boxKit.momentum (evolve t x) i = boxKit.momentum x i
@@ -1002,6 +1004,7 @@ theorem c2 : Goals.C2 boxKit := by
 
 /-- C3: angular momentum passes from one particle to the other on the ring while the total stays the same. -/
 theorem c3 : Goals.C3 ringKit := by
+  refine (Agreement.C3_iff (α := ℝ) ringKit).mpr ?_
   refine ⟨flow, parts, fun t p i => rfl, fun t (x : Sys) i => ?_, ⟨⟨0, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, 2, ?_⟩,
     Real.pi, upDown, 2, ?_⟩
   · show ringKit.angMom (evolve t x) i = ringKit.angMom x i
@@ -1327,7 +1330,7 @@ noncomputable def quantaW : Quanta realScalars :=
     Obs := Bool
     Outcome := Bool
     prob := prob
-    after := after
+    after := fun o r ψ _ => after o r ψ
     xOp := CalcUncertainty.xOp
     pOp := CalcUncertainty.pOp
     fullTurn := fullTurn
@@ -1415,7 +1418,7 @@ theorem core_eq_zero (o r : Bool) (s : Spinor) (h : probAx o r s = 0) : prob o r
 /-- Q6: an ideal measurement repeated gives the same result, and some outcome is a real chance. -/
 theorem q6W : Goals.Q6 quantaW := by
   obtain ⟨⟨(o : Bool), (r : Bool), (s : Spinor), h1, h2⟩, _⟩ := q6Q
-  exact ⟨⟨o, r, prodW g0 (castS s), core_pos o r s h1, core_lt_one o r s h2⟩, fun o r ψ h => prob_after o r ψ h⟩
+  exact (Agreement.Q6_iff (α := ℝ) quantaW after fun _ _ _ _ => rfl).mpr ⟨⟨o, r, prodW g0 (castS s), core_pos o r s h1, core_lt_one o r s h2⟩, fun o r ψ h => prob_after o r ψ h⟩
 
 /-- A spin state with phase c, times the wave g0: its chances are the fraction core's. -/
 theorem prob_core' (o r : Bool) (c : ℂ) (hc : ‖c‖ = 1) (e : Spinor) :
@@ -1440,6 +1443,7 @@ theorem q2W : Goals.Q2 quantaW := by
 
 /-- Q3: the three-path term of waves is exactly zero (chances are sizes of amplitudes that add). -/
 theorem q3W : Goals.Q3 quantaW := by
+  refine (Agreement.Q3_iff (α := ℝ) quantaW).mpr ?_
   refine ⟨fun (o r : Bool) (a b c : W) x y z hx _ hy _ hz _ => ?_, q2W⟩
   have h0 : quantaW.third o r a b c = 0 := prob_sadd_three o r a b c
   rw [h0]; constructor <;> · show _ ≤ (36 : ℝ) * (x + y + z) / 10000; linarith
@@ -1447,12 +1451,14 @@ theorem q3W : Goals.Q3 quantaW := by
 /-- Q1: the fraction core's disturbance, carried over: a measurement leaves the outcome's spin state (up to a
 phase) times the same wave. -/
 theorem q1W : Goals.Q1 quantaW := by
-  obtain ⟨(o : Bool), (o' : Bool), (r : Bool), (r' : Bool), (s : Spinor), h1, h2, h3, h4⟩ := q1Q
+  obtain ⟨(o : Bool), (o' : Bool), (r : Bool), (r' : Bool), (s : Spinor), h1, h2, h3, h4⟩ :=
+    (Agreement.Q1_iff (α := Fraction) quanta (fun o r _ => eigenAx o r) fun _ _ _ _ => rfl).mp q1Q
   have h1' : (0 : Fraction) < probAx o r s := h1
   obtain ⟨c, hc, e1⟩ := after_core o r 1 (by simp) s h1'
   have h3' : (0 : Fraction) < probAx o' r' (eigenAx o r) := h3
   obtain ⟨c', hc', e2⟩ := after_core o' r' c hc (eigenAx o r) h3'
-  refine ⟨o, o', r, r', prodW g0 (castS s), core_pos o r s h1, ?_, ?_, ?_⟩
+  refine (Agreement.Q1_iff (α := ℝ) quantaW after fun _ _ _ _ => rfl).mpr
+    ⟨o, o', r, r', prodW g0 (castS s), core_pos o r s h1, ?_, ?_, ?_⟩
   · show prob o r (after o r (prodW g0 (castS s))) = 1
     rw [one_castS, e1, prob_core' o r c hc, ← toR_one]; exact congrArg toR h2
   · show 0 < prob o' r' (after o r (prodW g0 (castS s)))
@@ -1482,6 +1488,7 @@ theorem spin_upup (a b : ℂ) : totalSpinC zdir (bothC (a • up) (b • up)) = 
 places are swapped too); every state has the spin-½ mass; up and down waves can share a pair; and total spin
 along z tells "both up" from nothing at all. -/
 theorem m7W : Goals.M7 quantaW := by
+  refine (Agreement.M7_iff (α := ℝ) quantaW).mpr ?_
   refine ⟨fun (s t : W) => swapW_both s t, fun (n : Dir) (s t : W) _ => expectW_both_swap n s t, fun _ => rfl,
     ⟨prodW g0 up, prodW g0 down, ?_, rfl, ?_⟩, ⟨zdir, bothW (prodW g0 up) (prodW g0 up), fun _ => ⟨0, 0, 0, 0⟩, ?_⟩⟩
   · intro e
@@ -1609,7 +1616,7 @@ theorem t4 : Statement .T4 model := by show Goals.T4 Waves.thermoW; exact Waves.
 /-- M2: the excited atom decays to the atom and a photon, and its chance to survive falls by the same factor over
 every lifetime: the limit of equal ticks, each losing the same small fraction. -/
 theorem m2 : Statement .M2 model := by
-  show Goals.M2 Waves.quantaW
+  refine (Agreement.M2_iff (α := ℝ) Waves.quantaW).mpr ?_
   refine ⟨.excited, 1, by simp [Waves.quantaW, quantaR, Quanta.toReals, quanta], one_pos, CalcDecay.survival_zero 1,
     CalcDecay.survival_lt_one one_pos one_pos, CalcDecay.survival_pos 1 1,
     fun t s _ h => CalcDecay.survival_antitone zero_le_one h, fun n _ => ?_⟩

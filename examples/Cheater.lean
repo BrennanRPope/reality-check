@@ -44,7 +44,7 @@ def kin : Kinematics fractionScalars :=
 
 /-- G1: two kinds of body, both falling at 1. -/
 def grav : Gravity fractionScalars :=
-  { Body := Bool, Start := Unit, accel := fun _ _ => 1, pull := fun _ _ _ => 0, Place := Unit,
+  { Body := Bool, Start := Unit, accel := fun _ _ => 1, pull := fun _ _ _ _ => 0, Place := Unit,
     potential := fun _ => 0, clockRate := fun _ => 1, waveSpeed := 0, Mode := Unit, madd := fun _ _ => (),
     msmul := fun _ _ => (), turnMode := fun _ _ w => w }
 
@@ -67,15 +67,15 @@ def square (row : Bool) (j : Fin 3) (x y z : Bool) : Fraction :=
 def quanta : Quanta fractionScalars :=
   { Amp := Int, normSq := fun _ => 0, i := 0, State := Unit, szero := (),
     sadd := fun _ _ => (), ssmul := fun _ _ => (), inner := fun _ _ => 0, Obs := Unit, Outcome := Unit,
-    prob := fun _ _ _ => 0, after := fun _ _ s => s,
+    prob := fun _ _ _ => 0, after := fun _ _ s _ => s,
     fullTurn := fun s => s, Pair := Unit, pzero := (), both := fun _ _ => (),
     swap := fun p => p, PairObs := Unit, expect := fun _ _ => 0, Kind := Unit, kindOf := fun _ => (),
     restMass := fun _ => 0, mass := fun _ => 0, charge := fun _ => 0, baryon := fun _ => 0, spin2 := fun _ => 0,
     anti := fun k => k, photon := (), free := fun _ => True, composite := fun _ => False,
     colourless := fun _ => True, quark := fun _ => False, carrier := fun _ => True, decays := fun _ => [],
-    survival := fun _ _ => 1, becomes := fun _ _ => True, coulomb := fun _ _ _ => 0, ampere := fun _ _ _ => 0,
+    survival := fun _ _ => 1, becomes := fun _ _ => True, coulomb := fun _ _ _ _ => 0, ampere := fun _ _ _ _ => 0,
     Wave := Unit, waveSpeed := fun _ => 0, weakL := fun _ => 0, weakR := fun _ => 0, weakStrength := 0,
-    strongCoupling := fun μ => μ⁻¹,
+    strongCoupling := fun μ _ => μ⁻¹,
     yukawa := fun _ => 0, hydrogenLevel := Hydrogen.level,
     boundEnergy := fun x => ∃ n, x = Hydrogen.level n, SetA := Bool, SetB := Bool, joint := joint,
     square := square }
@@ -92,7 +92,7 @@ def conserved : Conserved fractionScalars :=
 /-- K5 and K6: the scale factor is time itself, the ripples are time over 10⁵, galaxies recede at their distance,
 and the angle excess is 0. -/
 def cosmos : Cosmos fractionScalars :=
-  { scale := fun t => t, now := 2, recession := fun d => d, stretch := fun _ => 0, occupancyT := fun _ _ => 0,
+  { scale := fun t => t, now := 2, recession := fun d => d, stretch := fun _ _ => 0, occupancyT := fun _ _ _ _ => 0,
     Dir := Unit, afterglowTemp := fun _ => 0, contrast := fun t => t / 100000, matterStart := 1, matterEnd := 2,
     angleExcess := fun _ => 0 }
 
@@ -106,7 +106,7 @@ def model : Model :=
 
 theorem g1 : Statement .G1 model := by
   show Goals.G1 grav
-  refine ⟨⟨true, false, fun h => Bool.noConfusion h⟩, ⟨true, (), fracNe _ _ (by decide)⟩, fun _ _ _ => ?_⟩
+  refine ⟨⟨true, false, fun h => Bool.noConfusion h⟩, ⟨true, (), .inr (fracLt _ _ (by decide))⟩, fun _ _ _ => ?_⟩
   show ((1 : Fraction) - 1) * (1 - 1) * fracOfInt (10 ^ 30) ≤ 49 * (1 * 1)
   exact fracLe _ _ (by decide +kernel)
 
@@ -175,7 +175,7 @@ theorem q5 : Statement .Q5 model := by
 theorem q7 : Statement .Q7 model := by
   show Goals.Q7 quanta
   exact ⟨fun n => ⟨Hydrogen.level_steps n, Hydrogen.level_neg n⟩, fun ε hε => Hydrogen.level_crowd (α := Fraction) ε hε,
-    fun _ => Iff.rfl, Hydrogen.level_ratio⟩
+    fun _ => Iff.rfl, Hydrogen.level_ratio (α := Fraction)⟩
 
 theorem q10 : Statement .Q10 model := by
   show Goals.Q10 quanta
@@ -185,7 +185,8 @@ theorem q10 : Statement .Q10 model := by
 
 theorem f3 : Statement .F3 model := by
   show Goals.F3 quanta
-  refine ⟨(1 : Fraction), fracLt _ _ (by decide), fun (μ : Fraction) h1 _ => ?_, fun (μ ν : Fraction) h1 h _ => ?_, ?_⟩
+  refine ⟨(1 : Fraction), fracLt _ _ (by decide), fracLt _ _ (by decide), fun (μ : Fraction) _ h1 _ => ?_,
+    fun (μ ν : Fraction) _ _ h1 h _ => ?_, ?_⟩
   · show (0 : Fraction) < μ⁻¹
     have : (1 : Fraction) ≤ μ := h1
     exact OrderedFieldFacts.inv_pos.mpr (by constructive_arith)
@@ -213,7 +214,7 @@ theorem f3 : Statement .F3 model := by
     exact fracLe _ _ (by decide +kernel)
 
 theorem k5 : Statement .K5 model := by
-  show Goals.K5 cosmos
+  refine (Agreement.K5_iff (α := Fraction) cosmos).mpr ?_
   refine ⟨fracLt _ _ (by decide), fracLt _ _ (by decide +kernel), fracLt _ _ (by decide),
     fun (t t' : Fraction) _ h _ => ?_, fun (t : Fraction) h1 _ => ?_⟩
   · show t / 100000 < t' / 100000
@@ -233,7 +234,7 @@ theorem k5 : Statement .K5 model := by
     exact ⟨by constructive_arith, by constructive_arith⟩
 
 theorem k6 : Statement .K6 model := by
-  show Goals.K6 consts cosmos
+  refine (Agreement.K6_iff (α := Fraction) consts cosmos).mpr ?_
   refine ⟨fracLt _ _ (by decide), (1 : Fraction), fracLt _ _ (by decide),
     fun (ε : Fraction) hε => ⟨(1 : Fraction), fracLt _ _ (by decide), fun (d : Fraction) hd _ => ?_⟩, fun (L : Fraction) _ _ => ?_⟩
   · show (d - 1 * d ≤ ε * 1 * d) ∧ (1 * d - d ≤ ε * 1 * d)

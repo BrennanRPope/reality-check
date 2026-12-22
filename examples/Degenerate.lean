@@ -26,22 +26,22 @@ def kin : Kinematics fractionScalars :=
     steps := fun _ => [], allowed := fun _ => True, boostHistory := fun _ h => h }
 
 def grav : Gravity fractionScalars :=
-  { Body := Unit, Start := Unit, accel := fun _ _ => 0, pull := fun _ _ _ => 0, Place := Unit,
+  { Body := Unit, Start := Unit, accel := fun _ _ => 0, pull := fun _ _ _ _ => 0, Place := Unit,
     potential := fun _ => 0, clockRate := fun _ => 1, waveSpeed := 0, Mode := Unit, madd := fun _ _ => (),
     msmul := fun _ _ => (), turnMode := fun _ _ w => w }
 
 def quanta : Quanta fractionScalars :=
   { Amp := Int, normSq := fun _ => 0, i := 0, State := Unit, szero := (),
     sadd := fun _ _ => (), ssmul := fun _ _ => (), inner := fun _ _ => 0, Obs := Unit, Outcome := Unit,
-    prob := fun _ _ _ => 0, after := fun _ _ s => s,
+    prob := fun _ _ _ => 0, after := fun _ _ s _ => s,
     fullTurn := fun s => s, Pair := Unit, pzero := (), both := fun _ _ => (),
     swap := fun p => p, PairObs := Unit, expect := fun _ _ => 0, Kind := Unit, kindOf := fun _ => (),
     restMass := fun _ => 0, mass := fun _ => 0, charge := fun _ => 0, baryon := fun _ => 0, spin2 := fun _ => 0,
     anti := fun k => k, photon := (), free := fun _ => True, composite := fun _ => False,
     colourless := fun _ => True, quark := fun _ => False, carrier := fun _ => True, decays := fun _ => [],
-    survival := fun _ _ => 1, becomes := fun _ _ => True, coulomb := fun _ _ _ => 0, ampere := fun _ _ _ => 0,
+    survival := fun _ _ => 1, becomes := fun _ _ => True, coulomb := fun _ _ _ _ => 0, ampere := fun _ _ _ _ => 0,
     Wave := Unit, waveSpeed := fun _ => 0, weakL := fun _ => 0, weakR := fun _ => 0, weakStrength := 0,
-    strongCoupling := fun _ => 0, yukawa := fun _ => 0, hydrogenLevel := fun _ => 0,
+    strongCoupling := fun _ _ => 0, yukawa := fun _ => 0, hydrogenLevel := fun _ => 0,
     boundEnergy := fun _ => False, SetA := Unit, SetB := Unit, joint := fun _ _ _ _ => 0 }
 
 def thermo : Thermo fractionScalars :=
@@ -53,7 +53,7 @@ def conserved : Conserved fractionScalars :=
     energyOf := fun _ => 0, momentumOf := fun _ _ => 0, angMomOf := fun _ _ => 0 }
 
 def cosmos : Cosmos fractionScalars :=
-  { scale := fun _ => 0, now := 0, recession := fun _ => 0, stretch := fun _ => 0, occupancyT := fun _ _ => 0,
+  { scale := fun _ => 0, now := 0, recession := fun _ => 0, stretch := fun _ _ => 0, occupancyT := fun _ _ _ _ => 0,
     Dir := Unit, afterglowTemp := fun _ => 0, contrast := fun _ => 0, matterStart := 0, matterEnd := 0,
     angleExcess := fun _ => 0 }
 
@@ -65,18 +65,20 @@ def model : Model :=
     conserved := some conserved, cosmos := some cosmos }
 
 theorem lt_irr (h : (0:Fraction) < 0) : False := by constructive_arith
+/-- Nothing is apart from itself. -/
+theorem apart_irr (h : Apart (0 : fractionScalars.S) 0) : False := h.elim lt_irr lt_irr
 
 /-! ## Matter and particles -/
 
 theorem m1 : ¬ Statement .M1 model := fun ⟨_, _, _, _, _, _, ⟨_, _, h, _⟩, _⟩ => List.not_mem_nil h
 theorem m2 : ¬ Statement .M2 model := fun ⟨_, _, h, _⟩ => h rfl
-theorem m4 : ¬ Statement .M4 model := fun ⟨_, _, _, _, _, h⟩ => h rfl
+theorem m4 : ¬ Statement .M4 model := fun ⟨_, _, _, _, _, h⟩ => apart_irr h
 theorem m5 : ¬ Statement .M5 model := fun ⟨⟨_, _, h⟩, _⟩ => h rfl
 theorem m6 : ¬ Statement .M6 model := fun ⟨⟨_, _, h⟩, _⟩ => h rfl
 theorem m7 : ¬ Statement .M7 model := fun ⟨_, _, _, ⟨_, _, h, _⟩, _⟩ => h rfl
-theorem m8 : ¬ Statement .M8 model := fun ⟨_, _, _, _, ⟨_, h, _⟩⟩ => h rfl
-theorem m9 : ¬ Statement .M9 model := fun ⟨_, _, _, h, _⟩ => h rfl
-theorem m10 : ¬ Statement .M10 model := fun ⟨_, _, h, _⟩ => h rfl
+theorem m8 : ¬ Statement .M8 model := fun ⟨_, _, _, _, ⟨_, h, _⟩⟩ => apart_irr h
+theorem m9 : ¬ Statement .M9 model := fun ⟨_, _, _, h, _⟩ => apart_irr h
+theorem m10 : ¬ Statement .M10 model := fun ⟨_, _, h, _⟩ => apart_irr h
 
 /-! ## Forces -/
 
@@ -84,10 +86,10 @@ theorem le_of_ten {a b : Fraction} (h0 : 0 < a) (h : 10 * a ≤ b) : a ≤ b := 
 theorem le_thousand {a : Fraction} (h : 0 < a) : a ≤ 1000 * a := by constructive_arith
 theorem f1_aux {km r : Fraction} (hk : 0 < km) (h : 0 * r = 2 * km * 1 * 1) : False := by constructive_arith
 theorem f1 : ¬ Statement .F1 model := fun ⟨_, _, _, _, R₁, _, _, hkm, _, hR₁, hR, _, hamp, _⟩ =>
-  f1_aux hkm (hamp 1 1 R₁ OrderedFieldFacts.le_refl (le_of_ten hR₁ hR))
+  f1_aux hkm (hamp 1 1 R₁ hR₁ OrderedFieldFacts.le_refl (le_of_ten hR₁ hR))
 theorem f2 : ¬ Statement .F2 model := fun ⟨_, h, _⟩ => lt_irr h
-theorem f3 : ¬ Statement .F3 model := fun ⟨m, hm, h, _⟩ => by
-  exact lt_irr (h m OrderedFieldFacts.le_refl (le_thousand hm))
+theorem f3 : ¬ Statement .F3 model := fun ⟨m, hm, _, h, _⟩ => by
+  exact lt_irr (h m hm OrderedFieldFacts.le_refl (le_thousand hm))
 theorem f4 : ¬ Statement .F4 model := fun ⟨h, _⟩ => absurd h (by decide)
 theorem f5 : ¬ Statement .F5 model := fun ⟨_, _, _, _, _, h, _⟩ => lt_irr h
 
@@ -113,10 +115,12 @@ theorem g2_aux {G A₁ A₂ R₁ R₂ : Fraction} (hG : 0 < G) (hA₁ : 0 < A₁
 theorem big : @Eq Fraction (@ofInt fractionScalars (10^15)) (1000000000000000 : Fraction) :=
   (of_decide_eq_true (by decide +kernel : decide (((10^15 : Int) : Fraction) = 1000000000000000) = true) :
     ((10^15 : Int) : Fraction) = 1000000000000000)
-theorem g2 : ¬ Statement .G2 model := fun ⟨_, _, _, _, _, hG, hA₁, hA, hR₁, hR, h⟩ =>
-  g2_aux hG hA₁ hA hR₁ (big ▸ hR) (fun m₁ m₂ r a b c d e f => (h m₁ m₂ r a b c d e f).2)
+theorem g2 : ¬ Statement .G2 model := fun h => by
+  obtain ⟨_, _, _, _, _, hG, hA₁, hA, hR₁, hR, h⟩ := (Agreement.G2_iff (α := Fraction) grav).mp h
+  exact g2_aux hG hA₁ hA hR₁ (big ▸ hR)
+    (fun m₁ m₂ r a b c d e f => (h m₁ m₂ r (OrderedFieldFacts.lt_of_lt_of_le hR₁ a) a b c d e f).2)
 theorem g5 : ¬ Statement .G5 model := fun ⟨_, _, h, _⟩ => by
-  obtain ⟨_, hp, _⟩ := h 1 (by constructive_arith); exact hp rfl
+  obtain ⟨_, hp, _⟩ := h 1 (by constructive_arith); exact apart_irr hp
 theorem g6 : ¬ Statement .G6 model := fun ⟨_, _, _, ⟨_, _, _, _, h⟩, _⟩ => h rfl
 
 /-! ## Light, the speed limit and moving frames -/
@@ -136,7 +140,7 @@ theorem l7 : ¬ Statement .L7 model := fun ⟨_, ⟨_, h⟩, _⟩ => lt_irr h
 
 /-! ## Quantum behaviour -/
 
-theorem q1 : ¬ Statement .Q1 model := fun ⟨_, _, _, _, _, h, _⟩ => lt_irr h
+theorem q1 : ¬ Statement .Q1 model := fun ⟨_, _, _, _, _, _, _, h, _⟩ => lt_irr h
 theorem q2 : ¬ Statement .Q2 model := fun ⟨_, _, _, _, _, h, _⟩ => lt_irr h
 theorem q3 : ¬ Statement .Q3 model := fun ⟨_, h⟩ => q2 h
 theorem q5 : ¬ Statement .Q5 model := fun ⟨_, h, _⟩ => by
@@ -169,7 +173,7 @@ theorem t4 : ¬ Statement .T4 model := fun ⟨_, ⟨n, h⟩, _⟩ => by
 theorem c1 : ¬ Statement .C1 model := fun h => h.elim (fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl) (fun ⟨_, hk, _⟩ => by cases hk)
 theorem c2 : ¬ Statement .C2 model := fun h => h.elim (fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl) (fun ⟨_, hk, _⟩ => by cases hk)
 theorem c3 : ¬ Statement .C3 model := fun h => h.elim (fun ⟨_, ⟨_, _, _, _, _, h⟩, _⟩ => h rfl) (fun ⟨_, hk, _⟩ => by cases hk)
-theorem c4 : ¬ Statement .C4 model := fun ⟨_, _, ⟨_, _, _, _, _, _, h⟩, _⟩ => h rfl
+theorem c4 : ¬ Statement .C4 model := fun ⟨_, _, ⟨_, _, _, _, _, _, h⟩, _⟩ => apart_irr h
 
 /-! ## The universe as a whole -/
 

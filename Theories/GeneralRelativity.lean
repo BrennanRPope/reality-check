@@ -195,7 +195,7 @@ def grav : Gravity fractionScalars where
   Body := Makeup
   Start := Start
   accel := accel
-  pull := pull
+  pull := fun m₁ m₂ r _ => pull m₁ m₂ r
   Place := Place
   potential := potential
   clockRate p := p.s
@@ -310,7 +310,7 @@ theorem clock_from_metric (p : Place) (h : p.s < 1) :
 
 /-- G1: four makeups; a body released at r = 2 falls; and the acceleration doesn't depend on the body. -/
 theorem g1 : Statement .G1 model := by
-  show Goals.G1 grav
+  refine (Agreement.G1_iff (α := Fraction) grav).mpr ?_
   refine ⟨⟨Makeup.beryllium, Makeup.titanium, fun h => by cases h⟩, ⟨Makeup.titanium, ⟨2, by decide⟩, ?_⟩, ?_⟩
   · show accel Makeup.titanium ⟨2, _⟩ ≠ (0 : Fraction)
     decide +kernel
@@ -324,11 +324,11 @@ theorem g1 : Statement .G1 model := by
 /-- G2: with G = 1, on distances from 1 to 10¹⁵ (in units of r_s) and masses between 10⁻²¹·r² and 10⁻¹⁸·r²
 (so `2m/r ≤ 2 × 10⁻³` throughout), the pull is m₁m₂/r² exactly. -/
 theorem g2 : Statement .G2 model := by
-  show Goals.G2 grav
+  refine (Agreement.G2_iff (α := Fraction) grav).mpr ?_
   refine ⟨(1 : Fraction), (1 / fracOfInt (10^21) : Fraction), (1 / fracOfInt (10^18) : Fraction), (1 : Fraction), fracOfInt (10^15),
     show (0 : Fraction) < 1 by decide +kernel,
     ?_, fracLe _ _ (by decide +kernel), show (0 : Fraction) < 1 by decide +kernel, fracLe _ _ (by decide +kernel),
-    fun (m₁ m₂ r : Fraction) hr _ h1 _ h2 _ => ?_⟩
+    fun (m₁ m₂ r : Fraction) _ hr _ h1 _ h2 _ => ?_⟩
   · show (0 : Fraction) < 1 / fracOfInt (10^21)
     decide +kernel
   · have hr1 : (1 : Fraction) ≤ r := hr
@@ -348,7 +348,7 @@ theorem g2 : Statement .G2 model := by
 difference of two clocks' rates is the difference of the potentials, up to the second-order allowance: a clock at
 rate `s` sits at potential `a = −(1 − s²)/2`, and `s − (1 + a) = −(1 − s)²/2`, which is at most `2a²` in size. -/
 theorem g5 : Statement .G5 model := by
-  show Goals.G5 consts grav
+  refine (Agreement.G5_iff (α := Fraction) consts grav).mpr ?_
   refine ⟨show (0 : Fraction) < 1 by decide +kernel, ⟨⟨1, by decide +kernel, by decide +kernel⟩, ?_⟩, ?_, ⟨(2 : Fraction), ?_⟩⟩
   · show potential ⟨1, _, _⟩ = (0 : Fraction)
     decide +kernel
@@ -524,7 +524,7 @@ theorem tol_nn : (0 : Fraction) ≤ 5 * (1 * 1) / fracOfInt (10^9) := fracLe _ _
 /-- L5: D = 7/5 is a clock at 0.324c; a clock moving below light ticks at a positive rate r with r²c² = c² − v²
 exactly; and r is what boosts give: a tick of the static clock at the event, boosted, lasts 1/r times as long. -/
 theorem l5 : Statement .L5 model := by
-  show Goals.L5 consts kin
+  refine (Agreement.L5_iff (α := Fraction) consts kin).mpr ?_
   refine ⟨show (0 : Fraction) < 1 by decide +kernel, ⟨⟨7 / 5, by decide +kernel⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
   · exact fracLe _ _ (by decide +kernel)
   · exact fracLe _ _ (by decide +kernel)
@@ -571,7 +571,7 @@ theorem g3_number : Statement .G3 model := NumGoal.of 1751170 rfl (by decide)
 
 theorem g3_value :
     ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) bending x ∧ InRange (sc := fractionScalars) "G3" x := by
-  refine ⟨_, .div (.mul (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) .nat)
+  refine ⟨_, .over (.mul (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) .nat)
     (.mul (.mul (.pow (.input rfl)) (.input rfl)) (.input rfl)) ?_, ?_⟩
   · exact fracNe _ _ (by decide +kernel)
   · exact InRange.of (1750750, 1751450) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
@@ -588,7 +588,7 @@ theorem g11_number : Statement .G11 model := NumGoal.of 9850982 rfl (by decide)
 
 theorem g11_value :
     ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) delay x ∧ InRange (sc := fractionScalars) "G11" x := by
-  refine ⟨_, .div (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) (.pow (.input rfl)) ?_, ?_⟩
+  refine ⟨_, .over (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) (.pow (.input rfl)) ?_, ?_⟩
   · exact fracNe _ _ (by decide +kernel)
   · exact InRange.of (9850858, 9851312) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
@@ -605,7 +605,7 @@ theorem g4_number : Statement .G4 model := NumGoal.of 4298 rfl (by decide)
 
 theorem g4_value :
     ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) perihelion x ∧ InRange (sc := fractionScalars) "G4" x := by
-  refine ⟨_, .div (.mul (.mul (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) .nat) .nat)
+  refine ⟨_, .over (.mul (.mul (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) .nat) .nat)
     (.mul (.mul (.mul (.pow (.input rfl)) (.mul (.input rfl) (.input rfl))) (.sub .nat (.pow (.input rfl))))
       (.input rfl)) ?_, ?_⟩
   · exact fracNe _ _ (by decide +kernel)
@@ -624,7 +624,7 @@ theorem g8_number : Statement .G8 model := NumGoal.of 408 rfl (by decide)
 
 theorem g8_value :
     ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) frameDragging x ∧ InRange (sc := fractionScalars) "G8" x := by
-  refine ⟨_, .div (.mul (.mul (.mul (.mul (.mul (.mul (.input rfl) .nat) (.input rfl)) (.pow (.input rfl)))
+  refine ⟨_, .over (.mul (.mul (.mul (.mul (.mul (.mul (.input rfl) .nat) (.input rfl)) (.pow (.input rfl)))
       (.input rfl)) .nat) .nat)
     (.mul (.mul (.mul .nat (.pow (.input rfl))) (.pow (.mul (.input rfl) .nat))) (.input rfl)) ?_, ?_⟩
   · exact fracNe _ _ (by decide +kernel)
@@ -712,23 +712,23 @@ theorem g10_number : Statement .G10 model := NumGoal.of (-2402) rfl (by decide)
 theorem g10_value :
     ∃ x : fractionScalars.S, Formula.Eval pulsarEnv pulsarPdot x ∧ InRange (sc := fractionScalars) "G10" x := by
   have hX : Formula.Eval pulsarEnv pulsarX _ :=
-    .div (.mul (.mul (.mul (.input rfl) (.sub .nat (.pow (.input rfl)))) (.input rfl)) .nat) (.mul .nat .nat)
+    .over (.mul (.mul (.mul (.input rfl) (.sub .nat (.pow (.input rfl)))) (.input rfl)) .nat) (.mul .nat .nat)
       (fracNe _ _ (by decide +kernel))
   have hY : Formula.Eval pulsarEnv pulsarY _ :=
-    .div (.mul (.mul (.input rfl) .nat) (.input rfl)) (.mul (.mul (.mul (.input rfl) .nat) (.input rfl)) hX)
+    .over (.mul (.mul (.input rfl) .nat) (.input rfl)) (.mul (.mul (.mul (.input rfl) .nat) (.input rfl)) hX)
       (fracNe _ _ (by decide +kernel))
   have hXc : Formula.Eval pulsarEnv pulsarXc _ :=
-    .div (.sub (.sqrt (.add .nat (.mul .nat hY)) (y := (198119073 / 100000000 : Fraction))
+    .over (.sub (.sqrt (.add .nat (.mul .nat hY)) (y := (198119073 / 100000000 : Fraction))
       (fracLe _ _ (by decide +kernel)) (fracEq _ _ (by decide +kernel))) .nat) .nat (fracNe _ _ (by decide +kernel))
   have hF : Formula.Eval pulsarEnv pulsarF _ :=
-    .div (.add (.add .nat (.mul (.div .nat .nat (fracNe _ _ (by decide +kernel))) (.pow (.input rfl))))
-        (.mul (.div .nat .nat (fracNe _ _ (by decide +kernel))) (.pow (.input rfl))))
+    .over (.add (.add .nat (.mul (.over .nat .nat (fracNe _ _ (by decide +kernel))) (.pow (.input rfl))))
+        (.mul (.over .nat .nat (fracNe _ _ (by decide +kernel))) (.pow (.input rfl))))
       (.mul (.pow (.sub .nat (.pow (.input rfl))))
         (.sqrt (.sub .nat (.pow (.input rfl))) (y := (2201792311146519 / 2798207688853481 : Fraction))
           (fracLe _ _ (by decide +kernel)) (fracEq _ _ (by decide +kernel))))
       (fracNe _ _ (by decide +kernel))
   have hP : Formula.Eval pulsarEnv pulsarPdot _ :=
-    .neg (.mul (.mul (.mul (.mul (.mul (.div (.mul .nat (.input rfl)) .nat (fracNe _ _ (by decide +kernel)))
+    .neg (.mul (.mul (.mul (.mul (.mul (.over (.mul .nat (.input rfl)) .nat (fracNe _ _ (by decide +kernel)))
       (.pow hX)) (.sqrt hX (y := (3659517 / 2500000000 : Fraction)) (fracLe _ _ (by decide +kernel))
         (fracEq _ _ (by decide +kernel))))
       hF) (.mul hXc (.sub .nat hXc))) .nat)

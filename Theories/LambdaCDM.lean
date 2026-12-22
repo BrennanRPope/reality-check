@@ -66,8 +66,8 @@ afterglow at one even temperature, 2.725 K, so K3 is not claimed from it either.
 def matterEra : Cosmos fractionScalars :=
   { scale := fun η => η * η, now := 1,
     recession := fun d => 2 * d,
-    stretch := fun t => 1 / (t * t),
-    occupancyT := fun _ _ => 0,
+    stretch := fun t _ => 1 / (t * t),
+    occupancyT := fun _ _ _ _ => 0,
     Dir := Unit, afterglowTemp := fun _ => 2725 / 1000,
     contrast := fun η => η * η / 100000,
     matterStart := 1 / 10, matterEnd := 1 / 2,
@@ -99,7 +99,7 @@ theorem contrast_from_growth (q : fractionScalars.S) (hq : q ≠ 0) :
 
 /-- K5 for the matter era alone: from redshift 99 to 3 the ripple keeps growing, in step with the scale factor. -/
 theorem k5_matter : Statement .K5 matterModel := by
-  show Goals.K5 matterEra
+  refine (Agreement.K5_iff (α := Fraction) matterEra).mpr ?_
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_, ?_⟩
   · intro (t : Fraction) (t' : Fraction) h1 h2 _
     have h1' : (1 / 10 : Fraction) ≤ t := h1
@@ -210,8 +210,8 @@ model's assumption. -/
 noncomputable def cosmosR : Cosmos realScalars :=
   { scale := scaleR, now := u0,
     recession := fun d => H0 * d,
-    stretch := fun t => scaleR u0 / scaleR t,
-    occupancyT := fun T ν => Planck.occupancy (1 / T) ν,
+    stretch := fun t _ => scaleR u0 / scaleR t,
+    occupancyT := fun T ν _ _ => Planck.occupancy (1 / T) ν,
     Dir := Bool, afterglowTemp := fun d => if d then T0K * (1 + 1 / 100000) else T0K,
     contrast := fun t => scaleR t / 100000,
     matterStart := Real.arsinh (Real.sinh u0 / 1000), matterEnd := Real.arsinh (Real.sinh u0 / 8),
@@ -230,7 +230,7 @@ theorem model_runs : model.runPart = runModel := rfl
 /-- K1: the scale factor grows now at the rate `H₀` at which nearby galaxies recede, and an event from when the
 universe was up to 2.2 times smaller is seen slowed by the factor it has grown since. -/
 theorem k1 : Statement .K1 model := by
-  show Goals.K1 cosmosR
+  refine (Agreement.K1_iff (α := ℝ) cosmosR).mpr ?_
   refine ⟨show 0 < scaleR u0 by rw [scaleR_now]; norm_num, ⟨H0, H0_pos, ?_, ?_⟩, ?_⟩
   · intro ε hε
     obtain ⟨δ, hδ, h⟩ := Growth.near_rate_of_hasDerivAt scaleR_hasDerivAt
@@ -249,7 +249,7 @@ theorem k1 : Statement .K1 model := by
     refine ⟨1, one_pos, fun d hd _ => near_real.mpr ?_⟩
     show |H0 * d - H0 * d| ≤ ε * H0 * d
     rw [sub_self, abs_zero]; have := H0_pos; positivity
-  · intro t _ ht _
+  · intro t ht _ _
     apply near_real.mpr
     have ht' : 0 < scaleR t := ht
     show |scaleR u0 / scaleR t * scaleR t - scaleR u0| ≤ 2 * scaleR u0 / 100
@@ -258,16 +258,16 @@ theorem k1 : Statement .K1 model := by
 /-- K3: the heat radiation is Planck's at every temperature, and the afterglow is even to a part in 10³ but not
 perfectly even. -/
 theorem k3 : Statement .K3 model := by
-  show Goals.K3 cosmosR
+  refine (Agreement.K3_iff (α := ℝ) cosmosR).mpr ?_
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro (T : ℝ) (ν : ℝ) hT hν
     exact Planck.occupancy_pos (one_div_pos.mpr hT) hν
-  · intro (T : ℝ) (ν : ℝ) (ν' : ℝ) hT hν h
+  · intro (T : ℝ) (ν : ℝ) (ν' : ℝ) hT hν _ h
     exact Planck.occupancy_antitone (one_div_pos.mpr hT) hν h
   · intro (T : ℝ) hT
-    refine ⟨1, one_pos, fun (ν : ℝ) hν => ?_⟩
+    refine ⟨1, one_pos, fun (ν : ℝ) hν _ => ?_⟩
     exact Planck.one_add_inv_occupancy_add (one_div_pos.mpr hT) hν one_pos
-  · intro (l : ℝ) (T : ℝ) (ν : ℝ) hl hT _
+  · intro (l : ℝ) (T : ℝ) (ν : ℝ) hT _ _ _ hl
     show Planck.occupancy (1 / (l * T)) (l * ν) = Planck.occupancy (1 / T) ν
     unfold Planck.occupancy
     congr 2
@@ -283,7 +283,7 @@ theorem k3 : Statement .K3 model := by
 
 /-- K5 on the reals: from redshift 99 to 3 the ripple keeps growing, in step with the scale factor. -/
 theorem k5 : Statement .K5 model := by
-  show Goals.K5 cosmosR
+  refine (Agreement.K5_iff (α := ℝ) cosmosR).mpr ?_
   have hs := sinh_u0_pos
   have hms : 0 < Real.arsinh (Real.sinh u0 / 1000) := Real.arsinh_pos_iff.mpr (by positivity)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩

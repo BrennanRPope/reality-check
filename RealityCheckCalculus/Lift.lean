@@ -26,11 +26,23 @@ open Goals Constructive
 /-- A rational reading, read as a real. -/
 noncomputable def toR (x : fractionScalars.S) : ℝ := Fraction.cast (α := ℝ) x
 
+/-- The fractions sit inside the reals as they are: order, sums, products and quotients all carry over
+(`Fraction.cast_add` and the rest, choice-free facts about any ordered field, read at ℝ). -/
+theorem toR_le {a b : fractionScalars.S} : toR a ≤ toR b ↔ a ≤ b := Fraction.cast_le_iff (α := ℝ)
+theorem toR_lt {a b : fractionScalars.S} : toR a < toR b ↔ a < b := Fraction.cast_lt_iff (α := ℝ)
+theorem toR_natCast (n : Nat) : toR (OfNat.ofNat n : Fraction) = (n : ℝ) :=
+  (Fraction.cast_ofNat (α := ℝ) n).trans (Lean.Grind.Semiring.ofNat_eq_natCast (α := ℝ) n)
+@[simp, push_cast] theorem toR_zero : toR (0 : Fraction) = 0 := (toR_natCast 0).trans Nat.cast_zero
+
+/-- A fraction apart from zero is a real apart from zero, and the other way round. -/
+theorem apart_zero_toR {a : fractionScalars.S} : Apart (toR a) 0 ↔ Apart a 0 := by
+  rw [← toR_zero]; exact or_congr toR_lt toR_lt
+
 /-- A `Quanta` kit on the fractions carried to the reals: the same states, measurements and kinds, every reading cast.
 Survival chances, the two forces and the strong coupling take a real number as input, so they are given anew;
 an energy is a bound level when it is a rational one. -/
 noncomputable def Quanta.toReals (q : Quanta fractionScalars) (survival : q.Kind → ℝ → ℝ)
-    (coulomb ampere : ℝ → ℝ → ℝ → ℝ := fun _ _ _ => 0) (strongCoupling : ℝ → ℝ := fun _ => 0) :
+    (coulomb ampere : (x₁ x₂ r : ℝ) → 0 < r → ℝ := fun _ _ _ _ => 0) (strongCoupling : (μ : ℝ) → 0 < μ → ℝ := fun _ _ => 0) :
     Quanta realScalars where
   Amp := q.Amp
   ampRing := q.ampRing
@@ -44,7 +56,7 @@ noncomputable def Quanta.toReals (q : Quanta fractionScalars) (survival : q.Kind
   Obs := q.Obs
   Outcome := q.Outcome
   prob o r s := toR (q.prob o r s)
-  after := q.after
+  after o r s h := q.after o r s (apart_zero_toR.mp h)
   xOp := q.xOp
   pOp := q.pOp
   fullTurn := q.fullTurn
@@ -99,10 +111,6 @@ def Thermo.toReals (t : Thermo fractionScalars) (eraseHeat : ℝ → ℝ) : Ther
 
 section Casts
 
-/-- The fractions sit inside the reals as they are: order, sums, products and quotients all carry over
-(`Fraction.cast_add` and the rest, choice-free facts about any ordered field, read at ℝ). -/
-theorem toR_le {a b : fractionScalars.S} : toR a ≤ toR b ↔ a ≤ b := Fraction.cast_le_iff (α := ℝ)
-theorem toR_lt {a b : fractionScalars.S} : toR a < toR b ↔ a < b := Fraction.cast_lt_iff (α := ℝ)
 theorem toR_inj {a b : fractionScalars.S} : toR a = toR b ↔ a = b := Fraction.cast_inj (α := ℝ)
 
 -- stated on `Fraction`, not `fractionScalars.S` (the same type), so that `simp` finds them on a sheet's own pieces
@@ -111,10 +119,8 @@ theorem toR_inj {a b : fractionScalars.S} : toR a = toR b ↔ a = b := Fraction.
 @[simp, push_cast] theorem toR_mul (a b : Fraction) : toR (a * b) = toR a * toR b := Fraction.cast_mul a b
 @[simp, push_cast] theorem toR_div (a b : Fraction) : toR (a / b) = toR a / toR b := Fraction.cast_div a b
 @[simp, push_cast] theorem toR_neg (a : Fraction) : toR (-a) = -toR a := Fraction.cast_neg a
+theorem toR_inv (a : Fraction) : toR a⁻¹ = (toR a)⁻¹ := Fraction.cast_inv a
 theorem toR_ofInt (n : Int) : toR (ofInt n) = (ofInt n : realScalars.S) := Fraction.cast_intCast (α := ℝ) n
-theorem toR_natCast (n : Nat) : toR (OfNat.ofNat n : Fraction) = (n : ℝ) :=
-  (Fraction.cast_ofNat (α := ℝ) n).trans (Lean.Grind.Semiring.ofNat_eq_natCast (α := ℝ) n)
-@[simp, push_cast] theorem toR_zero : toR (0 : Fraction) = 0 := (toR_natCast 0).trans Nat.cast_zero
 @[simp, push_cast] theorem toR_one : toR (1 : Fraction) = 1 := (toR_natCast 1).trans Nat.cast_one
 @[simp, push_cast] theorem toR_ofNat (n : Nat) [n.AtLeastTwo] : toR (no_index (OfNat.ofNat n : Fraction)) = (OfNat.ofNat n : ℝ) :=
   toR_natCast n
@@ -125,10 +131,16 @@ theorem near_toR {a b c : fractionScalars.S} : Near (sc := realScalars) (toR a) 
   show toR a - toR b ≤ toR c ∧ toR b - toR a ≤ toR c ↔ _
   rw [← toR_sub, ← toR_sub, toR_le, toR_le]
 
+theorem nearPart_toR {n : Int} {a b c : fractionScalars.S} :
+    NearPart (sc := realScalars) n (toR a) (toR b) (toR c) ↔ NearPart n a b c := by
+  unfold NearPart
+  show ofInt n * (toR a - toR b) ≤ toR c ∧ ofInt n * (toR b - toR a) ≤ toR c ↔ _
+  rw [← toR_ofInt, ← toR_sub, ← toR_sub, ← toR_mul, ← toR_mul, toR_le, toR_le]
+
 end Casts
 
 section Transfer
-variable (q : Quanta fractionScalars) (sv : q.Kind → ℝ → ℝ) (co am : ℝ → ℝ → ℝ → ℝ) (sg : ℝ → ℝ)
+variable (q : Quanta fractionScalars) (sv : q.Kind → ℝ → ℝ) (co am : (x₁ x₂ r : ℝ) → 0 < r → ℝ) (sg : (μ : ℝ) → 0 < μ → ℝ)
 
 theorem pairTerm_toReals (o r a b) :
     (q.toReals sv co am sg).pairTerm o r a b = toR (q.pairTerm o r a b) := by
@@ -167,13 +179,13 @@ theorem m5_toReals (h : M5 q) : M5 (q.toReals sv co am sg) := h
 
 theorem m7_toReals (h : M7 q) : M7 (q.toReals sv co am sg) := by
   obtain ⟨h1, h2, h3, h4, o, p, p', h5⟩ := h
-  refine ⟨h1, fun o s t hk => ?_, fun s => ?_, h4, o, p, p', fun e => h5 (toR_inj.mp e)⟩
+  refine ⟨h1, fun o s t hk => ?_, fun s => ?_, h4, o, p, p', h5.imp toR_lt.mpr toR_lt.mpr⟩
   · exact congrArg toR (h2 o s t hk)
   · exact congrArg toR (h3 s)
 
 theorem q1_toReals (h : Q1 q) : Q1 (q.toReals sv co am sg) := by
-  obtain ⟨o, o', r, r', s, h1, h2, h3, h4⟩ := h
-  refine ⟨o, o', r, r', s, ?_, ?_, ?_, ?_⟩
+  obtain ⟨o, o', r, r', s, h, h', h1, h2, h3, h4⟩ := h
+  refine ⟨o, o', r, r', s, apart_zero_toR.mpr h, apart_zero_toR.mpr h', ?_, ?_, ?_, ?_⟩
   · show (0 : ℝ) < toR _; rw [← toR_zero]; exact toR_lt.mpr h1
   · exact (congrArg toR h2).trans toR_one
   · show (0 : ℝ) < toR _; rw [← toR_zero]; exact toR_lt.mpr h3
@@ -220,11 +232,11 @@ theorem q3_toReals (h : Q3 q) : Q3 (q.toReals sv co am sg) := by
   have hq := h1 o r a b c (qabs (q.pairTerm o r a b)) (qabs (q.pairTerm o r a c)) (qabs (q.pairTerm o r b c))
     (qabs_nonneg _) (qabs_sq _) (qabs_nonneg _) (qabs_sq _) (qabs_nonneg _) (qabs_sq _)
   have e : (36 * (toR (qabs (q.pairTerm o r a b)) + toR (qabs (q.pairTerm o r a c))
-      + toR (qabs (q.pairTerm o r b c))) / 10000 : ℝ)
-      = toR (36 * (qabs (q.pairTerm o r a b) + qabs (q.pairTerm o r a c) + qabs (q.pairTerm o r b c)) / 10000) := by
-    rw [toR_div, toR_mul, toR_add, toR_add, toR_ofNat, toR_ofNat]
-  show Near (sc := realScalars) _ _ _
-  rw [e, ← toR_zero, near_toR]; exact hq
+      + toR (qabs (q.pairTerm o r b c))) : ℝ)
+      = toR (36 * (qabs (q.pairTerm o r a b) + qabs (q.pairTerm o r a c) + qabs (q.pairTerm o r b c))) := by
+    rw [toR_mul, toR_add, toR_add, toR_ofNat]
+  show NearPart (sc := realScalars) _ _ _ _
+  rw [e, ← toR_zero, nearPart_toR]; exact hq
 
 theorem q5_toReals (h : Q5 q) : Q5 (q.toReals sv co am sg) := by
   obtain ⟨h1, h2, h3, h4, a, c, b, d, h6⟩ := h
@@ -242,9 +254,7 @@ theorem q6_toReals (h : Q6 q) : Q6 (q.toReals sv co am sg) := by
   refine ⟨⟨o, r, s, ?_, ?_⟩, fun o r s hs => ?_⟩
   · show (0 : ℝ) < toR _; rw [← toR_zero]; exact toR_lt.mpr h1
   · show toR _ < 1; rw [← toR_one]; exact toR_lt.mpr h2
-  · show toR _ = 1
-    have : q.prob o r s ≠ 0 := fun e => hs (by show toR _ = 0; rw [e]; exact toR_zero)
-    exact (congrArg toR (h3 o r s this)).trans toR_one
+  · exact (congrArg toR (h3 o r s (apart_zero_toR.mp hs))).trans toR_one
 
 theorem q7_toReals (h : Q7 q) : Q7 (q.toReals sv co am sg) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
@@ -269,10 +279,9 @@ theorem q7_toReals (h : Q7 q) : Q7 (q.toReals sv co am sg) := by
     · rintro ⟨n, hn⟩
       exact ⟨q.hydrogenLevel n, hn.symm, (h3 _).mpr ⟨n, rfl⟩⟩
   · have := h4 n hn1 hn5
-    show Near (sc := realScalars) ((toR _ - toR _) * ofInt _) ((toR _ - toR _) * ofInt _)
-      ((toR _ - toR _) * ofInt _ / ofInt 500000)
-    rw [← toR_ofInt, ← toR_ofInt, ← toR_ofInt, ← toR_sub, ← toR_sub, ← toR_mul, ← toR_mul, ← toR_div,
-      near_toR]
+    show NearPart (sc := realScalars) 500000 ((toR _ - toR _) * ofInt _) ((toR _ - toR _) * ofInt _)
+      ((toR _ - toR _) * ofInt _)
+    rw [← toR_ofInt, ← toR_ofInt, ← toR_sub, ← toR_sub, ← toR_mul, ← toR_mul, nearPart_toR]
     exact this
 
 theorem q10_toReals (h : Q10 q) : Q10 (q.toReals sv co am sg) := by
@@ -323,7 +332,7 @@ theorem eval_toR {env : String → Option fractionScalars.S} {f : Formula} {x : 
   | add _ _ ia ib => rw [toR_add]; exact .add ia ib
   | sub _ _ ia ib => rw [toR_sub]; exact .sub ia ib
   | mul _ _ ia ib => rw [toR_mul]; exact .mul ia ib
-  | div _ _ hy ia ib => rw [toR_div]; exact .div ia ib (fun e => hy (toR_inj.mp (e.trans toR_zero.symm)))
+  | div _ _ hy hz ia ib => exact .div ia ib (apart_zero_toR.mpr hy) (by rw [← toR_mul, hz])
   | neg _ ia => rw [toR_neg]; exact .neg ia
   | pow _ ia => rw [npow_toR]; exact .pow ia
   | sqrt _ hy hyx ia =>
@@ -333,11 +342,22 @@ theorem eval_toR {env : String → Option fractionScalars.S} {f : Formula} {x : 
     refine .root ia ?_ (by rw [← npow_toR, hyx])
     show (0 : ℝ) ≤ toR _; rw [← toR_zero]; exact toR_le.mpr hy
 
-theorem value_toR (i : Input) : toR (i.value fractionScalars) = i.value realScalars := by
-  unfold Input.value; rw [toR_div, toR_ofInt, toR_ofInt]
+/-- A whole number over a counting number is the same number read in the reals. -/
+theorem ofRatio_toR (n : Int) (d : Nat) : toR (ofRatio fractionScalars n d) = ofRatio realScalars n d := by
+  cases d with
+  | zero => exact toR_zero
+  | succ d =>
+    show toR ((ofInt n : fractionScalars.S) * ((d + 1 : Nat) : Fraction)⁻¹ : Fraction)
+      = (ofInt n : realScalars.S) * ((d + 1 : Nat) : ℝ)⁻¹
+    rw [toR_mul, toR_ofInt, toR_inv]
+    congr 2
+    exact Fraction.cast_natCast (α := ℝ) (d + 1)
 
-theorem sigma_toR (i : Input) : toR (i.sigma fractionScalars) = i.sigma realScalars := by
-  unfold Input.sigma; rw [toR_div, toR_ofInt, toR_ofInt]
+theorem value_toR (i : Input) : toR (i.value fractionScalars) = i.value realScalars :=
+  ofRatio_toR _ _
+
+theorem sigma_toR (i : Input) : toR (i.sigma fractionScalars) = i.sigma realScalars :=
+  ofRatio_toR _ _
 
 theorem within_toR {inputs : List Input} {env : String → Option fractionScalars.S}
     (h : InputsWithin fractionScalars inputs env) : InputsWithin realScalars inputs (envToR env) := by

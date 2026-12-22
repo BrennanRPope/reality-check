@@ -57,7 +57,7 @@ theorem n1_number : Statement .N1 model := by
 
 theorem g3_value :
     ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) bending x ∧ InRange (sc := fractionScalars) "G3" x := by
-  refine ⟨_, .div (.mul (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) .nat)
+  refine ⟨_, .over (.mul (.mul (.mul .nat (.mul (.input rfl) .nat)) .nat) .nat)
     (.mul (.mul (.pow (.input rfl)) (.input rfl)) (.input rfl)) ?_, ?_⟩
   · exact fracNe _ _ (by decide +kernel)
   · exact InRange.of (1750750, 1751450) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))

@@ -614,7 +614,7 @@ abbrev quanta : Quanta fractionScalars where
   Obs := Bool
   Outcome := Bool
   prob := fun o r s => QM.probAx o r s.spin
-  after := fun o r s => ⟨s.kind, QM.eigenAx o r⟩
+  after := fun o r s _ => ⟨s.kind, QM.eigenAx o r⟩
   fullTurn := fullTurn
   Pair := Fock
   pzero := fzero
@@ -639,14 +639,14 @@ abbrev quanta : Quanta fractionScalars where
   decays := decays
   survival := SM.survival
   becomes := Becomes
-  coulomb := Light.coulomb 1
-  ampere := Light.ampere 1
+  coulomb := fun q₁ q₂ r _ => Light.coulomb 1 q₁ q₂ r
+  ampere := fun i₁ i₂ r _ => Light.ampere 1 i₁ i₂ r
   Wave := SR.LightWave
   waveSpeed := fun w => w.s
   weakL := weakL
   weakR := weakR
   weakStrength := gW
-  strongCoupling := fun _ => (0 : Fraction)
+  strongCoupling := fun _ _ => (0 : Fraction)
   yukawa := yukawa
   hydrogenLevel := QM.hLevel
   boundEnergy := Hydrogen.schrodingerBound
@@ -684,7 +684,7 @@ def fluxFormula : Formula := .div (.mul (.input "h") (.nat (10 ^ 18))) (.mul (.n
 
 theorem q12_value :
     ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) fluxFormula x ∧ InRange (sc := fractionScalars) "Q12" x := by
-  refine ⟨_, .div (.mul (.input rfl) .nat) (.mul .nat (.input rfl)) ?_, ?_⟩
+  refine ⟨_, .over (.mul (.input rfl) .nat) (.mul .nat (.input rfl)) ?_, ?_⟩
   · exact fracNe _ _ (by decide +kernel)
   · exact InRange.of (1240, 2895) (by decide) (fracLe _ _ (by decide +kernel)) (fracLe _ _ (by decide +kernel))
 
@@ -726,7 +726,7 @@ theorem one_sub_le (t X : Fraction) (ht : 0 ≤ t) (hX : 0 < X) : 1 - t / X ≤ 
 /-- M1: masses are not negative; every decay in the table goes downhill in mass; a kind with no decay survives;
 the neutron decays; and the proton, which has no decay, survives every time with certainty. -/
 theorem m1 : Statement .M1 model := by
-  show Goals.M1 consts quanta
+  refine (Agreement.M1_iff (α := Fraction) consts quanta).mpr ?_
   refine ⟨fracLt _ _ (by decide +kernel), fun k => mass_nn k, fun k ch hch => ?_, fun k => ?_, fun k hk t => ?_,
     fun k hk => ⟨1, show (0 : Fraction) ≤ 1 by decide, ?_⟩,
     ⟨n, [p, eM, nuEbar], by decide +kernel, by decide +kernel⟩, ⟨p, rfl, by decide +kernel, fun t ht => ?_⟩⟩
@@ -775,7 +775,7 @@ theorem m6 : Statement .M6 model := by
 mass is its kind's; an electron up and an electron down can share a pair; and the total spin tells two photons
 of helicity +1 from nothing. -/
 theorem m7 : Statement .M7 model := by
-  show Goals.M7 quanta
+  refine (Agreement.M7_iff (α := Fraction) quanta).mpr ?_
   refine ⟨fswap_both, fun (o : QM.Dir × Kind) s t _ => ?_, fun _ => rfl, ⟨eUp, eDown, ?_, rfl, ?_⟩,
     ⟨(QM.zdir, photon), both gUp gUp, fzero, ?_⟩⟩
   · show QM.totalSpin o.1 (both t s o.2 o.2) = QM.totalSpin o.1 (both s t o.2 o.2)
@@ -791,7 +791,7 @@ theorem m7 : Statement .M7 model := by
 /-- M8: each kind's antikind is the other half of its field, with opposite charge and quark number, the same spin
 and the same mass; the photon is neutral; and an electron and a positron can turn into two photons. -/
 theorem m8 : Statement .M8 model := by
-  show Goals.M8 quanta
+  refine (Agreement.M8_iff (α := Fraction) quanta).mpr ?_
   refine ⟨fun k => ⟨anti_anti k, charge_anti k, quarkNum_anti k, spin2_anti k⟩, fun k _ => ?_, fun k _ _ _ => ?_,
     fracEq _ _ (by decide +kernel), ⟨eM, fracNe _ _ (by decide +kernel), fracLt _ _ (by decide +kernel), annihilate⟩⟩
   · show @Near fractionScalars (mass (anti k)) (mass k) (mass k / fracOfInt (10 ^ 8))
@@ -809,7 +809,7 @@ theorem carriers_whole : ∀ k, isCarrier k = true → spin2 k % 2 = 0 := by int
 /-- F4: the photon, the W and the Z are quanta of gauge fields, so spin 1; the W is charged and the Z neutral and
 heavier. -/
 theorem f4 : Statement .F4 model := by
-  show Goals.F4 quanta
+  refine (Agreement.F4_iff (α := Fraction) quanta).mpr ?_
   exact ⟨rfl, Wp, Z, rfl, rfl, fracNe _ _ (by decide +kernel), fracEq _ _ (by decide +kernel),
     fracLt _ _ (by decide +kernel), mW_lt_mZ⟩
 
@@ -819,7 +819,7 @@ theorem mass_yukawa : ∀ k, (isComposite k = false ∧ charge k ≠ 0 ∧ spin2
 /-- F5: the Higgs boson is neutral, spin 0, elementary and massive; each charged fermion's mass is its Yukawa
 coupling times v; and the W's mass is g·v/2. -/
 theorem f5 : Statement .F5 model := by
-  show Goals.F5 quanta
+  refine (Agreement.F5_iff (α := Fraction) quanta).mpr ?_
   refine ⟨H, vev, rfl, fracEq _ _ (by decide +kernel), by decide, fracLt _ _ (by decide +kernel),
     fracLt _ _ (by decide +kernel), fun k hc hq hs => ?_, ⟨Wp, rfl, fracNe _ _ (by decide +kernel), fracEq _ _ (by decide +kernel)⟩⟩
   have hc' : isComposite k = false := by simpa using hc
@@ -831,7 +831,7 @@ theorem f5 : Statement .F5 model := by
 decay is such a chain of vertices; an electron and a positron turn into two photons; and the electron, charged and
 free, has no decay. -/
 theorem c4 : Statement .C4 model := by
-  show Goals.C4 quanta
+  refine (Agreement.C4_iff (α := Fraction) quanta).mpr ?_
   exact ⟨fun a b h => becomes_charge h, fun k ch h => decays_become k ch h,
     ⟨[eM, eP], [photon, photon], annihilate, by decide, eM, by simp, fracNe _ _ (by decide +kernel)⟩,
     ⟨eM, rfl, fracNe _ _ (by decide +kernel), by decide +kernel⟩⟩
@@ -839,7 +839,7 @@ theorem c4 : Statement .C4 model := by
 /-- Q1: measure an electron's spin along z and get up; it repeats for sure. Measure along n in between and get +1;
 then z gives up again only with chance 9/25. -/
 theorem q1 : Statement .Q1 model := by
-  show Goals.Q1 quanta
+  refine (Agreement.Q1_iff (α := Fraction) quanta (fun o r s => ⟨s.kind, QM.eigenAx o r⟩) fun _ _ _ _ => rfl).mpr ?_
   refine ⟨true, false, true, true, eUp, ?_, ?_, ?_, ?_⟩
   · show (0 : Fraction) < normSq (QM.inner (QM.eigen true) (QM.eigen true)); rw [QM.inner_up]; decide +kernel
   · show normSq (QM.inner (QM.eigen true) (QM.eigen true)) = (1 : Fraction); rw [QM.inner_up]; decide +kernel
@@ -862,7 +862,7 @@ theorem q2 : Statement .Q2 model := by
 
 /-- Q3: rates are squared sizes of amplitudes that add (the Born rule), so the three-path term is exactly zero. -/
 theorem q3 : Statement .Q3 model := by
-  show Goals.Q3 quanta
+  refine (Agreement.Q3_iff (α := Fraction) quanta).mpr ?_
   refine ⟨fun (o r : Bool) (a b c : St) x y z hx _ hy _ hz _ => ?_, q2⟩
   refine QM.tol_ok _ x y z ?_ hx hy hz
   show normSq (QM.inner (QM.eigenAx o r) (QM.sadd (QM.sadd a.spin b.spin) c.spin))
