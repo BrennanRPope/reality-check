@@ -186,10 +186,10 @@ theorem m7_toReals (h : M7 q) : M7 (q.toReals sv co am sg) := by
 theorem q1_toReals (h : Q1 q) : Q1 (q.toReals sv co am sg) := by
   obtain ⟨o, o', r, r', s, h, h', h1, h2, h3, h4⟩ := h
   refine ⟨o, o', r, r', s, apart_zero_toR.mpr h, apart_zero_toR.mpr h', ?_, ?_, ?_, ?_⟩
-  · show (0 : ℝ) < toR _; rw [← toR_zero]; exact toR_lt.mpr h1
+  · exact toR_zero.symm.trans_lt (toR_lt.mpr h1)
   · exact (congrArg toR h2).trans toR_one
-  · show (0 : ℝ) < toR _; rw [← toR_zero]; exact toR_lt.mpr h3
-  · show toR _ < 1; rw [← toR_one]; exact toR_lt.mpr h4
+  · exact toR_zero.symm.trans_lt (toR_lt.mpr h3)
+  · exact (toR_lt.mpr h4).trans_eq toR_one
 
 theorem q2_toReals (h : Q2 q) : Q2 (q.toReals sv co am sg) := by
   obtain ⟨o, r, r', s, t, h1, h2, h3, h4⟩ := h

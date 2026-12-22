@@ -86,10 +86,10 @@ theorem le_of_ten {a b : Fraction} (h0 : 0 < a) (h : 10 * a ≤ b) : a ≤ b := 
 theorem le_thousand {a : Fraction} (h : 0 < a) : a ≤ 1000 * a := by constructive_arith
 theorem f1_aux {km r : Fraction} (hk : 0 < km) (h : 0 * r = 2 * km * 1 * 1) : False := by constructive_arith
 theorem f1 : ¬ Statement .F1 model := fun ⟨_, _, _, _, R₁, _, _, hkm, _, hR₁, hR, _, hamp, _⟩ =>
-  f1_aux hkm (hamp 1 1 R₁ hR₁ OrderedFieldFacts.le_refl (le_of_ten hR₁ hR))
+  f1_aux hkm (hamp 1 1 R₁ hR₁ (ConstructiveOrderedField.le_refl _) (le_of_ten hR₁ hR))
 theorem f2 : ¬ Statement .F2 model := fun ⟨_, h, _⟩ => lt_irr h
 theorem f3 : ¬ Statement .F3 model := fun ⟨m, hm, _, h, _⟩ => by
-  exact lt_irr (h m hm OrderedFieldFacts.le_refl (le_thousand hm))
+  exact lt_irr (h m hm (ConstructiveOrderedField.le_refl _) (le_thousand hm))
 theorem f4 : ¬ Statement .F4 model := fun ⟨h, _⟩ => absurd h (by decide)
 theorem f5 : ¬ Statement .F5 model := fun ⟨_, _, _, _, _, h, _⟩ => lt_irr h
 
@@ -197,7 +197,7 @@ theorem no_hubble {H : Fraction} (hH : 0 < H) : ¬ cosmos.hubble H := fun h =>
 
 theorem k1 : ¬ Statement .K1 model := fun ⟨h, _⟩ => lt_irr h
 theorem k2 : ¬ Statement .K2 model := fun ⟨_, e, _, he, _, h⟩ => by
-  have : (2:Fraction) * 0 < 0 + 0 := h e he (OrderedFieldFacts.le_refl)
+  have : (2:Fraction) * 0 < 0 + 0 := h e he (ConstructiveOrderedField.le_refl _)
   constructive_arith
 theorem k3 : ¬ Statement .K3 model := fun ⟨h, _⟩ => lt_irr (h 1 1 (by constructive_arith) (by constructive_arith))
 theorem k5 : ¬ Statement .K5 model := fun ⟨h, _⟩ => lt_irr h
