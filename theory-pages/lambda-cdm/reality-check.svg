@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1934" height="660" viewBox="0 0 1934 660" font-family="Helvetica, Arial, sans-serif">
 <rect width="1934" height="660" fill="#ffffff"/>
-<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">ΛCDM, the standard model of cosmology: 1 of 14 targets met in its own domains (derived), 0 choice-free</text>
+<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">ΛCDM, the standard model of cosmology: 1 of 14 targets met in its own domains (derived), 1 choice-free</text>
 <text x="20" y="62.0" font-size="14" fill="#222">Progress, by label</text>
 <rect x="250" y="44" width="1664" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
 <rect x="250.0" y="44" width="118.9" height="26" fill="#0072B2"><title>Derived: 1 of 14</title></rect>
@@ -128,7 +128,7 @@
 <g><title>C3 (Outside its domain): Angular momentum is conserved.</title><rect x="354" y="416" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="377.0" y="444.0" font-size="13" text-anchor="middle" fill="#999">C3</text></g>
 <g><title>C4 (Outside its domain): Electric charge is never made or lost: whatever turns into whatever, the total charge stays.</title><rect x="406" y="416" width="46" height="46" rx="6" fill="#FFFFFF" stroke="#aaa" stroke-width="1" stroke-dasharray="4 3"/><text x="429.0" y="444.0" font-size="13" text-anchor="middle" fill="#999">C4</text></g>
 <text x="20" y="496.0" font-size="14" fill="#222">The universe as a whole</text>
-<g><title>K1 (Derived): The universe expands: farther galaxies recede faster, and distant events are seen slowed by the same factor that stretches their light.</title><rect x="250" y="468" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="273.0" y="496.0" font-size="13" text-anchor="middle" fill="#ffffff">K1</text></g>
+<g><title>K1 (Derived): The universe expands: farther galaxies recede faster, and distant events are seen slowed by the same factor that stretches their light.</title><rect x="250" y="468" width="46" height="46" rx="6" fill="#0072B2" stroke="#111" stroke-width="3"/><text x="273.0" y="496.0" font-size="13" text-anchor="middle" fill="#ffffff">K1</text><circle cx="288" cy="476" r="3.5" fill="#ffffff"/></g>
 <g><title>K2 (Input): Over the last few billion years the expansion has been speeding up.</title><rect x="302" y="468" width="46" height="46" rx="6" fill="#CC79A7" stroke="#888" stroke-width="1"/><text x="325.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K2</text></g>
 <g><title>K3 (Partly derived): Space is filled with heat radiation with a blackbody spectrum, the same in every direction to better than 1 part in 1000 once our own motion is removed.</title><rect x="354" y="468" width="46" height="46" rx="6" fill="#56B4E9" stroke="#888" stroke-width="1"/><text x="377.0" y="496.0" font-size="13" text-anchor="middle" fill="#111">K3</text></g>
 <g><title>K4 (Not yet in Lean): About a quarter of ordinary matter is helium, even in the gas least changed by stars.</title><rect x="406" y="468" width="46" height="46" rx="6" fill="#009E73" stroke="#888" stroke-width="1"/><text x="429.0" y="496.0" font-size="13" text-anchor="middle" fill="#ffffff">K4</text></g>
@@ -156,5 +156,5 @@
 <rect x="1148.8" y="584" width="14" height="14" rx="3" fill="#D4D4D4" stroke="#888"/><text x="1168.8" y="596" font-size="13" fill="#222">Not yet (0)</text>
 <rect x="1262.0" y="584" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#888" stroke-dasharray="3 2"/><text x="1282.0" y="596" font-size="13" fill="#222">Outside its domain (108)</text>
 <text x="20" y="624" font-size="12" fill="#555">Only Derived counts: a target fully proved in Lean from the theory's own starting points. Blues are the theory's own; warm colours come from outside.</text>
-<text x="20" y="644" font-size="12" fill="#555">Hollow squares are outside the theory's declared domains: not counted for or against it. Targets: github.com/BrennanRPope/reality-check</text>
+<text x="20" y="644" font-size="12" fill="#555">A dot marks a target met without the axiom of choice. Hollow squares are outside the theory's declared domains: not counted for or against it. Targets: github.com/BrennanRPope/reality-check</text>
 </svg>

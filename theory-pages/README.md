@@ -26,9 +26,9 @@ These answer sheets are a first pass with sources named in each, written Dec 3 t
 | Theory | Domains it declares | Met in its own domains | Of those, choice-free | Whole list | Inputs needed | Derived | Not yet in Lean | Partly derived | Input | Adapted | Unproven | Ruled out | Not yet | no answer | Outside its domain | Overlap tier (not counted) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | [General relativity (1915)](general-relativity/) | 2 of 7: gravity; spacetime and motion | **8 of 44** | 8 | 8 of 122 | 18 | 8 | 0 | 6 | 1 | 6 | 0 | 1 | 2 | 20 | 78 | not asked |
-| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **12 of 41** | 11 | 15 of 122 | 9 | 12 | 1 | 2 | 0 | 3 | 0 | 1 | 1 | 21 | 81 | not asked |
+| [Quantum mechanics (1925–1932)](quantum-mechanics/) | 1 of 7: quantum and atomic | **12 of 41** | 12 | 15 of 122 | 9 | 12 | 1 | 2 | 0 | 3 | 0 | 1 | 1 | 21 | 81 | not asked |
 | [The Standard Model (quantum field theory)](standard-model/) | 4 of 7: light and electromagnetism; quantum and atomic; particles and nuclei; spacetime and motion | **17 of 79** | 17 | 17 of 122 | 18 | 17 | 7 | 9 | 6 | 5 | 0 | 1 | 4 | 30 | 43 | not asked |
-| [ΛCDM, the standard model of cosmology](lambda-cdm/) | 1 of 7: cosmology | **1 of 14** | 0 | 1 of 122 | 5 | 1 | 1 | 2 | 3 | 3 | 0 | 0 | 0 | 4 | 108 | not asked |
+| [ΛCDM, the standard model of cosmology](lambda-cdm/) | 1 of 7: cosmology | **1 of 14** | 1 | 1 of 122 | 5 | 1 | 1 | 2 | 3 | 3 | 0 | 0 | 0 | 4 | 108 | not asked |
 | [Standard Model + general relativity](standard-model-gr/) | all 7 | **22 of 122** | 22 | 22 of 122 | 38 | 22 | 13 | 11 | 7 | 14 | 0 | 2 | 0 | 53 | 0 | not asked |
 | [String theory](string-theory/) | all 7 (claims to unify) | **0 of 122** | 0 | 0 of 122 | 0 | 0 | 38 | 9 | 0 | 6 | 3 | 0 | 13 | 53 | 0 | O1 partly derived, O2 unproven, O3 partly derived |
 | [Loop quantum gravity](loop-quantum-gravity/) | all 7 (claims to unify) | **0 of 122** | 0 | 0 of 122 | 0 | 0 | 8 | 23 | 0 | 4 | 30 | 0 | 4 | 53 | 0 | O1 partly derived, O2 partly derived, O3 adapted |
