@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1934" height="660" viewBox="0 0 1934 660" font-family="Helvetica, Arial, sans-serif">
 <rect width="1934" height="660" fill="#ffffff"/>
-<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">String theory: 0 of 122 targets met (derived)</text>
+<text x="20" y="28" font-size="18" font-weight="bold" fill="#222">String theory: 0 of 122 targets met (derived), 0 choice-free</text>
 <text x="20" y="62.0" font-size="14" fill="#222">Progress, by label</text>
 <rect x="250" y="44" width="1664" height="26" rx="4" fill="#F2F2F2" stroke="#999"/>
 <rect x="250.0" y="44" width="518.3" height="26" fill="#009E73"><title>Not yet in Lean: 38 of 122</title></rect>
