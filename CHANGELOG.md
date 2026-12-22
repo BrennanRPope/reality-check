@@ -14,13 +14,16 @@ targets are proved without it ([README.md](README.md#proofs-without-choice) has 
   once for thirteen targets (M1, F1, G5, G6, L1 to L5, L7, Q9, T3 and K6); it now looks at one and then the other. The
   table of windows lists the targets that have none instead of using a catch-all. Both say what they said.
 - **The default numbers are the library's own fractions** (`fractionScalars`), not core Lean's `Rat`, whose built-in
-  proofs use choice. They are the same numbers. **What a sheet may need to change:** a model that left `sc` out and
-  used `Rat` for its pieces either sets `sc := ratScalars` (it runs as before, with no target choice-free) or writes
-  `Fraction` for `Rat`.
+  proofs use choice. They are the same numbers.
+- **The kits are stated over any ordered field**, not only over `Rat`.
+- **What a sheet may need to change.** A model that left `sc` out and used `Rat` for its pieces adds
+  `sc := ratScalars` and runs as before, with no target choice-free, or writes `Fraction` for `Rat`. A sheet that builds
+  on the kits' own types now says over which numbers (`LC Rat`, `Cx Rat`, `Light.Pulse Rat`), may have to give a bare
+  numeral its type (`(1 : Rat)`), and finds the arithmetic helpers that sat inside some kits (`sq_nn`, `cancel`) under
+  `OrderedField` instead. A sheet with its own number system and pieces needs no change.
 - **New on a sheet:** `logic := .constructive` asks the audit to turn down any use of choice; `exactModel`,
   `exactMet` and `exactDerived` hand over the exact part of a model that lives on the reals.
 - **New on a score page:** the second figure, a mark on each met target, and the same fields in the results file.
-- **The kits are stated over any ordered field**, not only over `Rat`.
 
 ## Dec 18, 2026: fourteen more observations, and the rule for what goes in
 
