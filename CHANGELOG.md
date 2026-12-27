@@ -3,6 +3,23 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: general relativity's sheet needs no Mathlib
+
+The last of its reasons on Mathlib, that gravitational waves move at the speed in their equation (G6), now rests on core Lean
+too, on the sheet's own fractions and without choice. The picture: a shape sliding along at speed v, watched in one place,
+bends in time by F″; walked along at one moment, it bends by F″/v². So it solves the wave equation exactly when v² = c².
+
+- **A new kit,** `RealityCheck/WaveEquation.lean`, for any shape that bends somewhere. That the linearized vacuum equations
+  are this wave equation is taken as given, as before. `RealityCheck/Slope.lean` gains the slope read along a straight line.
+- **CI compiles the sheet on the core layer alone,** so Mathlib can't come back into it unnoticed.
+- **`RealityCheckCalculus/Schwarzschild.lean` is gone:** the core kit `RoundMass` took its place in the entry below, and no
+  sheet cited it. It stays readable in the release v0.2.0. `RealityCheckCalculus/Waves.lean` stays for now; no sheet cites it.
+- **A sheet of your own that imports the old kit** cites `RoundMass` instead: `radialAccel_eq` is `fall`, and `sqrt_f_place`
+  is `rate_unique`. The push that holds a body still (`hold_eq`) and the weak-field bounds (`rate_first_order`, `rate_diff`)
+  have no new home, since nothing used them.
+
+No goal, window or score changed.
+
 ## Dec 27, 2026: free fall and clocks are worked out without Mathlib
 
 General relativity's reasons for G1, G2 and G5 now rest on core Lean alone, on the sheet's own fractions and without choice.

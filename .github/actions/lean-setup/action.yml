@@ -25,6 +25,10 @@ runs:
           echo "::error::The core layer must not import Mathlib or the calculus layer."; exit 1
         fi
 
+    - name: General relativity's sheet compiles on the core layer alone, so none of its reasons reach Mathlib
+      shell: bash
+      run: LEAN_PATH="$RUNNER_TEMP/core-only" lean Theories/GeneralRelativity.lean
+
     - name: Fetch Mathlib's prebuilt files (never built from source)
       shell: bash
       run: lake exe cache get

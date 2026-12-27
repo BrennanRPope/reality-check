@@ -2,7 +2,7 @@ import RealityCheck.Basic
 import RealityCheck.Derive
 import RealityCheck.Lorentz
 import RealityCheck.RoundMass
-import RealityCheckCalculus.Waves
+import RealityCheck.WaveEquation
 
 /-!
 # General relativity (1915): a first-pass answer sheet
@@ -26,10 +26,10 @@ Only a target proved in Lean counts as met, and this sheet meets thirteen.
   roots are taken at input values within 2σ of the declared ones where they are rational.
 - **The theory's own pieces (G1, G2, G5, G6, L1, L2, L5, L7).** Free fall, clocks and waves outside one round mass,
   and the local frame at one event, built from Schwarzschild's metric. Free fall and clocks are read off one curve,
-  f(r) = 1 − r_s/r, by the core kit `RealityCheck.RoundMass`, on the sheet's own fractions; the waves' derivatives are
-  worked out over Mathlib's reals (`RealityCheckCalculus.Waves`). This sheet proves its pieces are those expressions.
-  Taken as given: the metric solves the vacuum field equations, the geodesic equation, and the linearized field
-  equations being the wave equation. The flat-spacetime targets hold only locally, and the sheet
+  f(r) = 1 − r_s/r (`RealityCheck.RoundMass`), and the waves' speed off the wave equation (`RealityCheck.WaveEquation`),
+  both on the sheet's own fractions; this sheet proves its pieces are those expressions. It uses no Mathlib. Taken as
+  given: the metric solves the vacuum field equations, the geodesic equation, and the linearized field equations being
+  the wave equation. The flat-spacetime targets hold only locally, and the sheet
   proves them for the local frame of a static observer at one event of the curved spacetime, not for special
   relativity's flat model.
 
@@ -110,7 +110,7 @@ as you like to any radius outside the horizon. The Newtonian potential there, `�
 
 **Waves (G6).** Small ripples of the metric obey the wave equation with speed c (the linearized vacuum equations in
 the Lorenz gauge, taken as given), and a plane wave solves it exactly when it moves at c
-(`RealityCheck.Waves.plane_solves_iff`). In the transverse traceless gauge a wave moving along z is a symmetric,
+(`wave_speed_from_equation`, from `RealityCheck.WaveEquation.plane_solves_iff`). In the transverse traceless gauge a wave moving along z is a symmetric,
 traceless 2 × 2 matrix `[[a, b], [b, −a]]` across its direction of travel; a turn `R` about the direction acts on it
 as a tensor, `h ↦ R·h·Rᵀ`, worked out here by multiplying matrices.
 
@@ -377,6 +377,19 @@ theorem clock_from_metric (p : Place) (h : p.s < 1) :
   show -(1 / 2) / (1 / (1 - p.s * p.s)) = -(1 - p.s * p.s) / 2
   generalize 1 - p.s * p.s = d at hd0 ⊢
   constructive_field
+
+/-- The model's wave speed is the wave equation's: a ripple of any shape that bends somewhere, sliding along at a speed v not
+below zero, solves the equation with speed c exactly when v is the model's wave speed. -/
+theorem wave_speed_from_equation {F F'' : Fraction → Fraction} (hF : ∀ x, WaveEquation.Bends F x (F'' x))
+    (bends : ∃ x, F'' x ≠ 0) {v n : Fraction} (hn : v * n = 1) (hv : 0 ≤ v) :
+    (∀ t z, WaveEquation.SolvesAt consts.c (WaveEquation.plane F n) t z) ↔ v = grav.waveSpeed := by
+  obtain ⟨x, hx⟩ := bends
+  refine (WaveEquation.plane_solves_iff hF ⟨x, apart_iff_ne.mpr hx⟩ hn).trans ⟨fun e => ?_, fun e => ?_⟩
+  · exact Slope.eq_of_mul_self_eq hv (by decide +kernel : (0 : Fraction) ≤ 1) e
+  · rw [e]; rfl
+
+/-- There is such a shape, so that says something: the parabola x². -/
+example : ∀ x : Fraction, WaveEquation.Bends (fun y => y * y) x 2 := WaveEquation.bends_square
 
 /-! ### The goals -/
 
@@ -880,8 +893,8 @@ def generalRelativity : Theory := {
     built := "clock rates are √(1 − r_s/r), worked out in Lean from Schwarzschild's metric (taken as given) without taking a root, with the potential −GM/r at the same places",
     note := "A clock held at radius r runs at √(1 − r_s/r) against one far away, from the metric. Places are named by that rate s, at the radii r_s/(1 − s²) where it is exactly s (proved in Lean from the metric: s is the only rate not below zero whose square is 1 − r_s/r), and the potential there is −GM/r = −(1 − s²)/2; the difference of two rates is the difference of the potentials over c², to second order with K = 2. One central mass, places along a radius.",
     origin := "Einstein (1911); Schwarzschild (1916); Pound and Rebka (1960)" },
-  { id := "G6", evidence := .proved, proofs := [``GR.g6, ``GR.turnTT_eq, ``RealityCheck.Waves.plane_solves_iff],
-    note := "Small ripples of the metric obey the wave equation with speed c, and a plane wave solves it exactly when it moves at c (proved in Lean with Mathlib derivatives); in the transverse traceless gauge a wave is a symmetric traceless 2 × 2 matrix across its direction, so two shapes, plus and cross, and a turn acts on it as a tensor, R·h·Rᵀ, worked out by multiplying matrices: it turns plus and cross by twice the angle. Taken as given: that the linearized vacuum field equations are the wave equation in the Lorenz gauge, and the transverse traceless gauge.",
+  { id := "G6", evidence := .proved, proofs := [``GR.g6, ``GR.turnTT_eq, ``GR.wave_speed_from_equation, ``RealityCheck.WaveEquation.plane_solves_iff],
+    note := "Small ripples of the metric obey the wave equation with speed c, and a plane wave solves it exactly when it moves at c (proved in Lean on the sheet's own fractions, for any shape that bends); in the transverse traceless gauge a wave is a symmetric traceless 2 × 2 matrix across its direction, so two shapes, plus and cross, and a turn acts on it as a tensor, R·h·Rᵀ, worked out by multiplying matrices: it turns plus and cross by twice the angle. Taken as given: that the linearized vacuum field equations are the wave equation in the Lorenz gauge, and the transverse traceless gauge.",
     origin := "Einstein (1916, 1918); Misner, Thorne and Wheeler, Gravitation (1973), ch. 35" },
   { id := "G7", evidence := .partly,
     note := "The Schwarzschild and Kerr solutions; Hawking's area theorem; numerical relativity matches merger signals. The shadow's size, 6√3·GM/(c²D), comes to about 53 µas with the stellar-orbit mass and distance, inside the window; it is not yet worked out in Lean from declared inputs.",
