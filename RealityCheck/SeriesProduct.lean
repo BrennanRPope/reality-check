@@ -19,8 +19,9 @@ From it: eᵃ·e⁻ᵃ = 1 (`exp_mul_exp_neg`), eᵃ is above zero (`exp_pos`), 
 the exponential rises (`exp_le_exp`).
 
 Known mathematics (the Cauchy product of two series; Mertens 1875). The proof is the one in Root Composition's library
-(github.com/BrennanRPope/root-composition, Apache 2.0, `Lean_9_2_5_4_4__SeriesProduct.lean`): the same diagonals, triangle,
-corner and bound. It is carried over to Reality Check's own numbers, with the sums built row by row so that no case split on
+(github.com/BrennanRPope/root-composition, Apache 2.0, `Lean_9_2_5_4_4__SeriesProduct.lean`): the same diagonals, triangle and
+corner, and a bound of the same shape, on one size B for both numbers where the source takes each one's own. It is carried
+over to Reality Check's own numbers, with the sums built row by row so that no case split on
 i + j is needed. The first section holds in any commutative ring. Core Lean only, no choice.
 -/
 

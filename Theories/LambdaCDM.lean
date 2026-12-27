@@ -2,6 +2,7 @@ import RealityCheck.Basic
 import RealityCheck.Provers
 import RealityCheck.Expansion
 import RealityCheck.MatterEra
+import RealityCheck.HeatRadiation
 import RealityCheckCalculus.Planck
 import RealityCheckCalculus.Growth
 import RealityCheckCalculus.Lift
@@ -340,7 +341,8 @@ theorem k7_number : Statement .K7 model := NumGoal.of 5151 rfl (by decide)
 
 The same curve on the library's constructive reals (`RealityCheck/Expansion.lean`): read from now, the scale factor is the
 cube root of g(t)² with g(t) = ((1 + μ)eᵗ + (1 − μ)e⁻ᵗ)/2 and μ = 1/√Ω_Λ. `scaleR_is_curve` checks that it is the curve
-above. It carries K1 and K7; Planck's spectrum and the ripples (K3, K5) are proved on Mathlib's reals only, so far. -/
+above. Planck's spectrum is on the same reals (`RealityCheck/HeatRadiation.lean`), so it carries K1, K3 and K7; the ripples (K5) are
+proved on Mathlib's reals only, so far. -/
 
 /-- tanh u₀ = √Ω_Λ, so coth u₀ is the exact curve's μ. -/
 theorem lam_cosh_u0 : lam * Real.cosh u0 = Real.sinh u0 := by
@@ -375,10 +377,36 @@ theorem scaleR_is_curve {t : ℝ} (ht : -u0 ≤ t) :
   field_simp
   ring
 
+/-- The afterglow on the constructive reals, as in the sheet's model: today's 2.72548 K in one direction, and one part in 10⁵ warmer
+in another. -/
+def afterglow (warmer : Bool) : Fraction := if warmer then 272548 / 100000 * (1 + 1 / 100000) else 272548 / 100000
+
+/-- The universe on the constructive reals: the curve above, Planck's photons per mode 1/(e^(ν/T) − 1), and the afterglow. -/
+def exactCosmos : Cosmos constructiveRealScalars :=
+  { Expansion.cosmos with
+    occupancyT := HeatRadiation.photons
+    Dir := Bool
+    afterglowTemp := fun d => ConstructiveReal.ofFraction (afterglow d) }
+
 /-- The sheet's model on the constructive reals. -/
-def exact : Model := { sc := constructiveRealScalars, cosmos := some Expansion.cosmos, predict := predictLCDM }
+def exact : Model := { sc := constructiveRealScalars, cosmos := some exactCosmos, predict := predictLCDM }
 
 theorem k1_exact : Statement .K1 exact := Expansion.k1
+
+/-- K3 again, without choice: Planck's spectrum at every temperature, and an afterglow even to a part in 10³ but not perfectly even. -/
+theorem k3_exact : Statement .K3 exact := by
+  show Goals.K3 exactCosmos
+  refine ⟨HeatRadiation.photons_pos, HeatRadiation.photons_falls,
+    fun T hT => ⟨(1 : ConstructiveReal), ConstructiveOrderedField.zero_lt_one, fun ν hν h =>
+      HeatRadiation.photons_steps T 1 ν hT ConstructiveOrderedField.zero_lt_one hν h⟩,
+    fun l T ν hT hν hT' hν' _ => HeatRadiation.photons_scale l T ν hT hν hT' hν', fun (d : Bool) (d' : Bool) => ⟨?_, ?_, ?_⟩,
+    ⟨true, false, .inr ?_⟩⟩
+  · exact Expansion.share_pos (by cases d <;> decide +kernel)
+  · exact Expansion.of_fractions (p := ((1000 : Int) : Fraction) * (afterglow d + -afterglow d')) (q := afterglow d)
+      (by cases d <;> cases d' <;> decide +kernel)
+  · exact Expansion.of_fractions (p := ((1000 : Int) : Fraction) * (afterglow d' + -afterglow d)) (q := afterglow d)
+      (by cases d <;> cases d' <;> decide +kernel)
+  · exact Expansion.lt_of_fractions (p := afterglow false) (q := afterglow true) (by decide +kernel)
 
 /-- K7 again from the predicted number alone, with nothing on Mathlib's reals in sight: the proof that needs no choice. -/
 theorem k7_exact : Statement .K7 exact := NumGoal.of 5151 rfl (by decide)
@@ -418,7 +446,7 @@ def lambdaCDM : Theory := {
   model := LCDM.model, inputs := LCDM.inputs,
   met := [⟨.K1, LCDM.k1⟩, ⟨.K3, LCDM.k3⟩, ⟨.K5, LCDM.k5⟩, ⟨.K7, LCDM.k7_number⟩],
   derived := LCDM.derivedQ.map Derived.toReals,
-  exactModel := LCDM.exact, exactMet := [⟨.K1, LCDM.k1_exact⟩, ⟨.K7, LCDM.k7_exact⟩], exactDerived := LCDM.derivedExact,
+  exactModel := LCDM.exact, exactMet := [⟨.K1, LCDM.k1_exact⟩, ⟨.K3, LCDM.k3_exact⟩, ⟨.K7, LCDM.k7_exact⟩], exactDerived := LCDM.derivedExact,
   about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, and four are proved in Lean on Mathlib's reals: the expansion now at the rate galaxies recede, from ΛCDM's own scale factor; Planck's spectrum; ripples growing in step with the scale factor in the matter era; and the afterglow's temperature at an earlier time, worked out from declared inputs. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
   answers := [
   { id := "M1", evidence := .unproven,
@@ -559,8 +587,8 @@ def lambdaCDM : Theory := {
   { id := "K2", evidence := .input,
     note := "The cosmological constant is fitted to make it so. On the reals the sheet's scale factor would bend upward now (in flat space the expansion speeds up once Ω_Λ is above a third), but Ω_Λ is fitted to the expansion's history, supernovae included, so this is not claimed as met and not proved here.",
     origin := "Riess et al. (1998); Perlmutter et al. (1999)" },
-  { id := "K3", evidence := .proved, proofs := [``LCDM.k3, ``RealityCheck.Planck.occupancy_pos, ``RealityCheck.Planck.occupancy_antitone, ``RealityCheck.Planck.one_add_inv_occupancy_add],
-    note := "Proved in Lean on the reals: heat radiation is Planck's occupancy 1/(e^(hν/kT) − 1) at every temperature (positive, falling with frequency, 1 + 1/n multiplying as frequencies add, a function of ν/T alone), with Mathlib's exponential. Thin in places: the afterglow is handed over as two directions, today's 2.72548 K and one part in 10⁵ warmer, the size of the model's fitted starting ripples; the pattern of its unevenness (the ripples carried to the last scattering) is not worked out here, and its temperature today is measured, not predicted. That a hot early universe leaves blackbody light is the model's result, taken as given.",
+  { id := "K3", evidence := .proved, proofs := [``LCDM.k3, ``LCDM.k3_exact, ``RealityCheck.HeatRadiation.photons_falls, ``RealityCheck.HeatRadiation.photons_steps, ``RealityCheck.HeatRadiation.photons_scale, ``RealityCheck.Planck.occupancy_pos, ``RealityCheck.Planck.occupancy_antitone, ``RealityCheck.Planck.one_add_inv_occupancy_add],
+    note := "Proved in Lean on the reals: heat radiation is Planck's occupancy 1/(e^(hν/kT) − 1) at every temperature (positive, falling with frequency, 1 + 1/n multiplying as frequencies add, a function of ν/T alone), with Mathlib's exponential, and a second time with no use of choice (LCDM.k3_exact), with the library's own exponential on its constructive reals (RealityCheck.HeatRadiation). Thin in places: the afterglow is handed over as two directions, today's 2.72548 K and one part in 10⁵ warmer, the size of the model's fitted starting ripples; the pattern of its unevenness (the ripples carried to the last scattering) is not worked out here, and its temperature today is measured, not predicted. That a hot early universe leaves blackbody light is the model's result, taken as given.",
     origin := "Planck (1900); Alpher and Herman (1948); Fixsen (2009)" },
   { id := "K4", evidence := .established, value := some 2470,
     note := "Given the baryon density, standard nucleosynthesis gives 24.7% helium by mass. Not in Lean here: the share comes from a network of nuclear reaction rates followed numerically through the first minutes (the neutrons' freeze-out, their decay, the wait for deuterium). A one-line freeze-out estimate needs the exponential, which the formula language lacks, and a fitted freeze-out temperature, and is too rough for a window 5% wide.",

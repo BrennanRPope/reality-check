@@ -41,6 +41,8 @@ theorem mul_le_mul_right {a b c : R} (hc : 0 ≤ c) (h : a ≤ b) : a * c ≤ b 
   exact le_of_eq_add (c := (b - a) * c) (by constructive_ring) this
 
 theorem of_fractions {p q : Fraction} (h : p ≤ q) : ofFraction p ≤ ofFraction q := mk_le_mk ⟨0, fun _ _ => h⟩
+theorem lt_of_fractions {p q : Fraction} (h : p < q) : ofFraction p < ofFraction q := ⟨q - p, OrderedFieldFacts.sub_pos_of_lt h,
+  0, fun _ _ => by show p + (q - p) ≤ q; constructive_linarith⟩
 theorem num_nonneg (n : Nat) : (0 : R) ≤ ofFraction n := of_fractions OrderedFieldFacts.natCast_nonneg
 
 /-- `num% n`: the numeral n is not below 0. -/
@@ -101,8 +103,7 @@ theorem three_rate : 3 * rate = 2 * mu := by
     Semiring.one_mul]
 
 theorem rate_pos : 0 < rate :=
-  mul_pos (show (0 : R) < ofFraction (1 / 3) from ⟨1 / 3, by decide +kernel, 0, fun _ _ => by
-      show (0 : Fraction) + 1 / 3 ≤ 1 / 3; decide +kernel⟩) (mul_pos (natCast_pos 1) mu_pos)
+  mul_pos (show (0 : R) < ofFraction (1 / 3) from lt_of_fractions (by decide +kernel)) (mul_pos (natCast_pos 1) mu_pos)
 
 theorem scale_nonneg (t : R) : 0 ≤ scale t := root_nonneg _ _
 
@@ -280,8 +281,7 @@ def cosmos : Cosmos constructiveRealScalars :=
     contrast := fun _ => (0 : R), matterStart := (0 : R), matterEnd := (0 : R),
     angleExcess := fun _ => (0 : R) }
 
-theorem share_pos {q : Fraction} (h : 0 < q) : 0 < ofFraction q := ⟨q, h, 0, fun _ _ => by
-  show (0 : Fraction) + q ≤ q; rw [OrderedFieldFacts.zero_add]; exact OrderedFieldFacts.le_refl⟩
+theorem share_pos {q : Fraction} (h : 0 < q) : 0 < ofFraction q := lt_of_fractions h
 
 theorem grows : cosmos.growsAt rate := by
   -- a share of at most 1 is enough: ε itself, or a half

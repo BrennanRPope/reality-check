@@ -3,9 +3,20 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: ΛCDM's heat radiation is choice-free
+
+ΛCDM's sheet now proves Planck's spectrum (K3) a second time, on the constructive reals and without choice (`k3_exact`). The
+picture: multiply the photons per mode by e^(ν/T) and there is one more, n·e^(ν/T) = n + 1. The rest follows from the
+exponential turning sums into products.
+
+- **A new kit,** `RealityCheck/HeatRadiation.lean`. Planck's formula itself is put in, as before. The proof on Mathlib's reals
+  stays for the sheet's own model.
+
+No goal, window or score changed: Planck's formula is written in, so K3 stays partly derived and outside the count.
+
 ## Dec 27, 2026: growing twice multiplies, without Mathlib
 
-The exponential on the constructive reals now has its rule, eᵃ⁺ᵇ = eᵃ·eᵇ, in core Lean and without choice
+The exponential on the constructive reals now has its well-known rule, eᵃ⁺ᵇ = eᵃ·eᵇ, in core Lean and without choice
 (`ConstructiveReal.exp_add`), and with it eᵃ is above zero, is at least 1 + a for a not below zero, and rises. The picture:
 the terms of the two series fill a square, its diagonals are the terms of eᵃ⁺ᵇ, and the corner past them shrinks away.
 
