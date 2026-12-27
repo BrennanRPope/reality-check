@@ -325,8 +325,8 @@ instance : Inhabited Model := ⟨{}⟩
 /-- What the run computes with: a model's predicted whole numbers. Lean runs only code it can compile, and a model
 built on Mathlib's real numbers can't be compiled (the reals' arithmetic isn't computable), though every proof
 about it is checked as usual. Such a sheet writes this part out as a model of its own and marks its real model
-`@[implemented_by]` it, with a proof by `rfl` that the two are the same here, so the run shows the same predicted
-numbers and never needs the rest (see `Theories/LambdaCDM.lean`; the audit checks that every such pair agrees).
+`@[implemented_by]` it, so the run shows the same predicted numbers and never needs the rest (see
+`Theories/LambdaCDM.lean`). The audit checks that every such pair agrees, so a sheet needs no proof of it.
 Nothing is scored from this part: the goals are proved about the real model. -/
 def Model.runPart (m : Model) : Model := { predict := m.predict }
 

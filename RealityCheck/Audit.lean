@@ -12,8 +12,9 @@ audited all the same.
 
 It also checks stand-ins. Lean can't run a model on real numbers, so such a model is marked `@[implemented_by]` one the
 run can compute with (`Model.runPart`). The audit fails unless the two agree by definition on everything the run reads,
-for every model the sheet makes or imports; a theory itself may have no stand-in. This catches honest slips; it
-isn't a guard against someone set on getting round it.
+for every model the sheet makes or imports; a theory itself may have no stand-in. It reads what is declared as
+a `Model` or a `Theory`, so a stand-in on a helper those call isn't seen. This catches honest slips; it isn't a guard
+against someone set on getting round it.
 
 A theory that sets `logic := .constructive` is held to a stricter bar: the audit then fails its sheet if any
 declaration reaches `Classical.choice`. Programs that print (`main`) and functions that make text are left out of

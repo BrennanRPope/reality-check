@@ -254,7 +254,7 @@ Reality Check comes in layers, so nobody is locked out:
 | `RealityCheck` (core) | core Lean only | the targets, the goals, the runner, the audit and the core kits, all without the axiom of choice. The workflow above compiles this layer with plain `lean`, in about a minute, next to any library on any recent Lean 4. A core-only sheet never touches the package below |
 | `RealityCheckCalculus` | [Mathlib](https://github.com/leanprover-community/mathlib4) | the real numbers as a theory's numbers, and kits about derivatives, exponentials and square roots. Mathlib's reals use choice, so proofs on this layer do |
 
-**A theory on Mathlib needs no layer.** Mathlib's real numbers come in with one line, `{ S := ℝ }`, and the workflow
+**A theory on Mathlib needs no extra layer.** Mathlib's real numbers come in with one line, `{ S := ℝ }`, and the workflow
 compiles the core beside your own Mathlib. [examples/on-mathlib](examples/on-mathlib) is such a sheet, in a package of
 its own, and CI sends it through the public workflow on every pull request.
 

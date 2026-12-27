@@ -6,11 +6,13 @@ A goal is only ever reworked, never deleted.
 ## Dec 27, 2026: a sheet on Mathlib is tested from outside, and the audit checks stand-ins
 
 - **The outside sheet.** [examples/on-mathlib](examples/on-mathlib) is a small theory in a package of its own, proved on
-  Mathlib's reals and using none of Reality Check's layers. CI sends it through the public workflow on every pull request
+  Mathlib's reals and using no extra layer of Reality Check's. CI sends it through the public workflow on every pull request
   and expects exactly one target met.
 - **Stand-ins are checked for every sheet.** A model on real numbers is run through a stand-in Lean can compute with. That
   the two show the same numbers was checked only for this repo's samples; now `#reality_check_audit` checks it, so the
   public workflow does too. A sheet whose stand-in differs from its model, or that puts one in for a whole theory, fails.
+  The audit doesn't see a stand-in on a helper function, which the old check refused in `Theories/`. It catches honest
+  slips and isn't a guard against someone set on getting round it.
 - **The public workflow** takes `publish: false`, for a sheet that is only a test, and hands back how many targets were met.
 
 No goal, window or score changed.

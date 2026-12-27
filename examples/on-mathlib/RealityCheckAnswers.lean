@@ -49,7 +49,8 @@ theorem near_of_abs {x y tol : ℝ} (h : |x - y| ≤ tol) : Near (sc := reals) x
   obtain ⟨h₁, h₂⟩ := abs_le.mp h
   exact ⟨h₂, by show y - x ≤ tol; linarith⟩
 
-/-- K2: near now, `e^t` grows at the rate 1 (what is left over is below `e²`), and its values a step before and a step
+/-- K2: near now, `e^t` grows at the rate 1 (over a short step, what is left over is at most the step
+squared: Mathlib's `Real.abs_exp_sub_one_sub_id_le`), and its values a step before and a step
 after add up to more than twice its value now, since `1 + x < e^x` on both sides. -/
 theorem speeding_up : Statement .K2 model := by
   show Goals.K2 cosmos
