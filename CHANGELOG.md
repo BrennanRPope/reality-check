@@ -3,6 +3,26 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: the slopes of growth and of turning, without choice
+
+Five facts about slopes that Reality Check had only on Mathlib's reals are proved on the constructive reals too, without choice.
+The picture for all: near any place, a curve that grows or turns is its own copy near 0, stretched or turned.
+
+- **Growth and turning** (`RealityCheck/SmoothCurves.lean`): the slope of eʳ is eʳ, and the slopes of cosine and sine are −sin
+  and cos. So a decaying sample falls at the rate Γ times what is left (`survival_slope`, for M2), and a plane wave e^(ikx)
+  carries momentum k (`wave_momentum`, for C2 and C3).
+- **Rising curves** (`RealityCheck/Slope.lean`): where a slope is above zero the curve keeps that rate over a short step, to
+  within any share of it (`HasSlope.near_rate`), so it is rising there (`HasSlope.rises`). On any numbers a theory brings.
+- **A neutron above a mirror** (`MatterWaves.airy_solves`, for G14): the shifted, stretched solution of Airy's equation solves
+  Schrödinger's, slopes included. Quantum mechanics' answer cites this in place of the kit on Mathlib's reals.
+- **One thing less put in by hand for decay** (M2): that the chance to survive stays from 0 to 1 follows from the rest
+  (`SteadyDecay.share`), so it is no longer asked for.
+- **Tidying.** Three order facts of `Expansion` had general forms or twins in `Slope`, and now live only there.
+- **The build** stops when Lean itself fails in a step that also saves its output, and fails if a goal quantum mechanics meets
+  loses its proof without choice.
+
+The kits on Mathlib's reals are still here. No goal, window or score changed.
+
 ## Dec 27, 2026: quantum mechanics' exact model holds a decay and a turn
 
 Quantum mechanics' exact model moves from the fractions to the constructive reals, so the four goals it still met only with

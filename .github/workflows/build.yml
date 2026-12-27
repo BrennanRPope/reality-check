@@ -164,6 +164,7 @@ jobs:
 
       - name: An empty-handed model meets no statement goal (the goals' own fairness check)
         run: |
+          set -o pipefail
           lake env lean examples/Degenerate.lean | tee "$RUNNER_TEMP/degenerate.txt"
           grep -q "Reality Check audit:" "$RUNNER_TEMP/degenerate.txt"
 
@@ -174,6 +175,7 @@ jobs:
 
       - name: General relativity's reasons for falling, clocks and waves (G1, G2, G5, G6) use no choice and no sorry; other axioms are the audit's job
         run: |
+          set -o pipefail
           printf 'import Theories.GeneralRelativity\n' > "$RUNNER_TEMP/Reasons.lean"
           for t in accel_from_metric pull_from_metric slopes_exist clock_from_metric wave_speed_from_equation; do
             printf '#print axioms Theories.GR.%s\n' "$t" >> "$RUNNER_TEMP/Reasons.lean"
@@ -186,6 +188,7 @@ jobs:
 
       - name: The exponential's rule uses no choice and no sorry; other axioms are the audit's job
         run: |
+          set -o pipefail
           printf 'import RealityCheck\n' > "$RUNNER_TEMP/Exponential.lean"
           for t in exp_add exp_mul_exp_neg exp_pos one_add_le_exp one_lt_exp exp_le_exp exp_lt_exp exp_neg_lt_one; do
             printf '#print axioms RealityCheck.ConstructiveReal.%s\n' "$t" >> "$RUNNER_TEMP/Exponential.lean"
@@ -198,6 +201,7 @@ jobs:
 
       - name: ΛCDM's reasons for heat radiation (K3) and growth (K5) use no choice and no sorry; other axioms are the audit's job
         run: |
+          set -o pipefail
           printf 'import Theories.LambdaCDM\n' > "$RUNNER_TEMP/CosmologyReasons.lean"
           for t in k3_exact scale_from_friedmann contrast_from_growth k5_matter; do
             printf '#print axioms Theories.LCDM.%s\n' "$t" >> "$RUNNER_TEMP/CosmologyReasons.lean"
@@ -210,6 +214,7 @@ jobs:
 
       - name: Quantum mechanics' reasons for decay (M2), conservation (C1 to C3) and the uncertainty bound (Q9) use no choice and no sorry; other axioms are the audit's job
         run: |
+          set -o pipefail
           printf 'import Theories.QuantumMechanics\n' > "$RUNNER_TEMP/QuantumReasons.lean"
           for t in Theories.QM.m2_exact Theories.QM.c1_exact Theories.QM.c2_exact Theories.QM.c3_exact Theories.QM.q9_exact \
               RealityCheck.ExponentialDecay.survival_limit RealityCheck.ExponentialDecay.survival_only; do
@@ -300,6 +305,9 @@ jobs:
           assert d["choiceFreeKnown"] and all(t["choiceFree"] in (True, False) for t in d["targets"] if t["met"]), name
           assert h["choiceFree"] == sum(t["met"] and t["choiceFree"] for t in inside) <= h["met"], (name, h)
           assert w["choiceFree"] == sum(t["met"] and bool(t["choiceFree"]) for t in d["targets"]) <= w["met"], (name, w)
+          # sheets whose every met target has a proof without choice; one that slips back fails here
+          if out.name == "page-quantumMechanics":
+              assert w["choiceFree"] == w["met"], (name, [t["id"] for t in d["targets"] if t["met"] and not t["choiceFree"]])
           # the overlap tier has its own ids, is asked only of a unifier, and nothing in it is ever met or derived
           ids = {t["id"] for t in d["targets"]}
           for r in d["overlap"]:

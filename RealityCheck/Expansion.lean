@@ -1,5 +1,6 @@
 import RealityCheck.ConstructiveFunctions
 import RealityCheck.Goals
+import RealityCheck.Slope
 
 /-!
 # The expansion of a flat universe of matter and a cosmological constant, on the constructive reals
@@ -26,15 +27,11 @@ Known physics and known mathematics; what this file adds is that no step chooses
 namespace RealityCheck.Expansion
 
 open Lean.Grind Constructive ConstructiveOrderedField ConstructiveReal
+open Slope (le_of_eq_add le_of_mul_self_le mul_self_le_of_within)
 
 local notation "R" => ConstructiveReal
 
-/-! ## Two order facts used throughout -/
-
-/-- a ≤ b, from b − a written as something not below 0. -/
-theorem le_of_eq_add {a b c : R} (e : b = a + c) (h : 0 ≤ c) : a ≤ b := by
-  have := add_le_add (le_refl a) h
-  rw [show a + 0 = a by constructive_ring] at this; rwa [e]
+/-! ## Order facts used throughout -/
 
 theorem mul_le_mul_right {a b c : R} (hc : 0 ≤ c) (h : a ≤ b) : a * c ≤ b * c := by
   have := mul_nonneg (le_iff_sub_nonneg.mp h) hc
@@ -45,13 +42,7 @@ theorem num_nonneg (n : Nat) : (0 : R) ≤ ofFraction n := of_fractions OrderedF
 /-- `num% n`: the numeral n is not below 0. -/
 local macro "num% " n:num : term => `(show (0 : ConstructiveReal) ≤ $n from num_nonneg $n)
 
-/-- A square's root is at most another's when the squares are in order. -/
-theorem le_of_sq_le {a b : R} (hb : 0 ≤ b) (h : a * a ≤ b * b) : a ≤ b := by
-  refine le_iff_not_lt.mpr fun k => ?_
-  have hp := lt_of_le_of_lt hb k
-  exact le_iff_not_lt.mp h (lt_of_le_of_lt (mul_le_mul_right hb (le_of_lt k)) ((mul_lt_mul_left hp).mpr k))
-
-/-- The same for cubes. -/
+/-- A cube's root is at most another's when the cubes are in order. -/
 theorem le_of_cube_le {a b : R} (hb : 0 ≤ b) (h : a * a * a ≤ b * b * b) : a ≤ b := by
   refine le_iff_not_lt.mpr fun k => ?_
   have hp := lt_of_le_of_lt hb k
@@ -71,10 +62,10 @@ theorem mu_sq : mu * mu = ofFraction (200 / 137) := by
 
 theorem mu_nonneg : 0 ≤ mu := root_nonneg _ _
 theorem one_le_mu : 1 ≤ mu := by
-  refine le_of_sq_le mu_nonneg ?_
+  refine le_of_mul_self_le mu_nonneg ?_
   rw [mu_sq]; exact of_fractions (p := 1 * 1) (by decide +kernel)
 theorem mu_le_two : mu ≤ 2 := by
-  refine le_of_sq_le (num_nonneg 2) ?_
+  refine le_of_mul_self_le (num_nonneg 2) ?_
   rw [mu_sq]; exact of_fractions (q := 2 * 2) (by decide +kernel)
 theorem mu_pos : 0 < mu := lt_of_lt_of_le zero_lt_one one_le_mu
 
@@ -152,10 +143,6 @@ theorem growth_near {t e : R} (he : 0 ≤ e) (he1 : e ≤ 1) (ht : t ≤ e) (ht'
 
 /-! ## The rate now -/
 
-theorem sq_le {x y : R} (h : x ≤ y) (h' : -y ≤ x) : x * x ≤ y * y :=
-  le_of_eq_add (c := (y - x) * (x - -y)) (by constructive_ring)
-    (mul_nonneg (le_iff_sub_nonneg.mp h) (le_iff_sub_nonneg.mp h'))
-
 /-- **Near now the scale factor is 1 + Ht**, to within any share ε of He, for every time t within e of now, when e is at
 most a 21st of ε. -/
 theorem near_rate {t e ε : R} (he : 0 < e) (hε : ε ≤ 1) (small : 21 * e ≤ ε) (ht : t ≤ e) (ht' : -e ≤ t) :
@@ -206,13 +193,13 @@ theorem near_rate {t e ε : R} (he : 0 < e) (hε : ε ≤ 1) (small : 21 * e ≤
     refine le_of_cube_le z3 ?_
     rw [cube]
     have sq1 : growth t * growth t ≤ (1 + mu * t + mu * (e * e)) * (1 + mu * t + mu * (e * e)) :=
-      sq_le g1 (le_trans (le_iff_sub_nonneg.mpr (by
+      mul_self_le_of_within g1 (le_trans (le_iff_sub_nonneg.mpr (by
         rw [show 0 - -(1 + mu * t + mu * (e * e)) = 1 + mu * t - mu * (e * e) + 2 * (mu * (e * e)) by constructive_ring]
         exact add_nonneg v0 (mul_nonneg (num% 2) mee))) g0)
     refine le_trans sq1 ?_
     have x : (t + e * e) * (t + e * e) ≤ (2 * e) * (2 * e) := by
       have c := mul_nonneg e0 (le_iff_sub_nonneg.mp he1)
-      refine sq_le (le_iff_sub_nonneg.mpr ?_) (le_iff_sub_nonneg.mpr ?_)
+      refine mul_self_le_of_within (le_iff_sub_nonneg.mpr ?_) (le_iff_sub_nonneg.mpr ?_)
       · rw [show 2 * e - (t + e * e) = (e - t) + e * (1 - e) by constructive_ring]; exact add_nonneg t1 c
       · rw [show t + e * e - -(2 * e) = (t - -e) + (e + e * e) by constructive_ring]
         exact add_nonneg t2 (add_nonneg e0 ee)
@@ -229,7 +216,7 @@ theorem near_rate {t e ε : R} (he : 0 < e) (hε : ε ≤ 1) (small : 21 * e ≤
     refine le_of_cube_le (scale_nonneg t) ?_
     rw [cube]
     have sq1 : (1 + mu * t - mu * (e * e)) * (1 + mu * t - mu * (e * e)) ≤ growth t * growth t :=
-      sq_le g2 (le_trans (le_iff_sub_nonneg.mpr (by
+      mul_self_le_of_within g2 (le_trans (le_iff_sub_nonneg.mpr (by
         rw [show 0 - -growth t = growth t by constructive_ring]; exact g0)) v0)
     refine le_trans ?_ sq1
     have Hm : 0 ≤ mu - rate := by
@@ -239,7 +226,7 @@ theorem near_rate {t e ε : R} (he : 0 < e) (hε : ε ≤ 1) (small : 21 * e ≤
     -- |t − εe| ≤ 2e
     have x : (t - ε * e) * (t - ε * e) ≤ (2 * e) * (2 * e) := by
       have a := mul_nonneg hε0 e0; have b := mul_nonneg ε1 e0
-      refine sq_le (le_iff_sub_nonneg.mpr ?_) (le_iff_sub_nonneg.mpr ?_)
+      refine mul_self_le_of_within (le_iff_sub_nonneg.mpr ?_) (le_iff_sub_nonneg.mpr ?_)
       · rw [show 2 * e - (t - ε * e) = (e - t) + (e + ε * e) by constructive_ring]; exact add_nonneg t1 (add_nonneg e0 a)
       · rw [show t - ε * e - -(2 * e) = (t - -e) + (1 - ε) * e by constructive_ring]; exact add_nonneg t2 b
     have HH := mul_self_nonneg rate
