@@ -15,6 +15,7 @@ read as a property of s rather than as an operation on f, so nothing has to be c
 - `hasSlope_of_close`: if the miss is at most a fixed multiple of h², s is the slope. This is how a slope is shown.
 - `HasSlope.unique`: a curve has only one slope at a point. This is what lets a theorem speak of the slope.
 - `HasSlope.along_line`: reading a curve along a straight line multiplies its slope by the line's.
+- `Bends`: how much a curve bends at a point is the slope there of its slope.
 - `hasSlope_hyperbola`: the curve (y − a)(f(y) − m) = k has slope −k/(r − a)² at r. The miss is worked out exactly,
   k·h²/((y − a)(r − a)²), so one formula serves every step that stays on the curve.
 
@@ -71,6 +72,23 @@ theorem mul_self_lt {a b : α} (ha : 0 ≤ a) (h : a < b) : a * a < b * b := by
 theorem eq_of_mul_self_eq {a b : α} (ha : 0 ≤ a) (hb : 0 ≤ b) (e : a * a = b * b) : a = b :=
   eq_of_not_apart fun ap => ap.elim (fun h => ne_of_apart (.inl (mul_self_lt ha h)) e)
     (fun h => ne_of_apart (.inl (mul_self_lt hb h)) e.symm)
+
+/-- A number apart from zero has a one-over. -/
+theorem exists_inverse {a : α} (ha : Apart a 0) : ∃ t, a * t = 1 := by
+  rcases ha with ha | ha
+  · have hp := lt_iff_sub_pos.mp ha
+    refine ⟨-recip _ hp, ?_⟩
+    have := mul_recip _ hp
+    calc a * -recip (0 - a) hp = (0 - a) * recip (0 - a) hp := by constructive_ring
+      _ = 1 := this
+  · exact ⟨recip _ ha, mul_recip _ ha⟩
+
+/-- A number apart from zero can be cancelled. -/
+theorem eq_zero_of_mul {a b : α} (ha : Apart a 0) (h : a * b = 0) : b = 0 := by
+  obtain ⟨t, e⟩ := exists_inverse ha
+  calc b = a * t * b := by rw [e]; constructive_ring
+    _ = a * b * t := by constructive_ring
+    _ = 0 := by rw [h]; constructive_ring
 
 /-! ## The slope of a curve at a point -/
 
@@ -191,6 +209,36 @@ theorem hasSlope_line (m r : α) : HasSlope (fun y => m * y) r m := by
   rw [show m * y - m * r - m * (y - r) = 0 by constructive_ring]
   exact le_of_eq_add (by constructive_ring) (mul_nonneg (le_of_lt zero_lt_one)
     (mul_self_nonneg ((y - r) * (y - r))))
+
+/-! ## How much a curve bends: the slope of its slope -/
+
+/-- u bends by s at x: s is the slope there of u's slope. Familiar name: the second derivative of u at x is s. -/
+def Bends (u : α → α) (x s : α) : Prop := ∃ u' : α → α, (∀ y, HasSlope u y (u' y)) ∧ HasSlope u' x s
+
+/-- A curve bends by only one amount at a point. -/
+theorem Bends.unique {u : α → α} {x s s' : α} (h : Bends u x s) (h' : Bends u x s') : s = s' := by
+  obtain ⟨d, hd, k⟩ := h
+  obtain ⟨d', hd', k'⟩ := h'
+  have e : d = d' := funext fun y => (hd y).unique (hd' y)
+  subst e
+  exact k.unique k'
+
+/-- Along a straight line of slope m, a curve bends by m² times as much. -/
+theorem Bends.along_line {u : α → α} {m b r s : α} (h : Bends u (m * r + b) s) :
+    Bends (fun y => u (m * y + b)) r (s * (m * m)) := by
+  obtain ⟨d, hd, k⟩ := h
+  refine ⟨fun y => d (m * y + b) * m, fun y => (hd _).along_line, ?_⟩
+  have k := (k.along_line (b := b)).scaled m
+  rwa [show s * m * m = s * (m * m) by constructive_ring] at k
+
+/-- Stretching a curve's heights by m stretches its bend by m. -/
+theorem Bends.scaled {u : α → α} {x s : α} (h : Bends u x s) (m : α) : Bends (fun y => u y * m) x (s * m) := by
+  obtain ⟨d, hd, k⟩ := h
+  exact ⟨fun y => d y * m, fun y => (hd y).scaled m, k.scaled m⟩
+
+/-- The parabola x² bends by 2 everywhere. -/
+theorem bends_square (x : α) : Bends (fun y : α => y * y) x 2 :=
+  ⟨fun y => 2 * y, fun y => hasSlope_square y, hasSlope_line 2 x⟩
 
 /-! ## The hyperbola -/
 

@@ -184,6 +184,18 @@ jobs:
             echo "::error::A reason for G1, G2, G5 or G6 reaches the axiom of choice or sorry."; exit 1
           fi
 
+      - name: The growing universe's reasons (K5) use no choice and no sorry; other axioms are the audit's job
+        run: |
+          printf 'import Theories.LambdaCDM\n' > "$RUNNER_TEMP/Growth.lean"
+          for t in scale_from_friedmann contrast_from_growth k5_matter; do
+            printf '#print axioms Theories.LCDM.%s\n' "$t" >> "$RUNNER_TEMP/Growth.lean"
+          done
+          lake env lean "$RUNNER_TEMP/Growth.lean" | tee "$RUNNER_TEMP/growth.txt"
+          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/growth.txt")" = 3 ]
+          if grep -qE 'Classical.choice|sorryAx' "$RUNNER_TEMP/growth.txt"; then
+            echo "::error::A reason for K5 reaches the axiom of choice or sorry."; exit 1
+          fi
+
       - name: The calculus kits (Mathlib) rest only on the standard axioms
         run: |
           printf 'import RealityCheck\nimport RealityCheckCalculus\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits2.lean"

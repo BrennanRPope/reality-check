@@ -380,7 +380,7 @@ theorem clock_from_metric (p : Place) (h : p.s < 1) :
 
 /-- The model's wave speed is the wave equation's: a ripple of any shape that bends somewhere, sliding along at a speed v not
 below zero, solves the equation with speed c exactly when v is the model's wave speed. -/
-theorem wave_speed_from_equation {F F'' : Fraction → Fraction} (hF : ∀ x, WaveEquation.Bends F x (F'' x))
+theorem wave_speed_from_equation {F F'' : Fraction → Fraction} (hF : ∀ x, Slope.Bends F x (F'' x))
     (bends : ∃ x, F'' x ≠ 0) {v n : Fraction} (hn : v * n = 1) (hv : 0 ≤ v) :
     (∀ t z, WaveEquation.SolvesAt consts.c (WaveEquation.plane F n) t z) ↔ v = grav.waveSpeed := by
   obtain ⟨x, hx⟩ := bends
@@ -389,7 +389,7 @@ theorem wave_speed_from_equation {F F'' : Fraction → Fraction} (hF : ∀ x, Wa
   · rw [e]; rfl
 
 /-- There is such a shape, so that says something: the parabola x². -/
-example : ∀ x : Fraction, WaveEquation.Bends (fun y => y * y) x 2 := WaveEquation.bends_square
+example : ∀ x : Fraction, Slope.Bends (fun y => y * y) x 2 := Slope.bends_square
 
 /-! ### The goals -/
 
