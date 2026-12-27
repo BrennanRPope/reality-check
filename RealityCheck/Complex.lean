@@ -1,12 +1,13 @@
 import RealityCheck.Provers
 
 /-!
-# A shared kit: complex numbers with rational parts, as amplitudes
+# A shared kit: complex numbers, as amplitudes
 
-`Cx` is a number a + b·i with a and b rational (the Gaussian rationals), with the ring structure Lean's `grind`
-understands (`Lean.Grind.CommRing`), so a theory can use it as the amplitudes of a quantum kit (`Quanta.Amp`) and
-prove ring identities about them with `grind`. It has an i with i² = −1 (`Cx.I_mul_I`), a conjugate, and a squared
-size |z|² = a² + b² that is never negative, is zero only for zero, and multiplies (`normSq_mul`).
+`Cx` is a number a + b·i with a and b in any commutative ring: the fractions (the Gaussian rationals), or the constructive
+reals. It has the ring structure Lean's `grind` understands (`Lean.Grind.CommRing`), so a theory can use it as the
+amplitudes of a quantum kit (`Quanta.Amp`) and prove ring identities about them. It has an i with i² = −1 (`Cx.I_mul_I`), a
+conjugate, and a squared size |z|² = a² + b² that multiplies (`normSq_mul`). Where the order of the parts can be decided, the
+squared size is never negative and is zero only for zero.
 
 Then the two-path and two-state facts that goals Q1 to Q6 lean on, for any amplitudes of this kind:
 
@@ -28,16 +29,17 @@ set_option linter.unusedSectionVars false
 
 attribute [local instance] Semiring.natCast Ring.intCast OrderedFieldFacts.decEqOfDecLE OrderedFieldFacts.decLtOfDecLE
 
--- Any ordered field whose order can be decided, such as the fractions.
-variable {α : Type} [Field α] [LE α] [LT α] [Std.IsLinearOrder α] [Std.LawfulOrderLT α] [OrderedRing α] [DecidableLE α]
-
-/-- A complex number with rational real and imaginary parts. -/
+/-- A complex number, by its real and imaginary parts. -/
 structure Cx (α : Type) where
   re : α
   im : α
   deriving DecidableEq, Repr
 
 namespace Cx
+
+section Ring
+-- The arithmetic needs only a commutative ring for the parts: the fractions, or the constructive reals.
+variable {α : Type} [CommRing α]
 
 theorem ext' {z w : Cx α} (h1 : z.re = w.re) (h2 : z.im = w.im) : z = w := by
   cases z; cases w; simp only at h1 h2; subst h1; subst h2; rfl
@@ -129,45 +131,33 @@ instance : Lean.Grind.Ring (Cx α) where
 instance : Lean.Grind.CommRing (Cx α) where
   mul_comm z w := ext' (by simp; constructive_arith) (by simp; constructive_arith)
 
+theorem ofScalar_add (a b : α) : ofScalar (a + b) = ofScalar a + ofScalar b := ext' rfl (by show (0 : α) = 0 + 0; constructive_ring)
+theorem ofScalar_neg (a : α) : ofScalar (-a) = -ofScalar a := ext' rfl (by show (0 : α) = -0; constructive_ring)
+theorem ofScalar_mul (a b : α) : ofScalar (a * b) = ofScalar a * ofScalar b :=
+  ext' (by show a * b = a * b - 0 * 0; constructive_ring) (by show (0 : α) = a * 0 + 0 * b; constructive_ring)
+
 /-- i² = −1. -/
 theorem I_mul_I : (I : Cx α) * I = -1 := ext' (by show (0:α) * 0 - 1 * 1 = -1; constructive_arith) (by show (0:α) * 1 + 1 * 0 = -0; constructive_arith)
-
-/-- A squared size is never negative. -/
-theorem normSq_nonneg (z : Cx α) : 0 ≤ normSq z := by
-  have := OrderedFieldFacts.mul_self_nonneg z.re; have := OrderedFieldFacts.mul_self_nonneg z.im; unfold normSq; constructive_arith
 
 /-- Squared sizes multiply: |z·w|² = |z|²·|w|². -/
 theorem normSq_mul (z w : Cx α) : normSq (z * w) = normSq z * normSq w := by
   unfold normSq; simp; constructive_arith
 
-/-- Only zero has squared size zero. -/
-theorem normSq_eq_zero (z : Cx α) (h : normSq z = 0) : z = 0 := by
-  have a := OrderedFieldFacts.mul_self_nonneg z.re; have b := OrderedFieldFacts.mul_self_nonneg z.im
-  unfold normSq at h
-  have ha : z.re * z.re = 0 := by constructive_arith
-  have hb : z.im * z.im = 0 := by constructive_arith
-  have r0 : z.re = 0 := by cases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero ha <;> assumption
-  have i0 : z.im = 0 := by cases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero hb <;> assumption
-  exact ext' r0 i0
-
 /-- z times its conjugate is its squared size. -/
 theorem mul_conj (z : Cx α) : z * conj z = ofScalar (normSq z) := ext' (by unfold normSq; simp; constructive_arith) (by simp; constructive_arith)
+
+theorem conj_add (z w : Cx α) : conj (z + w) = conj z + conj w := ext' (by simp) (by simp; constructive_ring)
+theorem conj_mul (z w : Cx α) : conj (z * w) = conj z * conj w := ext' (by simp; constructive_ring) (by simp; constructive_ring)
 
 theorem normSq_conj (z : Cx α) : normSq (conj z) = normSq z := by unfold normSq; simp; constructive_arith
 theorem normSq_neg (z : Cx α) : normSq (-z) = normSq z := by unfold normSq; simp; constructive_arith
 theorem normSq_ofScalar (r : α) : normSq (ofScalar r) = r * r := by unfold normSq; simp; constructive_arith
+theorem normSq_zero : normSq (0 : Cx α) = 0 := by unfold normSq; rw [zero_re, zero_im]; constructive_arith
 theorem normSq_one : normSq (1 : Cx α) = 1 := by unfold normSq; rw [one_re, one_im]; constructive_arith
 theorem normSq_I : normSq (I : Cx α) = 1 := by unfold normSq I; constructive_arith
 
 /-- Two paths: |z + w|² is |z|² + |w|² plus the interference term 2·Re(z·w̄). -/
 theorem normSq_add (z w : Cx α) : normSq (z + w) = normSq z + normSq w + 2 * (z * conj w).re := by
-  unfold normSq; simp; constructive_arith
-
-/-- A dark fringe: z and −z each have size, and together they have none. -/
-theorem dark (z : Cx α) (h : z ≠ 0) : 0 < normSq z ∧ 0 < normSq (-z) ∧ normSq (z + -z) = 0 := by
-  have hn := normSq_nonneg z
-  have hz : normSq z ≠ 0 := fun e => h (normSq_eq_zero z e)
-  refine ⟨by constructive_arith, by rw [normSq_neg]; constructive_arith, ?_⟩
   unfold normSq; simp; constructive_arith
 
 /-- The two-state map (x, y) ↦ (a·x + b·y, −b̄·x + ā·y) multiplies the total squared size by |a|² + |b|². -/
@@ -180,6 +170,33 @@ theorem mix_unitary (a b x y : Cx α) (h : normSq a + normSq b = 1) :
     normSq (a * x + b * y) + normSq (-(conj b) * x + conj a * y) = normSq x + normSq y := by
   rw [mix_norm, h]; constructive_arith
 
+end Ring
+
+section Order
+-- Any ordered field whose order can be decided, such as the fractions.
+variable {α : Type} [Field α] [LE α] [LT α] [Std.IsLinearOrder α] [Std.LawfulOrderLT α] [OrderedRing α] [DecidableLE α]
+
+/-- A squared size is never negative. -/
+theorem normSq_nonneg (z : Cx α) : 0 ≤ normSq z := by
+  have := OrderedFieldFacts.mul_self_nonneg z.re; have := OrderedFieldFacts.mul_self_nonneg z.im; unfold normSq; constructive_arith
+
+/-- Only zero has squared size zero. -/
+theorem normSq_eq_zero (z : Cx α) (h : normSq z = 0) : z = 0 := by
+  have a := OrderedFieldFacts.mul_self_nonneg z.re; have b := OrderedFieldFacts.mul_self_nonneg z.im
+  unfold normSq at h
+  have ha : z.re * z.re = 0 := by constructive_arith
+  have hb : z.im * z.im = 0 := by constructive_arith
+  have r0 : z.re = 0 := by cases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero ha <;> assumption
+  have i0 : z.im = 0 := by cases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero hb <;> assumption
+  exact ext' r0 i0
+
+/-- A dark fringe: z and −z each have size, and together they have none. -/
+theorem dark (z : Cx α) (h : z ≠ 0) : 0 < normSq z ∧ 0 < normSq (-z) ∧ normSq (z + -z) = 0 := by
+  have hn := normSq_nonneg z
+  have hz : normSq z ≠ 0 := fun e => h (normSq_eq_zero z e)
+  refine ⟨by constructive_arith, by rw [normSq_neg]; constructive_arith, ?_⟩
+  unfold normSq; simp; constructive_arith
+
 /-- The Born rule's total: for a unit pair (x, y), the two outcomes' probabilities |x|² and |y|² are each between
 0 and 1 and add to 1. -/
 theorem born_total (x y : Cx α) (h : normSq x + normSq y = 1) :
@@ -190,6 +207,8 @@ theorem born_total (x y : Cx α) (h : normSq x + normSq y = 1) :
 /-- A ring identity in amplitudes, proved by `grind` through the instance above: a check that the kit can be used
 as a theory's amplitudes. -/
 example (z w : Cx α) : (z + w) * (z - w) = z * z - w * w := by constructive_arith
+
+end Order
 
 end Cx
 

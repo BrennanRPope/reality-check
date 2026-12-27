@@ -13,7 +13,7 @@ along one side and the terms bʲ/j! of eᵇ along the other, n of each, and fill
 - **The triangle and the corner.** So the diagonals below n add up to the first n terms of eᵃ⁺ᵇ, and what is left of the
   square is the corner past them (`square`).
 - **The corner shrinks away.** It is largest when both sides are positive, and then it fits inside the terms of the longer
-  series from n to 2n (`square_le_triangle`), which come to at most twice the n-th (`gap`).
+  series from n to 2n (`square_le_triangle`), which come to at most twice the n-th (`corner_shrinks`, `gap`).
 
 From it: eᵃ·e⁻ᵃ = 1 (`exp_mul_exp_neg`), eᵃ is above zero (`exp_pos`), 1 + a ≤ eᵃ for a not below zero (`one_add_le_exp`), and
 the exponential rises (`exp_le_exp`).
@@ -260,15 +260,21 @@ theorem term_le_term {B : Fraction} (hB : 0 ≤ B) {M : Nat} (hM : 2 * B ≤ ((M
     show term B (M + j + 1) ≤ term B M
     constructive_linarith
 
-/-- **The corner shrinks away**: for p and q between −B and B, the product of the two sums of n terms misses the sum's by at
-most twice the n-th term for 2B, once n is past the start. -/
+/-- **The corner shrinks away**: the corner of the square on the terms of e^B is at most twice the n-th term for 2B, once n is
+past the start. -/
+theorem corner_shrinks {B : Fraction} (hB : 0 ≤ B) {n : Nat} (hn : 2 * (B + B) ≤ ((n + 1 : Nat) : Fraction)) :
+    corner (term B) (term B) n ≤ 2 * term (B + B) n := by
+  have fits := square_le_triangle (term_nonneg hB) n n (term_nonneg hB)
+  rw [show diagonal (term B) (term B) = term (B + B) from funext (diagonal_term B B), ← sum_eq, ← sum_eq, sum_mul_sum] at fits
+  have tail := tail_le (add_nonneg hB hB) hn n
+  constructive_linarith
+
+/-- So for p and q between −B and B, the product of the two sums of n terms misses the sum's by no more than that. -/
 theorem gap {p q B : Fraction} (hB : 0 ≤ B) (hp : p ≤ B ∧ -B ≤ p) (hq : q ≤ B ∧ -B ≤ q) {n : Nat}
     (hn : 2 * (B + B) ≤ ((n + 1 : Nat) : Fraction)) :
     sum p n * sum q n - sum (p + q) n ≤ 2 * term (B + B) n ∧ -(2 * term (B + B) n) ≤ sum p n * sum q n - sum (p + q) n := by
   have small := corner_within (term_le hq) n (term_le hp)
-  have fits := square_le_triangle (term_nonneg hB) n n (term_nonneg hB)
-  rw [show diagonal (term B) (term B) = term (B + B) from funext (diagonal_term B B), ← sum_eq, ← sum_eq, sum_mul_sum] at fits
-  have tail := tail_le (add_nonneg hB hB) hn n
+  have shrinks := corner_shrinks hB hn
   rw [sum_mul_sum p q]
   obtain ⟨a, b⟩ := small
   constructor <;> constructive_linarith

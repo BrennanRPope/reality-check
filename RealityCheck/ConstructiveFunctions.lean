@@ -8,8 +8,10 @@ The picture: a number is a run of fractions, so a function on numbers can be a r
 used on the n-th fraction. That gives a number again when the rules settle down evenly, meaning that from some rule on,
 inputs that are close give outputs that are close, over any stretch of inputs (`EvenlySettles`, `ofFamily`).
 
-- `exp`: the n-th rule is the first n terms of 1 + x + x²/2 + x³/6 + …. Past twice the size of x every term is at most
-  half the one before, so what is left out is at most twice the next term.
+- `ofSeries`: the n-th rule is the first n terms of σ₀ + σ₁x + σ₂x²/2 + σ₃x³/6 + …, for weights σ between −1 and 1. Past
+  twice the size of x every xᵏ/k! is at most half the one before, so what is left out is at most twice the next one,
+  whatever the weights. Close to zero it is σ₀ + σ₁x, to within x² (`ofSeries_near_zero`).
+- `exp`: the series with every weight 1. (Cosine and sine are two more, in `RealityCheck/Turning.lean`.)
 - `root d`: the n-th rule is the largest number of n-ths whose d-th power is no more than x. For x ≥ 0 its d-th power
   is x (`root_pow`).
 
@@ -80,12 +82,15 @@ theorem runOf_congr (f : Nat → Fraction → Fraction) (hf : EvenlySettles f) {
 def ofFamily (f : Nat → Fraction → Fraction) (hf : EvenlySettles f) : ConstructiveReal → ConstructiveReal :=
   Quotient.lift (fun x => mk (runOf f hf x)) fun _ _ h => sound (runOf_congr f hf h)
 
+theorem ofFamily_congr {f g : Nat → Fraction → Fraction} {hf : EvenlySettles f} {hg : EvenlySettles g} (h : f = g) :
+    ofFamily f hf = ofFamily g hg := by subst h; rfl
+
 theorem ofFamily_mk (f : Nat → Fraction → Fraction) (hf : EvenlySettles f) (x : SettlingRun) :
     ofFamily f hf (mk x) = mk (runOf f hf x) := rfl
 
 end ConstructiveReal
 
-/-! ## The exponential -/
+/-! ## Series like the exponential's -/
 
 namespace ExpSeries
 open WholeRoot
@@ -99,6 +104,23 @@ def term (q : Fraction) : Nat → Fraction
 def sum (q : Fraction) : Nat → Fraction
   | 0 => 0
   | n + 1 => sum q n + term q n
+
+/-- The first n terms added up, the k-th with a weight σ k. -/
+def weighted (σ : Nat → Fraction) (q : Fraction) : Nat → Fraction
+  | 0 => 0
+  | n + 1 => weighted σ q n + σ n * term q n
+
+/-- Weights no larger than 1 in size. -/
+def WithinOne (σ : Nat → Fraction) : Prop := ∀ k, σ k ≤ 1 ∧ -1 ≤ σ k
+
+theorem within_one : WithinOne fun _ => 1 := fun _ =>
+  ⟨show (1 : Fraction) ≤ 1 by decide +kernel, show -(1 : Fraction) ≤ 1 by decide +kernel⟩
+
+theorem weighted_one (q : Fraction) : ∀ n, weighted (fun _ => 1) q n = sum q n
+  | 0 => rfl
+  | n + 1 => by
+    show weighted (fun _ => 1) q n + 1 * term q n = sum q n + term q n
+    rw [weighted_one q n, one_mul]
 
 theorem term_nonneg {B : Fraction} (hB : 0 ≤ B) : ∀ k, 0 ≤ term B k
   | 0 => le_of_lt zero_lt_one
@@ -129,14 +151,23 @@ theorem term_le {q B : Fraction} (h : q ≤ B ∧ -B ≤ q) : ∀ k, term q k �
   | 0 => by show (1 : Fraction) ≤ 1 ∧ -(1 : Fraction) ≤ 1; decide +kernel
   | k + 1 => mul_step (abs_mul_le (term_le h k) h) k
 
-/-- What later terms add is at most what they add for the largest input. -/
-theorem sum_sub_le {q B : Fraction} (h : q ≤ B ∧ -B ≤ q) (M : Nat) : ∀ j,
-    sum q (M + j) - sum q M ≤ sum B (M + j) - sum B M ∧ sum q M - sum q (M + j) ≤ sum B (M + j) - sum B M
-  | 0 => by show sum q M - sum q M ≤ sum B M - sum B M ∧ sum q M - sum q M ≤ sum B M - sum B M; constructor <;> constructive_linarith
+theorem weighted_term_le {σ : Nat → Fraction} (hσ : WithinOne σ) {q B : Fraction} (h : q ≤ B ∧ -B ≤ q) (k : Nat) :
+    σ k * term q k ≤ term B k ∧ -term B k ≤ σ k * term q k := by
+  have := abs_mul_le (hσ k) (term_le h k)
+  rwa [one_mul] at this
+
+/-- What later terms add is at most what they add for the largest input and weights 1. -/
+theorem weighted_sub_le {σ : Nat → Fraction} (hσ : WithinOne σ) {q B : Fraction} (h : q ≤ B ∧ -B ≤ q) (M : Nat) : ∀ j,
+    weighted σ q (M + j) - weighted σ q M ≤ sum B (M + j) - sum B M ∧
+      weighted σ q M - weighted σ q (M + j) ≤ sum B (M + j) - sum B M
+  | 0 => by
+    show weighted σ q M - weighted σ q M ≤ sum B M - sum B M ∧ weighted σ q M - weighted σ q M ≤ sum B M - sum B M
+    constructor <;> constructive_linarith
   | j + 1 => by
-    have ih := sum_sub_le h M j; have t := term_le h (M + j)
-    show sum q (M + j) + term q (M + j) - sum q M ≤ sum B (M + j) + term B (M + j) - sum B M ∧
-      sum q M - (sum q (M + j) + term q (M + j)) ≤ sum B (M + j) + term B (M + j) - sum B M
+    have ih := weighted_sub_le hσ h M j; have t := weighted_term_le hσ h (M + j)
+    show weighted σ q (M + j) + σ (M + j) * term q (M + j) - weighted σ q M ≤ sum B (M + j) + term B (M + j) - sum B M ∧
+      weighted σ q M - (weighted σ q (M + j) + σ (M + j) * term q (M + j)) ≤ sum B (M + j) + term B (M + j) - sum B M
+    generalize σ (M + j) * term q (M + j) = x at *
     obtain ⟨a, b⟩ := ih; obtain ⟨c, d⟩ := t
     constructor <;> constructive_linarith
 
@@ -166,6 +197,13 @@ theorem tail_le {B : Fraction} (hB : 0 ≤ B) {M : Nat} (hM : 2 * B ≤ ((M + 1 
       constructive_linarith
   have a := key j; have b := term_nonneg hB (M + j)
   constructive_linarith
+
+/-- So past the start the weighted sums move by at most twice the next term. -/
+theorem weighted_tail {σ : Nat → Fraction} (hσ : WithinOne σ) {q B : Fraction} (hB : 0 ≤ B) (h : q ≤ B ∧ -B ≤ q) {M : Nat}
+    (hM : 2 * B ≤ ((M + 1 : Nat) : Fraction)) (j : Nat) :
+    weighted σ q (M + j) - weighted σ q M ≤ 2 * term B M ∧ weighted σ q M - weighted σ q (M + j) ≤ 2 * term B M := by
+  have a := weighted_sub_le hσ h M j; have t := tail_le hB hM j
+  exact ⟨le_trans a.1 t, le_trans a.2 t⟩
 
 /-- The terms get as small as you like. -/
 theorem term_small {B : Fraction} (hB : 0 ≤ B) {ε : Fraction} (hε : 0 < ε) :
@@ -234,36 +272,40 @@ theorem term_close {p q B d : Fraction} (hp : p ≤ B ∧ -B ≤ p) (hq : q ≤ 
       part_inv (k + 1), mul_one] at s
     exact s
 
-theorem sum_close {p q B d : Fraction} (hB : 0 ≤ B) (hd0 : 0 ≤ d) (hp : p ≤ B ∧ -B ≤ p) (hq : q ≤ B ∧ -B ≤ q)
-    (hd : p - q ≤ d ∧ -d ≤ p - q) : ∀ n, sum p n - sum q n ≤ sum B n * d
+theorem weighted_close {σ : Nat → Fraction} (hσ : WithinOne σ) {p q B d : Fraction} (hB : 0 ≤ B) (hd0 : 0 ≤ d)
+    (hp : p ≤ B ∧ -B ≤ p) (hq : q ≤ B ∧ -B ≤ q) (hd : p - q ≤ d ∧ -d ≤ p - q) :
+    ∀ n, weighted σ p n - weighted σ q n ≤ sum B n * d
   | 0 => by show (0 : Fraction) - 0 ≤ 0 * d; rw [zero_mul]; decide +kernel
-  | 1 => by
-    show (0 : Fraction) + 1 - (0 + 1) ≤ (0 + 1) * d
-    rw [zero_add, one_mul]; constructive_linarith
-  | n + 2 => by
+  | n + 1 => by
     -- the first terms agree; each later one is close
-    have h : ∀ n, sum p (n + 1) - sum q (n + 1) ≤ sum B n * d := by
+    have h : ∀ n, weighted σ p (n + 1) - weighted σ q (n + 1) ≤ sum B n * d := by
       intro n
       induction n with
-      | zero => show (0 : Fraction) + 1 - (0 + 1) ≤ 0 * d; rw [zero_mul]; decide +kernel
+      | zero =>
+        show (0 : Fraction) + σ 0 * 1 - (0 + σ 0 * 1) ≤ 0 * d
+        rw [show (0 : Fraction) + σ 0 * 1 - (0 + σ 0 * 1) = 0 by constructive_ring, zero_mul]; exact le_refl
       | succ n ih =>
-        have t := (term_close hp hq hd n).1
-        show sum p (n + 1) + term p (n + 1) - (sum q (n + 1) + term q (n + 1)) ≤ (sum B n + term B n) * d
+        have t := (abs_mul_le (hσ (n + 1)) (term_close hp hq hd n)).1
+        rw [one_mul, show σ (n + 1) * (term p (n + 1) - term q (n + 1)) = σ (n + 1) * term p (n + 1) - σ (n + 1) * term q (n + 1)
+          by constructive_ring] at t
+        show weighted σ p (n + 1) + σ (n + 1) * term p (n + 1) - (weighted σ q (n + 1) + σ (n + 1) * term q (n + 1))
+          ≤ (sum B n + term B n) * d
         rw [add_mul]
+        generalize σ (n + 1) * term p (n + 1) = x at *; generalize σ (n + 1) * term q (n + 1) = y at *
         generalize sum B n * d = X at *; generalize term B n * d = Y at *
         constructive_linarith
-    have a := h (n + 1); have b := mul_nonneg (term_nonneg hB (n + 1)) hd0
-    show _ ≤ (sum B (n + 1) + term B (n + 1)) * d
+    have a := h n; have b := mul_nonneg (term_nonneg hB n) hd0
+    show _ ≤ (sum B n + term B n) * d
     rw [add_mul]
-    generalize sum B (n + 1) * d = X at *; generalize term B (n + 1) * d = Y at *
+    generalize sum B n * d = X at *; generalize term B n * d = Y at *
     constructive_linarith
 
 theorem sum_nonneg {B : Fraction} (hB : 0 ≤ B) : ∀ n, 0 ≤ sum B n
   | 0 => le_refl
   | n + 1 => add_nonneg (sum_nonneg hB n) (term_nonneg hB n)
 
-/-- **The partial sums settle down evenly.** -/
-theorem evenly : EvenlySettles fun n q => sum q n := by
+/-- **The weighted sums settle down evenly.** -/
+theorem evenly_weighted {σ : Nat → Fraction} (hσ : WithinOne σ) : EvenlySettles fun n q => weighted σ q n := by
   intro B ε hB hε
   have hB' := le_of_lt hB
   have h8 := half_pos (half_pos (half_pos hε))
@@ -272,7 +314,7 @@ theorem evenly : EvenlySettles fun n q => sum q n := by
   refine ⟨ε * (1 / 2) * (sum B M + 1)⁻¹, mul_pos (half_pos hε) (inv_pos_of_pos hS), M, ?_⟩
   intro m n hm hn p q p1 p2 q1 q2 d1 d2
   have hd0 : 0 ≤ ε * (1 / 2) * (sum B M + 1)⁻¹ := le_of_lt (mul_pos (half_pos hε) (inv_pos_of_pos hS))
-  have c := sum_close hB' hd0 ⟨p1, p2⟩ ⟨q1, q2⟩ ⟨d1, by constructive_linarith⟩ M
+  have c := weighted_close hσ hB' hd0 ⟨p1, p2⟩ ⟨q1, q2⟩ ⟨d1, by constructive_linarith⟩ M
   have c' : sum B M * (ε * (1 / 2) * (sum B M + 1)⁻¹) ≤ ε * (1 / 2) := by
     have i := mul_inv_cancel _ (ne_of_gt hS)
     calc _ ≤ sum B M * (ε * (1 / 2) * (sum B M + 1)⁻¹) + ε * (1 / 2) * (sum B M + 1)⁻¹ := by
@@ -280,62 +322,80 @@ theorem evenly : EvenlySettles fun n q => sum q n := by
       _ = ε * (1 / 2) * ((sum B M + 1) * (sum B M + 1)⁻¹) := by constructive_ring
       _ = _ := by rw [i, mul_one]
   have rest : ∀ r : Fraction, r ≤ B ∧ -B ≤ r → ∀ k, M ≤ k →
-      sum r k - sum r M ≤ 2 * term B M ∧ sum r M - sum r k ≤ 2 * term B M := by
+      weighted σ r k - weighted σ r M ≤ 2 * term B M ∧ weighted σ r M - weighted σ r k ≤ 2 * term B M := by
     intro r hr k hk
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
-    have a := sum_sub_le hr M j; have t := tail_le hB' hM j
-    exact ⟨le_trans a.1 t, le_trans a.2 t⟩
+    exact weighted_tail hσ hB' hr hM j
   have a := (rest p ⟨p1, p2⟩ m hm).1; have b := (rest q ⟨q1, q2⟩ n hn).2
   have e1 := half_add ε; have e2 := half_add (ε * (1 / 2)); have e3 := half_add (ε * (1 / 2) * (1 / 2))
-  show sum p m - sum q n ≤ ε
+  show weighted σ p m - weighted σ q n ≤ ε
   generalize sum B M * (ε * (1 / 2) * (sum B M + 1)⁻¹) = X at *
   generalize ε * (1 / 2) * (1 / 2) * (1 / 2) = w at *
   generalize ε * (1 / 2) * (1 / 2) = v at *; generalize ε * (1 / 2) = u at *
   constructive_linarith
 
-/-- **Near zero the exponential is 1 + t, to within t²**: at every step from the second on, for |t| up to one and a half. -/
-theorem sum_near_zero {t e : Fraction} (he : 0 ≤ e) (he1 : 2 * e ≤ 3) (ht : t ≤ e ∧ -e ≤ t) (n : Nat) (hn : 2 ≤ n) :
-    sum t n ≤ 1 + t + e * e ∧ 1 + t - e * e ≤ sum t n := by
+/-- The exponential's own sums, weights 1, settle down evenly. -/
+theorem evenly : EvenlySettles fun n q => sum q n := by
+  rw [show (fun n q => sum q n) = fun n q => weighted (fun _ => 1) q n from
+    funext fun n => funext fun q => (weighted_one q n).symm]
+  exact evenly_weighted within_one
+
+/-- **Near zero a series is its first two terms, to within t²**: at every step from the second on, for |t| up to one and a
+half. -/
+theorem weighted_near_zero {σ : Nat → Fraction} (hσ : WithinOne σ) {t e : Fraction} (he : 0 ≤ e) (he1 : 2 * e ≤ 3)
+    (ht : t ≤ e ∧ -e ≤ t) (n : Nat) (hn : 2 ≤ n) :
+    weighted σ t n ≤ σ 0 + σ 1 * t + e * e ∧ σ 0 + σ 1 * t - e * e ≤ weighted σ t n := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
   have two : 2 * e ≤ ((2 + 1 : Nat) : Fraction) := le_trans he1 (by decide +kernel)
-  have a := sum_sub_le ht 2 j; have b := tail_le he two j
-  have s : sum t 2 = 1 + t := by
-    show 0 + 1 + 1 * t * ((1 : Nat) : Fraction)⁻¹ = _
+  have a := weighted_tail hσ he ht two j
+  have s : weighted σ t 2 = σ 0 + σ 1 * t := by
+    show 0 + σ 0 * 1 + σ 1 * (1 * t * ((1 : Nat) : Fraction)⁻¹) = _
     rw [cast_one, inv_one]; constructive_ring
   have w : 2 * term e 2 = e * e := by
     show 2 * (1 * e * ((1 : Nat) : Fraction)⁻¹ * e * ((2 : Nat) : Fraction)⁻¹) = _
     rw [cast_one, inv_one]
     calc _ = e * e * (2 * ((2 : Nat) : Fraction)⁻¹) := by constructive_ring
       _ = _ := by rw [show (2 : Fraction) * ((2 : Nat) : Fraction)⁻¹ = 1 by decide +kernel, mul_one]
-  rw [s] at a; rw [w] at b
-  generalize e * e = E at *
+  rw [s, w] at a
+  generalize e * e = E at *; generalize σ 1 * t = y at *
   obtain ⟨a1, a2⟩ := a
   constructor <;> constructive_linarith
 
+/-- The exponential's sums near zero: 1 + t, to within t². -/
+theorem sum_near_zero {t e : Fraction} (he : 0 ≤ e) (he1 : 2 * e ≤ 3) (ht : t ≤ e ∧ -e ≤ t) (n : Nat) (hn : 2 ≤ n) :
+    sum t n ≤ 1 + t + e * e ∧ 1 + t - e * e ≤ sum t n := by
+  have h := weighted_near_zero within_one he he1 ht n hn
+  change weighted (fun _ => 1) t n ≤ 1 + 1 * t + e * e ∧ 1 + 1 * t - e * e ≤ weighted (fun _ => 1) t n at h
+  rwa [weighted_one, one_mul] at h
+
 end ExpSeries
 
-/-- **The exponential on the constructive reals.** -/
-def ConstructiveReal.exp : ConstructiveReal → ConstructiveReal := ConstructiveReal.ofFamily _ ExpSeries.evenly
+namespace ConstructiveReal
 
-/-- e⁰ = 1. -/
-theorem ConstructiveReal.exp_zero : exp 0 = 1 := by
-  refine sound (x := runOf _ ExpSeries.evenly (const 0)) (y := const 1) fun ε hε => ⟨2, fun n hn => ?_⟩
-  have h := ExpSeries.sum_near_zero (t := 0) (e := 0) le_refl (by decide +kernel) (by decide +kernel) n hn
-  have z : (0 : Fraction) * 0 = 0 := zero_mul 0
-  rw [z] at h
-  show ExpSeries.sum 0 n - 1 ≤ ε ∧ 1 - ExpSeries.sum 0 n ≤ ε
+/-- **A function from a series** σ₀ + σ₁x + σ₂x²/2 + σ₃x³/6 + … with weights between −1 and 1. -/
+def ofSeries {σ : Nat → Fraction} (hσ : ExpSeries.WithinOne σ) : ConstructiveReal → ConstructiveReal :=
+  ofFamily _ (ExpSeries.evenly_weighted hσ)
+
+/-- At 0 a series is its first weight. -/
+theorem ofSeries_zero {σ : Nat → Fraction} (hσ : ExpSeries.WithinOne σ) : ofSeries hσ 0 = ofFraction (σ 0) := by
+  refine sound (x := runOf _ (ExpSeries.evenly_weighted hσ) (const 0)) (y := const (σ 0)) fun ε hε => ⟨2, fun n hn => ?_⟩
+  have h := ExpSeries.weighted_near_zero hσ (t := 0) (e := 0) le_refl (by decide +kernel) (by decide +kernel) n hn
+  rw [show (0 : Fraction) * 0 = 0 from zero_mul 0, show σ 1 * 0 = 0 from Semiring.mul_zero _] at h
+  show ExpSeries.weighted σ 0 n - σ 0 ≤ ε ∧ σ 0 - ExpSeries.weighted σ 0 n ≤ ε
   obtain ⟨a, b⟩ := h
   constructor <;> constructive_linarith
 
-/-- **Near zero the exponential is 1 + t, to within e²**, for |t| ≤ e ≤ 1. -/
-theorem ConstructiveReal.exp_near_zero {t e : ConstructiveReal} (he : 0 ≤ e) (he1 : e ≤ 1) (ht : t ≤ e) (ht' : -e ≤ t) :
-    exp t ≤ 1 + t + e * e ∧ 1 + t + -(e * e) ≤ exp t := by
+/-- **Near zero a series is its first two terms, to within e²**, for |t| ≤ e ≤ 1. -/
+theorem ofSeries_near_zero {σ : Nat → Fraction} (hσ : ExpSeries.WithinOne σ) {t e : ConstructiveReal} (he : 0 ≤ e) (he1 : e ≤ 1)
+    (ht : t ≤ e) (ht' : -e ≤ t) :
+    ofSeries hσ t ≤ ofFraction (σ 0) + ofFraction (σ 1) * t + e * e ∧
+      ofFraction (σ 0) + ofFraction (σ 1) * t + -(e * e) ≤ ofSeries hσ t := by
   induction t using ind with | h t =>
   induction e using ind with | h e =>
   -- at a late enough step the fractions meet the bounds to within κ, and a slack of κ in e costs at most 5κ in e²
   have step : ∀ ε : Fraction, 0 < ε → ∃ N, ∀ n, N ≤ n →
-      ExpSeries.sum (t.at_ n) n ≤ 1 + t.at_ n + e.at_ n * e.at_ n + ε ∧
-        1 + t.at_ n + -(e.at_ n * e.at_ n) ≤ ExpSeries.sum (t.at_ n) n + ε := by
+      ExpSeries.weighted σ (t.at_ n) n ≤ σ 0 + σ 1 * t.at_ n + e.at_ n * e.at_ n + ε ∧
+        σ 0 + σ 1 * t.at_ n + -(e.at_ n * e.at_ n) ≤ ExpSeries.weighted σ (t.at_ n) n + ε := by
     intro ε hε
     obtain ⟨κ, hκ, k5, k1⟩ : ∃ κ : Fraction, 0 < κ ∧ 5 * κ ≤ ε ∧ 8 * κ ≤ 1 := by
       if h : ε ≤ 5 / 8 then
@@ -359,21 +419,43 @@ theorem ConstructiveReal.exp_near_zero {t e : ConstructiveReal} (he : 0 ≤ e) (
     have h2 : e.at_ n ≤ (1 : Fraction) + κ := h2 n (Nat.le_trans (Nat.le_add_left N2 _) n2)
     have h3 := h3 n (Nat.le_trans (Nat.le_add_left N3 _) n3); have h4 : -e.at_ n ≤ t.at_ n + κ := h4 n (Nat.le_trans (Nat.le_add_left N4 _) hn)
     generalize e.at_ n = q at *; generalize t.at_ n = p at *
-    have s := ExpSeries.sum_near_zero (t := p) (e := q + κ) h1 (by constructive_linarith)
+    have s := ExpSeries.weighted_near_zero hσ (t := p) (e := q + κ) h1 (by constructive_linarith)
       ⟨h3, by constructive_linarith⟩ n (Nat.le_trans (Nat.le_add_right 2 N1) n1)
     -- (q + κ)² ≤ q² + 5κ
     have b : (q + κ) * (q + κ) ≤ q * q + 5 * κ := by
       have c := mul_nonneg (le_of_lt hκ) (show 0 ≤ 5 - 2 * q - κ by constructive_linarith)
       rw [show κ * (5 - 2 * q - κ) = q * q + 5 * κ - (q + κ) * (q + κ) by constructive_ring] at c
       generalize (q + κ) * (q + κ) = Q at *; generalize q * q = Q' at *; constructive_linarith
-    generalize (q + κ) * (q + κ) = Q at *; generalize q * q = Q' at *
+    generalize (q + κ) * (q + κ) = Q at *; generalize q * q = Q' at *; generalize σ 1 * p = y at *
     obtain ⟨s1, s2⟩ := s
     constructor <;> constructive_linarith
   constructor
-  · refine (mk_le_mk_iff (x := runOf _ ExpSeries.evenly t) (y := add (add (const 1) t) (mul e e))).mpr fun ε hε => ?_
+  · refine (mk_le_mk_iff (x := runOf _ (ExpSeries.evenly_weighted hσ) t)
+      (y := add (add (const (σ 0)) (mul (const (σ 1)) t)) (mul e e))).mpr fun ε hε => ?_
     obtain ⟨N, h⟩ := step ε hε; exact ⟨N, fun n hn => (h n hn).1⟩
-  · refine (mk_le_mk_iff (x := add (add (const 1) t) (neg (mul e e))) (y := runOf _ ExpSeries.evenly t)).mpr fun ε hε => ?_
+  · refine (mk_le_mk_iff (x := add (add (const (σ 0)) (mul (const (σ 1)) t)) (neg (mul e e)))
+      (y := runOf _ (ExpSeries.evenly_weighted hσ) t)).mpr fun ε hε => ?_
     obtain ⟨N, h⟩ := step ε hε; exact ⟨N, fun n hn => (h n hn).2⟩
+
+/-- **The exponential on the constructive reals.** -/
+def exp : ConstructiveReal → ConstructiveReal := ofFamily _ ExpSeries.evenly
+
+/-- The exponential is the series with every weight 1. -/
+theorem exp_eq_ofSeries : exp = ofSeries ExpSeries.within_one :=
+  ofFamily_congr (funext fun n => funext fun q => (ExpSeries.weighted_one q n).symm)
+
+/-- e⁰ = 1. -/
+theorem exp_zero : exp 0 = 1 := by rw [exp_eq_ofSeries]; exact ofSeries_zero _
+
+/-- **Near zero the exponential is 1 + t, to within e²**, for |t| ≤ e ≤ 1. -/
+theorem exp_near_zero {t e : ConstructiveReal} (he : 0 ≤ e) (he1 : e ≤ 1) (ht : t ≤ e) (ht' : -e ≤ t) :
+    exp t ≤ 1 + t + e * e ∧ 1 + t + -(e * e) ≤ exp t := by
+  have h := ofSeries_near_zero ExpSeries.within_one he he1 ht ht'
+  rw [← exp_eq_ofSeries] at h
+  change exp t ≤ 1 + 1 * t + e * e ∧ 1 + 1 * t + -(e * e) ≤ exp t at h
+  rwa [Semiring.one_mul] at h
+
+end ConstructiveReal
 
 /-! ## Roots -/
 

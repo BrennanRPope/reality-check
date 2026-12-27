@@ -9,13 +9,16 @@ next stretch of time costs the same factor, because the exponential turns a sum 
 
 - It starts at 1, stays above zero, never rises, and is below 1 after any time at all (`survival_zero`, `survival_pos`,
   `survival_falls`, `survival_lt_one`).
-- Over a short tick t it loses the share Γt, to within (Γt)² (`survival_tick`): this is what "at the rate Γ" means.
+- Over a short tick t, with Γt from 0 to 1, it loses the share Γt, to within (Γt)² (`survival_tick`): this is what "at the rate Γ" means.
 - `survival_steps` puts these together as goal M2 asks for them, for any rate and any time step above zero.
+
+No sheet uses it yet: quantum mechanics proves M2 on Mathlib's reals, and its exact model is on the fractions, which can't hold
+this curve.
 
 **What is put in by hand:** that the rate is steady. A theory has to say which of its kinds decay, and why at a fixed rate.
 `Decay` has the same curve read once per step, for numbers that can't hold e^(−Γt) itself.
 
-Known physics (Rutherford and Soddy 1902). It hands over no model and meets no target. On the constructive reals; core Lean
+Known mathematics and physics (Rutherford and Soddy 1902). It hands over no model and meets no target. On the constructive reals; core Lean
 only, no choice.
 -/
 
