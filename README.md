@@ -133,14 +133,16 @@ run to produce it, and it doesn't lean on an assumption no experiment could chec
   of the count, such as the wave calculation on Mathlib's reals that quantum mechanics cites beside its choice-free
   uncertainty principle (Q9).
 - **A model on Mathlib's reals uses choice in every proof**, because the reals themselves do. If its exact part also
-  lives on the fractions, the sheet can hand that over beside it (`exactModel`, `exactMet`, `exactDerived`): a target
-  met by the model, and proved again there without choice, counts as choice-free.
-  [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) does this.
+  lives on the fractions or on the constructive reals, the sheet can hand that over beside it (`exactModel`, `exactMet`,
+  `exactDerived`): a target met by the model, and proved again there without choice, counts as choice-free.
+  [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) does this for every goal it meets.
 - **Real numbers built without choice fit too.** Two such numbers can't always be told apart by a finite check, so the
   goals ask for numbers to be *apart* (one above the other) instead of *not equal*, and never divide by a number that
   hasn't been shown to be above zero. One interface covers these reals, the fractions and Mathlib's reals, and each
   reworded goal is proved to say what it said before ([docs/NUMBERS.md](docs/NUMBERS.md)). The library brings its own:
-  `constructiveRealScalars`. [Theories/LambdaCDM.lean](Theories/LambdaCDM.lean) uses it for the expansion of the universe.
+  `constructiveRealScalars`. [Theories/LambdaCDM.lean](Theories/LambdaCDM.lean) uses it for the expansion of the universe, and
+  [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) for a decaying atom and two turning spins. A kit on the
+  fractions carries over to it as it is ([Lift](RealityCheck/Lift.lean)).
 
 ## Domains, and the overlap tier
 
@@ -321,9 +323,10 @@ any ordered field, so a theory can cite them on the fractions, on `Rat` or on th
 | [Reversible](RealityCheck/Reversible.lean) | T4, L4 | A two-step update next = cur + μ·(cur − prev) + F(cur) undoes exactly for any F when μ is invertible; undoing is the same kind of step with 1/μ; one step's determinant is μ. |
 | [Mixing](RealityCheck/Mixing.lean) | T2, T4 | Mixing two cells keeps the total and lowers p² + q² by exactly 2λ(1 − λ)(p − q)², so spread (linear entropy) never falls and rises when there is something to even out (`spread_never_falls`); and an undoable step keeps the count of distinct states (`count_kept`), which is why rising entropy needs a coarser description. |
 | [Decay](RealityCheck/Decay.lean) | M2, K3 | The memoryless curve read once per step: rⁿ⁺ᵐ = rⁿ·rᵐ, positive, never rising, below 1 after a step; `stepSurvival_m2` is M2's whole survival clause for the staircase r^⌊t⌋; `planck` and `planck_mul` give 1 + 1/n = xᵏ for n = 1/(xᵏ − 1), K3's blackbody rule per frequency step. |
-| [TwoSpins](RealityCheck/TwoSpins.lean) | C1 to C3 | Two coupled spins in a field, on the constructive reals: each energy state only turns, so every total stays, while the first spin's z part swings as a cosine (`swing`). The same pair read as two particles trades momentum in a box or angular momentum on a ring, by the same swing. The four states are proved to be the energy states (`energy_states`), with the total as the energy's average (`energy_is_average`). Put in: the energy with its two couplings, that a state turns at the rate of its energy, and which two waves the particles' levels are. No sheet uses it yet. |
-| [ExponentialDecay](RealityCheck/ExponentialDecay.lean) | M2 | The survival chance e^(−Γt) on the constructive reals: every equal time costs the same factor (`survival_add`), and a short tick t costs the share Γt, to within its square (`survival_tick`). `survival_steps` is all that M2 asks of the curve, for any rate above zero. That the rate is steady is put in, and no sheet uses the proof yet. |
+| [TwoSpins](RealityCheck/TwoSpins.lean) | C1 to C3 | Two coupled spins in a field, on the constructive reals: each energy state only turns, so every total stays, while the first spin's z part swings as a cosine (`swing`). The same pair read as two particles trades momentum in a box or angular momentum on a ring, by the same swing. The four states are proved to be the energy states (`energy_states`), with the total as the energy's average (`energy_is_average`). Put in: the energy with its two couplings, that a state turns at the rate of its energy, and which two waves the particles' levels are. Quantum mechanics' exact model uses it. |
+| [ExponentialDecay](RealityCheck/ExponentialDecay.lean) | M2 | The survival chance e^(−Γt) on the constructive reals: every equal time costs the same factor (`survival_add`), and a short tick t costs the share Γt, to within its square (`survival_tick`). `survival_steps` is all that M2 asks of the curve, for any rate above zero. It is the limit of equal ticks (`survival_limit`), and the only curve with no memory at that rate (`survival_only`). That there is no memory, and the rate, are put in. Quantum mechanics' exact model uses it. |
 | [Complex](RealityCheck/Complex.lean) | Q1 to Q6 | Complex numbers with parts in any commutative ring (the fractions, or the constructive reals), usable as a theory's amplitudes: i² = −1, a squared size that multiplies (and, where the order can be decided, vanishes only at zero), the interference term (`normSq_add`), a dark fringe (`dark`), a two-state step that keeps total probability (`mix_unitary`), and probabilities of a unit pair adding to 1 (`born_total`). |
+| [Lift](RealityCheck/Lift.lean) | every sheet with an exact core | Carrying a kit on the fractions to larger numbers, such as the constructive reals: the same states, every reading at the place of the same fraction, and one proof per goal for all such numbers (`Goals.q1_carry` and so on). It asks only for a copy of the fractions that keeps sums, products, 1 and order (`FractionEmbedding`). |
 | [Derive](RealityCheck/Derive.lean) | every derived-number target | Formulas in declared inputs (`Formula`, with sums, products, quotients, powers and roots), what it means for one to take a value (`Eval`), and the proof a derived number needs (`Derived`): for input values within two standard deviations of the declared ones, the formula lands in the measured range; `within_override` lets one input with an uncertainty take a value inside its two standard deviations, where a formula needs an exact root. |
 | [Contextual](RealityCheck/Contextual.lean) | Q10 | Nine yes-or-no results fixed in advance give the square's sum (three row products and two column products, less the third column's) a value within ±4 (`ksRow_bound`), and any weighted mix of fixed results stays within 4 (`ks_mix`), so no model with pre-existing values meets Q10 (`noncontextual_misses_q10`). |
 | [Bell](RealityCheck/Bell.lean) | Q5 | Fixed answers give a CHSH sum of exactly ±2, and any weighted mix of them stays within 2 (`chsh_mix`), so no local model meets Q5 (`local_misses_q5`); correlations that are dot products of unit directions lie in [−1, 1], have S² ≤ 8 (Tsirelson, as a sum of squares and as an inequality), reach 2√2 where √2 exists, and reach 2.8 with rational settings from the 3-4-5 triangle (`chsh_345`). |
@@ -447,7 +450,7 @@ ripples (K5, now with ΛCDM's own expansion and the matter era's growing mode, t
 correction to the ripple left out), and the afterglow's earlier temperature (K7). K1 and K3 are thin in places:
 recession at H·d and the slowing by a(now)/a(t) hold in any expanding universe, and the afterglow's unevenness is
 handed over at the size of the fitted ripples, not worked out. Quantum mechanics moved to the reals the same way, on top
-of an exact rational core: every rational reading is carried over unchanged (RealityCheckCalculus/Lift.lean), and
+of an exact rational core: every rational reading is carried over unchanged (RealityCheck/Lift.lean), and
 the two pieces that need the reals are each proved to be the limit of finite steps. An excited atom's decay (M2)
 is the limit of equal ticks, each losing the same small fraction, and two coupled spins pass energy between them
 (C1) with an evolution that is the limit of first-order steps. The same pair, read as two particles in plane waves,

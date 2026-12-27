@@ -5,6 +5,9 @@ import RealityCheck.Bell
 import RealityCheck.Undo
 import RealityCheck.Hydrogen
 import RealityCheck.MatterWaves
+import RealityCheck.Lift
+import RealityCheck.ExponentialDecay
+import RealityCheck.TwoSpins
 import RealityCheckCalculus.Lift
 import RealityCheckCalculus.Decay
 import RealityCheckCalculus.Uncertainty
@@ -50,8 +53,11 @@ points (RealityCheckCalculus.FiniteWeyl). Dec 8, 2026: the bound itself is the l
 exact bound on a segment of N points, the finite spreads of a sampled wave tending to the wave's
 (RealityCheckCalculus.FiniteUncertainty); Q9 is proved through that limit. Dec 8, 2026: the segment's own averages tend to the wave's, so each finite bound can be taken about the
 averages the segment works out itself, and the limit is the same.
-Dec 22, 2026: the exact model beside it (`modelL`) has spin and wave together too, with the wave a finite mix of oscillator
+Dec 22, 2026: the exact kit beside it (`quantaL`) has spin and wave together too, with the wave a finite mix of oscillator
 levels and every number a fraction, and it meets Q9 with no use of choice (RealityCheck.Oscillator, SharpPosition).
+Dec 27, 2026: the exact model (`exact`) is on the constructive reals. That kit is carried there by one step for every goal
+(RealityCheck.Lift), and the excited atom's decay (M2, RealityCheck.ExponentialDecay) and the two spins (C1 to C3,
+RealityCheck.TwoSpins) join it, so every goal the sheet meets is met without choice.
 The fields the model doesn't use (charges, forces) are left empty or zero.
 
 Domain: quantum and atomic. The non-relativistic theory claims quantum behaviour and atoms; it has no
@@ -754,8 +760,9 @@ theorem t4Q : Statement .T4 modelQ := by
 The pieces above are the spin alone. Here a state is a spin and a wave together: a finite mix of oscillator levels for each
 spin value (`RealityCheck/Oscillator.lean`), where position and momentum act. The spin alone sits inside it as the ground
 level (`emb`), with the same chances (`prob_emb`), so what was shown above carries over; and on the same states the
-uncertainty bound holds, and position can be made as sharp as you like (`SharpPosition.lean`). This is the sheet's exact
-model, `modelL`: the fractions' version of the spin at each place that the model on the reals is. -/
+uncertainty bound holds, and position can be made as sharp as you like (`SharpPosition.lean`). The kit `quantaL` is the
+fractions' version of the spin at each place that the model on the reals is; the sheet's exact model is this kit carried to the
+constructive reals, below. -/
 
 open RealityCheck.Oscillator (Levels Mix)
 open RealityCheck.Oscillator.Levels (len)
@@ -937,10 +944,7 @@ def quantaL : Quanta fractionScalars :=
 /-- ħ = 1, as in the model on the reals; the constants no target here needs are left 0. -/
 def constsL : Constants fractionScalars := { c := (0 : Fraction), hbar := (1 : Fraction), kB := (0 : Fraction), year := (0 : Fraction) }
 
-/-- The sheet's exact model: every piece on the fractions, spin and motion on the same states. -/
-def modelL : Model := { consts := some constsL, quanta := some quantaL, thermo := some thermo, predict := predictQM }
-
-theorem q2L : Statement .Q2 modelL := by
+theorem q2L : Goals.Q2 quantaL := by
   obtain ⟨(o : Bool), (r : Bool), (r' : Bool), (s : Spinor), (t : Spinor), h1, h2, h3, h4⟩ := q2Q
   refine ⟨o, r, r', emb s, emb t, ?_, ?_, ?_, ?_⟩
   · show (0 : Fraction) < probL o r (emb s); rw [prob_emb]; exact h1
@@ -948,7 +952,7 @@ theorem q2L : Statement .Q2 modelL := by
   · show probL o r ((emb s).add (emb t)) = (0 : Fraction); rw [emb_add, prob_emb]; exact h3
   · show (0 : Fraction) < probL o r' ((emb s).add (emb t)); rw [emb_add, prob_emb]; exact h4
 
-theorem q3L : Statement .Q3 modelL := by
+theorem q3L : Goals.Q3 quantaL := by
   refine (Agreement.Q3_iff (α := Fraction) quantaL).mpr ?_
   refine ⟨fun (o r : Bool) (a b c : Levels) x y z hx _ hy _ hz _ => ?_, q2L⟩
   refine tol_ok _ x y z ?_ hx hy hz
@@ -962,14 +966,14 @@ theorem again (o r : Bool) : probAx o r (eigenAx o r) = 1 :=
   ((Agreement.Q6_iff (α := Fraction) quanta (fun o r _ => eigenAx o r) fun _ _ _ _ => rfl).mp q6Q).2 o r (eigenAx o r)
     (by cases o <;> cases r <;> decide +kernel)
 
-theorem q6L : Statement .Q6 modelL := by
+theorem q6L : Goals.Q6 quantaL := by
   obtain ⟨⟨(o : Bool), (r : Bool), (s : Spinor), h1, h2⟩, _⟩ := q6Q
   refine ⟨⟨o, r, emb s, ?_, ?_⟩, fun (o r : Bool) _ _ => ?_⟩
   · show (0 : Fraction) < probL o r (emb s); rw [prob_emb]; exact h1
   · show probL o r (emb s) < (1 : Fraction); rw [prob_emb]; exact h2
   · show probL o r (emb (eigenAx o r)) = (1 : Fraction); rw [prob_emb]; exact again o r
 
-theorem q1L : Statement .Q1 modelL := by
+theorem q1L : Goals.Q1 quantaL := by
   obtain ⟨(o : Bool), (o' : Bool), (r : Bool), (r' : Bool), (s : Spinor), h, h', h1, h2, h3, h4⟩ := q1Q
   refine ⟨o, o', r, r', emb s, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · show Apart (probL o r (emb s)) (0 : Fraction); rw [prob_emb]; exact h
@@ -979,8 +983,7 @@ theorem q1L : Statement .Q1 modelL := by
   · show (0 : Fraction) < probL o' r' (emb (eigenAx o r)); rw [prob_emb]; exact h3
   · show probL o r (emb (eigenAx o' r')) < (1 : Fraction); rw [prob_emb]; exact h4
 
-theorem m5L : Statement .M5 modelL := by
-  show Goals.M5 quantaL
+theorem m5L : Goals.M5 quantaL := by
   refine ⟨⟨emb (eigen true), rfl, fun e => ?_⟩, fun (s : Levels) _ => ⟨fullTurnL_eq s, ?_⟩, fun _ h => absurd (show (1 : Nat) % 2 = 0 from h) (by decide)⟩
   · have h := congrArg (fun s : Levels => (s.amp true 0).re) e
     exact absurd (show ((-1 : Cx Fraction) * 1).re = (1 : Fraction) from h) (by decide +kernel)
@@ -989,7 +992,7 @@ theorem m5L : Statement .M5 modelL := by
     refine Levels.ext fun b n => ?_
     rw [Levels.smul_amp, Levels.smul_amp]; constructive_ring
 
-theorem m7L : Statement .M7 modelL := by
+theorem m7L : Goals.M7 quantaL := by
   refine (Agreement.M7_iff (α := Fraction) quantaL).mpr ?_
   refine ⟨swapL_both, fun (n : Dir) (s : Levels) (t : Levels) _ => ?_, fun _ => rfl, ⟨emb (eigen true), emb (eigen false), ?_, rfl, ?_⟩,
     ⟨zdir, bothL (emb (eigen true)) (emb (eigen true)), pzeroL, ?_⟩⟩
@@ -1004,14 +1007,10 @@ theorem m7L : Statement .M7 modelL := by
   · show expectL zdir (bothL (emb (eigen true)) (emb (eigen true))) ≠ expectL zdir pzeroL
     decide +kernel
 
-/-- The goals about pairs of settings, hydrogen, heat and the numbers read pieces the motion doesn't touch. -/
-theorem q5L : Statement .Q5 modelL := q5Q
-theorem q7L : Statement .Q7 modelL := q7Q
-theorem q10L : Statement .Q10 modelL := q10Q
-theorem t4L : Statement .T4 modelL := t4Q
-theorem g13L : Statement .G13 modelL := NumGoal.of 22378 rfl (by decide)
-theorem g14L : Statement .G14 modelL := NumGoal.of 137 rfl (by decide)
-theorem q12L : Statement .Q12 modelL := NumGoal.of 2068 rfl (by decide)
+/-- The goals about pairs of settings and hydrogen read pieces the motion doesn't touch. -/
+theorem q5L : Goals.Q5 quantaL := q5Q
+theorem q7L : Goals.Q7 quantaL := q7Q
+theorem q10L : Goals.Q10 quantaL := q10Q
 
 theorem square_len (s : Levels) : normSq (s.inner s) = len s * len s := by
   have h : (s.inner s).im = 0 := Levels.product.self_im s
@@ -1032,8 +1031,7 @@ theorem small_share (ε : Fraction) (hε : 0 < ε) : ∃ η : Fraction, 0 < η �
 
 /-- **Q9 without choice**: position and momentum are the oscillator's steps down and up; the bound is Robertson's, from
 the inner product's rules and ⟨xs|ps⟩ − ⟨ps|xs⟩ = i; and squeezed mixes make position as sharp as you like. -/
-theorem q9L : Statement .Q9 modelL := by
-  show Goals.Q9 constsL quantaL
+theorem q9L : Goals.Q9 constsL quantaL := by
   refine ⟨show (0 : Fraction) < 1 by decide +kernel, Levels.x_symm, Levels.p_symm, ?_, ?_⟩
   · intro (ε : Fraction) hε
     -- a squared spread of η with η ≤ 1 and η < ε
@@ -1061,6 +1059,63 @@ theorem q9L : Statement .Q9 modelL := by
     rw [show (4 * (u * v) - 1) * (4 * (u * v) - 1) = 16 * (u * u * (v * v)) - 8 * (u * v) + 1 by constructive_ring] at k
     rw [show (1 : Fraction) * 1 * (1 * 1) = 1 by decide +kernel]
     generalize u * u * (v * v) = X at *; generalize u * v = Y at *; constructive_linarith
+
+/-! ### The exact model: the same pieces on the constructive reals
+
+The fractions hold spin, motion and hydrogen's levels, but no steady decay and no steady turn: e^(−t) and cos t are not fractions.
+So the kit above is carried to the constructive reals (`Quanta.carry`): the same states and measurements, every reading at the
+place of the same fraction, and each goal met once on the fractions and carried by one proof (`Goals.q1_carry` and so on). The two
+pieces that need the new numbers join it there: the excited atom's decay (`ExponentialDecay`), for M2, and the two spins in a
+field (`TwoSpins`), for C1 to C3.
+
+**What is still put in by hand:** that the excited atom keeps no record of its age, and its rate, which sets the unit of time
+(from those two the curve follows, `ExponentialDecay.survival_only`, but no state coupled to a continuum of others is worked out
+here); and the two spins' energy with its two couplings. -/
+
+/-- The excited atom's chance to survive a time, in units of its lifetime; the other kinds don't decay. -/
+def survivalE : Kind → ConstructiveReal → ConstructiveReal
+  | .excited, t => ExponentialDecay.survival 1 t
+  | _, _ => 1
+
+def constsE : Constants constructiveRealScalars := constsL.carry (sc := constructiveRealScalars) ConstructiveReal.fractions
+def quantaE : Quanta constructiveRealScalars := quantaL.carry (sc := constructiveRealScalars) ConstructiveReal.fractions survivalE
+def thermoE : Thermo constructiveRealScalars := thermo.carry (sc := constructiveRealScalars) (fun _ => (0 : ConstructiveReal))
+
+/-- The sheet's exact model: every piece on the constructive reals, spin and motion on the same states. -/
+def exact : Model :=
+  { sc := constructiveRealScalars, consts := some constsE, quanta := some quantaE, thermo := some thermoE,
+    conserved := some TwoSpins.kit, moreConserved := [TwoSpins.boxKit, TwoSpins.ringKit], predict := predictQM }
+
+theorem m5_exact : Statement .M5 exact := by show Goals.M5 quantaE; exact Goals.m5_carry _ _ _ _ _ _ m5L
+theorem m7_exact : Statement .M7 exact := by show Goals.M7 quantaE; exact Goals.m7_carry _ _ _ _ _ _ m7L
+theorem q1_exact : Statement .Q1 exact := by show Goals.Q1 quantaE; exact Goals.q1_carry _ _ _ _ _ _ q1L
+theorem q2_exact : Statement .Q2 exact := by show Goals.Q2 quantaE; exact Goals.q2_carry _ _ _ _ _ _ q2L
+theorem q3_exact : Statement .Q3 exact := by show Goals.Q3 quantaE; exact Goals.q3_carry _ _ _ _ _ _ q3L
+theorem q5_exact : Statement .Q5 exact := by show Goals.Q5 quantaE; exact Goals.q5_carry _ _ _ _ _ _ q5L
+theorem q6_exact : Statement .Q6 exact := by show Goals.Q6 quantaE; exact Goals.q6_carry _ _ _ _ _ _ q6L
+theorem q7_exact : Statement .Q7 exact := by show Goals.Q7 quantaE; exact Goals.q7_carry _ _ _ _ _ _ q7L
+theorem q9_exact : Statement .Q9 exact := by show Goals.Q9 constsE quantaE; exact Goals.q9_carry _ _ _ _ _ _ q9L
+theorem q10_exact : Statement .Q10 exact := by show Goals.Q10 quantaE; exact Goals.q10_carry _ _ _ _ _ _ q10L
+theorem t4_exact : Statement .T4 exact := by show Goals.T4 thermoE; exact Goals.t4_carry _ _ t4Q
+theorem g13_exact : Statement .G13 exact := NumGoal.of 22378 rfl (by decide)
+theorem g14_exact : Statement .G14 exact := NumGoal.of 137 rfl (by decide)
+theorem q12_exact : Statement .Q12 exact := NumGoal.of 2068 rfl (by decide)
+
+/-- **M2 without choice**: the excited atom decays to the atom and a photon, and its chance to survive loses the same factor over
+every lifetime, exactly. -/
+theorem m2_exact : Statement .M2 exact := by
+  show Goals.M2 quantaE
+  obtain ⟨start, below, above, falls, steps⟩ := ExponentialDecay.survival_steps (Γ := (1 : ConstructiveReal)) (τ := (1 : ConstructiveReal))
+    ConstructiveOrderedField.zero_lt_one ConstructiveOrderedField.zero_lt_one
+  exact ⟨Kind.excited, (1 : ConstructiveReal), List.cons_ne_nil _ _, ConstructiveOrderedField.zero_lt_one, start, below, above, falls,
+    fun n _ => NearPart.of_eq (sc := constructiveRealScalars) (steps n)
+      (ConstructiveOrderedField.mul_nonneg (ConstructiveOrderedField.le_of_lt above)
+        (ConstructiveOrderedField.le_of_lt (ExponentialDecay.survival_pos _ _)))⟩
+
+/-- **C1 to C3 without choice**, on the two spins and the same pair read as two particles in a box and on a ring. -/
+theorem c1_exact : Statement .C1 exact := Or.inl TwoSpins.c1
+theorem c2_exact : Statement .C2 exact := Or.inr ⟨TwoSpins.boxKit, List.Mem.head _, TwoSpins.c2⟩
+theorem c3_exact : Statement .C3 exact := Or.inr ⟨TwoSpins.ringKit, List.Mem.tail _ (List.Mem.head _), TwoSpins.c3⟩
 
 /-! ### Two spins that trade energy (C1), on the reals
 
@@ -1825,13 +1880,13 @@ theorem m7W : Goals.M7 quantaW := by
     have h := size_g0; unfold size at h; rw [h]; norm_num
 
 theorem q5W : Goals.Q5 quantaW := by
-  have h : Goals.Q5 quantaR := q5_toReals _ _ _ _ _ q5Q
+  have h : Goals.Q5 quantaR := Goals.q5_carry _ _ _ _ _ _ q5Q
   exact h
 theorem q10W : Goals.Q10 quantaW := by
-  have h : Goals.Q10 quantaR := q10_toReals _ _ _ _ _ q10Q
+  have h : Goals.Q10 quantaR := Goals.q10_carry _ _ _ _ _ _ q10Q
   exact h
 theorem q7W : Goals.Q7 quantaW := by
-  have h : Goals.Q7 quantaR := q7_toReals _ _ _ _ _ q7Q
+  have h : Goals.Q7 quantaR := Goals.q7_carry _ _ _ _ _ _ q7Q
   exact h
 
 /-! ### Time and information on waves (T4) -/
@@ -1931,7 +1986,7 @@ theorem t4 : Statement .T4 model := by show Goals.T4 Waves.thermoW; exact Waves.
 every lifetime: the limit of equal ticks, each losing the same small fraction. -/
 theorem m2 : Statement .M2 model := by
   refine (Agreement.M2_iff (α := ℝ) Waves.quantaW).mpr ?_
-  refine ⟨.excited, 1, by simp [Waves.quantaW, quantaR, Quanta.toReals, quanta], one_pos, CalcDecay.survival_zero 1,
+  refine ⟨.excited, 1, by simp [Waves.quantaW, quantaR, Quanta.toReals, Quanta.carry, quanta], one_pos, CalcDecay.survival_zero 1,
     CalcDecay.survival_lt_one one_pos one_pos, CalcDecay.survival_pos 1 1,
     fun t s _ h => CalcDecay.survival_antitone zero_le_one h, fun n _ => ?_⟩
   show Near (sc := realScalars) (CalcDecay.survival 1 (ofInt (↑n + 1) * 1))
@@ -1956,17 +2011,18 @@ def quantumMechanics : Theory := {
   domains := [.quantum],
   about := "Non-relativistic quantum mechanics as Heisenberg, Schrödinger, Dirac and von Neumann left it: complex amplitudes, the Born rule, unitary evolution and the projection postulate, with no relativity, fields or gravity. The targets it meets are proved for states that are spin and wave together, a spin ½ at each place, and pairs of them, each from one of the theory's starting rules, with the uncertainty principle worked out from the wave, for hydrogen's levels from Schrödinger's radial equation, and for three numbers worked out from declared inputs: the neutron's gravity phase and its lowest state above a mirror, from Schrödinger's equation in Earth's field, and the flux step h/2e, with the carriers' pair charge written in. The model is on the reals, built on an exact rational core: an excited atom's decay is proved as the limit of equal ticks, and two coupled spins passing energy between them as the limit of first-order steps; the same pair, read as two particles, trades momentum in a joined box and angular momentum on a ring. Sources: Dirac, The Principles of Quantum Mechanics (1930); von Neumann (1932); Sakurai, Modern Quantum Mechanics; Bell (1964); Clauser, Horne, Shimony and Holt (1969); Tsirelson (1980); Colella, Overhauser and Werner (1975); Nesvizhevsky et al. (2002); Deaver and Fairbank (1961).",
   model := QM.model, inputs := QM.inputs,
-  exactModel := QM.modelL,
-  exactMet := [⟨.M5, QM.m5L⟩, ⟨.M7, QM.m7L⟩, ⟨.Q1, QM.q1L⟩, ⟨.Q2, QM.q2L⟩, ⟨.Q3, QM.q3L⟩, ⟨.Q5, QM.q5L⟩, ⟨.Q6, QM.q6L⟩,
-    ⟨.Q7, QM.q7L⟩, ⟨.Q9, QM.q9L⟩, ⟨.Q10, QM.q10L⟩, ⟨.T4, QM.t4L⟩, ⟨.G13, QM.g13L⟩, ⟨.G14, QM.g14L⟩, ⟨.Q12, QM.q12L⟩],
+  exactModel := QM.exact,
+  exactMet := [⟨.M2, QM.m2_exact⟩, ⟨.C1, QM.c1_exact⟩, ⟨.C2, QM.c2_exact⟩, ⟨.C3, QM.c3_exact⟩, ⟨.M5, QM.m5_exact⟩, ⟨.M7, QM.m7_exact⟩,
+    ⟨.Q1, QM.q1_exact⟩, ⟨.Q2, QM.q2_exact⟩, ⟨.Q3, QM.q3_exact⟩, ⟨.Q5, QM.q5_exact⟩, ⟨.Q6, QM.q6_exact⟩, ⟨.Q7, QM.q7_exact⟩,
+    ⟨.Q9, QM.q9_exact⟩, ⟨.Q10, QM.q10_exact⟩, ⟨.T4, QM.t4_exact⟩, ⟨.G13, QM.g13_exact⟩, ⟨.G14, QM.g14_exact⟩, ⟨.Q12, QM.q12_exact⟩],
   met := [⟨.M2, QM.m2⟩, ⟨.C1, QM.c1⟩, ⟨.C2, QM.c2⟩, ⟨.C3, QM.c3⟩, ⟨.M5, QM.m5⟩, ⟨.M7, QM.m7⟩, ⟨.Q1, QM.q1⟩, ⟨.Q7, QM.q7⟩, ⟨.Q2, QM.q2⟩, ⟨.Q3, QM.q3⟩, ⟨.Q5, QM.q5⟩, ⟨.Q6, QM.q6⟩, ⟨.Q9, QM.q9⟩, ⟨.Q10, QM.q10⟩, ⟨.T4, QM.t4⟩,
     ⟨.G13, QM.g13⟩, ⟨.G14, QM.g14⟩, ⟨.Q12, QM.q12⟩],
-  derived := QM.derivedQ.map Derived.toReals, exactDerived := QM.derivedQ,
+  derived := QM.derivedQ.map Derived.toReals, exactDerived := QM.derivedQ.map (Derived.carry (sc := constructiveRealScalars) ConstructiveReal.fractions),
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this." },
-  { id := "M2", evidence := .proved, proofs := [``QM.m2, ``CalcDecay.survival_limit],
-    note := "Proved for an excited atom that decays to the atom and a photon: its chance to survive a time t is e^(−t/τ), the same factor over every lifetime, and Lean checks that this curve is the limit of n equal ticks, each losing the fraction t/(nτ), as n grows (CalcDecay.survival_limit). A thin pass: the constant loss per tick is written in, as Weisskopf and Wigner's constant rate; it is not derived here from a state coupled to a continuum, and the small departures from the exponential at very short and very long times are not in the model.",
+  { id := "M2", evidence := .proved, proofs := [``QM.m2_exact, ``ExponentialDecay.survival_limit, ``ExponentialDecay.survival_only, ``QM.m2, ``CalcDecay.survival_limit],
+    note := "Proved for an excited atom that decays to the atom and a photon: its chance to survive a time t is e^(−t/τ), the same factor over every lifetime, and Lean checks that this curve is the limit of n equal ticks, each losing the fraction t/(nτ), as n grows (CalcDecay.survival_limit). Proved a second time with no use of choice (QM.m2_exact), on the constructive reals, with the limit of equal ticks there too (ExponentialDecay.survival_limit). Why the rate is steady: the excited atom is one state and keeps no record of its age, and e^(−t/τ) is the only chance to survive that keeps no memory and starts out at that rate (ExponentialDecay.survival_only). A thin pass: that the atom keeps no memory, and its rate, are written in, as Weisskopf and Wigner's constant rate; they are not derived here from a state coupled to a continuum, and the small departures from the exponential at very short and very long times are not in the model.",
     origin := "Gamow (1928); Weisskopf and Wigner (1930)" },
   { id := "M4", evidence := .forcedFit,
     note := "Charges are put in by hand; nothing here makes them whole steps.",
@@ -2081,7 +2137,7 @@ def quantumMechanics : Theory := {
       ``CalcFiniteUncertainty.means_tendsto, ``CalcFiniteUncertainty.own_spreads_tendsto,
       ``CalcFiniteUncertainty.heisenberg_limit_own,
       ``CalcFiniteUncertainty.spike_no_spread],
-    note := "Proved for spin-½ wave states, Schwartz functions from the line to two complex amplitudes. The sheet gives position (multiply by x) and momentum (−iħ d/dx, the theory's rule and a starting assumption) acting on states; Lean proves both are symmetric, momentum by integration by parts, and that x p − p x = iħ. The goal works both spreads out from these: position's is the size of (x − ⟨x⟩)ψ, momentum's is ħ times the size of ψ′ − i⟨k⟩ψ. Lean proves their product is at least ħ/2 for every unit state, by integration by parts and the Cauchy–Schwarz inequality (Weyl's proof, CalcUncertainty.weyl), and a narrow bump makes the position spread as small as you like. ħ = 1 in the theory's own units. The rule x p − p x = iħ, in Weyl's form (moving by t after multiplying by e^{isx} picks up e^{ist}), is proved as a limit of finite steps: on a ring of N points a clock and a shift pick up ω^(mn), exactly, and with grid spacing √(2π/N) those phases tend to e^{ist} as N grows (CalcFiniteWeyl.phase_limit). The plain rule never holds on finitely many points (CalcFiniteWeyl.no_canonical, by traces). The bound is proved as a limit of finite steps too: on a segment of N places, with position as multiplication and momentum as the central difference, an exact bound holds for every N, with Re⟨ψ, Sψ⟩ (S one step along) in place of 1 (CalcFiniteUncertainty.finite_heisenberg); for the wave sampled on the segment, the finite spreads tend to the wave's spreads and that factor tends to 1, so the bound is their limit (CalcFiniteUncertainty.heisenberg_limit). The segment's own averages of position and momentum tend to the wave's (CalcFiniteUncertainty.means_tendsto), so the finite spreads can be taken about those averages and still tend to the wave's spreads, and the bound is the same limit (CalcFiniteUncertainty.heisenberg_limit_own). In its plain form the bound fails at every N, since a state on one place has no position spread (CalcFiniteUncertainty.spike_no_spread). Proved a second time with no use of choice (QM.q9L), on fractions alone: the wave is a finite mix of oscillator levels, on which position and momentum step up and down (Heisenberg's matrices), the bound is Robertson's from the rules of an inner product, and cut-off squeezed mixes, averaged, make position as sharp as you like in a state of length exactly 1.",
+    note := "Proved for spin-½ wave states, Schwartz functions from the line to two complex amplitudes. The sheet gives position (multiply by x) and momentum (−iħ d/dx, the theory's rule and a starting assumption) acting on states; Lean proves both are symmetric, momentum by integration by parts, and that x p − p x = iħ. The goal works both spreads out from these: position's is the size of (x − ⟨x⟩)ψ, momentum's is ħ times the size of ψ′ − i⟨k⟩ψ. Lean proves their product is at least ħ/2 for every unit state, by integration by parts and the Cauchy–Schwarz inequality (Weyl's proof, CalcUncertainty.weyl), and a narrow bump makes the position spread as small as you like. ħ = 1 in the theory's own units. The rule x p − p x = iħ, in Weyl's form (moving by t after multiplying by e^{isx} picks up e^{ist}), is proved as a limit of finite steps: on a ring of N points a clock and a shift pick up ω^(mn), exactly, and with grid spacing √(2π/N) those phases tend to e^{ist} as N grows (CalcFiniteWeyl.phase_limit). The plain rule never holds on finitely many points (CalcFiniteWeyl.no_canonical, by traces). The bound is proved as a limit of finite steps too: on a segment of N places, with position as multiplication and momentum as the central difference, an exact bound holds for every N, with Re⟨ψ, Sψ⟩ (S one step along) in place of 1 (CalcFiniteUncertainty.finite_heisenberg); for the wave sampled on the segment, the finite spreads tend to the wave's spreads and that factor tends to 1, so the bound is their limit (CalcFiniteUncertainty.heisenberg_limit). The segment's own averages of position and momentum tend to the wave's (CalcFiniteUncertainty.means_tendsto), so the finite spreads can be taken about those averages and still tend to the wave's spreads, and the bound is the same limit (CalcFiniteUncertainty.heisenberg_limit_own). In its plain form the bound fails at every N, since a state on one place has no position spread (CalcFiniteUncertainty.spike_no_spread). Proved a second time with no use of choice (QM.q9L), on fractions alone, and carried to the constructive reals (QM.q9_exact): the wave is a finite mix of oscillator levels, on which position and momentum step up and down (Heisenberg's matrices), the bound is Robertson's from the rules of an inner product, and cut-off squeezed mixes, averaged, make position as sharp as you like in a state of length exactly 1.",
     origin := "Heisenberg (1927); Kennard (1927); Weyl (1928); Robertson (1929)" },
   { id := "Q10", evidence := .proved, proofs := [``QM.q10],
     built := "the square's table is worked out in Lean from Peres and Mermin's operators and the singlet state; that the measurements in a row or column commute is used, not proved",
@@ -2105,14 +2161,14 @@ def quantumMechanics : Theory := {
   { id := "T5", evidence := .established,
     note := "Lattice vibrations come in quanta, so stiff, light solids like diamond hold little heat until they are hot: Einstein's model, then Debye's. Not in Lean: the Debye integral needs the exponential, which the rationals (and the formula language) lack, and no honest input closes it. Debye's model with diamond's elastic Debye temperature (about 2240 K) gives about 4.1 J/(mol·K) at room temperature, below the window, and Einstein's with the 1332 cm⁻¹ Raman line about 1.7; landing in the window takes a temperature fitted to the heat capacity itself (the target's own measurement) or the measured phonon spectrum.",
     origin := "Einstein (1907); Debye (1912)" },
-  { id := "C1", evidence := .proved, proofs := [``QM.c1, ``QM.Spins.c1, ``QM.Spins.energy_eq, ``QM.Spins.phase_limit],
-    note := "Proved for two spins ½ in a field along z, coupled by exchange (H = B(σz₁ + σz₂)/2 + J·P/2, with P the swap of the two spins (Heisenberg's exchange, J σ₁·σ₂/4 up to a constant) and B = J = 1): the total energy, each spin's energy in the field plus the exchange energy held between them, stays the same at every time, and started up-down, after a time π the first spin is down, its field energy handed to the second while the exchange energy is zero at both ends. Each part alone turns about the field (Larmor), and both spins along x move as if alone. The evolution exp(−iHt) is the limit of n first-order steps 1 − iHt/n (QM.Spins.phase_limit). The Hamiltonian is written in, a starting rule of the theory; the rationals admit no such flow (a homomorphism from ℚ to the rational points of the circle is trivial, since ℚ is divisible and they are not), so this part of the sheet is on the reals.",
+  { id := "C1", evidence := .proved, proofs := [``QM.c1_exact, ``TwoSpins.energy_states, ``TwoSpins.energy_is_average, ``TwoSpins.swing, ``QM.c1, ``QM.Spins.c1, ``QM.Spins.energy_eq, ``QM.Spins.phase_limit],
+    note := "Proved for two spins ½ in a field along z, coupled by exchange (H = B(σz₁ + σz₂)/2 + J·P/2, with P the swap of the two spins (Heisenberg's exchange, J σ₁·σ₂/4 up to a constant) and B = J = 1): the total energy, each spin's energy in the field plus the exchange energy held between them, stays the same at every time, and started up-down, after a time π the first spin is down, its field energy handed to the second while the exchange energy is zero at both ends. Each part alone turns about the field (Larmor), and both spins along x move as if alone. The evolution exp(−iHt) is the limit of n first-order steps 1 − iHt/n (QM.Spins.phase_limit). The Hamiltonian is written in, a starting rule of the theory; the rationals admit no such flow (a homomorphism from ℚ to the rational points of the circle is trivial, since ℚ is divisible and they are not), so this part of the sheet is on the reals. Proved a second time with no use of choice (QM.c1_exact), on the constructive reals: each of the pair's four energy states only turns, and applying the energy to it gives it back times its own energy (TwoSpins.energy_states); the first spin's part along the field swings as a cosine, down from the start by t = 1, while the exchange energy stays zero throughout (TwoSpins.swing). There the turn is a series and nothing needs π.",
     origin := "Heisenberg (1926), exchange; Ehrenfest (1927); Sakurai, ch. 2" },
-  { id := "C2", evidence := .proved, proofs := [``QM.c2, ``QM.Spins.c2, ``QM.Spins.wave_momentum, ``QM.Spins.z_sum_evolve],
-    note := "Proved for two particles in a long box with its ends joined, each in one of two plane waves, of momentum 2 or 1 in units of ħ·2π/L (Lean checks that −i d/dx turns the wave e^(ikx) into k times itself, so the wave carries momentum ħk). A contact force swaps the two momenta at a fixed rate, as a head-on collision of equal masses does in one dimension. The total momentum stays the same at every time, and started with the first particle at 2 and the second at 1, after a time π they have traded. Two particles in the same wave move as if alone. Thin: only two plane waves are kept for each particle, and the swapping force is written in, not worked out from a potential in space; it keeps the total because it commutes with it, which is the theory's own reason (Noether). The evolution is the limit of first-order steps, as for C1.",
+  { id := "C2", evidence := .proved, proofs := [``QM.c2_exact, ``QM.c2, ``QM.Spins.c2, ``QM.Spins.wave_momentum, ``QM.Spins.z_sum_evolve],
+    note := "Proved for two particles in a long box with its ends joined, each in one of two plane waves, of momentum 2 or 1 in units of ħ·2π/L (Lean checks that −i d/dx turns the wave e^(ikx) into k times itself, so the wave carries momentum ħk). A contact force swaps the two momenta at a fixed rate, as a head-on collision of equal masses does in one dimension. The total momentum stays the same at every time, and started with the first particle at 2 and the second at 1, after a time π they have traded. Two particles in the same wave move as if alone. Thin: only two plane waves are kept for each particle, and the swapping force is written in, not worked out from a potential in space; it keeps the total because it commutes with it, which is the theory's own reason (Noether). The evolution is the limit of first-order steps, as for C1. Proved a second time with no use of choice (QM.c2_exact), on the constructive reals, by the same swing as C1; that the two levels are plane waves of those momenta is written in there.",
     origin := "Born and von Kármán (1912), the joined box; Wigner (1931); Sakurai, ch. 4" },
-  { id := "C3", evidence := .proved, proofs := [``QM.c3, ``QM.Spins.c3, ``QM.Spins.wave_momentum, ``QM.Spins.z_sum_evolve],
-    note := "Proved for two particles on a ring, each in a wave of angular momentum 3 or 1 about the axis, in units of ħ (the same derivative, with the angle in place of x). The same swapping force trades their angular momenta while the total stays the same; motion in the ring's plane has angular momentum only along the axis, and the two waves differ by two steps so neither has any average momentum along a line. Thin in the same ways as C2: two waves each, and the force written in.",
+  { id := "C3", evidence := .proved, proofs := [``QM.c3_exact, ``QM.c3, ``QM.Spins.c3, ``QM.Spins.wave_momentum, ``QM.Spins.z_sum_evolve],
+    note := "Proved for two particles on a ring, each in a wave of angular momentum 3 or 1 about the axis, in units of ħ (the same derivative, with the angle in place of x). The same swapping force trades their angular momenta while the total stays the same; motion in the ring's plane has angular momentum only along the axis, and the two waves differ by two steps so neither has any average momentum along a line. Thin in the same ways as C2: two waves each, and the force written in. Proved a second time with no use of choice (QM.c3_exact), as for C2.",
     origin := "Wigner (1931); Sakurai, ch. 3" },
   { id := "C4", evidence := .partly,
     note := "Particle number is fixed and probability obeys a continuity equation, so total charge can't change; but nothing here lets charge move between kinds.",

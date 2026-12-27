@@ -14,6 +14,7 @@ import RealityCheck.WholeRoot
 import RealityCheck.ConstructiveFunctions
 import RealityCheck.Expansion
 import RealityCheck.Derive
+import RealityCheck.Lift
 import RealityCheck.Basic
 import RealityCheck.Bell
 import RealityCheck.Contextual

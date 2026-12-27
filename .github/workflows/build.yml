@@ -208,6 +208,19 @@ jobs:
             echo "::error::A reason for K3 or K5 reaches the axiom of choice or sorry."; exit 1
           fi
 
+      - name: Quantum mechanics' reasons for decay (M2) and conservation (C1 to C3) use no choice and no sorry; other axioms are the audit's job
+        run: |
+          printf 'import Theories.QuantumMechanics\n' > "$RUNNER_TEMP/QuantumReasons.lean"
+          for t in Theories.QM.m2_exact Theories.QM.c1_exact Theories.QM.c2_exact Theories.QM.c3_exact Theories.QM.q9_exact \
+              RealityCheck.ExponentialDecay.survival_limit RealityCheck.ExponentialDecay.survival_only; do
+            printf '#print axioms %s\n' "$t" >> "$RUNNER_TEMP/QuantumReasons.lean"
+          done
+          lake env lean "$RUNNER_TEMP/QuantumReasons.lean" | tee "$RUNNER_TEMP/quantum-reasons.txt"
+          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/quantum-reasons.txt")" = 7 ]
+          if grep -qE 'Classical.choice|sorryAx' "$RUNNER_TEMP/quantum-reasons.txt"; then
+            echo "::error::A reason for M2 or C1 to C3 reaches the axiom of choice or sorry."; exit 1
+          fi
+
       - name: The calculus kits (Mathlib) rest only on the standard axioms
         run: |
           printf 'import RealityCheck\nimport RealityCheckCalculus\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits2.lean"

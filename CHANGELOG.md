@@ -3,6 +3,24 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: quantum mechanics' exact model holds a decay and a turn
+
+Quantum mechanics' exact model moves from the fractions to the constructive reals, so the four goals it still met only with
+choice, decay (M2) and the conservation goals (C1 to C3), are met there without it. The picture: the same dial with finer marks.
+Every reading stays where it was, and e^(−t) and cos t, which are not fractions, now have a place.
+
+- **One lift, not a second model.** `RealityCheck/Lift.lean` carries any kit on the fractions to numbers that hold a copy of
+  them (`FractionEmbedding`), with one proof per goal. Mathlib's reals use the same proofs now, so the copy of each in
+  `RealityCheckCalculus/Lift.lean` is gone.
+- **Decay is the limit of equal ticks** without choice too (`ExponentialDecay.survival_limit`), and the only chance to survive
+  that keeps no memory and starts out at its rate (`survival_only`).
+- **Still put in by hand:** that the excited atom keeps no memory, and its rate; the two spins' energy with its couplings; and,
+  for C2 and C3, which waves the levels are.
+- **The scores.** Every goal quantum mechanics meets is now choice-free: 15 of the 15 on the whole list, up from 12. Its score
+  stays 12 of 41, because M2 counts as partly derived and C1 to C3 lie outside its domain.
+
+No goal or window changed.
+
 ## Dec 27, 2026: two spins that trade energy, without choice
 
 Energy, momentum and angular momentum passing between two parts while the total stays (C1 to C3), on the constructive reals and

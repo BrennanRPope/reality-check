@@ -338,6 +338,21 @@ theorem of_fractions {p q : Fraction} (h : p ≤ q) : ofFraction p ≤ ofFractio
 theorem lt_of_fractions {p q : Fraction} (h : p < q) : ofFraction p < ofFraction q := ⟨q - p, sub_pos_of_lt h,
   0, fun _ _ => by show p + (q - p) ≤ q; constructive_linarith⟩
 
+/-- Below every constructive real above zero there is a fraction above zero: half of the gap that shows it. -/
+theorem exists_fraction_below {a : ConstructiveReal} (h : 0 < a) : ∃ δ : Fraction, 0 < δ ∧ ofFraction δ < a := by
+  induction a using ind with | h x =>
+  obtain ⟨δ, hδ, N, hN⟩ := lt_const_zero (x := x) h
+  refine ⟨δ * (1 / 2), half_pos hδ, δ * (1 / 2), half_pos hδ, N, fun n hn => ?_⟩
+  show δ * (1 / 2) + δ * (1 / 2) ≤ x.at_ n
+  rw [half_add]; exact hN n hn
+
+/-- Above every constructive real there is a whole number: its fractions stay below some fraction. -/
+theorem exists_whole_above (a : ConstructiveReal) : ∃ N : Nat, a ≤ @Nat.cast ConstructiveReal Semiring.natCast N := by
+  induction a using ind with | h x =>
+  obtain ⟨B, _, hB⟩ := bounded x
+  obtain ⟨N, hN⟩ := WholeNumbersUnbounded.exists_nat_ge B
+  exact ⟨N, mk_le_mk (x := x) (y := const N) ⟨0, fun n _ => le_trans (hB n).1 hN⟩⟩
+
 /-- Carrying a function of "0 < a" along an equation only moves its input. -/
 theorem carry_apply {a b : ConstructiveReal} (e : a = b) (f : 0 < a → ConstructiveReal) (k : 0 < b) :
     @Eq.ndrec ConstructiveReal a (fun c => 0 < c → ConstructiveReal) f b e k = f (e ▸ k) := by
