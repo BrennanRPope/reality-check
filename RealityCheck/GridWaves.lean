@@ -204,12 +204,13 @@ theorem one_point_no_spread (n : Nat) (x : Nat → α) (s : V) :
       rw [K.inner_add, K.inner_smul, K.inner_smul]; constructive_ring
     | succ k =>
       show K.inner _ (K.add (K.smul (Cx.ofScalar (x (k + 1))) (K.smul 0 s)) (K.smul (-(Cx.ofScalar (x 0))) (K.smul 0 s))) = 0
-      rw [K.inner_add, K.inner_smul, K.inner_smul, inner_nothing]; constructive_ring
+      rw [K.inner_add, K.inner_smul, K.inner_smul, K.inner_smul, K.inner_smul]; constructive_ring
   · rw [inner_up]
     exact sumTo_zero n _ fun k => inner_nothing K _ s
 
 /-! ## The rule xp − px = c has no finite table -/
 
+omit [LE α] [LT α] [ConstructiveOrderedField α] in
 theorem add_up_same (n : Nat) (c : Cx α) : sumTo n (fun _ => c) = Cx.ofScalar (sumTo n fun _ => (1 : α)) * c := by
   induction n with
   | zero => show (0 : Cx α) = Cx.ofScalar 0 * c; rw [show Cx.ofScalar (0 : α) = 0 from rfl]; constructive_ring
