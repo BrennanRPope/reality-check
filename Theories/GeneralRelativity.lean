@@ -1,8 +1,7 @@
 import RealityCheck.Basic
 import RealityCheck.Derive
 import RealityCheck.Lorentz
-import RealityCheckCalculus.Lift
-import RealityCheckCalculus.Schwarzschild
+import RealityCheck.RoundMass
 import RealityCheckCalculus.Waves
 
 /-!
@@ -26,10 +25,9 @@ Only a target proved in Lean counts as met, and this sheet meets thirteen.
   and γ: the masses come from GR's timing formulas and go into the quadrupole formula. All written in; the square
   roots are taken at input values within 2σ of the declared ones where they are rational.
 - **The theory's own pieces (G1, G2, G5, G6, L1, L2, L5, L7).** Free fall, clocks and waves outside one round mass,
-  and the local frame at one event, built from Schwarzschild's metric. Where the theory's expression has a square
-  root or a derivative, the calculus layer (`RealityCheckCalculus.Schwarzschild`, `RealityCheckCalculus.Waves`)
-  works it out over Mathlib's reals from the metric, and this sheet proves its rational pieces are those
-  expressions. Taken as given: the metric solves the vacuum field equations, the geodesic equation, and the
+  and the local frame at one event, built from Schwarzschild's metric. Free fall and clocks are read off one curve,
+  f(r) = 1 − r_s/r, by the core kit `RealityCheck.RoundMass`, on the sheet's own fractions; the waves' derivatives are
+  worked out over Mathlib's reals (`RealityCheckCalculus.Waves`). This sheet proves its pieces are those expressions. Taken as given: the metric solves the vacuum field equations, the geodesic equation, and the
   linearized field equations being the wave equation. The flat-spacetime targets hold only locally, and the sheet
   proves them for the local frame of a static observer at one event of the curved spacetime, not for special
   relativity's flat model.
@@ -93,12 +91,12 @@ def inputs : List Input := [
 /-! ## General relativity's own pieces
 
 Units with G = c = 1, and lengths in units of the Schwarzschild radius `r_s = 2GM/c²` of one round,
-non-spinning mass (the Sun, say). Everything below is a rational number; where the theory's own expression has a
-square root or a derivative, the calculus kits work it out over the reals from the metric and the sheet proves that
-its rational piece is that expression (`accel_from_metric`, `clock_from_metric`).
+non-spinning mass (the Sun, say). Everything below is a rational number, and `accel_from_metric`, `pull_from_metric` and
+`clock_from_metric` prove that these numbers are the ones the metric gives. One curve does it, `f(r) = 1 − r_s/r`: half its
+steepness is the fall and its height is a clock's rate squared (`RealityCheck.RoundMass`).
 
 **Free fall (G1, G2).** A body released at radius `r` follows a geodesic of Schwarzschild's metric. Its radial
-acceleration in its own time is `−r_s/(2r²)` (`RealityCheck.Schwarzschild.radialAccel_eq`, from the Christoffel
+acceleration in its own time is `−r_s/(2r²)` (`RealityCheck.RoundMass.fall`, from the Christoffel
 symbols of `g_tt = −f`, `g_rr = 1/f`), and nothing in the geodesic equation knows what the body is made of. The pull
 of a mass `m₁` on a body of mass `m₂` is `m₂` times that acceleration toward `m₁`, whose `r_s` is `2m₁`: `m₂·m₁/r²`
 exactly, in this time and this (areal) radius. That is the test-body limit; for two comparable masses the
@@ -106,7 +104,7 @@ corrections are of order `Gm/(c²r)`, which the band chosen for G2 keeps below 2
 
 **Clocks (G5).** A clock held at radius `r` runs at `√(1 − r_s/r)` against coordinate time, from `dτ² = f dt²` on
 its worldline. A place is named by that rate `s`, with `0 ≤ s ≤ 1`: it is the radius `r_s/(1 − s²)`, where the
-rate is exactly `s` (`RealityCheck.Schwarzschild.sqrt_f_place`), and `s = 1` is far away. These radii come as close
+rate is exactly `s` (`RealityCheck.RoundMass.rate_unique`), and `s = 1` is far away. These radii come as close
 as you like to any radius outside the horizon. The Newtonian potential there, `−GM/r`, is `−(1 − s²)/2`.
 
 **Waves (G6).** Small ripples of the metric obey the wave equation with speed c (the linearized vacuum equations in
@@ -275,36 +273,108 @@ def model : Model :=
       else if k = "G4" then some 4298 else if k = "G8" then some 408
       else if k = "G10" then some (-2402) else none }
 
-/-! ### The rational pieces are the metric's own expressions -/
+/-! ### The pieces are the metric's own expressions -/
+
+/-- The curve `1 − r_s/y`: the metric's time part is `g_tt = −timePart`. -/
+def timePart (r_s y : Fraction) : Fraction := 1 - r_s / y
+
+/-- The metric's distance part, `g_rr = 1/f`. -/
+def spacePart (r_s y : Fraction) : Fraction := 1 / timePart r_s y
+
+theorem timePart_is (r_s : Fraction) : RoundMass.IsTimePart r_s (timePart r_s) := fun y hy => by
+  have hy0 : y ≠ 0 := OrderedFieldFacts.ne_of_gt hy
+  show y * (1 - r_s / y) = y - r_s
+  constructive_field
+
+theorem spacePart_is {r_s : Fraction} (h0 : 0 ≤ r_s) : RoundMass.IsSpacePart r_s (timePart r_s) (spacePart r_s) :=
+  fun y hy => by
+    have e := timePart_is r_s y (OrderedFieldFacts.lt_of_le_of_lt h0 hy)
+    have ne : timePart r_s y ≠ 0 := fun z => by
+      rw [z, OrderedFieldFacts.mul_zero] at e
+      exact OrderedFieldFacts.ne_of_gt (OrderedFieldFacts.sub_pos_of_lt hy) e.symm
+    show timePart r_s y * (1 / timePart r_s y) = 1
+    rw [OrderedFieldFacts.div_def, OrderedFieldFacts.one_mul, OrderedFieldFacts.mul_inv_cancel _ ne]
+
+/-- The geodesic equation's acceleration for motion along a radius, `−Γʳ_tt·T − Γʳ_rr·R` with `T = ṫ²` and `R = ṙ²`, where
+`Γʳ_tt = −½·f·∂g_tt` and `Γʳ_rr = ½·f·∂g_rr`. It takes the metric's height `f` and the two slopes at the body's place. -/
+def radialAccel (f dtt drr T R : Fraction) : Fraction := (f * dtt * T - f * drr * R) / 2
+
+/-- Free fall outside a mass whose horizon radius is `r_s`: whatever numbers are the slopes of `g_tt` and `g_rr` at `r`, and
+however fast the body moves (`T`, `R` with a four-velocity of unit length), the geodesic equation gives `−r_s/(2r²)`. -/
+theorem fall_from_metric {r_s r dtt drr T R : Fraction} (h0 : 0 ≤ r_s) (hr : r_s < r)
+    (htt : Slope.HasSlope (fun y => -timePart r_s y) r dtt) (hrr : Slope.HasSlope (spacePart r_s) r drr)
+    (unit : -timePart r_s r * T + spacePart r_s r * R = -1) :
+    radialAccel (timePart r_s r) dtt drr T R = -(r_s / (2 * (r * r))) := by
+  have hr0 : r ≠ 0 := OrderedFieldFacts.ne_of_gt (OrderedFieldFacts.lt_of_le_of_lt h0 hr)
+  have key := RoundMass.fall (A := radialAccel (timePart r_s r) dtt drr T R) h0 hr (timePart_is r_s) (spacePart_is h0)
+    htt hrr unit (by unfold radialAccel; constructive_field)
+  generalize radialAccel (timePart r_s r) dtt drr T R = A at key ⊢
+  have e : r_s = -(2 * (r * r) * A) := by rw [key]; constructive_ring
+  rw [e]
+  constructive_field
+
+/-- Those slopes exist, so `fall_from_metric` is about something: `−r_s/r²` and `−r_s/(r − r_s)²`. -/
+theorem slopes_exist {r_s r : Fraction} (h0 : 0 ≤ r_s) (hr : r_s < r) :
+    Slope.HasSlope (fun y => -timePart r_s y) r (-(r_s * (r⁻¹ * r⁻¹))) ∧
+    Slope.HasSlope (spacePart r_s) r (-(r_s * ((r - r_s)⁻¹ * (r - r_s)⁻¹))) := by
+  have hr0 := OrderedFieldFacts.lt_of_le_of_lt h0 hr
+  exact ⟨RoundMass.slope_time (timePart_is r_s) hr0
+      (OrderedFieldFacts.mul_inv_cancel _ (OrderedFieldFacts.ne_of_gt hr0)),
+    RoundMass.slope_space h0 (timePart_is r_s) (spacePart_is h0) hr
+      (OrderedFieldFacts.mul_inv_cancel _ (OrderedFieldFacts.ne_of_gt (OrderedFieldFacts.sub_pos_of_lt hr)))⟩
 
 /-- The model's acceleration is the geodesic equation's, for any body moving along the radius with a unit
-four-velocity (at rest: `ṙ = 0`). -/
-theorem accel_from_metric (b : Makeup) (st : Start) {tdot rdot : ℝ}
-    (hnorm : -(Schwarzschild.f (toR rs) (toR st.r)) * tdot ^ 2 + rdot ^ 2 / Schwarzschild.f (toR rs) (toR st.r) = -1) :
-    Schwarzschild.radialAccel (toR rs) (toR st.r) tdot rdot = toR (accel b st) := by
-  have hrs : toR rs = 1 := toR_one
-  have h1 : 1 < toR st.r := by rw [← hrs]; exact toR_lt.mpr st.outside
-  have hr : 0 < toR st.r := by linarith
-  have hf : 0 < Schwarzschild.f (toR rs) (toR st.r) := by
-    unfold Schwarzschild.f
-    have : toR rs / toR st.r < 1 := by rw [div_lt_one hr, hrs]; exact h1
-    linarith
-  rw [Schwarzschild.radialAccel_eq hr hf hnorm]
-  simp only [accel, toR_neg, toR_div, toR_mul, toR_ofNat]
-  ring
+four-velocity (at rest: `R = 0`). -/
+theorem accel_from_metric (b : Makeup) (st : Start) {dtt drr T R : Fraction}
+    (htt : Slope.HasSlope (fun y => -timePart rs y) st.r dtt) (hrr : Slope.HasSlope (spacePart rs) st.r drr)
+    (unit : -timePart rs st.r * T + spacePart rs st.r * R = -1) :
+    radialAccel (timePart rs st.r) dtt drr T R = accel b st :=
+  fall_from_metric (by decide +kernel) st.outside htt hrr unit
 
-/-- The model's clock rate at a place nearer than far away is `√(1 − r_s/r)` at its radius `r_s/(1 − s²)`, and its
-potential is `−GM/r` there. -/
+/-- The model's pull of `m₁` on `m₂` is `m₂` times the geodesic equation's acceleration toward `m₁`, whose horizon radius is
+`2m₁`, at any distance beyond it. -/
+theorem pull_from_metric {m₁ m₂ r dtt drr T R : Fraction} (h0 : 0 ≤ m₁) (hr : 2 * m₁ < r)
+    (htt : Slope.HasSlope (fun y => -timePart (2 * m₁) y) r dtt) (hrr : Slope.HasSlope (spacePart (2 * m₁)) r drr)
+    (unit : -timePart (2 * m₁) r * T + spacePart (2 * m₁) r * R = -1) :
+    m₂ * -radialAccel (timePart (2 * m₁) r) dtt drr T R = pull m₁ m₂ r := by
+  rw [fall_from_metric (OrderedFieldFacts.ofNat_mul_nonneg 2 h0) hr htt hrr unit, OrderedFieldFacts.neg_neg]
+  rfl
+
+/-! A body at rest at r = 2, where `T = 2`: the four-velocity has unit length, the two slopes there are −1/4 and −1, and the
+acceleration comes out as the model's −1/8. A wrong slope is refused: −1/3 is not the slope of `g_tt` there. -/
+
+example : -timePart rs 2 * 2 + spacePart rs 2 * 0 = -1 := by decide +kernel
+example : -(rs * ((2 : Fraction)⁻¹ * 2⁻¹)) = -(1 / 4) ∧ -(rs * ((2 - rs)⁻¹ * (2 - rs)⁻¹)) = -1 := by decide +kernel
+example : radialAccel (timePart rs 2) (-(1 / 4)) (-1) 2 0 = accel .beryllium ⟨2, by decide⟩ := by decide +kernel
+example : ¬ Slope.HasSlope (fun y => -timePart rs y) 2 (-(1 / 3)) := fun h =>
+  absurd (h.unique (slopes_exist (r_s := rs) (by decide +kernel) (by decide +kernel)).1) (by decide +kernel)
+
+/-- The radius of a place nearer than far away: `r_s/(1 − s²)`. -/
+def Place.radius (p : Place) : Fraction := rs / (1 - p.s * p.s)
+
+/-- At a place nearer than far away the curve's height is the model's clock rate squared; the model's rate is the only one
+not below zero of which that is true; and the model's potential is `−GM/r` there, with `GM = r_s/2`. -/
 theorem clock_from_metric (p : Place) (h : p.s < 1) :
-    Real.sqrt (Schwarzschild.f (toR rs) (toR rs / (1 - (toR p.s) ^ 2))) = (toR p.s) ∧
-    -(toR rs / 2) / (toR rs / (1 - (toR p.s) ^ 2)) = toR (potential p) := by
-  have h0 : 0 ≤ toR p.s := by rw [← toR_zero]; exact toR_le.mpr p.nonneg
-  have h1 : toR p.s < 1 := by rw [← toR_one]; exact toR_lt.mpr h
-  have hrs : 0 < toR rs := by rw [show toR rs = 1 from toR_one]; exact one_pos
-  refine ⟨Schwarzschild.sqrt_f_place hrs h0 h1, ?_⟩
-  rw [Schwarzschild.potential_place hrs (by nlinarith)]
-  simp only [potential, toR_div, toR_neg, toR_sub, toR_mul, toR_ofNat, toR_one]
-  ring
+    timePart rs p.radius = p.s * p.s ∧ (∀ w, 0 ≤ w → w * w = timePart rs p.radius → w = p.s) ∧
+    -(rs / 2) / p.radius = potential p := by
+  have hd : 0 < 1 - p.s * p.s := by
+    have := OrderedFieldFacts.mul_self_lt_mul_self p.nonneg h
+    rw [OrderedFieldFacts.mul_one] at this
+    exact OrderedFieldFacts.sub_pos_of_lt this
+  have hd0 := OrderedFieldFacts.ne_of_gt hd
+  have place : p.radius * (1 - p.s * p.s) = rs := by
+    show rs / (1 - p.s * p.s) * (1 - p.s * p.s) = rs
+    generalize 1 - p.s * p.s = d at hd0 ⊢
+    constructive_field
+  have hr : 0 < p.radius := by
+    show 0 < rs / (1 - p.s * p.s)
+    rw [OrderedFieldFacts.div_def]
+    exact OrderedFieldFacts.mul_pos (by decide +kernel) (OrderedFieldFacts.inv_pos_of_pos hd)
+  refine ⟨RoundMass.height_eq (timePart_is rs) hr place,
+    fun w hw clock => RoundMass.rate_unique (timePart_is rs) hr place p.nonneg hw clock, ?_⟩
+  show -(1 / 2) / (1 / (1 - p.s * p.s)) = -(1 - p.s * p.s) / 2
+  generalize 1 - p.s * p.s = d at hd0 ⊢
+  constructive_field
 
 /-! ### The goals -/
 
@@ -751,7 +821,7 @@ def generalRelativity : Theory := {
     { key := "G10", formula := GR.pulsarPdot,
       note := "quadrupole formula with the masses from ω̇ and γ, in 10⁻¹⁵ s/s; inputs within 2σ where the roots are rational",
       proof := ⟨GR.pulsarEnv, GR.pulsarEnv_within, GR.g10_value⟩ } ],
-  about := "Einstein's theory of gravity on its own: curved spacetime, with matter put in by hand and no quanta. Free fall, clocks and gravitational waves outside a round mass, and the local frame at one event, are built from Schwarzschild's metric with Mathlib's calculus and proved against the goals; five numbers (light bending, Mercury's perihelion, frame dragging, the radar delay past the Sun and the binary pulsar's period change) are worked out in Lean from declared inputs by its weak-field and quadrupole formulas, which are written in, not yet derived from the field equations. Sources: Einstein (1915, 1916); Misner, Thorne and Wheeler, Gravitation (1973); Wald, General Relativity (1984); Will, Living Reviews in Relativity (2014).",
+  about := "Einstein's theory of gravity on its own: curved spacetime, with matter put in by hand and no quanta. Free fall, clocks and gravitational waves outside a round mass, and the local frame at one event, are built from Schwarzschild's metric and proved against the goals; five numbers (light bending, Mercury's perihelion, frame dragging, the radar delay past the Sun and the binary pulsar's period change) are worked out in Lean from declared inputs by its weak-field and quadrupole formulas, which are written in, not yet derived from the field equations. Sources: Einstein (1915, 1916); Misner, Thorne and Wheeler, Gravitation (1973); Wald, General Relativity (1984); Will, Living Reviews in Relativity (2014).",
   answers := [
   { id := "M1", evidence := .notYet,
     note := "Says nothing about this: matter and quanta are outside the theory." },
@@ -790,11 +860,11 @@ def generalRelativity : Theory := {
     note := "Says nothing about this: matter and quanta are outside the theory." },
   { id := "F6", evidence := .notYet,
     note := "Says nothing about this: matter and quanta are outside the theory." },
-  { id := "G1", evidence := .proved, proofs := [``GR.g1, ``GR.accel_from_metric, ``RealityCheck.Schwarzschild.radialAccel_eq],
-    built := "the acceleration is worked out in Lean from Schwarzschild's metric through the geodesic equation (Christoffel symbols from the metric's derivatives); the metric, the theory's solution for one mass, and the geodesic postulate are taken as given",
-    note := "A body falls along a geodesic of Schwarzschild's metric, and the geodesic equation has nothing in it about what the body is made of: its radial acceleration is −r_s/(2r²) for every makeup. The acceleration is worked out in Lean from the metric's components (Christoffel symbols from Mathlib derivatives of g_tt = −f and g_rr = 1/f); the metric and the geodesic equation are taken as given. That free bodies follow geodesics is the theory's starting postulate, so this is close to the postulate itself.",
+  { id := "G1", evidence := .proved, proofs := [``GR.g1, ``GR.accel_from_metric, ``RealityCheck.RoundMass.fall_is_half_the_slope],
+    built := "the acceleration is worked out in Lean from Schwarzschild's metric through the geodesic equation (Christoffel symbols from the metric's slopes, on the sheet's own fractions and without choice); the metric, the theory's solution for one mass, and the geodesic postulate are taken as given",
+    note := "A body falls along a geodesic of Schwarzschild's metric, and the geodesic equation has nothing in it about what the body is made of: its radial acceleration is −r_s/(2r²) for every makeup. The acceleration is worked out in Lean from the metric's components: with f = 1 − r_s/r, g_tt = −f and g_rr = 1/f, it is minus half the slope of f, however fast the body moves; the metric and the geodesic equation are taken as given. That free bodies follow geodesics is the theory's starting postulate, so this is close to the postulate itself.",
     origin := "Einstein (1907, 1915); Schwarzschild (1916); Will, Living Reviews in Relativity (2014)" },
-  { id := "G2", evidence := .proved, proofs := [``GR.g2, ``GR.accel_from_metric, ``RealityCheck.Schwarzschild.radialAccel_eq],
+  { id := "G2", evidence := .proved, proofs := [``GR.g2, ``GR.pull_from_metric, ``RealityCheck.RoundMass.fall],
     built := "the pull is the body's free-fall acceleration from the geodesic equation in Schwarzschild's metric, worked out in Lean; the metric and the geodesic postulate are taken as given, and G is a measured input",
     note := "The pull of m₁ on m₂ is m₂ times its free-fall acceleration toward m₁, which the geodesic equation gives as m₁/r² (G = c = 1) in the body's own time and the areal radius: Newton's law exactly, worked out in Lean from Schwarzschild's metric. That is the test-body limit; G2's band is chosen (distances 1 to 10¹⁵ r_s, masses 10⁻²¹r² to 10⁻¹⁸r²) so that Gm/(c²r) stays below 2 × 10⁻³, where the corrections for two comparable masses are far below the goal's 1%. G is a measured input.",
     origin := "Einstein (1915); Misner, Thorne and Wheeler, Gravitation (1973), ch. 25" },
@@ -804,9 +874,9 @@ def generalRelativity : Theory := {
   { id := "G4", evidence := .proved, value := some 4298, proofs := [``GR.g4_value],
     note := "42.98 arcseconds a century: 6πGM/(c²a(1 − e²)) an orbit, worked out in Lean from the Sun's GM, c and Mercury's semi-major axis, eccentricity and period, and proved to lie in the measured window. The formula is the theory's weak-field result for a bound orbit, written in, not yet derived in Lean from the geodesic equation.",
     origin := "Einstein (1915)" },
-  { id := "G5", evidence := .proved, proofs := [``GR.g5, ``GR.clock_from_metric, ``RealityCheck.Schwarzschild.sqrt_f_place],
-    built := "clock rates are √(1 − r_s/r), worked out in Lean from Schwarzschild's metric (taken as given), with the potential −GM/r at the same places",
-    note := "A clock held at radius r runs at √(1 − r_s/r) against one far away, from the metric. Places are named by that rate s, at the radii r_s/(1 − s²) where it is exactly s (proved in Lean from the metric with Mathlib's square root), and the potential there is −GM/r = −(1 − s²)/2; the difference of two rates is the difference of the potentials over c², to second order with K = 2. One central mass, places along a radius.",
+  { id := "G5", evidence := .proved, proofs := [``GR.g5, ``GR.clock_from_metric, ``RealityCheck.RoundMass.rate_unique],
+    built := "clock rates are √(1 − r_s/r), worked out in Lean from Schwarzschild's metric (taken as given) without taking a root, with the potential −GM/r at the same places",
+    note := "A clock held at radius r runs at √(1 − r_s/r) against one far away, from the metric. Places are named by that rate s, at the radii r_s/(1 − s²) where it is exactly s (proved in Lean from the metric: s is the only rate not below zero whose square is 1 − r_s/r), and the potential there is −GM/r = −(1 − s²)/2; the difference of two rates is the difference of the potentials over c², to second order with K = 2. One central mass, places along a radius.",
     origin := "Einstein (1911); Schwarzschild (1916); Pound and Rebka (1960)" },
   { id := "G6", evidence := .proved, proofs := [``GR.g6, ``GR.turnTT_eq, ``RealityCheck.Waves.plane_solves_iff],
     note := "Small ripples of the metric obey the wave equation with speed c, and a plane wave solves it exactly when it moves at c (proved in Lean with Mathlib derivatives); in the transverse traceless gauge a wave is a symmetric traceless 2 × 2 matrix across its direction, so two shapes, plus and cross, and a turn acts on it as a tensor, R·h·Rᵀ, worked out by multiplying matrices: it turns plus and cross by twice the angle. Taken as given: that the linearized vacuum field equations are the wave equation in the Lorenz gauge, and the transverse traceless gauge.",

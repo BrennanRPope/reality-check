@@ -172,6 +172,18 @@ jobs:
           printf 'import RealityCheck\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits.lean"
           lake env lean "$RUNNER_TEMP/Kits.lean"
 
+      - name: General relativity's reasons for falling and clocks (G1, G2, G5) use no choice, so no Mathlib calculus
+        run: |
+          printf 'import Theories.GeneralRelativity\n' > "$RUNNER_TEMP/Reasons.lean"
+          for t in accel_from_metric pull_from_metric slopes_exist clock_from_metric; do
+            printf '#print axioms Theories.GR.%s\n' "$t" >> "$RUNNER_TEMP/Reasons.lean"
+          done
+          lake env lean "$RUNNER_TEMP/Reasons.lean" | tee "$RUNNER_TEMP/reasons.txt"
+          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/reasons.txt")" = 4 ]
+          if grep -qE 'Classical.choice|sorryAx' "$RUNNER_TEMP/reasons.txt"; then
+            echo "::error::A reason for G1, G2 or G5 reaches the axiom of choice."; exit 1
+          fi
+
       - name: The calculus kits (Mathlib) rest only on the standard axioms
         run: |
           printf 'import RealityCheck\nimport RealityCheckCalculus\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits2.lean"

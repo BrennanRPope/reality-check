@@ -2,6 +2,8 @@ import RealityCheck.OrderedField
 import RealityCheck.Provers
 import RealityCheck.Fraction
 import RealityCheck.Numbers
+import RealityCheck.Slope
+import RealityCheck.RoundMass
 import RealityCheck.Model
 import RealityCheck.Goals
 import RealityCheck.Agreement
