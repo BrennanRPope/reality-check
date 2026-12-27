@@ -381,7 +381,8 @@ theorem scaleR_is_curve {t : ℝ} (ht : -u0 ≤ t) :
 in another. -/
 def afterglow (warmer : Bool) : Fraction := if warmer then 272548 / 100000 * (1 + 1 / 100000) else 272548 / 100000
 
-/-- The universe on the constructive reals: the curve above, Planck's photons per mode 1/(e^(ν/T) − 1), and the afterglow. -/
+/-- The universe on the constructive reals: the curve above, Planck's photons per mode 1/(e^(ν/T) − 1), and the
+afterglow. The heat radiation is the sheet's own formula written again on these numbers; no theorem ties the two copies together. -/
 def exactCosmos : Cosmos constructiveRealScalars :=
   { Expansion.cosmos with
     occupancyT := HeatRadiation.photons

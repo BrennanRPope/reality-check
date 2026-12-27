@@ -3,14 +3,27 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: decay at a steady rate, without choice
+
+The chance e^(−Γt) to survive a time t, on the constructive reals and without choice (`RealityCheck/ExponentialDecay.lean`), for
+M2. The picture: whatever the clock says, the next stretch of time costs the same factor. Over a short tick it costs the share
+Γt, to within its square. That the rate is steady is put in; a theory has to say why.
+
+- **No sheet uses it yet.** Quantum mechanics proves M2 on Mathlib's reals; its exact model is on the fractions, which can't
+  hold this curve.
+- **The exponential also rises strictly** (`exp_lt_exp`), and e⁻ᵃ is below 1 for a above zero (`exp_neg_lt_one`).
+
+No goal, window or score changed.
+
 ## Dec 27, 2026: ΛCDM's heat radiation is choice-free
 
 ΛCDM's sheet now proves Planck's spectrum (K3) a second time, on the constructive reals and without choice (`k3_exact`). The
 picture: multiply the photons per mode by e^(ν/T) and there is one more, n·e^(ν/T) = n + 1. The rest follows from the
 exponential turning sums into products.
 
-- **A new kit,** `RealityCheck/HeatRadiation.lean`. Planck's formula itself is put in, as before. The proof on Mathlib's reals
-  stays for the sheet's own model.
+- **A new kit,** `RealityCheck/HeatRadiation.lean`. Put in by hand, as before: Planck's formula itself, and the afterglow as two
+  directions, today's measured 2.72548 K and one part in 10⁵ warmer. The proof on Mathlib's reals stays for the sheet's own
+  model.
 
 No goal, window or score changed: Planck's formula is written in, so K3 stays partly derived and outside the count.
 

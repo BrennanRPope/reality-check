@@ -30,6 +30,7 @@ import RealityCheck.SharpPosition
 import RealityCheck.Exchange
 import RealityCheck.SeriesProduct
 import RealityCheck.HeatRadiation
+import RealityCheck.ExponentialDecay
 import RealityCheck.Mixing
 import RealityCheck.Decay
 import RealityCheck.Undo
