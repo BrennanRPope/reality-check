@@ -156,15 +156,18 @@ section Slopes
 variable {β : Type} [CommRing β] [LE β] [LT β] [ConstructiveOrderedField β]
 
 /-- **A neutron above a mirror solves Schrödinger's equation.** In plain words: take any curve that bends, at each place x, by x
-times its height, stretch it by the length ℓ and slide it by a, and it is a state of steady energy in the potential m·g·z.
-Formally: if f has the slope f′ everywhere and f′ the slope x·f (Airy's equation), and 2m²gℓ³ = ħ², then ψ(z) = f(z/ℓ − a) bends by
-ψ″ = (z/ℓ − a)·ψ/ℓ², and −(ħ²/2m)·ψ″ + m·g·z·ψ = (m·g·ℓ·a)·ψ. Here q stands for 1/ℓ and r for 1/(2m), so nothing is divided. -/
+times its height, stretch it by the length ℓ and slide it by a, and it solves the equation for steady energy in the potential m·g·z.
+Formally: if f has the slope f′ everywhere and f′ the slope x·f (Airy's equation), and 2m²gℓ³ = ħ², then ψ(z) = f(z/ℓ − a) has the
+slope ψ′ = f′(z/ℓ − a)/ℓ and that has the slope ψ″ = (z/ℓ − a)·ψ/ℓ², everywhere, and −(ħ²/2m)·ψ″ + m·g·z·ψ = (m·g·ℓ·a)·ψ. Here q stands for 1/ℓ and r for 1/(2m), so nothing is divided. -/
 theorem airy_solves {f f' : β → β} (hf : ∀ x, Slope.HasSlope f x (f' x)) (hf' : ∀ x, Slope.HasSlope f' x (x * f x))
     {ħ m g ℓ a q r : β} (hℓ : 2 * m * m * g * (ℓ * ℓ * ℓ) = ħ * ħ) (hq : ℓ * q = 1) (hr : 2 * m * r = 1) (z : β) :
-    Slope.Bends (fun z => f (q * z + -a)) z ((q * z + -a) * f (q * z + -a) * (q * q)) ∧
+    Slope.HasSlope (fun z => f (q * z + -a)) z (f' (q * z + -a) * q) ∧
+      Slope.HasSlope (fun z => f' (q * z + -a) * q) z ((q * z + -a) * f (q * z + -a) * (q * q)) ∧
       -(ħ * ħ * r) * ((q * z + -a) * f (q * z + -a) * (q * q)) + m * g * z * f (q * z + -a)
         = m * g * ℓ * a * f (q * z + -a) := by
-  refine ⟨Slope.Bends.along_line (u := f) ⟨f', hf, hf' _⟩, ?_⟩
+  have second := ((hf' (q * z + -a)).along_line (m := q) (b := -a) (r := z)).scaled q
+  rw [show (q * z + -a) * f (q * z + -a) * q * q = (q * z + -a) * f (q * z + -a) * (q * q) by constructive_ring] at second
+  refine ⟨(hf (q * z + -a)).along_line (m := q) (b := -a) (r := z), second, ?_⟩
   generalize f (q * z + -a) = F
   calc -(ħ * ħ * r) * ((q * z + -a) * F * (q * q)) + m * g * z * F
       = -(2 * m * r * (m * g * ℓ) * (ℓ * q) * (ℓ * q) * (q * z + -a) * F) + m * g * z * F := by

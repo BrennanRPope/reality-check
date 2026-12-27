@@ -18,6 +18,11 @@ between going up and going down, and one spacing per link is left.
   constructive reals too, where no two numbers can be compared for free, and the bound is proved about any two centres
   (`about_bound`), with the means as one case (`robertson`, which no longer asks for a unit state).
 
+- **A neutron above a mirror** (`MatterWaves.airy_solves`, for G14) now writes out the wave's own slope, ψ′ = f′(z/ℓ − a)/ℓ, as well
+  as the slope of that, so it says all that the fact on Mathlib's reals says.
+- **The build** fails if quantum mechanics' sheet is gone, renamed or meets no goal, and the workflow that writes the theory pages
+  stops when its script does.
+
 The kits on Mathlib's reals are still here. No goal, window or score changed.
 
 ## Dec 27, 2026: the slopes of growth and of turning, without choice
@@ -34,9 +39,10 @@ The picture for all: near any place, a curve that grows or turns is its own copy
   Schrödinger's, slopes included. Quantum mechanics' answer cites this in place of the kit on Mathlib's reals.
 - **One thing less put in by hand for decay** (M2): that the chance to survive stays from 0 to 1 follows from the rest
   (`SteadyDecay.share`), so it is no longer asked for.
-- **Tidying.** Three order facts of `Expansion` had general forms or twins in `Slope`, and now live only there.
+- **Tidying.** Three order facts of `Expansion` now live only in `Slope`, on any numbers a theory brings. `le_of_eq_add` had a twin
+  there; the other two moved, and are renamed: `sq_le` is `mul_self_le_of_within`, and `le_of_sq_le` is `le_of_mul_self_le`.
 - **The build** stops when Lean itself fails in a step that also saves its output, and fails if a goal quantum mechanics meets
-  loses its proof without choice.
+  loses its proof without choice, or is newly met with choice alone.
 
 The kits on Mathlib's reals are still here. No goal, window or score changed.
 
