@@ -3,6 +3,18 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: the area under a curve, without choice
+
+The first piece of the uncertainty bound for every smooth wave: areas, on any numbers a theory can bring (`RealityCheck/Area.lean`).
+The picture: a row of thin boxes under the curve. The area is the one number that no thin enough row misses by more than you allow.
+
+- **A property of a number, not an operation**, so no limit is built and nothing is chosen. A curve has at most one area
+  (`HasArea.unique`), and areas add, stretch with the heights and keep their order.
+- **A rise is the area under its slope** (`area_of_rise`), when the slope is measured evenly over the stretch.
+- **Over the whole line** the areas from −L to L settle on one number (`LineArea`).
+
+No sheet uses it yet. No goal, window or score changed.
+
 ## Dec 28, 2026: ripples in step with the universe, without choice
 
 ΛCDM's exact model carries K5 too: from redshift 99 to 3 a small ripple keeps growing, in step with the model's own scale factor. It
