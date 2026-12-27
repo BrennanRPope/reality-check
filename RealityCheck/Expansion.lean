@@ -1,5 +1,6 @@
 import RealityCheck.ConstructiveFunctions
 import RealityCheck.Goals
+import RealityCheck.SeriesProduct
 import RealityCheck.Slope
 
 /-!
@@ -20,6 +21,10 @@ is this curve.)
 1 + z is at least 1 + 3z, and at most 1 + 3z + 4z² for small z. Squeezing g² between two cubes gives
 a(t) = 1 + Ht to within any share ε of He, for |t| ≤ e and e small enough, with H = 2μ/3. This is the derivative worked
 out by hand, one argument for both directions of time.
+
+**The matter era** (`scale_rises`, `scale_at_start`, `scale_at_end`). g(t) is a rising curve plus a rising curve, so the scale factor
+grows at every time after the start. At t = −1.17915 it is 1/100 to within a part in a hundred, and at t = −0.99732 it is 1/4 to
+within a part in 250: redshift 99 to 3, the stretch over which K5 asks a ripple to keep step.
 
 Known physics and known mathematics; what this file adds is that no step chooses. Core Lean only.
 -/
@@ -250,6 +255,173 @@ theorem near_rate {t e ε : R} (he : 0 < e) (hε : ε ≤ 1) (small : 21 * e ≤
       _ = 1 + 3 * rate * t - 3 * rate * (ε * e) + 2 * (mu * (ε * e)) + (mu * t - mu * (e * e)) * (mu * t - mu * (e * e))
           - 2 * (mu * (e * e)) := by rw [r3]; constructive_ring
       _ = _ := by constructive_ring
+
+/-! ## The scale factor grows -/
+
+/-- What g grows by between two times: each of its two parts gives something not below 0. -/
+theorem growth_gain (t t' : R) : growth t' = growth t +
+    ofFraction (1 / 2) * ((1 + mu) * (exp t' - exp t) + (mu - 1) * (exp (-t) - exp (-t'))) := by
+  unfold growth; constructive_ring
+
+theorem half_pos : (0 : R) < ofFraction (1 / 2) := lt_of_fractions (p := 0) (by decide +kernel)
+theorem one_add_mu_pos : 0 < 1 + mu := add_pos zero_lt_one mu_pos
+
+theorem neg_le_neg {a b : R} (h : a ≤ b) : -b ≤ -a :=
+  le_of_eq_add (c := b - a) (by constructive_ring) (le_iff_sub_nonneg.mp h)
+
+theorem growth_falls_back {t t' : R} (h : t ≤ t') : 0 ≤ (mu - 1) * (exp (-t) - exp (-t')) :=
+  mul_nonneg (le_iff_sub_nonneg.mp one_le_mu) (le_iff_sub_nonneg.mp (exp_le_exp (neg_le_neg h)))
+
+/-- g never falls. -/
+theorem growth_le {t t' : R} (h : t ≤ t') : growth t ≤ growth t' :=
+  le_of_eq_add (growth_gain t t') (mul_nonneg (le_of_lt half_pos) (add_nonneg
+    (mul_nonneg (le_of_lt one_add_mu_pos) (le_iff_sub_nonneg.mp (exp_le_exp h))) (growth_falls_back h)))
+
+/-- g rises. -/
+theorem growth_rises {t t' : R} (h : t < t') : growth t < growth t' :=
+  Slope.lt_of_eq_add (growth_gain t t') (mul_pos half_pos (lt_of_lt_of_le
+    (mul_pos one_add_mu_pos (lt_iff_sub_pos.mp (exp_lt_exp h))) (le_of_eq_add rfl (growth_falls_back (le_of_lt h)))))
+
+/-- A number not below 0 whose cube is above 0 is above 0. -/
+theorem pos_of_cube_pos {b : R} (hb : 0 ≤ b) (h : 0 < b * b * b) : 0 < b := by
+  obtain ⟨ε, ε0, ε1, εb⟩ := Slope.exists_below_both zero_lt_one h
+  rcases lt_or_lt ε0 b with k | k
+  · exact k
+  · have e0 := le_of_lt ε0
+    have gap := mul_nonneg (le_of_lt (lt_iff_sub_pos.mp k))
+      (add_nonneg (add_nonneg (mul_nonneg e0 e0) (mul_nonneg e0 hb)) (mul_nonneg hb hb))
+    have rest := mul_nonneg (mul_nonneg e0 (le_of_lt (lt_iff_sub_pos.mp ε1))) (add_nonneg (le_of_lt zero_lt_one) e0)
+    have small : b * b * b ≤ ε :=
+      le_of_eq_add (c := (ε - b) * (ε * ε + ε * b + b * b) + ε * (1 - ε) * (1 + ε)) (by constructive_ring) (add_nonneg gap rest)
+    exact absurd εb (le_iff_not_lt.mp small)
+
+/-- Of two numbers not below 0, the one with the smaller cube is the smaller. -/
+theorem lt_of_cube_lt {a b : R} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a * a * a < b * b * b) : a < b := by
+  have hp := pos_of_cube_pos hb (lt_of_le_of_lt (mul_nonneg (mul_nonneg ha ha) ha) h)
+  have wide : 0 < b * b + (b * a + a * a) :=
+    lt_of_lt_of_le (mul_pos hp hp) (le_of_eq_add rfl (add_nonneg (mul_nonneg hb ha) (mul_nonneg ha ha)))
+  refine lt_iff_sub_pos.mpr (pos_of_mul_pos wide ?_)
+  have := lt_iff_sub_pos.mp h
+  rwa [show b * b * b - a * a * a = (b * b + (b * a + a * a)) * (b - a) by constructive_ring] at this
+
+/-- **The scale factor grows** from any time at which g is not below 0, that is, at every time after the start. -/
+theorem scale_rises {t t' : R} (start : 0 ≤ growth t) (h : t < t') : scale t < scale t' := by
+  refine lt_of_cube_lt (scale_nonneg t) (scale_nonneg t') ?_
+  rw [scale_cube, scale_cube]
+  exact Slope.mul_self_lt start (growth_rises h)
+
+/-! ## The matter era: from a hundredth of today's size to a quarter -/
+
+theorem mu_between : ofFraction (1208244 / 1000000) ≤ mu ∧ mu ≤ ofFraction (1208245 / 1000000) := by
+  constructor
+  · refine le_of_mul_self_le mu_nonneg ?_
+    rw [mu_sq]; exact of_fractions (p := 1208244 / 1000000 * (1208244 / 1000000)) (by decide +kernel)
+  · refine le_of_mul_self_le (of_fractions (p := 0) (by decide +kernel)) ?_
+    rw [mu_sq]; exact of_fractions (q := 1208245 / 1000000 * (1208245 / 1000000)) (by decide +kernel)
+
+/-- g worked out from brackets: for μ, eᵗ and e⁻ᵗ each at one end of its bracket. -/
+def growthAt (m n e f : Fraction) : Fraction := 1 / 2 * ((1 + m) * e + -((n + -1) * f))
+
+theorem growthAt_real (m n e f : Fraction) : ofFraction (growthAt m n e f)
+    = ofFraction (1 / 2) * ((1 + ofFraction m) * ofFraction e + -((ofFraction n + -1) * ofFraction f)) :=
+  eq_of (x := SettlingRun.const (growthAt m n e f))
+    (y := .mul (.const (1 / 2)) (.add (.mul (.add (.const 1) (.const m)) (.const e))
+      (.neg (.mul (.add (.const n) (.neg (.const 1))) (.const f))))) fun _ => rfl
+
+/-- **g between two fractions**, from brackets of μ, eᵗ and e⁻ᵗ. -/
+theorem growth_between {t : R} {m m' e e' f f' : Fraction} (hm : ofFraction m ≤ mu ∧ mu ≤ ofFraction m')
+    (he : ofFraction e ≤ exp t ∧ exp t ≤ ofFraction e') (hf : ofFraction f ≤ exp (-t) ∧ exp (-t) ≤ ofFraction f')
+    (m1 : 1 ≤ m) (e0 : 0 ≤ e) (f0 : 0 ≤ f) :
+    ofFraction (growthAt m m' e f') ≤ growth t ∧ growth t ≤ ofFraction (growthAt m' m e' f) := by
+  have hh := le_of_lt half_pos
+  have m1 : (1 : R) ≤ ofFraction m := of_fractions m1
+  have e0 : (0 : R) ≤ ofFraction e := of_fractions e0
+  have f0 : (0 : R) ≤ ofFraction f := of_fractions f0
+  rw [growthAt_real, growthAt_real]
+  unfold growth
+  obtain ⟨a1, a2⟩ := hm; obtain ⟨b1, b2⟩ := he; obtain ⟨c1, c2⟩ := hf
+  have mu1 := le_iff_sub_nonneg.mp (le_trans m1 a1)
+  have E0 := le_trans e0 b1; have F0 := le_trans f0 c1
+  have a1' := le_iff_sub_nonneg.mp a1; have a2' := le_iff_sub_nonneg.mp a2
+  have b1' := le_iff_sub_nonneg.mp b1; have b2' := le_iff_sub_nonneg.mp b2
+  have c1' := le_iff_sub_nonneg.mp c1; have c2' := le_iff_sub_nonneg.mp c2
+  have M0 : 0 ≤ 1 + mu := le_of_lt one_add_mu_pos
+  generalize exp t = E at *; generalize exp (-t) = F at *; generalize mu = μ at *
+  generalize ofFraction (1 / 2) = h at *
+  generalize ofFraction m = p at *; generalize ofFraction m' = p' at *
+  generalize ofFraction e = x at *; generalize ofFraction e' = x' at *
+  generalize ofFraction f = y at *; generalize ofFraction f' = y' at *
+  constructor
+  · -- the low end: μ, eᵗ low in the first part, high in the second
+    refine le_of_eq_add (c := h * ((μ - p) * x + (1 + μ) * (E - x) + ((p' - μ) * y' + (μ - 1) * (y' - F)))) (by constructive_ring)
+      (mul_nonneg hh (add_nonneg (add_nonneg (mul_nonneg a1' e0) (mul_nonneg M0 b1'))
+        (add_nonneg (mul_nonneg a2' (le_trans F0 c2)) (mul_nonneg mu1 c2'))))
+  · refine le_of_eq_add (c := h * ((p' - μ) * x' + (1 + μ) * (x' - E) + ((μ - p) * y + (μ - 1) * (F - y)))) (by constructive_ring)
+      (mul_nonneg hh (add_nonneg (add_nonneg (mul_nonneg a2' (le_trans E0 b2)) (mul_nonneg M0 b2'))
+        (add_nonneg (mul_nonneg a1' f0) (mul_nonneg mu1 c1'))))
+
+/-- The scale factor between two fractions, from a bracket of g: their cubes bracket g². -/
+theorem scale_between {t : R} {g g' s s' : Fraction} (hg : ofFraction g ≤ growth t ∧ growth t ≤ ofFraction g')
+    (g0 : 0 ≤ g) (s0 : 0 ≤ s') (low : s * s * s ≤ g * g) (high : g' * g' ≤ s' * s' * s') :
+    ofFraction s ≤ scale t ∧ scale t ≤ ofFraction s' := by
+  have g0 : (0 : R) ≤ ofFraction g := of_fractions g0
+  have G0 := le_trans g0 hg.1
+  have down : ∀ {a b : R}, 0 ≤ a → 0 ≤ b → -a ≤ b := fun {a b} ha hb =>
+    le_of_eq_add (c := a + b) (by constructive_ring) (add_nonneg ha hb)
+  constructor
+  · refine le_of_cube_le (scale_nonneg t) ?_
+    rw [scale_cube]
+    exact le_trans (of_fractions (p := s * s * s) (q := g * g) low)
+      (mul_self_le_of_within hg.1 (down G0 g0))
+  · refine le_of_cube_le (of_fractions (p := 0) s0) ?_
+    rw [scale_cube]
+    exact le_trans (mul_self_le_of_within hg.2 (down (le_trans G0 hg.2) G0))
+      (of_fractions (p := g' * g') (q := s' * s' * s') high)
+
+/-- When the matter era is taken to start, in the curve's unit of time from now: the scale factor is 1/100, to within a part in a
+hundred (`scale_at_start`). -/
+def matterStart : R := ofFraction (-117915 / 100000)
+
+/-- And to end: the scale factor is 1/4, to within a part in 250 (`scale_at_end`). -/
+def matterEnd : R := ofFraction (-99732 / 100000)
+
+theorem growth_at_start : ofFraction (9960 / 10000000) ≤ growth matterStart ∧ growth matterStart ≤ ofFraction (9980 / 10000000) := by
+  have h := growth_between (t := matterStart) mu_between
+    (exp_between (q := -117915 / 100000) (lo := 3075400 / 10000000) (hi := 3075401 / 10000000)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
+    (by
+      rw [show -matterStart = ofFraction (117915 / 100000) from eq_of (x := .neg (.const (-117915 / 100000)))
+        (y := .const (117915 / 100000)) fun _ => show -(-117915 / 100000 : Fraction) = 117915 / 100000 by decide +kernel]
+      exact exp_between (lo := 32516091 / 10000000) (hi := 32516092 / 10000000)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel))
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact ⟨le_trans (of_fractions (by decide +kernel)) h.1, le_trans h.2 (of_fractions (by decide +kernel))⟩
+
+theorem growth_at_end : ofFraction (12499 / 100000) ≤ growth matterEnd ∧ growth matterEnd ≤ ofFraction (12501 / 100000) := by
+  have h := growth_between (t := matterEnd) mu_between
+    (exp_between (q := -99732 / 100000) (lo := 3688666 / 10000000) (hi := 3688667 / 10000000)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
+    (by
+      rw [show -matterEnd = ofFraction (99732 / 100000) from eq_of (x := .neg (.const (-99732 / 100000)))
+        (y := .const (99732 / 100000)) fun _ => show -(-99732 / 100000 : Fraction) = 99732 / 100000 by decide +kernel]
+      exact exp_between (lo := 27110065 / 10000000) (hi := 27110066 / 10000000)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel))
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact ⟨le_trans (of_fractions (by decide +kernel)) h.1, le_trans h.2 (of_fractions (by decide +kernel))⟩
+
+/-- The scale factor is between 99 and 101 ten-thousandths at the start of the matter era: redshift 99, to within one. -/
+theorem scale_at_start : ofFraction (99 / 10000) ≤ scale matterStart ∧ scale matterStart ≤ ofFraction (101 / 10000) :=
+  scale_between growth_at_start (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
+/-- And between 249 and 251 thousandths at its end: redshift 3, to within a fiftieth. -/
+theorem scale_at_end : ofFraction (249 / 1000) ≤ scale matterEnd ∧ scale matterEnd ≤ ofFraction (251 / 1000) :=
+  scale_between growth_at_end (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
+theorem start_before_end : matterStart < matterEnd := lt_of_fractions (by decide +kernel)
+
+/-- g is above 0 through the whole era. -/
+theorem growth_in_era {t : R} (h : matterStart ≤ t) : 0 ≤ growth t :=
+  le_trans (le_trans (of_fractions (p := 0) (by decide +kernel)) growth_at_start.1) (growth_le h)
 
 /-! ## K1 on the constructive reals -/
 

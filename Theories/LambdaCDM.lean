@@ -341,8 +341,8 @@ theorem k7_number : Statement .K7 model := NumGoal.of 5151 rfl (by decide)
 
 The same curve on the library's constructive reals (`RealityCheck/Expansion.lean`): read from now, the scale factor is the
 cube root of g(t)² with g(t) = ((1 + μ)eᵗ + (1 − μ)e⁻ᵗ)/2 and μ = 1/√Ω_Λ. `scaleR_is_curve` checks that it is the curve
-above. Planck's spectrum is on the same reals (`RealityCheck/HeatRadiation.lean`), so it carries K1, K3 and K7; the ripples (K5) are
-proved on Mathlib's reals only, so far. -/
+above. Planck's spectrum is on the same reals (`RealityCheck/HeatRadiation.lean`), so it carries K1, K3 and K7, and the
+ripples too (K5): the scale factor grows through the whole matter era. -/
 
 /-- tanh u₀ = √Ω_Λ, so coth u₀ is the exact curve's μ. -/
 theorem lam_cosh_u0 : lam * Real.cosh u0 = Real.sinh u0 := by
@@ -381,13 +381,17 @@ theorem scaleR_is_curve {t : ℝ} (ht : -u0 ≤ t) :
 in another. -/
 def afterglow (warmer : Bool) : Fraction := if warmer then 272548 / 100000 * (1 + 1 / 100000) else 272548 / 100000
 
-/-- The universe on the constructive reals: the curve above, Planck's photons per mode 1/(e^(ν/T) − 1), and the
-afterglow. The heat radiation is the sheet's own formula written again on these numbers; no theorem ties the two copies together. -/
+/-- The universe on the constructive reals: the curve above, Planck's photons per mode 1/(e^(ν/T) − 1), the
+afterglow, and a small ripple 10⁻⁵·a, the matter era's growing mode, from redshift 99 to 3. The heat radiation is the sheet's own
+formula written again on these numbers; no theorem ties the two copies together. -/
 def exactCosmos : Cosmos constructiveRealScalars :=
   { Expansion.cosmos with
     occupancyT := HeatRadiation.photons
     Dir := Bool
-    afterglowTemp := fun d => ConstructiveReal.ofFraction (afterglow d) }
+    afterglowTemp := fun d => ConstructiveReal.ofFraction (afterglow d)
+    contrast := fun t => Expansion.scale t * ConstructiveReal.ofFraction (1 / 100000)
+    matterStart := Expansion.matterStart
+    matterEnd := Expansion.matterEnd }
 
 /-- The sheet's model on the constructive reals. -/
 def exact : Model := { sc := constructiveRealScalars, cosmos := some exactCosmos, predict := predictLCDM }
@@ -408,6 +412,32 @@ theorem k3_exact : Statement .K3 exact := by
   · exact ConstructiveReal.of_fractions (p := ((1000 : Int) : Fraction) * (afterglow d' + -afterglow d)) (q := afterglow d)
       (by cases d <;> cases d' <;> decide +kernel)
   · exact ConstructiveReal.lt_of_fractions (p := afterglow false) (q := afterglow true) (by decide +kernel)
+
+/-- K5 again, without choice: from redshift 99 to 3 the ripple keeps growing, in step with the scale factor. -/
+theorem k5_exact : Statement .K5 exact := by
+  show Goals.K5 exactCosmos
+  have size : (0 : ConstructiveReal) < ConstructiveReal.ofFraction (1 / 100000) :=
+    ConstructiveReal.lt_of_fractions (p := 0) (by decide +kernel)
+  have pos : (0 : ConstructiveReal) < Expansion.scale Expansion.matterStart :=
+    ConstructiveOrderedField.lt_of_lt_of_le (ConstructiveReal.lt_of_fractions (p := 0) (q := 99 / 10000) (by decide +kernel))
+      Expansion.scale_at_start.1
+  refine ⟨Expansion.start_before_end, ConstructiveOrderedField.mul_pos pos size, pos, ?_, ?_⟩
+  · intro (t : ConstructiveReal) (t' : ConstructiveReal) h1 h2 _
+    show Expansion.scale t * ConstructiveReal.ofFraction (1 / 100000) < Expansion.scale t' * ConstructiveReal.ofFraction (1 / 100000)
+    have up := ConstructiveOrderedField.mul_pos (ConstructiveOrderedField.lt_iff_sub_pos.mp
+      (Expansion.scale_rises (Expansion.growth_in_era h1) h2)) size
+    refine ConstructiveOrderedField.lt_iff_sub_pos.mpr ?_
+    generalize Expansion.scale t = a at *; generalize Expansion.scale t' = a' at *
+    generalize ConstructiveReal.ofFraction (1 / 100000) = c at *
+    rwa [show (a' - a) * c = a' * c - a * c by constructive_ring] at up
+  · intro (t : ConstructiveReal) _ _
+    refine NearPart.of_eq ?_ (ConstructiveOrderedField.mul_nonneg
+      (ConstructiveOrderedField.le_of_lt (ConstructiveOrderedField.mul_pos pos size)) (Expansion.scale_nonneg t))
+    show Expansion.scale t * ConstructiveReal.ofFraction (1 / 100000) * Expansion.scale Expansion.matterStart
+      = Expansion.scale Expansion.matterStart * ConstructiveReal.ofFraction (1 / 100000) * Expansion.scale t
+    generalize Expansion.scale t = a; generalize Expansion.scale Expansion.matterStart = s
+    generalize ConstructiveReal.ofFraction (1 / 100000) = c
+    constructive_ring
 
 /-- K7 again from the predicted number alone, with nothing on Mathlib's reals in sight: the proof that needs no choice. -/
 theorem k7_exact : Statement .K7 exact := NumGoal.of 5151 rfl (by decide)
@@ -447,8 +477,8 @@ def lambdaCDM : Theory := {
   model := LCDM.model, inputs := LCDM.inputs,
   met := [⟨.K1, LCDM.k1⟩, ⟨.K3, LCDM.k3⟩, ⟨.K5, LCDM.k5⟩, ⟨.K7, LCDM.k7_number⟩],
   derived := LCDM.derivedQ.map Derived.toReals,
-  exactModel := LCDM.exact, exactMet := [⟨.K1, LCDM.k1_exact⟩, ⟨.K3, LCDM.k3_exact⟩, ⟨.K7, LCDM.k7_exact⟩], exactDerived := LCDM.derivedExact,
-  about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, and four are proved in Lean on Mathlib's reals: the expansion now at the rate galaxies recede, from ΛCDM's own scale factor; Planck's spectrum; ripples growing in step with the scale factor in the matter era; and the afterglow's temperature at an earlier time, worked out from declared inputs. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
+  exactModel := LCDM.exact, exactMet := [⟨.K1, LCDM.k1_exact⟩, ⟨.K3, LCDM.k3_exact⟩, ⟨.K5, LCDM.k5_exact⟩, ⟨.K7, LCDM.k7_exact⟩], exactDerived := LCDM.derivedExact,
+  about := "General relativity applied to an even, expanding universe of ordinary matter, light, cold dark matter and a cosmological constant, with six numbers fitted to the sky. It builds on general relativity and the Standard Model, so most of what it leans on is unproven here; its own results on the universe as a whole are derived in the literature, and four are proved in Lean, on Mathlib's reals and again with no use of choice: the expansion now at the rate galaxies recede, from ΛCDM's own scale factor; Planck's spectrum; ripples growing in step with the scale factor in the matter era; and the afterglow's temperature at an earlier time, worked out from declared inputs. Sources: Planck 2018 results VI; Peebles, Principles of Physical Cosmology (1993); Dodelson, Modern Cosmology (2003); Weinberg, Cosmology (2008).",
   answers := [
   { id := "M1", evidence := .unproven,
     note := "Takes the Standard Model's particle physics as given." },
@@ -594,8 +624,8 @@ def lambdaCDM : Theory := {
   { id := "K4", evidence := .established, value := some 2470,
     note := "Given the baryon density, standard nucleosynthesis gives 24.7% helium by mass. Not in Lean here: the share comes from a network of nuclear reaction rates followed numerically through the first minutes (the neutrons' freeze-out, their decay, the wait for deuterium). A one-line freeze-out estimate needs the exponential, which the formula language lacks, and a fitted freeze-out temperature, and is too rough for a window 5% wide.",
     origin := "Cyburt, Fields, Olive and Yeh (2016)" },
-  { id := "K5", evidence := .proved, proofs := [``LCDM.k5, ``LCDM.scaleR_matterStart, ``LCDM.k5_matter, ``LCDM.contrast_from_growth, ``LCDM.scale_from_friedmann, ``RealityCheck.MatterEra.growing_mode, ``RealityCheck.MatterEra.friedmann],
-    note := "Proved in Lean on the reals for redshift 99 to 3, with ΛCDM's own scale factor (matter and the cosmological constant) and the ripple δ = 10⁻⁵·a, the matter era's growing mode. That δ ∝ a solves the linear growth equation is proved for matter alone, with no use of choice (RealityCheck.MatterEra), for the matter-era kit on the rationals, which the combined Standard Model and gravity sheet hands over. A weak spot: with the cosmological constant in the expansion the exact growing mode lags δ ∝ a slightly, under 1% by redshift 3 (Heath 1977), and that correction is left out, not derived. Taken as given: Friedmann's equation and the growth equation (general relativity's results). The starting ripples' size is fitted, and the later, non-linear growth into galaxies is simulations', not Lean's.",
+  { id := "K5", evidence := .proved, proofs := [``LCDM.k5, ``LCDM.scaleR_matterStart, ``LCDM.k5_exact, ``RealityCheck.Expansion.scale_rises, ``RealityCheck.Expansion.scale_at_start, ``RealityCheck.Expansion.scale_at_end, ``LCDM.k5_matter, ``LCDM.contrast_from_growth, ``LCDM.scale_from_friedmann, ``RealityCheck.MatterEra.growing_mode, ``RealityCheck.MatterEra.friedmann],
+    note := "Proved in Lean on the reals for redshift 99 to 3, with ΛCDM's own scale factor (matter and the cosmological constant) and the ripple δ = 10⁻⁵·a, the matter era's growing mode. Proved a second time with no use of choice (LCDM.k5_exact), on the constructive reals, with the same curve: it grows at every time after the start (Expansion.scale_rises), and the era runs from a = 1/100, to within a part in a hundred, to a = 1/4, to within a part in 250. That δ ∝ a solves the linear growth equation is proved for matter alone, with no use of choice (RealityCheck.MatterEra), for the matter-era kit on the rationals, which the combined Standard Model and gravity sheet hands over. A weak spot: with the cosmological constant in the expansion the exact growing mode lags δ ∝ a slightly, under 1% by redshift 3 (Heath 1977), and that correction is left out, not derived. Taken as given: Friedmann's equation and the growth equation (general relativity's results). The starting ripples' size is fitted, and the later, non-linear growth into galaxies is simulations', not Lean's.",
     origin := "Heath (1977); Peebles (1980); Dodelson, Modern Cosmology (2003)" },
   { id := "K6", evidence := .forcedFit, value := some 0,
     note := "Flat space is assumed in the six-parameter model; inflation, outside it, is the usual reason given.",

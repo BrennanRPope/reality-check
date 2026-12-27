@@ -444,6 +444,22 @@ def exp : ConstructiveReal → ConstructiveReal := ofFamily _ ExpSeries.evenly
 theorem exp_eq_ofSeries : exp = ofSeries ExpSeries.within_one :=
   ofFamily_congr (funext fun n => funext fun q => (ExpSeries.weighted_one q n).symm)
 
+/-- **The exponential at a fraction, between two fractions**: the first 16 terms and twice the next one. For a fraction from −2 to 2,
+so the bracket is narrower than a part in a hundred million. -/
+theorem exp_between {q lo hi : Fraction} (near : q ≤ 2 ∧ -2 ≤ q)
+    (below : lo + 2 * ExpSeries.term 2 16 ≤ ExpSeries.sum q 16) (above : ExpSeries.sum q 16 + 2 * ExpSeries.term 2 16 ≤ hi) :
+    ofFraction lo ≤ exp (ofFraction q) ∧ exp (ofFraction q) ≤ ofFraction hi := by
+  have run : ∀ n, 16 ≤ n → lo ≤ ExpSeries.sum q n ∧ ExpSeries.sum q n ≤ hi := fun n hn => by
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
+    obtain ⟨a, b⟩ := ExpSeries.weighted_tail ExpSeries.within_one (q := q) (B := 2) (by decide +kernel) near (M := 16)
+      (by decide +kernel) j
+    rw [ExpSeries.weighted_one, ExpSeries.weighted_one] at a b
+    generalize ExpSeries.sum q 16 = u at *; generalize ExpSeries.sum q (16 + j) = v at *
+    generalize 2 * ExpSeries.term 2 16 = w at *
+    constructor <;> constructive_linarith
+  exact ⟨mk_le_mk (x := const lo) (y := runOf _ ExpSeries.evenly (const q)) ⟨16, fun n hn => (run n hn).1⟩,
+    mk_le_mk (x := runOf _ ExpSeries.evenly (const q)) (y := const hi) ⟨16, fun n hn => (run n hn).2⟩⟩
+
 /-- e⁰ = 1. -/
 theorem exp_zero : exp 0 = 1 := by rw [exp_eq_ofSeries]; exact ofSeries_zero _
 

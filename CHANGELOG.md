@@ -3,6 +3,22 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: ripples in step with the universe, without choice
+
+ΛCDM's exact model meets K5: from redshift 99 to 3 a small ripple keeps growing, in step with the model's own scale factor. It was
+the last goal that a sheet met only with choice. The picture: the curve behind the scale factor is a rising part plus a rising
+part, so it can only rise.
+
+- **The scale factor grows at every time after the start** (`Expansion.scale_rises`), so a ripple that is a fixed share of it does too.
+- **The era's two ends are fractions**: the scale factor is 1/100 at one, to within a part in a hundred, and 1/4 at the other, to within
+  a part in 250 (`scale_at_start`, `scale_at_end`), from brackets of the exponential at a fraction (`ConstructiveReal.exp_between`).
+- **Put in by hand**, as before: that the ripple follows δ = 10⁻⁵·a on this curve. It solves the growth equation for matter alone
+  (`MatterEra.growing_mode`); the cosmological constant's small correction is left out.
+- **The build** now asks of every sample sheet what it asked of quantum mechanics' alone: each goal that counts as met has a proof
+  without choice.
+
+K5 stays partly derived, so no score changed. No goal or window changed.
+
 ## Dec 27, 2026: every ladder of steps has the bound, without choice
 
 Four things the grids still had only on Mathlib's side are proved without choice. The picture: a ladder is a place, a step up and a

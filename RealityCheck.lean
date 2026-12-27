@@ -12,7 +12,6 @@ import RealityCheck.Agreement
 import RealityCheck.ConstructiveReal
 import RealityCheck.WholeRoot
 import RealityCheck.ConstructiveFunctions
-import RealityCheck.Expansion
 import RealityCheck.Derive
 import RealityCheck.Lift
 import RealityCheck.Basic
@@ -30,6 +29,7 @@ import RealityCheck.Oscillator
 import RealityCheck.SharpPosition
 import RealityCheck.Exchange
 import RealityCheck.SeriesProduct
+import RealityCheck.Expansion
 import RealityCheck.Turning
 import RealityCheck.GridWaves
 import RealityCheck.TwoSpins
