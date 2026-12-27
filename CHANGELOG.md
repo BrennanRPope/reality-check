@@ -3,6 +3,19 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: growing twice multiplies, without Mathlib
+
+The exponential on the constructive reals now has its rule, eᵃ⁺ᵇ = eᵃ·eᵇ, in core Lean and without choice
+(`ConstructiveReal.exp_add`), and with it eᵃ is above zero, is at least 1 + a for a not below zero, and rises. The picture:
+the terms of the two series fill a square, its diagonals are the terms of eᵃ⁺ᵇ, and the corner past them shrinks away.
+
+- **A new kit,** `RealityCheck/SeriesProduct.lean`. The proof is Root Composition's, from its library
+  (`Lean_9_2_5_4_4__SeriesProduct.lean`), carried over to these numbers.
+- **What it is for:** the goals that still lean on Mathlib's exponential, a decay that falls by the same factor in every
+  equal time (M2) and Planck's spectrum (K3).
+
+No goal, window or score changed.
+
 ## Dec 27, 2026: the growing universe is worked out without Mathlib
 
 The reasons behind a ripple growing in step with the universe (K5) now rest on core Lean, on the fractions the combined
@@ -10,13 +23,14 @@ Standard Model and gravity sheet uses, and without choice. The picture: in a uni
 parabola, η², and a small ripple is the same parabola drawn smaller, so its slope and its bend settle both equations.
 
 - **A new kit,** `RealityCheck/MatterEra.lean`: the size solves Friedmann's equation for matter alone, and any ripple in step
-  with it solves the growth equation. Both equations are taken as given, as before. ΛCDM's own K5, with the cosmological
+  with it solves the growth equation at every time but 0. Both equations are taken as given, as before. ΛCDM's own K5, with the cosmological
   constant in the expansion, is still proved on Mathlib's reals.
 - **`RealityCheck/Slope.lean` now also says how much a curve bends** (`Bends`), moved there from `WaveEquation` since two
   kits use it: `WaveEquation.Bends`, `bends_square` and `eq_zero_of_mul` are now `Slope.Bends` and so on.
 - **ΛCDM's answer for K1 also points to its proof without choice** (`k1_exact`), beside the one on Mathlib's reals.
 - **`RealityCheckCalculus/Waves.lean` is gone:** the core kit `WaveEquation` took its place in the entry below, and no sheet
-  cited it. It stays readable in the release v0.2.0. Its `plane_solves_iff` has the same name in the new kit; its
+  cited it. It stays readable in the release v0.2.0. Its `plane_solves_iff` has the same name in the new kit, where the
+  statement `SolvesAt` takes the place of the operator `waveOp`; the forms on Mathlib's `deriv` went with the file. Its
   `waveOp_plane`, the wave operator's value (1/c² − 1/v²)·F″ on a plane wave as one formula, is now two halves,
   `bends_in_time` and `bends_along`. `RealityCheckCalculus/Ripples.lean` stays for now; no sheet cites it.
 

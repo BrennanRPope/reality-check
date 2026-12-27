@@ -94,7 +94,7 @@ theorem contrast_from_growth (q : Fraction) (hq : q ≠ 0) :
     (apart_iff_ne.mpr hq)
 
 /-! Both equations say something. At η = 1/2 the universe is a quarter of its size today and is 1 steep, and 1² = 4 × 1/4. A
-universe whose size grows as η, as it does while radiation rules, is refused by both, with the same ripple. -/
+universe whose size grows as η, as it does while radiation rules, is refused by both, here at time 1, with the same ripple. -/
 
 example : 2 * (1 / 2 : Fraction) = 1 ∧ (1 : Fraction) * 1 = 4 * (1 / 2 * (1 / 2)) := by decide +kernel
 example : ¬ MatterEra.SolvesFriedmann (fun y : Fraction => 1 * y) 1 := by
