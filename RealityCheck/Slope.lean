@@ -14,6 +14,7 @@ read as a property of s rather than as an operation on f, so nothing has to be c
 
 - `hasSlope_of_close`: if the miss is at most a fixed multiple of h², s is the slope. This is how a slope is shown.
 - `HasSlope.unique`: a curve has only one slope at a point. This is what lets a theorem speak of the slope.
+- `HasSlope.along_line`: reading a curve along a straight line multiplies its slope by the line's.
 - `hasSlope_hyperbola`: the curve (y − a)(f(y) − m) = k has slope −k/(r − a)² at r. The miss is worked out exactly,
   k·h²/((y − a)(r − a)²), so one formula serves every step that stays on the curve.
 
@@ -134,6 +135,61 @@ theorem HasSlope.unique {f : α → α} {r s s' : α} (h : HasSlope f r s) (h' :
   refine le_iff_not_lt.mp (small _ share) (lt_of_eq_add ?_ share)
   calc (s - s') * (s - s') = (s - s') * (s - s') * (5 * t) := by rw [e]; constructive_ring
     _ = 4 * ((s - s') * (s - s') * t) + (s - s') * (s - s') * t := by constructive_ring
+
+/-- **Along a straight line, a slope is multiplied by the line's slope.** Read a curve f at m·y + b instead of at y: each
+step h becomes m·h, so the curve is met m times as fast. Familiar name: the chain rule, for a straight inner line. -/
+theorem HasSlope.along_line {f : α → α} {m b r s : α} (h : HasSlope f (m * r + b) s) :
+    HasSlope (fun y => f (m * y + b)) r (s * m) := by
+  intro ε hε
+  have hm := mul_self_nonneg m
+  have big : 0 < m * m + 1 := lt_of_lt_of_le zero_lt_one (le_of_eq_add (c := m * m) (by constructive_ring) hm)
+  obtain ⟨t, ht, e⟩ : ∃ t, 0 < t ∧ (m * m + 1) * t = 1 := ⟨recip _ big, recip_pos _ big, mul_recip _ big⟩
+  obtain ⟨δ, hδ, k⟩ := h (ε * t) (mul_pos hε ht)
+  refine ⟨δ * t, mul_pos hδ ht, fun y hy => ?_⟩
+  have step : (m * y + b - (m * r + b)) * (m * y + b - (m * r + b)) = m * m * ((y - r) * (y - r)) := by constructive_ring
+  have sq := mul_self_nonneg (y - r)
+  have near : m * m * ((y - r) * (y - r)) < δ := by
+    have := (mul_lt_mul_left big).mpr hy
+    rw [show (m * m + 1) * (δ * t) = δ * ((m * m + 1) * t) by constructive_ring, e,
+      show δ * 1 = δ by constructive_ring] at this
+    exact lt_of_le_of_lt (le_of_eq_add (c := (y - r) * (y - r)) (by constructive_ring) sq) this
+  have miss := k (m * y + b) (by rw [step]; exact near)
+  rw [step] at miss
+  show (f (m * y + b) - f (m * r + b) - s * m * (y - r)) * (f (m * y + b) - f (m * r + b) - s * m * (y - r))
+    ≤ ε * ((y - r) * (y - r))
+  rw [show f (m * y + b) - f (m * r + b) - s * m * (y - r)
+    = f (m * y + b) - f (m * r + b) - s * (m * y + b - (m * r + b)) by constructive_ring]
+  refine le_trans miss (le_of_eq_add ?_ (mul_nonneg (mul_nonneg (le_of_lt hε) (le_of_lt ht)) sq))
+  calc ε * ((y - r) * (y - r)) = ε * ((m * m + 1) * t) * ((y - r) * (y - r)) := by rw [e]; constructive_ring
+    _ = ε * t * (m * m * ((y - r) * (y - r))) + ε * t * ((y - r) * (y - r)) := by constructive_ring
+
+/-- Stretching a curve's heights by m stretches its slope by m. -/
+theorem HasSlope.scaled {f : α → α} {r s : α} (h : HasSlope f r s) (m : α) : HasSlope (fun y => f y * m) r (s * m) := by
+  intro ε hε
+  have hm := mul_self_nonneg m
+  have big : 0 < m * m + 1 := lt_of_lt_of_le zero_lt_one (le_of_eq_add (c := m * m) (by constructive_ring) hm)
+  obtain ⟨t, ht, e⟩ : ∃ t, 0 < t ∧ (m * m + 1) * t = 1 := ⟨recip _ big, recip_pos _ big, mul_recip _ big⟩
+  obtain ⟨δ, hδ, k⟩ := h (ε * t) (mul_pos hε ht)
+  refine ⟨δ, hδ, fun y hy => ?_⟩
+  have sq := mul_self_nonneg (y - r)
+  have miss := mul_nonneg hm (le_iff_sub_nonneg.mp (k y hy))
+  refine le_of_eq_add ?_ (add_nonneg miss (mul_nonneg (mul_nonneg (le_of_lt hε) (le_of_lt ht)) sq))
+  calc ε * ((y - r) * (y - r)) = ε * ((m * m + 1) * t) * ((y - r) * (y - r)) := by rw [e]; constructive_ring
+    _ = _ := by constructive_ring
+
+/-- The parabola y² has slope 2r at r: the line misses it by exactly h². -/
+theorem hasSlope_square (r : α) : HasSlope (fun y => y * y) r (2 * r) := by
+  refine hasSlope_of_close (M := 1) (le_of_lt zero_lt_one) (D := 1) zero_lt_one fun y _ => le_of_eq ?_
+  show (y * y - r * r - 2 * r * (y - r)) * (y * y - r * r - 2 * r * (y - r)) = _
+  constructive_ring
+
+/-- A straight line through 0 has its own slope everywhere. -/
+theorem hasSlope_line (m r : α) : HasSlope (fun y => m * y) r m := by
+  refine hasSlope_of_close (M := 1) (le_of_lt zero_lt_one) (D := 1) zero_lt_one fun y _ => ?_
+  show (m * y - m * r - m * (y - r)) * (m * y - m * r - m * (y - r)) ≤ _
+  rw [show m * y - m * r - m * (y - r) = 0 by constructive_ring]
+  exact le_of_eq_add (by constructive_ring) (mul_nonneg (le_of_lt zero_lt_one)
+    (mul_self_nonneg ((y - r) * (y - r))))
 
 /-! ## The hyperbola -/
 

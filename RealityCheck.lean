@@ -4,6 +4,7 @@ import RealityCheck.Fraction
 import RealityCheck.Numbers
 import RealityCheck.Slope
 import RealityCheck.RoundMass
+import RealityCheck.WaveEquation
 import RealityCheck.Model
 import RealityCheck.Goals
 import RealityCheck.Agreement
