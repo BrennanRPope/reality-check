@@ -3,6 +3,25 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: the growing universe is worked out without Mathlib
+
+The reasons behind a ripple growing in step with the universe (K5) now rest on core Lean, on the fractions the combined
+Standard Model and gravity sheet uses, and without choice. The picture: in a universe of matter alone the size is a
+parabola, η², and a small ripple is the same parabola drawn smaller, so its slope and its bend settle both equations.
+
+- **A new kit,** `RealityCheck/MatterEra.lean`: the size solves Friedmann's equation for matter alone, and any ripple in step
+  with it solves the growth equation. Both equations are taken as given, as before. ΛCDM's own K5, with the cosmological
+  constant in the expansion, is still proved on Mathlib's reals.
+- **`RealityCheck/Slope.lean` now also says how much a curve bends** (`Bends`), moved there from `WaveEquation` since two
+  kits use it: `WaveEquation.Bends`, `bends_square` and `eq_zero_of_mul` are now `Slope.Bends` and so on.
+- **ΛCDM's answer for K1 also points to its proof without choice** (`k1_exact`), beside the one on Mathlib's reals.
+- **`RealityCheckCalculus/Waves.lean` is gone:** the core kit `WaveEquation` took its place in the entry below, and no sheet
+  cited it. It stays readable in the release v0.2.0. Its `plane_solves_iff` has the same name in the new kit; its
+  `waveOp_plane`, the wave operator's value (1/c² − 1/v²)·F″ on a plane wave as one formula, is now two halves,
+  `bends_in_time` and `bends_along`. `RealityCheckCalculus/Ripples.lean` stays for now; no sheet cites it.
+
+No goal, window or score changed.
+
 ## Dec 27, 2026: general relativity's sheet needs no Mathlib
 
 The last of its reasons on Mathlib, that gravitational waves move at the speed in their equation (G6), now rests on core Lean
@@ -15,8 +34,9 @@ bends in time by F″; walked along at one moment, it bends by F″/v². So it s
 - **`RealityCheckCalculus/Schwarzschild.lean` is gone:** the core kit `RoundMass` took its place in the entry below, and no
   sheet cited it. It stays readable in the release v0.2.0. `RealityCheckCalculus/Waves.lean` stays for now; no sheet cites it.
 - **A sheet of your own that imports the old kit** cites `RoundMass` instead: `radialAccel_eq` is `fall`, and `sqrt_f_place`
-  is `rate_unique`. The push that holds a body still (`hold_eq`) and the weak-field bounds (`rate_first_order`, `rate_diff`)
-  have no new home, since nothing used them.
+  is `rate_unique`. The push that holds a body still (`hold_eq`, `hold_newton_limit`), the weak-field bounds
+  (`rate_first_order`, `rate_diff`), `rate_zero`, `place_outside` and the forms on Mathlib's `deriv` and square root have no
+  new home, since nothing used them.
 
 No goal, window or score changed.
 

@@ -1,7 +1,7 @@
 import RealityCheck.Basic
 import RealityCheck.Provers
 import RealityCheck.Expansion
-import RealityCheckCalculus.Ripples
+import RealityCheck.MatterEra
 import RealityCheckCalculus.Planck
 import RealityCheckCalculus.Growth
 import RealityCheckCalculus.Lift
@@ -52,9 +52,9 @@ def inputs : List Input := [
 
 /-- The universe in the matter era, between the time radiation stops mattering and the time the cosmological
 constant starts to, with time read as conformal time `η` (`a = 1` at `η = 1`, today). There ΛCDM's expansion is
-matter's alone (Einstein and de Sitter 1932): `a(η) = η²`, which `RealityCheckCalculus.Ripples.friedmann` checks
+matter's alone (Einstein and de Sitter 1932): `a(η) = η²`, which `scale_from_friedmann` checks
 against Friedmann's equation, and a ripple grows in step with it, `δ = δ₀·a`, which
-`RealityCheckCalculus.Ripples.growing_mode` checks against the growth equation. The era is taken from `η = 1/10`
+`contrast_from_growth` checks against the growth equation. The era is taken from `η = 1/10`
 to `η = 1/2`, so `a` from 1/100 to 1/4 (redshift 99 to 3), where radiation (about 3% of matter at the start) and
 the cosmological constant (about 3% at the end) are left out. `δ₀ = 10⁻⁵`, the ripples' size, is one of the model's
 fitted numbers.
@@ -81,22 +81,36 @@ def predictLCDM : String → Option Int := fun k => if k = "K7" then some 5151 e
 (its numbers are those fractions); this sheet's own model, below, is on the reals. -/
 def matterModel : Model := { cosmos := some matterEra, predict := predictLCDM }
 
-/-- The sheet's scale factor is the calculus kit's `a(η) = η²`, at every fraction of the way. -/
-theorem scale_from_friedmann (q : fractionScalars.S) :
-    toR (matterEra.scale q) = Ripples.scale (toR q) ∧
-      deriv Ripples.scale (toR q) ^ 2 = 4 * Ripples.scale (toR q) := by
-  refine ⟨?_, Ripples.friedmann (toR q)⟩
-  show toR (q * q) = _
-  rw [toR_mul]; simp only [Ripples.scale]; ring
+/-- The sheet's scale factor solves Friedmann's equation for matter alone, at every fraction: its slope squared is four
+times its height. -/
+theorem scale_from_friedmann (q : Fraction) : MatterEra.SolvesFriedmann (α := Fraction) matterEra.scale q :=
+  MatterEra.friedmann q
 
-/-- The sheet's ripple is the calculus kit's `δ₀·a(η)`, and solves the growth equation at every time but 0. -/
-theorem contrast_from_growth (q : fractionScalars.S) (hq : q ≠ 0) :
-    toR (matterEra.contrast q) = (1 / 100000 : ℝ) * Ripples.scale (toR q) ∧
-      Ripples.growthOp (fun η => (1 / 100000 : ℝ) * Ripples.scale η) (toR q) = 0 := by
-  have hq' : toR q ≠ 0 := fun h => hq (toR_inj.mp (h.trans toR_zero.symm))
-  refine ⟨?_, Ripples.growing_mode _ _ hq'⟩
-  show toR (q * q / 100000) = _
-  rw [toR_div, toR_mul, toR_ofNat]; simp only [Ripples.scale]; push_cast; ring
+/-- The sheet's ripple solves the growth equation in the sheet's own universe, at every fraction but 0. -/
+theorem contrast_from_growth (q : Fraction) (hq : q ≠ 0) :
+    MatterEra.GrowsAt (α := Fraction) matterEra.scale matterEra.contrast q :=
+  MatterEra.growing_mode (c := (100000 : Fraction)⁻¹)
+    (fun (y : Fraction) => (OrderedFieldFacts.div_def (y * y) 100000 : y * y / 100000 = y * y * (100000 : Fraction)⁻¹))
+    (apart_iff_ne.mpr hq)
+
+/-! Both equations say something. At η = 1/2 the universe is a quarter of its size today and is 1 steep, and 1² = 4 × 1/4. A
+universe whose size grows as η, as it does while radiation rules, is refused by both, with the same ripple. -/
+
+example : 2 * (1 / 2 : Fraction) = 1 ∧ (1 : Fraction) * 1 = 4 * (1 / 2 * (1 / 2)) := by decide +kernel
+example : ¬ MatterEra.SolvesFriedmann (fun y : Fraction => 1 * y) 1 := by
+  intro ⟨s, h, e⟩
+  obtain rfl := h.unique (Slope.hasSlope_line 1 1)
+  exact absurd e (by decide +kernel)
+example : ¬ MatterEra.GrowsAt (fun y : Fraction => 1 * y) (fun y => y * y) 1 := by
+  intro ⟨a', H, d, dd, ha, hd, hb, e, growth⟩
+  obtain rfl := ha.unique (Slope.hasSlope_line 1 1)
+  obtain rfl := hd.unique (Slope.hasSlope_square 1)
+  obtain rfl := hb.unique (Slope.bends_square 1)
+  have eH : H = 1 := by
+    calc H = 1 * 1 * H := by constructive_ring
+      _ = 1 := e
+  subst eH
+  exact absurd growth (by decide +kernel)
 
 /-- K5 for the matter era alone: from redshift 99 to 3 the ripple keeps growing, in step with the scale factor. -/
 theorem k5_matter : Statement .K5 matterModel := by
@@ -538,7 +552,7 @@ def lambdaCDM : Theory := {
     note := "Says nothing about this." },
   { id := "C4", evidence := .unproven,
     note := "Takes the Standard Model's particle physics as given." },
-  { id := "K1", evidence := .proved, proofs := [``LCDM.k1, ``LCDM.scaleR_hasDerivAt, ``RealityCheck.Growth.near_rate_of_hasDerivAt],
+  { id := "K1", evidence := .proved, proofs := [``LCDM.k1, ``LCDM.scaleR_hasDerivAt, ``RealityCheck.Growth.near_rate_of_hasDerivAt, ``LCDM.k1_exact, ``LCDM.scaleR_is_curve, ``RealityCheck.Expansion.near_rate],
     built := "the scale factor is ΛCDM's own matter-plus-Λ curve, a(t) ∝ sinh^(2/3), with the rate today and the recession worked out from it with Mathlib's derivatives; that this curve solves Friedmann's equation is taken as given",
     note := "Proved in Lean on the reals with ΛCDM's own scale factor for matter and the cosmological constant, a(t) ∝ sinh^(2/3)(3√Ω_Λ·H₀t/2) with the fitted Ω_Λ = 0.685: Mathlib's derivatives show it grows now at the rate H₀ = (2/3)·coth u₀, and nearby galaxies recede at H₀ times their distance. Thin in places: recession at H·d and the slowing by a(now)/a(t) hold in any even, expanding universe, so the substance is the scale factor's own rate today. Proved a second time with no use of choice (LCDM.k1_exact), on the library's constructive reals: the same curve read from now, the cube root of ((1 + μ)eᵗ + (1 − μ)e⁻ᵗ)²/4 with μ = 1/√Ω_Λ (LCDM.scaleR_is_curve), its rate now worked out by squeezing it between cubes. Taken as given: that this a(t) solves Friedmann's equation (general relativity's result, not checked here). No value of H₀ is asked; its fitted value and the two ways of measuring it disagree.",
     origin := "Friedmann (1922); Lemaître (1927); Planck Collaboration, 2018 results VI: cosmological parameters (2020)" },
@@ -551,8 +565,8 @@ def lambdaCDM : Theory := {
   { id := "K4", evidence := .established, value := some 2470,
     note := "Given the baryon density, standard nucleosynthesis gives 24.7% helium by mass. Not in Lean here: the share comes from a network of nuclear reaction rates followed numerically through the first minutes (the neutrons' freeze-out, their decay, the wait for deuterium). A one-line freeze-out estimate needs the exponential, which the formula language lacks, and a fitted freeze-out temperature, and is too rough for a window 5% wide.",
     origin := "Cyburt, Fields, Olive and Yeh (2016)" },
-  { id := "K5", evidence := .proved, proofs := [``LCDM.k5, ``LCDM.scaleR_matterStart, ``LCDM.k5_matter, ``RealityCheck.Ripples.growing_mode, ``RealityCheck.Ripples.friedmann],
-    note := "Proved in Lean on the reals for redshift 99 to 3, with ΛCDM's own scale factor (matter and the cosmological constant) and the ripple δ = 10⁻⁵·a, the matter era's growing mode. That δ ∝ a solves the linear growth equation is checked with Mathlib's derivatives for matter alone (RealityCheckCalculus.Ripples, used by the matter-era kit on the rationals, which the combined Standard Model and gravity sheet hands over). A weak spot: with the cosmological constant in the expansion the exact growing mode lags δ ∝ a slightly, under 1% by redshift 3 (Heath 1977), and that correction is left out, not derived. Taken as given: Friedmann's equation and the growth equation (general relativity's results). The starting ripples' size is fitted, and the later, non-linear growth into galaxies is simulations', not Lean's.",
+  { id := "K5", evidence := .proved, proofs := [``LCDM.k5, ``LCDM.scaleR_matterStart, ``LCDM.k5_matter, ``LCDM.contrast_from_growth, ``LCDM.scale_from_friedmann, ``RealityCheck.MatterEra.growing_mode, ``RealityCheck.MatterEra.friedmann],
+    note := "Proved in Lean on the reals for redshift 99 to 3, with ΛCDM's own scale factor (matter and the cosmological constant) and the ripple δ = 10⁻⁵·a, the matter era's growing mode. That δ ∝ a solves the linear growth equation is proved for matter alone, with no use of choice (RealityCheck.MatterEra), for the matter-era kit on the rationals, which the combined Standard Model and gravity sheet hands over. A weak spot: with the cosmological constant in the expansion the exact growing mode lags δ ∝ a slightly, under 1% by redshift 3 (Heath 1977), and that correction is left out, not derived. Taken as given: Friedmann's equation and the growth equation (general relativity's results). The starting ripples' size is fitted, and the later, non-linear growth into galaxies is simulations', not Lean's.",
     origin := "Heath (1977); Peebles (1980); Dodelson, Modern Cosmology (2003)" },
   { id := "K6", evidence := .forcedFit, value := some 0,
     note := "Flat space is assumed in the six-parameter model; inflation, outside it, is the usual reason given.",
