@@ -300,17 +300,16 @@ theorem normSq_turn (a : ConstructiveReal) : Cx.normSq (turn a) = 1 := by
     _ = cos (a + -a) := (cos_add a (-a)).symm
     _ = 1 := by rw [show a + -a = 0 by constructive_ring, cos_zero]
 
-/-- **A short turn**: over a tick t from 0 to 1 the hand moves from 1 to 1 + it, to within t² each way. -/
-theorem turn_tick {t : ConstructiveReal} (h0 : 0 ≤ t) (h1 : t ≤ 1) :
-    (cos t ≤ 1 + t * t ∧ 1 + -(t * t) ≤ cos t) ∧ (sin t ≤ t + t * t ∧ t + -(t * t) ≤ sin t) := by
-  have down : -t ≤ t := Slope.le_of_eq_add (c := t + t) (by constructive_ring) (add_nonneg h0 h0)
-  have c := ofSeries_near_zero cosWeight_within h0 h1 (le_refl t) down
-  have s := ofSeries_near_zero sinWeight_within h0 h1 (le_refl t) down
+/-- **A short turn**: for t of size at most e, with e from 0 to 1, the hand moves from 1 to 1 + it, to within e² each way. -/
+theorem turn_tick {t e : ConstructiveReal} (h0 : 0 ≤ e) (h1 : e ≤ 1) (up : t ≤ e) (down : -e ≤ t) :
+    (cos t ≤ 1 + e * e ∧ 1 + -(e * e) ≤ cos t) ∧ (sin t ≤ t + e * e ∧ t + -(e * e) ≤ sin t) := by
+  have c := ofSeries_near_zero cosWeight_within h0 h1 up down
+  have s := ofSeries_near_zero sinWeight_within h0 h1 up down
   have flat : ofFraction (cosWeight 1) = 0 := eq_of (x := const (cosWeight 1)) (y := const 0) fun _ =>
     show cosWeight 1 = 0 by decide +kernel
   rw [flat] at c
-  change cos t ≤ 1 + 0 * t + t * t ∧ 1 + 0 * t + -(t * t) ≤ cos t at c
-  change sin t ≤ 0 + 1 * t + t * t ∧ 0 + 1 * t + -(t * t) ≤ sin t at s
+  change cos t ≤ 1 + 0 * t + e * e ∧ 1 + 0 * t + -(e * e) ≤ cos t at c
+  change sin t ≤ 0 + 1 * t + e * e ∧ 0 + 1 * t + -(e * e) ≤ sin t at s
   rw [show (1 : ConstructiveReal) + 0 * t = 1 by constructive_ring] at c
   rw [show (0 : ConstructiveReal) + 1 * t = t by constructive_ring] at s
   exact ⟨c, s⟩

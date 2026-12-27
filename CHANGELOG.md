@@ -11,9 +11,14 @@ changes a hand's length, and every total is made of the lengths, so no total can
 
 - **Cosine and sine** (`RealityCheck/Turning.lean`) come from the exponential's own proof: the same series, weighted by 1, i, −1,
   −i, and the same square of terms. Nothing needs π.
-- **One proof for both:** the exponential is now one case of a series with weights up to 1 (`ConstructiveReal.ofSeries`).
+- **One proof for both:** the exponential is now one case of a series with weights up to 1 (`ConstructiveReal.ofSeries`), so
+  `ExpSeries.sum_sub_le` and `ExpSeries.sum_close` give way to their weighted forms. `Expansion.of_fractions` and
+  `lt_of_fractions` moved to `ConstructiveReal`, and `Expansion.share_pos`, a case of the second, is gone.
 - **`Complex`** now takes its parts from any commutative ring, so the constructive reals can be amplitudes.
-- **Put in by hand:** the two couplings, and that an energy state turns at the rate of its energy.
+- **The energy is in the file.** Applied to each of the four states it gives that state back, times the state's own energy
+  (`energy_states`), and the total the goals read is its average (`energy_is_average`).
+- **Put in by hand:** the energy with its two couplings; that an energy state turns at the rate of its energy; and, for the pair
+  read as two particles, which two waves their levels are. C2 and C3 rest on the same swing as C1.
 - **No sheet uses it yet.** Quantum mechanics proves C1 to C3 on Mathlib's reals; its exact model is on the fractions.
 
 No goal, window or score changed.

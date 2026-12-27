@@ -131,6 +131,11 @@ instance : Lean.Grind.Ring (Cx α) where
 instance : Lean.Grind.CommRing (Cx α) where
   mul_comm z w := ext' (by simp; constructive_arith) (by simp; constructive_arith)
 
+theorem ofScalar_add (a b : α) : ofScalar (a + b) = ofScalar a + ofScalar b := ext' rfl (by show (0 : α) = 0 + 0; constructive_ring)
+theorem ofScalar_neg (a : α) : ofScalar (-a) = -ofScalar a := ext' rfl (by show (0 : α) = -0; constructive_ring)
+theorem ofScalar_mul (a b : α) : ofScalar (a * b) = ofScalar a * ofScalar b :=
+  ext' (by show a * b = a * b - 0 * 0; constructive_ring) (by show (0 : α) = a * 0 + 0 * b; constructive_ring)
+
 /-- i² = −1. -/
 theorem I_mul_I : (I : Cx α) * I = -1 := ext' (by show (0:α) * 0 - 1 * 1 = -1; constructive_arith) (by show (0:α) * 1 + 1 * 0 = -0; constructive_arith)
 
