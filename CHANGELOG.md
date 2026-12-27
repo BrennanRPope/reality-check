@@ -3,6 +3,17 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: the uncertainty bound for every smooth wave, without choice
+
+`RealityCheck/WaveUncertainty.lean` proves the bound on the line for every smooth wave that dies away, about any two centres, on any
+numbers a theory can bring: N² ≤ 4·U·W, with N the wave's size and U and W its squared spreads in place and momentum.
+
+- **One picture, no grids**: a mix of the wave's two spreads never has a size below 0, and the cross term's area is −N because what dies
+  away has no area under its slope (`SmoothWave.no_area`).
+- **What is asked of the wave** is written out (`SmoothWave`), and its three areas are handed over with it.
+
+No sheet uses it yet: it needs a wave with its areas worked out. No goal, window or score changed.
+
 ## Dec 28, 2026: the area under a curve, without choice
 
 The first piece of the uncertainty bound for every smooth wave: areas, on any numbers a theory can bring (`RealityCheck/Area.lean`).
