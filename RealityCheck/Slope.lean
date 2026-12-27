@@ -16,6 +16,8 @@ read as a property of s rather than as an operation on f, so nothing has to be c
 - `HasSlope.unique`: a curve has only one slope at a point. This is what lets a theorem speak of the slope.
 - `HasSlope.along_line`: reading a curve along a straight line multiplies its slope by the line's.
 - `Bends`: how much a curve bends at a point is the slope there of its slope.
+- `HasSlope.near_rate`, `HasSlope.rises`: where the slope is above zero the curve changes at that rate, to within any share of
+  it, both ways; so it was lower just before and is higher just after.
 - `hasSlope_hyperbola`: the curve (y − a)(f(y) − m) = k has slope −k/(r − a)² at r. The miss is worked out exactly,
   k·h²/((y − a)(r − a)²), so one formula serves every step that stays on the curve.
 
@@ -67,6 +69,23 @@ theorem mul_self_lt {a b : α} (ha : 0 ≤ a) (h : a < b) : a * a < b * b := by
   have hd := lt_iff_sub_pos.mp h
   have hs : 0 < b - a + (a + a) := lt_of_lt_of_le hd (le_of_eq_add rfl (add_nonneg ha ha))
   exact lt_of_eq_add (by constructive_ring) (mul_pos hd hs)
+
+/-- A square's root is at most another's when the squares are in order. -/
+theorem le_of_mul_self_le {a b : α} (hb : 0 ≤ b) (h : a * a ≤ b * b) : a ≤ b :=
+  le_iff_not_lt.mpr fun k => le_iff_not_lt.mp h (mul_self_lt hb k)
+
+/-- A number between −b and b has a square at most b's. -/
+theorem mul_self_le_of_within {a b : α} (up : a ≤ b) (down : -b ≤ a) : a * a ≤ b * b :=
+  le_of_eq_add (c := (b - a) * (a - -b)) (by constructive_ring)
+    (mul_nonneg (le_iff_sub_nonneg.mp up) (le_iff_sub_nonneg.mp down))
+
+/-- A number whose square is at most b's lies between −b and b. -/
+theorem within_of_mul_self_le {a b : α} (hb : 0 ≤ b) (h : a * a ≤ b * b) : a ≤ b ∧ -b ≤ a := by
+  refine ⟨le_of_mul_self_le hb h, ?_⟩
+  have k : -a ≤ b := le_of_mul_self_le hb (by rwa [show -a * -a = a * a by constructive_ring])
+  refine le_iff_sub_nonneg.mpr ?_
+  have := le_iff_sub_nonneg.mp k
+  rwa [show b - -a = a - -b by constructive_ring] at this
 
 /-- A square has only one root not below zero. -/
 theorem eq_of_mul_self_eq {a b : α} (ha : 0 ≤ a) (hb : 0 ≤ b) (e : a * a = b * b) : a = b :=
@@ -209,6 +228,54 @@ theorem hasSlope_line (m r : α) : HasSlope (fun y => m * y) r m := by
   rw [show m * y - m * r - m * (y - r) = 0 by constructive_ring]
   exact le_of_eq_add (by constructive_ring) (mul_nonneg (le_of_lt zero_lt_one)
     (mul_self_nonneg ((y - r) * (y - r))))
+
+/-- **Where the slope is above zero, the curve keeps that rate for a while.** In plain words: over a short enough step e, on
+either side, the curve changes by s·e to within any share ε of it. This is the slope said with sizes in place of squares. -/
+theorem HasSlope.near_rate {f : α → α} {x s ε : α} (h : HasSlope f x s) (hs : 0 < s) (hε : 0 < ε) :
+    ∃ δ, 0 < δ ∧ ∀ e, 0 < e → e < δ →
+      (f (x + e) - f x - s * e ≤ ε * s * e ∧ -(ε * s * e) ≤ f (x + e) - f x - s * e) ∧
+        (f x - f (x - e) - s * e ≤ ε * s * e ∧ -(ε * s * e) ≤ f x - f (x - e) - s * e) := by
+  have hc := mul_pos hε hs
+  obtain ⟨D, hD, k⟩ := h (ε * s * (ε * s)) (mul_pos hc hc)
+  obtain ⟨t, ht, t1, tD⟩ := exists_below_both (zero_lt_one (α := α)) hD
+  have tt : t * t < t := by
+    have := (mul_lt_mul_left ht).mpr t1
+    rwa [show t * 1 = t by constructive_ring] at this
+  refine ⟨t, ht, fun e he et => ?_⟩
+  have ee : e * e < D := lt_trans (mul_self_lt (le_of_lt he) et) (lt_trans tt tD)
+  have p0 : 0 ≤ ε * s * e := le_of_lt (mul_pos hc he)
+  have a := k (x + e) (by rw [show (x + e - x) * (x + e - x) = e * e by constructive_ring]; exact ee)
+  have b := k (x - e) (by rw [show (x - e - x) * (x - e - x) = e * e by constructive_ring]; exact ee)
+  rw [show x + e - x = e by constructive_ring] at a
+  rw [show x - e - x = -e by constructive_ring] at b
+  refine ⟨within_of_mul_self_le p0 ?_, within_of_mul_self_le p0 ?_⟩
+  · rw [show ε * s * e * (ε * s * e) = ε * s * (ε * s) * (e * e) by constructive_ring]
+    exact a
+  · rw [show ε * s * e * (ε * s * e) = ε * s * (ε * s) * (-e * -e) by constructive_ring,
+      show (f x - f (x - e) - s * e) * (f x - f (x - e) - s * e)
+        = (f (x - e) - f x - s * -e) * (f (x - e) - f x - s * -e) by constructive_ring]
+    exact b
+
+/-- **Where the slope is above zero, the curve is rising**: lower a short step before, higher a short step after. -/
+theorem HasSlope.rises {f : α → α} {x s : α} (h : HasSlope f x s) (hs : 0 < s) :
+    ∃ δ, 0 < δ ∧ ∀ e, 0 < e → e < δ → f (x - e) < f x ∧ f x < f (x + e) := by
+  obtain ⟨t, ht, e2⟩ : ∃ t : α, 0 < t ∧ 2 * t = 1 := ⟨recip _ two_pos, recip_pos _ two_pos, mul_recip _ two_pos⟩
+  obtain ⟨δ, hδ, k⟩ := h.near_rate hs ht
+  refine ⟨δ, hδ, fun e he eδ => ?_⟩
+  obtain ⟨⟨_, after⟩, _, before⟩ := k e he eδ
+  have p := mul_pos (mul_pos ht hs) he
+  -- half of the change s·e is left when the miss is at most the other half
+  have more : ∀ m : α, -(t * s * e) ≤ m → 0 < m + s * e := fun m hm => by
+    refine lt_of_lt_of_le p (le_of_eq_add (c := m - -(t * s * e)) ?_ (le_iff_sub_nonneg.mp hm))
+    calc m + s * e = m + 2 * t * (s * e) := by rw [e2]; constructive_ring
+      _ = _ := by constructive_ring
+  constructor
+  · have := more _ before
+    rw [show f x - f (x - e) - s * e + s * e = f x - f (x - e) by constructive_ring] at this
+    exact lt_iff_sub_pos.mpr this
+  · have := more _ after
+    rw [show f (x + e) - f x - s * e + s * e = f (x + e) - f x by constructive_ring] at this
+    exact lt_iff_sub_pos.mpr this
 
 /-! ## How much a curve bends: the slope of its slope -/
 

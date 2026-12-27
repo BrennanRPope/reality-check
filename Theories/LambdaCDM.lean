@@ -422,7 +422,7 @@ theorem k7_value_exact : ∃ x : constructiveRealScalars.S,
       (1 + 89 * ConstructiveReal.reciprocal 100 (ConstructiveOrderedField.natCast_pos 99))
     generalize ConstructiveReal.reciprocal 100 _ = r at *
     have rr := ConstructiveOrderedField.mul_nonneg (show (0 : ConstructiveReal) ≤ 2711572 from Expansion.num_nonneg 2711572) (ConstructiveOrderedField.mul_self_nonneg r)
-    refine Expansion.le_of_eq_add ?_ rr
+    refine Slope.le_of_eq_add ?_ rr
     calc _ = 272548 * r * (100 * r + 89 * r) := by rw [e]
       _ = 4880 * ((100 * r) * (100 * r)) + 2711572 * (r * r) := by constructive_ring
       _ = _ := by rw [e]; constructive_ring
@@ -430,7 +430,7 @@ theorem k7_value_exact : ∃ x : constructiveRealScalars.S,
       (1 + 89 * ConstructiveReal.reciprocal 100 (ConstructiveOrderedField.natCast_pos 99)) ≤ (5280 : ConstructiveReal)
     generalize ConstructiveReal.reciprocal 100 _ = r at *
     have rr := ConstructiveOrderedField.mul_nonneg (show (0 : ConstructiveReal) ≤ 1288428 from Expansion.num_nonneg 1288428) (ConstructiveOrderedField.mul_self_nonneg r)
-    refine Expansion.le_of_eq_add ?_ rr
+    refine Slope.le_of_eq_add ?_ rr
     calc (5280 : ConstructiveReal) = 5280 * ((100 * r) * (100 * r)) := by rw [e]; constructive_ring
       _ = 272548 * r * (100 * r + 89 * r) + 1288428 * (r * r) := by constructive_ring
       _ = _ := by rw [e]

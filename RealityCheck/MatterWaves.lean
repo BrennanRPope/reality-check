@@ -1,4 +1,5 @@
 import RealityCheck.Derive
+import RealityCheck.Slope
 
 /-!
 # A shared kit: matter waves in Earth's gravity, and a pair's single-valued phase
@@ -14,8 +15,8 @@ rational numbers, so a sheet can hand them over and work its numbers out from de
   enclosed area A = L·H (`cowPhase_eq`).
 - **A neutron above a mirror** (Nesvizhevsky et al. 2002). If f solves Airy's equation f'' = x·f, then
   ψ(z) = f(z/ℓ − a) solves Schrödinger's equation −(ħ²/2m)ψ'' + m·g·z·ψ = E·ψ with E = m·g·ℓ·a, provided the
-  gravitational length ℓ has 2m²gℓ³ = ħ² (`bounce_schrodinger` is the algebra; the derivatives are checked in
-  `RealityCheckCalculus/Airy.lean`). The mirror makes ψ(0) = 0, so −a is a zero of f, and the state reaches up to
+  gravitational length ℓ has 2m²gℓ³ = ħ² (`bounce_schrodinger` is the algebra; `airy_solves` has the slopes too, on any
+  numbers a theory can bring, without choice). The mirror makes ψ(0) = 0, so −a is a zero of f, and the state reaches up to
   its classical turning point E/(mg) = a·ℓ (`bounce_turning`). For the lowest state f is Airy's Ai (the solution
   that dies away upward) and a is its first zero, 2.33810741…; that Ai is that solution and where its zero lies
   are mathematics taken from tables (Abramowitz and Stegun, 10.4), not proved here.
@@ -150,6 +151,29 @@ theorem gravLength_hbar {h π m g ℓ : α} (π0 : π ≠ 0) (hD : 8 * π * π *
   rcases OrderedFieldFacts.eq_zero_or_eq_zero_of_mul_eq_zero this with z | z
   · constructive_arith
   · exact absurd z (by constructive_arith)
+
+section Slopes
+variable {β : Type} [CommRing β] [LE β] [LT β] [ConstructiveOrderedField β]
+
+/-- **A neutron above a mirror solves Schrödinger's equation.** In plain words: take any curve that bends, at each place x, by x
+times its height, stretch it by the length ℓ and slide it by a, and it is a state of steady energy in the potential m·g·z.
+Formally: if f has the slope f′ everywhere and f′ the slope x·f (Airy's equation), and 2m²gℓ³ = ħ², then ψ(z) = f(z/ℓ − a) bends by
+ψ″ = (z/ℓ − a)·ψ/ℓ², and −(ħ²/2m)·ψ″ + m·g·z·ψ = (m·g·ℓ·a)·ψ. Here q stands for 1/ℓ and r for 1/(2m), so nothing is divided. -/
+theorem airy_solves {f f' : β → β} (hf : ∀ x, Slope.HasSlope f x (f' x)) (hf' : ∀ x, Slope.HasSlope f' x (x * f x))
+    {ħ m g ℓ a q r : β} (hℓ : 2 * m * m * g * (ℓ * ℓ * ℓ) = ħ * ħ) (hq : ℓ * q = 1) (hr : 2 * m * r = 1) (z : β) :
+    Slope.Bends (fun z => f (q * z + -a)) z ((q * z + -a) * f (q * z + -a) * (q * q)) ∧
+      -(ħ * ħ * r) * ((q * z + -a) * f (q * z + -a) * (q * q)) + m * g * z * f (q * z + -a)
+        = m * g * ℓ * a * f (q * z + -a) := by
+  refine ⟨Slope.Bends.along_line (u := f) ⟨f', hf, hf' _⟩, ?_⟩
+  generalize f (q * z + -a) = F
+  calc -(ħ * ħ * r) * ((q * z + -a) * F * (q * q)) + m * g * z * F
+      = -(2 * m * r * (m * g * ℓ) * (ℓ * q) * (ℓ * q) * (q * z + -a) * F) + m * g * z * F := by
+        rw [← hℓ]; constructive_ring
+    _ = -(m * g * ℓ * q * z * F) + m * g * ℓ * a * F + m * g * z * F := by rw [hr, hq]; constructive_ring
+    _ = -(m * g * (ℓ * q) * z * F) + m * g * ℓ * a * F + m * g * z * F := by constructive_ring
+    _ = m * g * ℓ * a * F := by rw [hq]; constructive_ring
+
+end Slopes
 
 /-! ## Flux in a superconducting ring -/
 
