@@ -1107,10 +1107,10 @@ theorem m2_exact : Statement .M2 exact := by
   show Goals.M2 quantaE
   obtain ⟨start, below, above, falls, steps⟩ := ExponentialDecay.survival_steps (Γ := (1 : ConstructiveReal)) (τ := (1 : ConstructiveReal))
     ConstructiveOrderedField.zero_lt_one ConstructiveOrderedField.zero_lt_one
+  have positive := fun n : Nat => ConstructiveOrderedField.mul_nonneg (ConstructiveOrderedField.le_of_lt above)
+    (ConstructiveOrderedField.le_of_lt (ExponentialDecay.survival_pos (1 : ConstructiveReal) (ofInt (sc := constructiveRealScalars) n * (1 : ConstructiveReal))))
   exact ⟨Kind.excited, (1 : ConstructiveReal), List.cons_ne_nil _ _, ConstructiveOrderedField.zero_lt_one, start, below, above, falls,
-    fun n _ => NearPart.of_eq (sc := constructiveRealScalars) (steps n)
-      (ConstructiveOrderedField.mul_nonneg (ConstructiveOrderedField.le_of_lt above)
-        (ConstructiveOrderedField.le_of_lt (ExponentialDecay.survival_pos _ _)))⟩
+    fun n _ => NearPart.of_eq (sc := constructiveRealScalars) (steps n) (positive n)⟩
 
 /-- **C1 to C3 without choice**, on the two spins and the same pair read as two particles in a box and on a ring. -/
 theorem c1_exact : Statement .C1 exact := Or.inl TwoSpins.c1
