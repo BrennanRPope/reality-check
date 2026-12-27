@@ -15,7 +15,11 @@ The picture for all: near any place, a curve that grows or turns is its own copy
   within any share of it (`HasSlope.near_rate`), so it is rising there (`HasSlope.rises`). On any numbers a theory brings.
 - **A neutron above a mirror** (`MatterWaves.airy_solves`, for G14): the shifted, stretched solution of Airy's equation solves
   Schrödinger's, slopes included. Quantum mechanics' answer cites this in place of the kit on Mathlib's reals.
+- **One thing less put in by hand for decay** (M2): that the chance to survive stays from 0 to 1 follows from the rest
+  (`SteadyDecay.share`), so it is no longer asked for.
 - **Tidying.** Three order facts of `Expansion` had general forms or twins in `Slope`, and now live only there.
+- **The build** stops when Lean itself fails in a step that also saves its output, and fails if a goal quantum mechanics meets
+  loses its proof without choice.
 
 The kits on Mathlib's reals are still here. No goal, window or score changed.
 

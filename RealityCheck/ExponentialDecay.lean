@@ -86,12 +86,11 @@ variable {α : Type} [CommRing α] [LE α] [LT α] [ConstructiveOrderedField α]
 attribute [local instance] Semiring.natCast
 
 /-- **Decay with no memory at the rate Γ**, as a list of what a chance S(t) to survive must do: start at 1; multiply over times
-laid end to end, so what comes next never depends on the time already survived; stay a chance, from 0 to 1; and over a short tick
-t lose the share Γt, to within (Γt)². -/
+laid end to end, so what comes next never depends on the time already survived; and over a short tick t lose the share Γt, to within
+(Γt)². That it stays a chance, from 0 to 1, follows (`SteadyDecay.share`). -/
 structure SteadyDecay (Γ : α) (S : α → α) : Prop where
   start : S 0 = 1
   no_memory : ∀ {t s : α}, 0 ≤ t → 0 ≤ s → S (t + s) = S t * S s
-  share : ∀ {t : α}, 0 ≤ t → 0 ≤ S t ∧ S t ≤ 1
   tick : ∀ {t : α}, 0 ≤ t → Γ * t ≤ 1 → S t ≤ 1 - Γ * t + Γ * t * (Γ * t) ∧ 1 - Γ * t - Γ * t * (Γ * t) ≤ S t
 
 theorem whole_nonneg (n : Nat) : 0 ≤ (n : α) := by
@@ -140,12 +139,27 @@ theorem ticks (steady : SteadyDecay Γ S) {h : α} (h0 : 0 ≤ h) (n : Nat) : S 
     rw [Semiring.natCast_succ, show ((n : α) + 1) * h = (n : α) * h + h by constructive_ring,
       steady.no_memory (mul_nonneg (whole_nonneg n) h0) h0, ih, Semiring.pow_succ]
 
+/-- What survives a time is never below 0: it is what survives half the time, multiplied by itself. -/
+theorem nonneg (steady : SteadyDecay Γ S) {t : α} (ht : 0 ≤ t) : 0 ≤ S t := by
+  obtain ⟨r, hr, er⟩ : ∃ r : α, 0 < r ∧ 2 * r = 1 := ⟨recip _ Slope.two_pos, recip_pos _ Slope.two_pos, mul_recip _ Slope.two_pos⟩
+  have half := mul_nonneg ht (le_of_lt hr)
+  have e : t = t * r + t * r := by
+    calc t = t * (2 * r) := by rw [er]; constructive_ring
+      _ = t * r + t * r := by constructive_ring
+  rw [e, steady.no_memory half half]
+  exact mul_self_nonneg _
+
+/-- Over a short tick the chance to survive is from 0 to 1. -/
+theorem share_of_tick (steady : SteadyDecay Γ S) (hΓ : 0 ≤ Γ) {h : α} (h0 : 0 ≤ h) (h1 : Γ * h ≤ 1) : 0 ≤ S h ∧ S h ≤ 1 :=
+  ⟨steady.nonneg h0, le_trans (steady.tick h0 h1).1 (Slope.le_of_eq_add (c := Γ * h * (1 - Γ * h)) (by constructive_ring)
+    (mul_nonneg (mul_nonneg hΓ h0) (le_iff_sub_nonneg.mp h1)))⟩
+
 /-- **How far n equal ticks can be from the curve**: at most n·(Γh)², for ticks of length h. -/
 theorem near_ticks (steady : SteadyDecay Γ S) (hΓ : 0 ≤ Γ) {h : α} (h0 : 0 ≤ h) (h1 : Γ * h ≤ 1) (n : Nat) :
     S ((n : α) * h) ≤ (1 - Γ * h) ^ n + (n : α) * (Γ * h * (Γ * h)) ∧
       (1 - Γ * h) ^ n ≤ S ((n : α) * h) + (n : α) * (Γ * h * (Γ * h)) := by
   rw [steady.ticks h0 n]
-  obtain ⟨s0, s1⟩ := steady.share h0
+  obtain ⟨s0, s1⟩ := steady.share_of_tick hΓ h0 h1
   obtain ⟨up, down⟩ := steady.tick h0 h1
   have x0 := mul_nonneg hΓ h0
   generalize Γ * h = x at *
@@ -207,6 +221,20 @@ theorem exists_ticks (above : ∀ a : α, ∃ N : Nat, a ≤ (N : α)) {t δ : �
     calc c * (t * w) = t * (c * w) := by constructive_ring
       _ = t := by rw [ew]; constructive_ring
 
+/-- **It stays a chance**, from 0 to 1, over any time: cut the time into short ticks, and each leaves a share of what was left. -/
+theorem share (above : ∀ a : α, ∃ N : Nat, a ≤ (N : α)) (steady : SteadyDecay Γ S) (hΓ : 0 ≤ Γ) {t : α} (ht : 0 ≤ t) :
+    0 ≤ S t ∧ S t ≤ 1 := by
+  have g1 : 0 < Γ + 1 := lt_of_lt_of_le zero_lt_one (Slope.le_of_eq_add (c := Γ) (by constructive_ring) hΓ)
+  obtain ⟨p, hp, ep⟩ : ∃ p, 0 < p ∧ (Γ + 1) * p = 1 := ⟨recip _ g1, recip_pos _ g1, mul_recip _ g1⟩
+  obtain ⟨n, h, h0, hh, fill⟩ := exists_ticks above ht hp
+  have h1 : Γ * h ≤ 1 := by
+    rw [← ep]
+    exact Slope.le_of_eq_add (c := Γ * (p - h) + p) (by constructive_ring)
+      (add_nonneg (mul_nonneg hΓ (le_iff_sub_nonneg.mp (le_of_lt hh))) (le_of_lt hp))
+  obtain ⟨s0, s1⟩ := steady.share_of_tick hΓ h0 h1
+  rw [← fill, steady.ticks h0 n]
+  exact pow_share s0 s1 n
+
 /-- One such curve is never above another with the same rate. -/
 theorem not_lt (above : ∀ a : α, ∃ N : Nat, a ≤ (N : α)) {T : α → α} (hS : SteadyDecay Γ S) (hT : SteadyDecay Γ T) (hΓ : 0 ≤ Γ)
     {t : α} (ht : 0 ≤ t) : ¬ S t < T t := by
@@ -235,7 +263,6 @@ end Ticks
 theorem survival_steady {Γ : R} (hΓ : 0 ≤ Γ) : SteadyDecay Γ (survival Γ) where
   start := survival_zero Γ
   no_memory _ _ := survival_add Γ _ _
-  share {t} ht := ⟨le_of_lt (survival_pos Γ t), by have h := survival_falls hΓ ht; rwa [survival_zero] at h⟩
   tick ht h1 := survival_tick (mul_nonneg hΓ ht) h1
 
 /-- **e^(−Γt) is the limit of equal ticks**, each taking the share Γh off what is left. -/
