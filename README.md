@@ -265,7 +265,8 @@ on the calculus layer sets its model's numbers to the reals (`RealityCheck.realS
 
 Lean can't compile the reals' arithmetic, so the run reads only such a model's predicted numbers: write that part out as
 a model of its own, and mark the real model `@[implemented_by]` it. The audit fails a sheet whose pair disagrees
-(`Model.runPart`; [Theories/LambdaCDM.lean](Theories/LambdaCDM.lean) does this).
+(`Model.runPart`; [Theories/LambdaCDM.lean](Theories/LambdaCDM.lean) does this). That check catches honest slips; it
+isn't a guard against someone set on getting round it.
 
 The core layer is
 also a Lake package (`require RealityCheck from git "https://github.com/BrennanRPope/reality-check" @ "main"`), if you

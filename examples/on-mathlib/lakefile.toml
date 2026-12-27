@@ -1,7 +1,8 @@
 name = "SteadyUniverse"
 
 # An outside theory's own package: Mathlib and nothing of Reality Check's. The workflow compiles Reality Check's core
-# beside it. Its pins are its own; they need not match the main package's.
+# beside it. Its Lean version must match the main package's, because the workflow runs from the top of this repo: when
+# that one is raised, raise `lean-toolchain` and the Mathlib release here too (README.md).
 
 [[require]]
 name = "mathlib"
