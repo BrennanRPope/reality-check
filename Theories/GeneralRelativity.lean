@@ -27,8 +27,9 @@ Only a target proved in Lean counts as met, and this sheet meets thirteen.
 - **The theory's own pieces (G1, G2, G5, G6, L1, L2, L5, L7).** Free fall, clocks and waves outside one round mass,
   and the local frame at one event, built from Schwarzschild's metric. Free fall and clocks are read off one curve,
   f(r) = 1 − r_s/r, by the core kit `RealityCheck.RoundMass`, on the sheet's own fractions; the waves' derivatives are
-  worked out over Mathlib's reals (`RealityCheckCalculus.Waves`). This sheet proves its pieces are those expressions. Taken as given: the metric solves the vacuum field equations, the geodesic equation, and the
-  linearized field equations being the wave equation. The flat-spacetime targets hold only locally, and the sheet
+  worked out over Mathlib's reals (`RealityCheckCalculus.Waves`). This sheet proves its pieces are those expressions.
+  Taken as given: the metric solves the vacuum field equations, the geodesic equation, and the linearized field
+  equations being the wave equation. The flat-spacetime targets hold only locally, and the sheet
   proves them for the local frame of a static observer at one event of the curved spacetime, not for special
   relativity's flat model.
 

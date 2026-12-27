@@ -191,7 +191,7 @@ jobs:
             exit 1
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "met=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["headline"]["met"])' "$RUNNER_TEMP/results.json")" >> "$GITHUB_OUTPUT"
+          echo "met=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("headline", {}).get("met", ""))' "$RUNNER_TEMP/results.json")" >> "$GITHUB_OUTPUT"
 
       - name: Write the score page, picture and badge
         if: steps.skip.outputs.skip != 'true'

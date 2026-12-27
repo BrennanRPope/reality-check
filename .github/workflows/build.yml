@@ -200,6 +200,7 @@ jobs:
           cat "$RUNNER_TEMP/standin.txt"
           [ "$code" != 0 ] || { echo "expected examples/WrongStandIn.lean to fail the audit"; exit 1; }
           grep -q "RealityCheckWrongStandIn.model runs as" "$RUNNER_TEMP/standin.txt"
+          grep -q "RealityCheckWrongStandIn.swapped runs as" "$RUNNER_TEMP/standin.txt"
 
       - name: A proof offered for the wrong target doesn't compile
         run: |
@@ -210,6 +211,9 @@ jobs:
           cat "$RUNNER_TEMP/wrong.txt"
           [ "$code" != 0 ] || { echo "expected examples/WrongProof.lean to fail to compile"; exit 1; }
           grep -q "type mismatch" -i "$RUNNER_TEMP/wrong.txt"
+
+      - name: Every sheet in Theories/ is on the list that is built and audited
+        run: diff <(ls Theories | sed 's/\.lean$//' | sort) <(sed -n 's/^import Theories\.//p' Theories.lean | sort)
 
       - name: The sample theories run, side by side (Theories/; listed in theory-pages/theories.tsv)
         run: |
