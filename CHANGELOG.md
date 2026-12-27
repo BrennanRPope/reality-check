@@ -3,6 +3,17 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: PhysLean is no longer a dependency
+
+The layer `RealityCheckPhyslib` restated two PhysLean theorems with credit. No answer sheet used it and no score rested
+on it, but it tied every build, and the repo's Lean version, to one more library. It is gone; the credit, with both
+theorem names, is in [README.md](README.md#shared-kits). No goal, window or score changed.
+
+- **A sheet that imports `RealityCheckPhyslib`, or passes `layers: physlib`,** cites PhysLean's own theorems instead
+  (`position_commutation_momentum_apply`, `hubbleConstant_deSitterScaleFactor`), from its own copy of PhysLean. The two
+  files stay in the release v0.2.0.
+- **The calculus layer is unchanged.**
+
 ## Dec 22, 2026: the goals accept real numbers built without choice
 
 A theory can now bring real numbers built without the axiom of choice, and the goals are worded so that such numbers can meet
