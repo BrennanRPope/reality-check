@@ -325,7 +325,8 @@ theorem slopes_exist {r_s r : Fraction} (h0 : 0 ≤ r_s) (hr : r_s < r) :
       (OrderedFieldFacts.mul_inv_cancel _ (OrderedFieldFacts.ne_of_gt (OrderedFieldFacts.sub_pos_of_lt hr)))⟩
 
 /-- The model's acceleration is the geodesic equation's, for any body moving along the radius with a unit
-four-velocity (at rest: `R = 0`). -/
+four-velocity (at rest: `R = 0`). Here `T` and `R` are the sheet's fractions; `RoundMass.fall` says the same for any numbers
+a theory brings, real ones included. -/
 theorem accel_from_metric (b : Makeup) (st : Start) {dtt drr T R : Fraction}
     (htt : Slope.HasSlope (fun y => -timePart rs y) st.r dtt) (hrr : Slope.HasSlope (spacePart rs) st.r drr)
     (unit : -timePart rs st.r * T + spacePart rs st.r * R = -1) :

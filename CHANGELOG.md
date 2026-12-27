@@ -15,8 +15,8 @@ is a clock's rate squared.
 - **Said in squares.** The fall is stated in ṫ² and ṙ², so it covers a body at rest at every radius, though its ṫ is often
   not a fraction. G2 now cites the metric for every mass, not only for the central one.
 - **CI checks** that none of these reasons reaches the axiom of choice.
-- **Smaller checks.** CI now also refuses a sheet left off the list in `Theories.lean`, a stand-in for a whole theory, and an
-  outside example whose pinned packages fall behind the main ones.
+- **Smaller checks.** CI now also refuses a sheet left off the list in `Theories.lean` and an outside example whose pinned
+  packages fall behind the main ones, and tests that the audit turns down a stand-in for a whole theory.
 - **The old kit** `RealityCheckCalculus/Schwarzschild.lean` stays for now; no sheet cites it.
 
 No goal, window or score changed.

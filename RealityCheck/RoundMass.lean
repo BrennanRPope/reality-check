@@ -61,7 +61,8 @@ a four-velocity of unit length (−f·T + R/f = −1), and let A be the accelera
 doubled, so no half is needed). Then 2A is the slope of g_tt = −f, so A is minus half the slope of f.
 
 Why: f·g is 1, so the two slopes are tied, f·∂g_rr = g_rr·∂g_tt, and 2A comes out as ∂g_tt times f·T − R/f, which is 1.
-How fast the body moves drops out, and what it is made of never came in. -/
+How fast the body moves drops out, and what it is made of never came in. T and R stand for squares, so in use they are not
+below zero; the proof doesn't need that, so it isn't asked. -/
 theorem fall_is_half_the_slope {rs r dtt drr T R A : α} {f g : α → α} (h0 : 0 ≤ rs) (hr : rs < r)
     (hf : IsTimePart rs f) (hg : IsSpacePart rs f g)
     (htt : HasSlope (fun y => -f y) r dtt) (hrr : HasSlope g r drr)

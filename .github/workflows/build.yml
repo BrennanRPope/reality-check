@@ -172,7 +172,7 @@ jobs:
           printf 'import RealityCheck\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits.lean"
           lake env lean "$RUNNER_TEMP/Kits.lean"
 
-      - name: General relativity's reasons for falling and clocks (G1, G2, G5) use no choice, so no Mathlib calculus
+      - name: General relativity's reasons for falling and clocks (G1, G2, G5) use no choice and no sorry; other axioms are the audit's job
         run: |
           printf 'import Theories.GeneralRelativity\n' > "$RUNNER_TEMP/Reasons.lean"
           for t in accel_from_metric pull_from_metric slopes_exist clock_from_metric; do
