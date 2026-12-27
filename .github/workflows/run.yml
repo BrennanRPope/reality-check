@@ -8,7 +8,7 @@
 # has none, runs the sheet, and publishes a score page, a picture and a badge to the theory's
 # `reality-check-results` branch. The job passes while targets are open, so it reports without blocking; it fails
 # if the sheet doesn't build, if anything in it rests on sorry, native_decide or an axiom of its own (the audit; and on
-# choice, for a sheet that sets `logic := .constructive`), or,
+# choice, for a sheet that sets `logic := .constructive`; and on a model whose stand-in shows other numbers), or,
 # with `strict: true`, while any target is open. On a scheduled run it skips
 # the work when neither the theory nor the target list has changed since the last run.
 name: Reality Check (reusable)
@@ -52,12 +52,22 @@ on:
         description: Branch in the theory's repo that receives the score page and badge.
         type: string
         default: reality-check-results
+      publish:
+        description: Publish to the results branch when run on the default branch. Turn it off for a sheet that is only a test.
+        type: boolean
+        default: true
+    outputs:
+      met:
+        description: How many targets in its own domains the theory meets.
+        value: ${{ jobs.reality-check.outputs.met }}
 
 jobs:
   reality-check:
     name: Reality Check
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    outputs:
+      met: ${{ steps.run.outputs.met }}
     permissions:
       contents: write
     env:
@@ -164,7 +174,7 @@ jobs:
           rm -f "$audited"
           grep -v "warning" "$RUNNER_TEMP/audit.txt" | tail -40
           if [ "$code" != 0 ]; then
-            echo "::error::The audit failed: a proof in $ANSWERS rests on sorry, native_decide or an axiom of its own, or on choice in a sheet that asks for `logic := .constructive`, so nothing is scored. The lines above name it."
+            echo "::error::The audit failed: a proof in $ANSWERS rests on sorry, native_decide or an axiom of its own, on choice in a sheet that asks for 'logic := .constructive', or a model runs through a stand-in that shows other numbers, so nothing is scored. The lines above name it."
             exit 1
           fi
 
@@ -181,6 +191,7 @@ jobs:
             exit 1
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "met=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["headline"]["met"])' "$RUNNER_TEMP/results.json")" >> "$GITHUB_OUTPUT"
 
       - name: Write the score page, picture and badge
         if: steps.skip.outputs.skip != 'true'
@@ -204,7 +215,7 @@ jobs:
           }
 
       - name: Publish to the results branch
-        if: steps.skip.outputs.skip != 'true' && steps.skip.outputs.on_default == 'true'
+        if: inputs.publish && steps.skip.outputs.skip != 'true' && steps.skip.outputs.on_default == 'true'
         run: |
           cd "$RUNNER_TEMP"
           rm -rf pub && git init -q pub && cd pub

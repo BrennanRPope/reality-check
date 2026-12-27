@@ -1,0 +1,43 @@
+# Plays an outside theory written on Mathlib (examples/on-mathlib, a package of its own): it goes through the same
+# reusable workflow any theory calls, with no `layers:`, against this commit's targets. It must build, pass the audit
+# and meet exactly one target. Nothing is published. `lean` starts from the top of this repo, so the example's
+# lean-toolchain must equal the main one; the last job checks that too.
+name: Outside sheet
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  on-mathlib:
+    permissions:
+      contents: write   # what the reusable workflow asks for; `publish: false` means nothing is written
+    uses: ./.github/workflows/run.yml
+    with:
+      answers: examples/on-mathlib/RealityCheckAnswers.lean
+      toolchain: examples/on-mathlib/lean-toolchain
+      setup: cd examples/on-mathlib && lake exe cache get
+      # its own packages only, so nothing of this repo's Mathlib layer is in reach
+      lean-path: examples/on-mathlib/.lake/packages/mathlib/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/batteries/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/aesop/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/Qq/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/proofwidgets/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/importGraph/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/plausible/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/Cli/.lake/build/lib/lean
+      targets-ref: ${{ github.sha }}
+      publish: false
+
+  meets-exactly-one:
+    needs: on-mathlib
+    if: always()   # so it fails, and isn't skipped, when the run itself failed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: The example's Lean version is the main one
+        run: cmp lean-toolchain examples/on-mathlib/lean-toolchain
+      - name: Exactly one target is met
+        env:
+          MET: ${{ needs.on-mathlib.outputs.met }}
+        run: |
+          [ "$MET" = 1 ] || { echo "expected 1 target met, got '$MET'"; exit 1; }
