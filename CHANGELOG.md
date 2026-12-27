@@ -22,8 +22,9 @@ down, and one spacing per link is left.
   when the state has length 1.
 - **Still only on Mathlib's reals**: the ring's own root e^(2πi/N) and its phase, equal to the line's at the grid points; that position
   and momentum are symmetric between two different waves (here only that their averages are plain numbers, which is what the bound
-  needs), and the step rule behind them for any ladder of steps, not only a grid's; the line's rule for waves with several amplitudes at each place, such as spinors; and every limit as the spacing shrinks
-  (the spreads, the averages, the phases, and the bound as a limit).
+  needs), and the step rule behind them for any ladder of steps, not only a grid's; the line's rule for waves with several amplitudes
+  at each place, such as spinors; and every limit as the spacing shrinks (the spreads, the averages, the phases, and the bound as a
+  limit).
 - **A neutron above a mirror** (`MatterWaves.airy_solves`, for G14) now writes out the wave's own slope, ψ′ = f′(z/ℓ − a)/ℓ, as well
   as the slope of that, so it says all that the fact on Mathlib's reals says.
 - **The build** fails if quantum mechanics' sheet is gone, renamed or meets no goal, and the workflow that writes the theory pages
