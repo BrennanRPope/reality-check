@@ -1,0 +1,33 @@
+# Plays an outside theory written on Mathlib (examples/on-mathlib, a package of its own): it goes through the same
+# reusable workflow any theory calls, with no `layers:`, against this commit's targets. It must build, pass the audit
+# and meet exactly one target. Nothing is published.
+name: Outside sheet
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # what the reusable workflow asks for; `publish: false` means nothing is written
+
+jobs:
+  on-mathlib:
+    uses: ./.github/workflows/run.yml
+    with:
+      answers: examples/on-mathlib/RealityCheckAnswers.lean
+      toolchain: examples/on-mathlib/lean-toolchain
+      setup: cd examples/on-mathlib && lake exe cache get
+      # its own packages only, so nothing of this repo's Mathlib layer is in reach
+      lean-path: examples/on-mathlib/.lake/packages/mathlib/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/batteries/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/aesop/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/Qq/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/proofwidgets/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/importGraph/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/plausible/.lake/build/lib/lean:examples/on-mathlib/.lake/packages/Cli/.lake/build/lib/lean
+      targets-ref: ${{ github.sha }}
+      publish: false
+
+  meets-exactly-one:
+    needs: on-mathlib
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          [ "${{ needs.on-mathlib.outputs.met }}" = 1 ] || { echo "expected 1 target met, got ${{ needs.on-mathlib.outputs.met }}"; exit 1; }

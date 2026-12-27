@@ -1,0 +1,9 @@
+name = "SteadyUniverse"
+
+# An outside theory's own package: Mathlib and nothing of Reality Check's. The workflow compiles Reality Check's core
+# beside it. Its pins are its own; they need not match the main package's.
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"

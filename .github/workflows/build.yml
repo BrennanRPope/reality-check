@@ -177,22 +177,17 @@ jobs:
           printf 'import RealityCheck\nimport RealityCheckCalculus\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits2.lean"
           lake env lean "$RUNNER_TEMP/Kits2.lean"
 
-      - name: A sheet on the reals runs on its own predictions (every implemented_by mark is its model's runPart, by rfl)
+      - name: Every model on the reals runs on its own predictions; a stand-in that shows other numbers fails the audit
         run: |
-          python3 - <<'PY'
-          import pathlib, re, sys
-          bad = []
-          for f in sorted(pathlib.Path("Theories").glob("*.lean")):
-              s = f.read_text()
-              marks = re.findall(r"@\[implemented_by (\S+)\]\s*noncomputable def (\S+)", s)
-              if s.count("implemented_by") != len(marks):
-                  bad.append(f"{f.name}: an implemented_by mark that isn't on a noncomputable model")
-              for impl, name in marks:
-                  if not re.search(rf"theorem \S+ : {re.escape(name)}\.runPart = {re.escape(impl)} := rfl", s):
-                      bad.append(f"{f.name}: {name} runs as {impl} with no proof that {name}.runPart = {impl}")
-          print("\n".join(bad) or "every model on the reals runs on its own predictions")
-          sys.exit(1 if bad else 0)
-          PY
+          printf 'import RealityCheck\nimport Theories\n#reality_check_audit\n' > "$RUNNER_TEMP/StandIns.lean"
+          lake env lean "$RUNNER_TEMP/StandIns.lean"
+          set +e
+          lake env lean examples/WrongStandIn.lean > "$RUNNER_TEMP/standin.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/standin.txt"
+          [ "$code" != 0 ] || { echo "expected examples/WrongStandIn.lean to fail the audit"; exit 1; }
+          grep -q "RealityCheckWrongStandIn.model runs as" "$RUNNER_TEMP/standin.txt"
 
       - name: A proof offered for the wrong target doesn't compile
         run: |

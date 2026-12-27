@@ -10,6 +10,10 @@ only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound
 reusable run appends this line to a copy of every sheet before it scores it, so a sheet that leaves it out is
 audited all the same.
 
+It also checks stand-ins. Lean can't run a model on real numbers, so such a model is marked `@[implemented_by]` one the
+run can compute with (`Model.runPart`). The audit fails unless the two agree by definition on everything the run reads,
+for every model the sheet makes or imports; a theory itself may have no stand-in.
+
 A theory that sets `logic := .constructive` is held to a stricter bar: the audit then fails its sheet if any
 declaration reaches `Classical.choice`. Programs that print (`main`) and functions that make text are left out of
 that check, because core Lean's own text functions use choice and nothing about physics rests on them.
@@ -67,6 +71,20 @@ def strictTheories (names : Array Name) : TermElabM (Array Name) := do
     unless info.type.isConstOf ``Theory do return false
     return (← Meta.whnf (mkApp (mkConst ``Theory.logic) (mkConst c))).isConstOf ``Logic.constructive
 
+/-- The models and theories, made here or imported, that the run swaps for a stand-in it can't trust: a model whose
+stand-in isn't its own `runPart`, or a whole theory. -/
+def wrongStandIns : MetaM (Array MessageData) := do
+  let env ← getEnv
+  let readByRun := env.constants.fold (init := #[]) fun found c info =>
+    if info.type.isConstOf ``Model || info.type.isConstOf ``Theory then found.push (c, info.type) else found
+  let mut wrong := #[]
+  for (c, type) in readByRun do
+    let some standIn := Compiler.getImplementedBy? env c | continue
+    let agree ← if type.isConstOf ``Model then
+      Meta.isDefEq (mkApp (mkConst ``Model.runPart) (mkConst c)) (mkConst standIn) else pure false
+    unless agree do wrong := wrong.push m!"{c} runs as {standIn}"
+  return wrong
+
 end Audit
 
 /-- Check every declaration made in this file against the standard axioms. -/
@@ -91,6 +109,10 @@ syntax (name := auditCmd) "#reality_check_audit" : command
     if !choice.isEmpty then
       problems := problems.push m!"{strict.toList} set `logic := .constructive`, so nothing in the sheet may use the \
         axiom of choice (Classical.choice), and these do:\n{MessageData.joinSep (choice.toList.map toMessageData) "\n"}"
+  let wrong ← liftTermElabM Audit.wrongStandIns
+  if !wrong.isEmpty then
+    problems := problems.push m!"the run may compute only with a model's own predicted numbers (`Model.runPart`), \
+      and these run as something else:\n{MessageData.joinSep wrong.toList "\n"}"
   if !problems.isEmpty then
     throwError m!"Reality Check audit failed: {MessageData.joinSep problems.toList "\nAnd: "}"
   else if strict.isEmpty then

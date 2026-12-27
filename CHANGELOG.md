@@ -3,6 +3,18 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: a sheet on Mathlib is tested from outside, and the audit checks stand-ins
+
+- **The outside sheet.** [examples/on-mathlib](examples/on-mathlib) is a small theory in a package of its own, proved on
+  Mathlib's reals and using none of Reality Check's layers. CI sends it through the public workflow on every pull request
+  and expects exactly one target met.
+- **Stand-ins are checked for every sheet.** A model on real numbers is run through a stand-in Lean can compute with. That
+  the two show the same numbers was checked only for this repo's samples; now `#reality_check_audit` checks it, so the
+  public workflow does too. A sheet whose stand-in differs from its model, or that puts one in for a whole theory, fails.
+- **The public workflow** takes `publish: false`, for a sheet that is only a test, and hands back how many targets were met.
+
+No goal, window or score changed.
+
 ## Dec 27, 2026: PhysLean is no longer a dependency
 
 The layer `RealityCheckPhyslib` restated two PhysLean theorems with credit. No answer sheet used it and no score rested
@@ -10,7 +22,9 @@ on it, but it tied every build, and the repo's Lean version, to one more library
 theorem names, is in [README.md](README.md#shared-kits). No goal, window or score changed.
 
 - **A sheet that imports `RealityCheckPhyslib`, or passes `layers: physlib`,** cites PhysLean's own theorems instead
-  (`position_commutation_momentum_apply`, `hubbleConstant_deSitterScaleFactor`), from its own copy of PhysLean. The two
+  from its own copy of PhysLean: at release v4.36.0,
+  `QuantumMechanics.position_commutation_momentum_apply` in `Physlib/QuantumMechanics/Operators/Commutation.lean`, and
+  `Cosmology.FLRW.FriedmannEquation.hubbleConstant_deSitterScaleFactor` in `Physlib/Cosmology/FLRW/DeSitter.lean`. The two
   files stay in the release v0.2.0.
 - **The calculus layer is unchanged.**
 

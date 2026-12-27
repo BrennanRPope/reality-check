@@ -52,12 +52,22 @@ on:
         description: Branch in the theory's repo that receives the score page and badge.
         type: string
         default: reality-check-results
+      publish:
+        description: Publish to the results branch when run on the default branch. Turn it off for a sheet that is only a test.
+        type: boolean
+        default: true
+    outputs:
+      met:
+        description: How many targets in its own domains the theory meets.
+        value: ${{ jobs.reality-check.outputs.met }}
 
 jobs:
   reality-check:
     name: Reality Check
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    outputs:
+      met: ${{ steps.run.outputs.met }}
     permissions:
       contents: write
     env:
@@ -181,6 +191,7 @@ jobs:
             exit 1
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "met=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["headline"]["met"])' "$RUNNER_TEMP/results.json")" >> "$GITHUB_OUTPUT"
 
       - name: Write the score page, picture and badge
         if: steps.skip.outputs.skip != 'true'
@@ -204,7 +215,7 @@ jobs:
           }
 
       - name: Publish to the results branch
-        if: steps.skip.outputs.skip != 'true' && steps.skip.outputs.on_default == 'true'
+        if: inputs.publish && steps.skip.outputs.skip != 'true' && steps.skip.outputs.on_default == 'true'
         run: |
           cd "$RUNNER_TEMP"
           rm -rf pub && git init -q pub && cd pub
