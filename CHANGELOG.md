@@ -3,6 +3,23 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: the uncertainty bound on every grid, without choice
+
+What Reality Check had on Mathlib's reals about waves on finitely many points is proved without choice, on any numbers a theory
+can bring (`RealityCheck/GridWaves.lean`, for Q9). The picture: walk along a string of beads link by link; every place cancels
+between going up and going down, and one spacing per link is left.
+
+- **The bound is exact on every grid** (`grid_uncertainty`): any number of points, any even spacing, any two centres, and values in
+  any inner product space, spinors among them. In place of 1 stands how much the wave looks like itself one step on.
+- **A wave on one point** has no spread in place, so the plain bound fails there (`one_point_no_spread`).
+- **No finite table keeps xp − px = c** (`no_finite_rule`): on the diagonal the products are trades, and trades add to nothing.
+- **Clock and shift**: on a ring the two orders differ by ζⁿ, exactly (`ring_rule`), and on the line by e^(ist) (`line_rule`).
+- **The kit underneath is wider.** `Uncertainty.lean`'s inner products, Cauchy and Schwarz's inequality included, now hold on the
+  constructive reals too, where no two numbers can be compared for free, and the bound is proved about any two centres
+  (`about_bound`), with the means as one case (`robertson`, which no longer asks for a unit state).
+
+The kits on Mathlib's reals are still here. No goal, window or score changed.
+
 ## Dec 27, 2026: the slopes of growth and of turning, without choice
 
 Five facts about slopes that Reality Check had only on Mathlib's reals are proved on the constructive reals too, without choice.

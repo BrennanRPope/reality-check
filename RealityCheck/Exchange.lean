@@ -51,6 +51,20 @@ theorem sumTo_zero (n : Nat) (g : Nat → R) (h : ∀ i, g i = 0) : sumTo n g = 
   | zero => rfl
   | succ n ih => show sumTo n g + g n = 0; rw [ih, h n]; constructive_arith
 
+/-- Sums of the same first n numbers are the same. -/
+theorem sumTo_congr (n : Nat) {g h : Nat → R} (e : ∀ i, i < n → g i = h i) : sumTo n g = sumTo n h := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    show sumTo n g + g n = sumTo n h + h n
+    rw [ih fun i hi => e i (Nat.lt_succ_of_lt hi), e n (Nat.lt_succ_self n)]
+
+/-- A common factor comes out of a sum. -/
+theorem sumTo_scale (n : Nat) (c : R) (g : Nat → R) : sumTo n (fun i => c * g i) = c * sumTo n g := by
+  induction n with
+  | zero => show (0 : R) = c * 0; constructive_ring
+  | succ n ih => show sumTo n (fun i => c * g i) + c * g n = c * (sumTo n g + g n); rw [ih]; constructive_ring
+
 /-- Pairwise trades among n parts: if what i gains from j is what j loses to i, and nothing trades with itself,
 then the gains of all the parts add to nothing. -/
 theorem pairwise_total (f : Nat → Nat → R) (anti : ∀ i j, f i j + f j i = 0) (self : ∀ i, f i i = 0) (n : Nat) :

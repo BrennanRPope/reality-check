@@ -1,4 +1,4 @@
-import RealityCheck.Provers
+import RealityCheck.Numbers
 
 /-!
 # A shared kit: complex numbers, as amplitudes
@@ -6,8 +6,8 @@ import RealityCheck.Provers
 `Cx` is a number a + b·i with a and b in any commutative ring: the fractions (the Gaussian rationals), or the constructive
 reals. It has the ring structure Lean's `grind` understands (`Lean.Grind.CommRing`), so a theory can use it as the
 amplitudes of a quantum kit (`Quanta.Amp`) and prove ring identities about them. It has an i with i² = −1 (`Cx.I_mul_I`), a
-conjugate, and a squared size |z|² = a² + b² that multiplies (`normSq_mul`). Where the order of the parts can be decided, the
-squared size is never negative and is zero only for zero.
+conjugate, and a squared size |z|² = a² + b² that multiplies (`normSq_mul`) and is never negative. Where the order of the parts
+can be decided, it is zero only for zero.
 
 Then the two-path and two-state facts that goals Q1 to Q6 lean on, for any amplitudes of this kind:
 
@@ -172,13 +172,14 @@ theorem mix_unitary (a b x y : Cx α) (h : normSq a + normSq b = 1) :
 
 end Ring
 
+/-- A squared size is never negative. -/
+theorem normSq_nonneg {α : Type} [CommRing α] [LE α] [LT α] [ConstructiveOrderedField α] (z : Cx α) : 0 ≤ normSq z :=
+  ConstructiveOrderedField.add_nonneg (ConstructiveOrderedField.mul_self_nonneg z.re)
+    (ConstructiveOrderedField.mul_self_nonneg z.im)
+
 section Order
 -- Any ordered field whose order can be decided, such as the fractions.
 variable {α : Type} [Field α] [LE α] [LT α] [Std.IsLinearOrder α] [Std.LawfulOrderLT α] [OrderedRing α] [DecidableLE α]
-
-/-- A squared size is never negative. -/
-theorem normSq_nonneg (z : Cx α) : 0 ≤ normSq z := by
-  have := OrderedFieldFacts.mul_self_nonneg z.re; have := OrderedFieldFacts.mul_self_nonneg z.im; unfold normSq; constructive_arith
 
 /-- Only zero has squared size zero. -/
 theorem normSq_eq_zero (z : Cx α) (h : normSq z = 0) : z = 0 := by
