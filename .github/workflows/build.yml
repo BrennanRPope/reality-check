@@ -187,24 +187,24 @@ jobs:
       - name: The exponential's rule uses no choice and no sorry; other axioms are the audit's job
         run: |
           printf 'import RealityCheck\n' > "$RUNNER_TEMP/Exponential.lean"
-          for t in exp_add exp_mul_exp_neg exp_pos one_add_le_exp one_lt_exp exp_le_exp; do
+          for t in exp_add exp_mul_exp_neg exp_pos one_add_le_exp one_lt_exp exp_le_exp exp_lt_exp exp_neg_lt_one; do
             printf '#print axioms RealityCheck.ConstructiveReal.%s\n' "$t" >> "$RUNNER_TEMP/Exponential.lean"
           done
           lake env lean "$RUNNER_TEMP/Exponential.lean" | tee "$RUNNER_TEMP/exponential.txt"
-          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/exponential.txt")" = 6 ]
+          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/exponential.txt")" = 8 ]
           if grep -qE 'Classical.choice|sorryAx' "$RUNNER_TEMP/exponential.txt"; then
             echo "::error::The exponential's rule reaches the axiom of choice or sorry."; exit 1
           fi
 
       - name: ΛCDM's reasons for heat radiation (K3) and growth (K5) use no choice and no sorry; other axioms are the audit's job
         run: |
-          printf 'import Theories.LambdaCDM\n' > "$RUNNER_TEMP/Reasons.lean"
+          printf 'import Theories.LambdaCDM\n' > "$RUNNER_TEMP/CosmologyReasons.lean"
           for t in k3_exact scale_from_friedmann contrast_from_growth k5_matter; do
-            printf '#print axioms Theories.LCDM.%s\n' "$t" >> "$RUNNER_TEMP/Reasons.lean"
+            printf '#print axioms Theories.LCDM.%s\n' "$t" >> "$RUNNER_TEMP/CosmologyReasons.lean"
           done
-          lake env lean "$RUNNER_TEMP/Reasons.lean" | tee "$RUNNER_TEMP/reasons.txt"
-          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/reasons.txt")" = 4 ]
-          if grep -qE 'Classical.choice|sorryAx' "$RUNNER_TEMP/reasons.txt"; then
+          lake env lean "$RUNNER_TEMP/CosmologyReasons.lean" | tee "$RUNNER_TEMP/cosmology-reasons.txt"
+          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/cosmology-reasons.txt")" = 4 ]
+          if grep -qE 'Classical.choice|sorryAx' "$RUNNER_TEMP/cosmology-reasons.txt"; then
             echo "::error::A reason for K3 or K5 reaches the axiom of choice or sorry."; exit 1
           fi
 

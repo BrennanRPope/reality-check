@@ -374,12 +374,24 @@ theorem one_add_le_exp {a : ConstructiveReal} (h : 0 ≤ a) : 1 + a ≤ exp a :=
 theorem one_lt_exp {a : ConstructiveReal} (h : 0 < a) : 1 < exp a :=
   lt_of_lt_of_le (Slope.lt_of_eq_add rfl h) (one_add_le_exp (le_of_lt h))
 
-/-- **The exponential rises.** What e gains from a to b is eᵃ times what it gains from 0 to b − a. -/
+/-- What e gains from a to b is eᵃ times what it gains from 0 to b − a. -/
+theorem exp_gain (a b : ConstructiveReal) : exp b = exp a + exp a * (exp (b - a) - 1) := by
+  calc exp b = exp (a + (b - a)) := by rw [show a + (b - a) = b by constructive_ring]
+    _ = exp a + exp a * (exp (b - a) - 1) := by rw [exp_add]; constructive_ring
+
+/-- **The exponential rises.** -/
 theorem exp_le_exp {a b : ConstructiveReal} (h : a ≤ b) : exp a ≤ exp b := by
   have h := le_iff_sub_nonneg.mp h
   have up : 0 ≤ exp (b - a) - 1 := le_iff_sub_nonneg.mp (le_trans (Slope.le_of_eq_add rfl h) (one_add_le_exp h))
-  refine Slope.le_of_eq_add ?_ (mul_nonneg (le_of_lt (exp_pos a)) up)
-  calc exp b = exp (a + (b - a)) := by rw [show a + (b - a) = b by constructive_ring]
-    _ = exp a + exp a * (exp (b - a) - 1) := by rw [exp_add]; constructive_ring
+  exact Slope.le_of_eq_add (exp_gain a b) (mul_nonneg (le_of_lt (exp_pos a)) up)
+
+/-- It rises strictly: a later number has a larger exponential. -/
+theorem exp_lt_exp {a b : ConstructiveReal} (h : a < b) : exp a < exp b :=
+  Slope.lt_of_eq_add (exp_gain a b) (mul_pos (exp_pos a) (lt_iff_sub_pos.mp (one_lt_exp (lt_iff_sub_pos.mp h))))
+
+/-- For a above zero, e⁻ᵃ is below 1. -/
+theorem exp_neg_lt_one {a : ConstructiveReal} (h : 0 < a) : exp (-a) < 1 := by
+  have := exp_lt_exp (Slope.lt_of_eq_add (a := -a) (b := 0) (by constructive_ring) h)
+  rwa [exp_zero] at this
 
 end RealityCheck.ConstructiveReal
