@@ -29,6 +29,8 @@ import RealityCheck.Oscillator
 import RealityCheck.SharpPosition
 import RealityCheck.Exchange
 import RealityCheck.SeriesProduct
+import RealityCheck.Turning
+import RealityCheck.TwoSpins
 import RealityCheck.HeatRadiation
 import RealityCheck.ExponentialDecay
 import RealityCheck.Mixing

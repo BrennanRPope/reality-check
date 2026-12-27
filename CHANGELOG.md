@@ -3,6 +3,21 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: two spins that trade energy, without choice
+
+Energy, momentum and angular momentum passing between two parts while the total stays (C1 to C3), on the constructive reals and
+without choice (`RealityCheck/TwoSpins.lean`). The picture: four hands, each turning at its own steady rate. Turning never
+changes a hand's length, and every total is made of the lengths, so no total can change.
+
+- **Cosine and sine** (`RealityCheck/Turning.lean`) come from the exponential's own proof: the same series, weighted by 1, i, −1,
+  −i, and the same square of terms. Nothing needs π.
+- **One proof for both:** the exponential is now one case of a series with weights up to 1 (`ConstructiveReal.ofSeries`).
+- **`Complex`** now takes its parts from any commutative ring, so the constructive reals can be amplitudes.
+- **Put in by hand:** the two couplings, and that an energy state turns at the rate of its energy.
+- **No sheet uses it yet.** Quantum mechanics proves C1 to C3 on Mathlib's reals; its exact model is on the fractions.
+
+No goal, window or score changed.
+
 ## Dec 27, 2026: decay at a steady rate, without choice
 
 The chance e^(−Γt) to survive a time t, on the constructive reals and without choice (`RealityCheck/ExponentialDecay.lean`), for

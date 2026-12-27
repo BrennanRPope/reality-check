@@ -333,6 +333,11 @@ theorem mk_le_mk {x y : SettlingRun} (h : ∃ N, ∀ n, N ≤ n → x.at_ n ≤ 
   have a := hN _ (Nat.le_max_left N M); have b := hM _ (Nat.le_max_right N M)
   exact lt_irrefl (0 : Fraction) (by constructive_linarith)
 
+/-- Fractions keep their order as constructive reals. -/
+theorem of_fractions {p q : Fraction} (h : p ≤ q) : ofFraction p ≤ ofFraction q := mk_le_mk ⟨0, fun _ _ => h⟩
+theorem lt_of_fractions {p q : Fraction} (h : p < q) : ofFraction p < ofFraction q := ⟨q - p, sub_pos_of_lt h,
+  0, fun _ _ => by show p + (q - p) ≤ q; constructive_linarith⟩
+
 /-- Carrying a function of "0 < a" along an equation only moves its input. -/
 theorem carry_apply {a b : ConstructiveReal} (e : a = b) (f : 0 < a → ConstructiveReal) (k : 0 < b) :
     @Eq.ndrec ConstructiveReal a (fun c => 0 < c → ConstructiveReal) f b e k = f (e ▸ k) := by

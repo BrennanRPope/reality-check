@@ -402,12 +402,12 @@ theorem k3_exact : Statement .K3 exact := by
       HeatRadiation.photons_steps T 1 ν hT ConstructiveOrderedField.zero_lt_one hν h⟩,
     fun l T ν hT hν hT' hν' _ => HeatRadiation.photons_scale l T ν hT hν hT' hν', fun (d : Bool) (d' : Bool) => ⟨?_, ?_, ?_⟩,
     ⟨true, false, .inr ?_⟩⟩
-  · exact Expansion.share_pos (by cases d <;> decide +kernel)
-  · exact Expansion.of_fractions (p := ((1000 : Int) : Fraction) * (afterglow d + -afterglow d')) (q := afterglow d)
+  · exact ConstructiveReal.lt_of_fractions (p := 0) (q := afterglow d) (by cases d <;> decide +kernel)
+  · exact ConstructiveReal.of_fractions (p := ((1000 : Int) : Fraction) * (afterglow d + -afterglow d')) (q := afterglow d)
       (by cases d <;> cases d' <;> decide +kernel)
-  · exact Expansion.of_fractions (p := ((1000 : Int) : Fraction) * (afterglow d' + -afterglow d)) (q := afterglow d)
+  · exact ConstructiveReal.of_fractions (p := ((1000 : Int) : Fraction) * (afterglow d' + -afterglow d)) (q := afterglow d)
       (by cases d <;> cases d' <;> decide +kernel)
-  · exact Expansion.lt_of_fractions (p := afterglow false) (q := afterglow true) (by decide +kernel)
+  · exact ConstructiveReal.lt_of_fractions (p := afterglow false) (q := afterglow true) (by decide +kernel)
 
 /-- K7 again from the predicted number alone, with nothing on Mathlib's reals in sight: the proof that needs no choice. -/
 theorem k7_exact : Statement .K7 exact := NumGoal.of 5151 rfl (by decide)

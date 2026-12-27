@@ -58,7 +58,7 @@ theorem sum_conj (f : Nat → C) : ∀ n, sum (fun k => conj (f k)) n = conj (su
   | 0 => rfl
   | n + 1 => by
     show sum (fun k => conj (f k)) n + conj (f n) = conj (sum f n + f n)
-    rw [sum_conj f n, InnerProduct.conj_add]
+    rw [sum_conj f n, Cx.conj_add]
 
 /-- Terms that are zero past M add nothing. -/
 theorem sum_stop {f : Nat → C} {M : Nat} (h : ∀ n, M ≤ n → f n = 0) : ∀ {N}, M ≤ N → sum f N = sum f M := by
@@ -240,7 +240,7 @@ def product : InnerProduct Fraction Levels where
     show Mix.inner t s = conj (sum (term s t) s.top)
     rw [Mix.inner_right t s (Nat.le_refl _), ← sum_conj]; refine sum_congr fun n _ => ?_
     unfold term
-    rw [InnerProduct.conj_mul, InnerProduct.conj_add, InnerProduct.conj_mul, InnerProduct.conj_mul,
+    rw [Cx.conj_mul, Cx.conj_add, Cx.conj_mul, Cx.conj_mul,
       InnerProduct.conj_conj, InnerProduct.conj_conj, show conj (ofScalar (weight n)) = ofScalar (weight n) from
         ext' (by simp) (by simp; constructive_ring)]
     constructive_ring

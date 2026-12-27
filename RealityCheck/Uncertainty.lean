@@ -37,8 +37,6 @@ structure InnerProduct (α S : Type) [Field α] [LE α] where
 namespace InnerProduct
 open Cx
 
-theorem conj_add (z w : Cx α) : conj (z + w) = conj z + conj w := ext' (by simp) (by simp; constructive_ring)
-theorem conj_mul (z w : Cx α) : conj (z * w) = conj z * conj w := ext' (by simp; constructive_ring) (by simp; constructive_ring)
 theorem conj_conj (z : Cx α) : conj (conj z) = z := ext' (by simp) (by simp; constructive_ring)
 
 variable {S : Type} (H : InnerProduct α S)

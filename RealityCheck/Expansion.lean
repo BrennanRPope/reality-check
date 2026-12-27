@@ -40,9 +40,6 @@ theorem mul_le_mul_right {a b c : R} (hc : 0 ≤ c) (h : a ≤ b) : a * c ≤ b 
   have := mul_nonneg (le_iff_sub_nonneg.mp h) hc
   exact le_of_eq_add (c := (b - a) * c) (by constructive_ring) this
 
-theorem of_fractions {p q : Fraction} (h : p ≤ q) : ofFraction p ≤ ofFraction q := mk_le_mk ⟨0, fun _ _ => h⟩
-theorem lt_of_fractions {p q : Fraction} (h : p < q) : ofFraction p < ofFraction q := ⟨q - p, OrderedFieldFacts.sub_pos_of_lt h,
-  0, fun _ _ => by show p + (q - p) ≤ q; constructive_linarith⟩
 theorem num_nonneg (n : Nat) : (0 : R) ≤ ofFraction n := of_fractions OrderedFieldFacts.natCast_nonneg
 
 /-- `num% n`: the numeral n is not below 0. -/
@@ -281,24 +278,22 @@ def cosmos : Cosmos constructiveRealScalars :=
     contrast := fun _ => (0 : R), matterStart := (0 : R), matterEnd := (0 : R),
     angleExcess := fun _ => (0 : R) }
 
-theorem share_pos {q : Fraction} (h : 0 < q) : 0 < ofFraction q := lt_of_fractions h
-
 theorem grows : cosmos.growsAt rate := by
   -- a share of at most 1 is enough: ε itself, or a half
   have cap : ∀ ε : R, 0 < ε → ∃ η, 0 < η ∧ η ≤ 1 ∧ η ≤ ε := by
     intro ε hε
     have h : (ofFraction (1 / 2) : R) < 1 := lt_iff_sub_pos.mpr (by
-      have := share_pos (q := 1 / 2) (by decide +kernel)
+      have : (0 : R) < ofFraction (1 / 2) := lt_of_fractions (by decide +kernel)
       rwa [show 1 - ofFraction (1 / 2) = ofFraction (1 / 2) from by rw [← two_half]; constructive_ring])
     cases lt_or_lt h ε with
-    | inl k => exact ⟨_, share_pos (by decide +kernel), le_of_lt h, le_of_lt k⟩
+    | inl k => exact ⟨_, lt_of_fractions (p := 0) (by decide +kernel), le_of_lt h, le_of_lt k⟩
     | inr k => exact ⟨ε, hε, le_of_lt k, le_refl ε⟩
   intro (ε : R) hε
   obtain ⟨η, hη, η1, ηε⟩ := cap ε hε
   have c : 21 * ofFraction (1 / 21) = 1 := by
     refine eq_of (x := SettlingRun.mul (SettlingRun.const 21) (SettlingRun.const (1 / 21))) (y := SettlingRun.const 1) fun _ => ?_
     show (21 : Fraction) * (1 / 21) = 1; decide +kernel
-  refine ⟨ofFraction (1 / 21) * η, mul_pos (share_pos (by decide +kernel)) hη, fun (e : R) (he : 0 < e) heδ => ?_⟩
+  refine ⟨ofFraction (1 / 21) * η, mul_pos (lt_of_fractions (p := 0) (by decide +kernel)) hη, fun (e : R) (he : 0 < e) heδ => ?_⟩
   have small : 21 * e ≤ η := by
     have : 21 * e ≤ 21 * (ofFraction (1 / 21) * η) := le_of_lt ((mul_lt_mul_left (natCast_pos 20)).mpr heδ)
     rwa [show 21 * (ofFraction (1 / 21) * η) = 21 * ofFraction (1 / 21) * η by constructive_ring, c, Semiring.one_mul] at this
