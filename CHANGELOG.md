@@ -13,9 +13,12 @@ Every reading stays where it was, and e^(−t) and cos t, which are not fraction
   them (`FractionEmbedding`), with one proof per goal. Mathlib's reals use the same proofs now, so the copy of each in
   `RealityCheckCalculus/Lift.lean` is gone.
 - **Decay is the limit of equal ticks** without choice too (`ExponentialDecay.survival_limit`), and the only chance to survive
-  that keeps no memory and starts out at its rate (`survival_only`).
-- **Still put in by hand:** that the excited atom keeps no memory, and its rate; the two spins' energy with its couplings; and,
-  for C2 and C3, which waves the levels are.
+  that keeps no memory and starts out at its rate Γ, losing the share Γt over a short tick t to within its square
+  (`survival_only`).
+- **Still put in by hand:** that the excited atom keeps no memory, and its rate; the two spins' energy with its two
+  couplings; that an energy state turns at the rate of its energy; and, for C2 and C3, which two waves the levels are.
+- **For outside sheets:** `Quanta.toReals` no longer takes the two forces and the strong coupling as optional inputs; nothing here
+  passed them. `Quanta.carry` takes them.
 - **The scores.** Every goal quantum mechanics meets is now choice-free: 15 of the 15 on the whole list, up from 12. Its score
   stays 12 of 41, because M2 counts as partly derived and C1 to C3 lie outside its domain.
 
