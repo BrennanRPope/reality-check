@@ -3,6 +3,24 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: free fall and clocks are worked out without Mathlib
+
+General relativity's reasons for G1, G2 and G5 now rest on core Lean alone, on the sheet's own fractions and without choice.
+Outside a round mass they come from one curve, f(r) = 1 − r_s/r: half its steepness is how fast things fall, and its height
+is a clock's rate squared.
+
+- **Two new kits.** `RealityCheck/Slope.lean` says what a curve's slope at a point is on any numbers a theory brings, and
+  `RealityCheck/RoundMass.lean` reads the fall and the clock's rate off the curve. Schwarzschild's metric and the geodesic
+  equation are taken as given, as before.
+- **Said in squares.** The fall is stated in ṫ² and ṙ², so it covers a body at rest at every radius, though its ṫ is often
+  not a fraction. G2 now cites the metric for every mass, not only for the central one.
+- **CI checks** that none of these reasons reaches the axiom of choice.
+- **Smaller checks.** CI now also refuses a sheet left off the list in `Theories.lean` and an outside example whose pinned
+  packages fall behind the main ones, and tests that the audit turns down a stand-in for a whole theory.
+- **The old kit** `RealityCheckCalculus/Schwarzschild.lean` stays for now; no sheet cites it.
+
+No goal, window or score changed.
+
 ## Dec 27, 2026: a sheet on Mathlib is tested from outside, and the audit checks stand-ins
 
 - **The outside sheet.** [examples/on-mathlib](examples/on-mathlib) is a small theory in a package of its own, proved on

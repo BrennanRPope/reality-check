@@ -34,8 +34,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: The example's Lean version is the main one
-        run: cmp lean-toolchain examples/on-mathlib/lean-toolchain
+      - name: The example's Lean version and pinned packages are the main ones
+        run: |
+          cmp lean-toolchain examples/on-mathlib/lean-toolchain
+          python3 - <<'PY'
+          import json
+          main, example = ({p["name"]: p["rev"] for p in json.load(open(f + "lake-manifest.json"))["packages"]}
+                           for f in ("", "examples/on-mathlib/"))
+          assert main == example, sorted(set(main.items()) ^ set(example.items()))
+          PY
       - name: Exactly one target is met
         env:
           MET: ${{ needs.on-mathlib.outputs.met }}

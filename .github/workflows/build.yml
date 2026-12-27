@@ -172,6 +172,18 @@ jobs:
           printf 'import RealityCheck\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits.lean"
           lake env lean "$RUNNER_TEMP/Kits.lean"
 
+      - name: General relativity's reasons for falling and clocks (G1, G2, G5) use no choice and no sorry; other axioms are the audit's job
+        run: |
+          printf 'import Theories.GeneralRelativity\n' > "$RUNNER_TEMP/Reasons.lean"
+          for t in accel_from_metric pull_from_metric slopes_exist clock_from_metric; do
+            printf '#print axioms Theories.GR.%s\n' "$t" >> "$RUNNER_TEMP/Reasons.lean"
+          done
+          lake env lean "$RUNNER_TEMP/Reasons.lean" | tee "$RUNNER_TEMP/reasons.txt"
+          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/reasons.txt")" = 4 ]
+          if grep -qE 'Classical.choice|sorryAx' "$RUNNER_TEMP/reasons.txt"; then
+            echo "::error::A reason for G1, G2 or G5 reaches the axiom of choice."; exit 1
+          fi
+
       - name: The calculus kits (Mathlib) rest only on the standard axioms
         run: |
           printf 'import RealityCheck\nimport RealityCheckCalculus\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits2.lean"
@@ -188,6 +200,7 @@ jobs:
           cat "$RUNNER_TEMP/standin.txt"
           [ "$code" != 0 ] || { echo "expected examples/WrongStandIn.lean to fail the audit"; exit 1; }
           grep -q "RealityCheckWrongStandIn.model runs as" "$RUNNER_TEMP/standin.txt"
+          grep -q "RealityCheckWrongStandIn.swapped runs as" "$RUNNER_TEMP/standin.txt"
 
       - name: A proof offered for the wrong target doesn't compile
         run: |
@@ -198,6 +211,9 @@ jobs:
           cat "$RUNNER_TEMP/wrong.txt"
           [ "$code" != 0 ] || { echo "expected examples/WrongProof.lean to fail to compile"; exit 1; }
           grep -q "type mismatch" -i "$RUNNER_TEMP/wrong.txt"
+
+      - name: Every sheet in Theories/ is on the list that is built and audited
+        run: diff <(ls Theories | sed 's/\.lean$//' | sort) <(sed -n 's/^import Theories\.//p' Theories.lean | sort)
 
       - name: The sample theories run, side by side (Theories/; listed in theory-pages/theories.tsv)
         run: |
