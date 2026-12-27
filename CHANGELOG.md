@@ -5,19 +5,25 @@ A goal is only ever reworked, never deleted.
 
 ## Dec 27, 2026: the uncertainty bound on every grid, without choice
 
-What Reality Check had on Mathlib's reals about waves on finitely many points is proved without choice, on any numbers a theory
-can bring (`RealityCheck/GridWaves.lean`, for Q9). The picture: walk along a string of beads link by link; every place cancels
-between going up and going down, and one spacing per link is left.
+The exact uncertainty bound for waves on finitely many points, the wave on one point, the rule no table keeps, and the clock and
+shift are proved without choice (`RealityCheck/GridWaves.lean`, for Q9): the line's rule on the constructive reals, the rest on any
+numbers a theory can bring. The picture: walk along a string of beads link by link; every place cancels between going up and going
+down, and one spacing per link is left.
 
 - **The bound is exact on every grid** (`grid_uncertainty`): any number of points, any even spacing, any two centres, and values in
   any inner product space, spinors among them. In place of 1 stands how much the wave looks like itself one step on.
 - **A wave on one point** has no spread in place, so the plain bound fails there (`one_point_no_spread`).
 - **No finite table keeps xp − px = c** (`no_finite_rule`): on the diagonal the products are trades, and trades add to nothing.
-- **Clock and shift**: on a ring the two orders differ by ζⁿ, exactly (`ring_rule`), and on the line by e^(ist) (`line_rule`).
+- **Clock and shift**: on a ring the two orders differ by ζⁿ, exactly, for any ζ with ζᴺ = 1 (`ring_rule`), and on the line by e^(ist),
+  for waves with one amplitude at each place (`line_rule`).
 - **The kit underneath is wider.** `Uncertainty.lean`'s inner products, Cauchy and Schwarz's inequality included, now hold on the
   constructive reals too, where no two numbers can be compared for free, and the bound is proved about any two centres
-  (`about_bound`), with the means as one case (`robertson`, which no longer asks for a unit state).
-
+  (`about_bound`). `robertson` is the case of the two centres ⟨s|xs⟩ and ⟨s|ps⟩, and no longer asks for a unit state; they are the means
+  when the state has length 1.
+- **Still only on Mathlib's reals**: the ring's own root e^(2πi/N) and its phase, equal to the line's at the grid points; that position
+  and momentum are symmetric between two different waves (here only that their averages are plain numbers, which is what the bound
+  needs), and the step rule behind them for any ladder of steps, not only a grid's; the line's rule for waves with several amplitudes at each place, such as spinors; and every limit as the spacing shrinks
+  (the spreads, the averages, the phases, and the bound as a limit).
 - **A neutron above a mirror** (`MatterWaves.airy_solves`, for G14) now writes out the wave's own slope, ψ′ = f′(z/ℓ − a)/ℓ, as well
   as the slope of that, so it says all that the fact on Mathlib's reals says.
 - **The build** fails if quantum mechanics' sheet is gone, renamed or meets no goal, and the workflow that writes the theory pages

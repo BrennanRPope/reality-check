@@ -6,8 +6,8 @@ import RealityCheck.Numbers
 `Cx` is a number a + b·i with a and b in any commutative ring: the fractions (the Gaussian rationals), or the constructive
 reals. It has the ring structure Lean's `grind` understands (`Lean.Grind.CommRing`), so a theory can use it as the
 amplitudes of a quantum kit (`Quanta.Amp`) and prove ring identities about them. It has an i with i² = −1 (`Cx.I_mul_I`), a
-conjugate, and a squared size |z|² = a² + b² that multiplies (`normSq_mul`) and is never negative. Where the order of the parts
-can be decided, it is zero only for zero.
+conjugate, and a squared size |z|² = a² + b² that multiplies (`normSq_mul`). Where the parts have an order, it is never negative
+(`normSq_nonneg`), and where that order can be decided, it is zero only for zero.
 
 Then the two-path and two-state facts that goals Q1 to Q6 lean on, for any amplitudes of this kind:
 

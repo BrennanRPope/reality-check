@@ -19,10 +19,11 @@ picture: beads on a string, evenly spaced. Position reads each bead's place; mom
 - **No finite table keeps the rule xp − px = c** (`no_finite_rule`). On finitely many points every product x·p on the diagonal is
   a trade between two points, and trades add up to nothing (`Exchange.pairwise_total`).
 - **What a ring keeps instead** (`ring_rule`): multiply the value at point j by ζʲ, where ζᴺ = 1, and move every value n points
-  round the ring; the two orders differ by the factor ζⁿ, exactly. On the line it is the same with e^(ist) (`line_rule`).
+  round the ring; the two orders differ by the factor ζⁿ, exactly. On the line it is the same with e^(ist) (`line_rule`). Both are
+  for waves with one amplitude at each place, and ζ is handed in, not built.
 
 Known mathematics and physics (Weyl 1927; Robertson 1929; Schwinger 1960). It hands over no model. On any numbers a theory can
-bring; core Lean only, no choice.
+bring, the line's rule on the constructive reals; core Lean only, no choice.
 -/
 
 namespace RealityCheck.GridWaves
@@ -185,7 +186,7 @@ def onePoint (s : V) : Nat → V
   | _ + 1 => K.smul 0 s
 
 /-- **On one point there is no spread in place**: the wave has the length of s, its spread about its own point is 0, and it looks
-nothing like itself moved by a step. So with ‖ψ‖² in place of L the bound would fail on every grid. -/
+nothing like itself moved by a step. So for any s with a length above 0, the bound with ‖ψ‖² in place of L would fail on every grid. -/
 theorem one_point_no_spread (n : Nat) (x : Nat → α) (s : V) :
     (onGrid K (n + 1)).inner (onePoint K s) (onePoint K s) = K.inner s s ∧
       (onGrid K (n + 1)).inner ((onGrid K (n + 1)).about (x 0) (place K x (onePoint K s)) (onePoint K s))

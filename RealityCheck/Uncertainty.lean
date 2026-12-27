@@ -126,10 +126,10 @@ theorem about_bound (s y z : S) (a b : α) (hy : (H.inner s y).im = 0) (hz : (H.
   exact Slope.le_of_eq_add (c := 4 * ((Q - (w.re * w.re + w.im * w.im)) + w.re * w.re)) (by constructive_ring)
     (mul_nonneg (le_of_lt Slope.four_pos) (add_nonneg (le_iff_sub_nonneg.mp cs) (mul_self_nonneg w.re)))
 
-/-- The part of a state off its mean: xs − ⟨s|xs⟩·s. -/
+/-- The part of xs off ⟨s|xs⟩, which is the mean when s has length 1: xs − ⟨s|xs⟩·s. -/
 def off (y s : S) : S := H.add y (H.smul (-(H.inner s y)) s)
 
-/-- For an observable, whose mean is a plain number, off the mean is about the mean. -/
+/-- For an observable, whose ⟨s|xs⟩ is a plain number, this is the part about the centre ⟨s|xs⟩. -/
 theorem off_eq_about (s y : S) (hy : (H.inner s y).im = 0) : H.off y s = H.about (H.inner s y).re y s := by
   have e : ofScalar (H.inner s y).re = H.inner s y := ext' rfl hy.symm
   unfold off about; rw [e]
@@ -151,8 +151,10 @@ theorem off_le (s y : S) (unit : H.inner s s = 1) : (H.inner (H.off y s) (H.off 
   rw [e]
   exact Slope.le_of_eq_add (c := normSq (H.inner s y)) (by constructive_ring) (normSq_nonneg _)
 
-/-- **The uncertainty bound**: if ⟨xs|ps⟩ − ⟨ps|xs⟩ = i·ħ in a state s, with both means plain numbers, then
-ħ²/4 ≤ (spread of x)²·(spread of p)², written ħ² ≤ 4·U·V. The two centres are the means. -/
+/-- **The uncertainty bound**: if ⟨xs|ps⟩ − ⟨ps|xs⟩ = i·ħ in a state s, with ⟨s|xs⟩ and ⟨s|ps⟩ plain numbers, then ħ² ≤ 4·U·V, with U and V
+the squared lengths of xs and ps taken off those two numbers. It holds for every state s. When s has length 1 the two numbers are
+the means, and U and V the squared spreads, so ħ/2 ≤ (spread of x)·(spread of p). For a state of another length the bound about the
+means is `about_bound`. -/
 theorem robertson (s y z : S) (hbar : α) (hy : (H.inner s y).im = 0) (hz : (H.inner s z).im = 0)
     (gap : H.inner y z - H.inner z y = I * ofScalar hbar) :
     hbar * hbar ≤ 4 * ((H.inner (H.off y s) (H.off y s)).re * (H.inner (H.off z s) (H.off z s)).re) := by
