@@ -251,14 +251,12 @@ Reality Check comes in layers, so nobody is locked out:
 
 | Layer | Needs | What is in it |
 |---|---|---|
-| `RealityCheck` (core) | core Lean only | the targets, the goals, the runner, the audit and the core kits, all without the axiom of choice. The workflow above compiles this layer with plain `lean`, in about a minute, next to any library on any recent Lean 4. A core-only sheet never touches the packages below |
+| `RealityCheck` (core) | core Lean only | the targets, the goals, the runner, the audit and the core kits, all without the axiom of choice. The workflow above compiles this layer with plain `lean`, in about a minute, next to any library on any recent Lean 4. A core-only sheet never touches the package below |
 | `RealityCheckCalculus` | [Mathlib](https://github.com/leanprover-community/mathlib4) | the real numbers as a theory's numbers, and kits about derivatives, exponentials and square roots. Mathlib's reals use choice, so proofs on this layer do |
-| `RealityCheckPhyslib` | Mathlib and [PhysLean](https://github.com/HEPLean/PhysLean) | results proved in PhysLean (the `Physlib` package), restated under plain names with credit; uses choice, as PhysLean does |
 
-Mathlib and PhysLean are pinned to one release each (`v4.36.0` of both, on Lean 4.36.0; PhysLean's own pin of
-Mathlib is the same release). CI fetches Mathlib's prebuilt files with `lake exe cache get` and never builds it
-from source. To use a layer from your own repo, pass `layers: calculus` (or `calculus physlib`) to the workflow
-and have your `setup` build the packages. The goals are the same for every layer: a sheet on the calculus layer
+Mathlib is pinned to one release (`v4.36.0`, on Lean 4.36.0). CI fetches its prebuilt files with
+`lake exe cache get` and never builds it from source. To use the calculus layer from your own repo, pass
+`layers: calculus` to the workflow and have your `setup` build Mathlib. The goals are the same for every layer: a sheet on the calculus layer
 sets its model's numbers to the reals (`RealityCheck.realScalars`) and proves the same statements. Lean can't
 compile the reals' arithmetic, so the run reads only such a model's predicted numbers: write that part out as a
 model of its own, mark the real model `@[implemented_by]` it, and prove by `rfl` that the two agree
@@ -333,15 +331,13 @@ The calculus layer's kits (Mathlib; `import RealityCheckCalculus`):
 | [FiniteUncertainty](RealityCheckCalculus/FiniteUncertainty.lean) | Q9 | The uncertainty bound as a limit of finite steps. Robertson's inequality for any symmetric pair (`robertson`). A segment of N points with position (multiply by x_k) and momentum (the central difference): both symmetric, and X P − P X = (i/2)(S + S†) exactly, ends included. An exact bound for every N: \|Re⟨ψ, Sψ⟩\| ≤ 2 σ_X σ_P (`finite_heisenberg`). A Schwartz wave sampled with spacing √(2π/N): Riemann sums converge (`riemann_limit`), the finite spreads tend to the wave's and Re⟨ψ, Sψ⟩ to its size (`spreads_tendsto`), so 1 ≤ 2 σ_X σ_P is their limit (`heisenberg_limit`). The segment's own averages tend to the wave's (`means_tendsto`), so the same holds with every spread taken about the segment's own averages (`own_spreads_tendsto`, `heisenberg_limit_own`). Bounding result: a wave on one point has no position spread, so the plain bound fails at every N (`spike_no_spread`). |
 | [Ripples](RealityCheckCalculus/Ripples.lean) | K5 | In the matter era in conformal time, a = η² solves Friedmann's equation for matter alone (`friedmann`), and a ripple δ = c·a solves the linear growth equation δ'' + ℋδ' = (3/2)ℋ²δ (`growing_mode`). |
 
-The kits that restate PhysLean results (`import RealityCheckPhyslib`). **Credit: PhysLean** (HEPLean/PhysLean,
-Apache 2.0); these files prove nothing new, and each names the PhysLean theorem it restates:
+**Credit: PhysLean.** [PhysLean](https://github.com/HEPLean/PhysLean) (the `Physlib` package, Apache 2.0) proves two
+results that sit next to these goals: position and momentum don't commute,
+x·(pψ) − p(xψ) = iℏψ, on smooth fast-falling wavefunctions in any number of directions
+(`position_commutation_momentum_apply`; Q1, Q9), and the exponentially expanding universe has a constant Hubble rate
+σ·√(Λ/3)·c (`hubbleConstant_deSitterScaleFactor`; K1, K2). Reality Check doesn't depend on it.
 
-| Kit | For | What it restates |
-|---|---|---|
-| [Commutator](RealityCheckPhyslib/Commutator.lean) | Q1, Q9 | Position and momentum don't commute: x·(pψ) − p(xψ) = iℏψ on smooth fast-falling wavefunctions (PhysLean's `position_commutation_momentum_apply`). |
-| [DeSitter](RealityCheckPhyslib/DeSitter.lean) | K1, K2 | The exponentially expanding universe has a constant Hubble rate σ·√(Λ/3)·c (PhysLean's `hubbleConstant_deSitterScaleFactor`). |
-
-No kit scores anything, and CI audits all three layers.
+No kit scores anything, and CI audits both layers.
 
 [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean), [Theories/Newton.lean](Theories/Newton.lean)
 and [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) build their own pieces on the sheet and prove
@@ -384,7 +380,7 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   left out for that reason: L1 does not yet hold the Fizeau window for how speeds compose.
 - **Few sheets use the calculus layer yet.** The layer and its kits are there; most of the sample sheets' proofs
   are over the library's fractions, which also keeps them choice-free. A richer shared language for fields, states and time evolution is in
-  [PhysLean](https://github.com/HEPLean/PhysLean), which the third layer now leans on.
+  [PhysLean](https://github.com/HEPLean/PhysLean).
 - **The overlap tier is words, not Lean goals.** Its three requirements are stated precisely with sources, but
   none has a Lean goal yet, so a theory's answer there is a label and never a score. The domain tags are a first
   pass by one rule ([docs/DOMAINS.md](docs/DOMAINS.md)); a corrected tag changes scores and goes through the

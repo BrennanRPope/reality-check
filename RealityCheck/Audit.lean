@@ -16,7 +16,7 @@ that check, because core Lean's own text functions use choice and nothing about 
 
 The library holds itself to the same bar. `#reality_check_audit_kits` checks that no goal, default number or shared
 kit in the core layer reaches choice, apart from what is said about core Lean's `Rat`, whose arithmetic core Lean
-proves with choice. The calculus and Physlib layers stand on Mathlib, which uses choice, and are outside that check.
+proves with choice. The calculus layer stands on Mathlib, which uses choice, and is outside that check.
 -/
 
 namespace RealityCheck

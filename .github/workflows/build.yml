@@ -172,9 +172,9 @@ jobs:
           printf 'import RealityCheck\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits.lean"
           lake env lean "$RUNNER_TEMP/Kits.lean"
 
-      - name: The calculus kits (Mathlib) and the kits that restate PhysLean results rest only on the standard axioms
+      - name: The calculus kits (Mathlib) rest only on the standard axioms
         run: |
-          printf 'import RealityCheck\nimport RealityCheckCalculus\nimport RealityCheckPhyslib\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits2.lean"
+          printf 'import RealityCheck\nimport RealityCheckCalculus\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits2.lean"
           lake env lean "$RUNNER_TEMP/Kits2.lean"
 
       - name: A sheet on the reals runs on its own predictions (every implemented_by mark is its model's runPart, by rfl)

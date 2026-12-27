@@ -36,8 +36,8 @@ on:
         description: >-
           Extra layers of Reality Check the sheet imports, space-separated. Empty (the default) is the core layer
           alone, which needs only core Lean. `calculus` adds RealityCheckCalculus (real numbers, derivatives,
-          integrals) and needs Mathlib among the theory's own built packages; `physlib` adds RealityCheckPhyslib
-          and needs PhysLean (Physlib) too. Your `setup` must build them, e.g. `lake exe cache get && lake build`.
+          integrals) and needs Mathlib among the theory's own built packages, so your `setup` must build it, e.g.
+          `lake exe cache get && lake build`.
         type: string
         default: ""
       strict:
@@ -137,17 +137,16 @@ jobs:
           elif [ -f lakefile.toml ] || [ -f lakefile.lean ]; then
             lp="$lp:$(lake env printenv LEAN_PATH)"
           fi
-          # Optional layers, compiled against the theory's own Mathlib (and PhysLean).
+          # Optional layers, compiled against the theory's own Mathlib.
           for layer in $LAYERS; do
             case "$layer" in
               calculus) lib=RealityCheckCalculus ;;
-              physlib) lib=RealityCheckPhyslib ;;
-              *) echo "::error::Unknown layer '$layer' (use calculus, physlib)"; exit 1 ;;
+              *) echo "::error::Unknown layer '$layer' (the only extra layer is calculus)"; exit 1 ;;
             esac
             mkdir -p "$rc/$lib"
             for m in $(sed -n "s/^import $lib\\.\\([A-Za-z0-9_]*\\)\$/\\1/p" "$src/$lib.lean"); do
               LEAN_PATH="$lp" lean -o "$rc/$lib/$m.olean" "$src/$lib/$m.lean" || {
-                echo "::error::Couldn't compile $lib.$m. The '$layer' layer needs Mathlib$([ $layer = physlib ] && echo ' and PhysLean') built by your setup, on Lean $(cat $src/lean-toolchain | cut -d: -f2)."; exit 1; }
+                echo "::error::Couldn't compile $lib.$m. The '$layer' layer needs Mathlib built by your setup, on Lean $(cat $src/lean-toolchain | cut -d: -f2)."; exit 1; }
             done
             LEAN_PATH="$lp" lean -o "$rc/$lib.olean" "$src/$lib.lean"
           done
