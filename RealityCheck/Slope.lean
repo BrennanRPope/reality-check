@@ -173,6 +173,7 @@ theorem HasSlope.scaled {f : α → α} {r s : α} (h : HasSlope f r s) (m : α)
   refine ⟨δ, hδ, fun y hy => ?_⟩
   have sq := mul_self_nonneg (y - r)
   have miss := mul_nonneg hm (le_iff_sub_nonneg.mp (k y hy))
+  show (f y * m - f r * m - s * m * (y - r)) * (f y * m - f r * m - s * m * (y - r)) ≤ ε * ((y - r) * (y - r))
   refine le_of_eq_add ?_ (add_nonneg miss (mul_nonneg (mul_nonneg (le_of_lt hε) (le_of_lt ht)) sq))
   calc ε * ((y - r) * (y - r)) = ε * ((m * m + 1) * t) * ((y - r) * (y - r)) := by rw [e]; constructive_ring
     _ = _ := by constructive_ring
