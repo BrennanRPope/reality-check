@@ -26,12 +26,12 @@ import RealityCheck.Collision
 import RealityCheck.Cone
 import RealityCheck.Complex
 import RealityCheck.Uncertainty
-import RealityCheck.GridWaves
 import RealityCheck.Oscillator
 import RealityCheck.SharpPosition
 import RealityCheck.Exchange
 import RealityCheck.SeriesProduct
 import RealityCheck.Turning
+import RealityCheck.GridWaves
 import RealityCheck.TwoSpins
 import RealityCheck.HeatRadiation
 import RealityCheck.ExponentialDecay
