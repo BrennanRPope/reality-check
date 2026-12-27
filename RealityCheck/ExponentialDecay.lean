@@ -65,7 +65,8 @@ theorem survival_steps {Γ τ : R} (hΓ : 0 < Γ) (hτ : 0 < τ) :
   refine ⟨survival_zero Γ, survival_lt_one hΓ hτ, survival_pos Γ τ, fun _ _ _ h => survival_falls (le_of_lt hΓ) h, fun n => ?_⟩
   have next : ofInt (sc := constructiveRealScalars) (n + 1) = ofInt (sc := constructiveRealScalars) n + 1 :=
     OrderedFieldFacts.intCast_add_one (α := ConstructiveReal) n
+  have one_more : ∀ m : R, (m + 1) * τ = τ + m * τ := fun m => by constructive_ring
   rw [next, ← survival_add]
-  exact congrArg (survival Γ) (by constructive_ring)
+  exact congrArg (survival Γ) (one_more _)
 
 end RealityCheck.ExponentialDecay
