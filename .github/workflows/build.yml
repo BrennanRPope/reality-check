@@ -184,6 +184,18 @@ jobs:
             echo "::error::A reason for G1, G2, G5 or G6 reaches the axiom of choice or sorry."; exit 1
           fi
 
+      - name: The exponential's rule uses no choice and no sorry; other axioms are the audit's job
+        run: |
+          printf 'import RealityCheck\n' > "$RUNNER_TEMP/Exponential.lean"
+          for t in exp_add exp_mul_exp_neg exp_pos one_add_le_exp one_lt_exp exp_le_exp; do
+            printf '#print axioms RealityCheck.ConstructiveReal.%s\n' "$t" >> "$RUNNER_TEMP/Exponential.lean"
+          done
+          lake env lean "$RUNNER_TEMP/Exponential.lean" | tee "$RUNNER_TEMP/exponential.txt"
+          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/exponential.txt")" = 6 ]
+          if grep -qE 'Classical.choice|sorryAx' "$RUNNER_TEMP/exponential.txt"; then
+            echo "::error::The exponential's rule reaches the axiom of choice or sorry."; exit 1
+          fi
+
       - name: The growing universe's reasons (K5) use no choice and no sorry; other axioms are the audit's job
         run: |
           printf 'import Theories.LambdaCDM\n' > "$RUNNER_TEMP/Growth.lean"

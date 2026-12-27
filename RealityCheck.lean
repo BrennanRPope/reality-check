@@ -28,6 +28,7 @@ import RealityCheck.Uncertainty
 import RealityCheck.Oscillator
 import RealityCheck.SharpPosition
 import RealityCheck.Exchange
+import RealityCheck.SeriesProduct
 import RealityCheck.Mixing
 import RealityCheck.Decay
 import RealityCheck.Undo
