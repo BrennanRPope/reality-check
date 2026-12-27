@@ -317,7 +317,7 @@ theorem q5_carry (h : Q5 q) : Q5 (q.carry e sv co am sg) := by
     rw [← e.map_add, ← e.map_add, ← e.map_add]; exact e.eq_one (h2 a b)
   · rw [aliceProb_carry, aliceProb_carry, h3 a b b']
   · rw [bobProb_carry, bobProb_carry, h4 a a' b]
-  · rw [chsh_carry]
+  · rw [chsh_carry q e sv co am sg a c b d]
     have w (x : Fraction) (h : 28266 ≤ 10000 * x) : (28266 : sc.S) ≤ 10000 * e.embed x := by
       have k := e.le_iff.mpr h; rwa [e.map_mul, e.map_ofNat, e.map_ofNat] at k
     exact w _ h6
