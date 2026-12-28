@@ -32,7 +32,7 @@ theorem same_fall (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {S T : α �
   have C0 : 0 ≤ (M + M') * b := mul_nonneg (add_nonneg hM hM') hb
   obtain ⟨g, g0, g1, gε⟩ := exists_below_both zero_lt_one hε
   obtain ⟨η, η0, fits⟩ := exists_share g0 (add_nonneg C0 hΓ)
-  obtain ⟨n, h, h0, hh, fill⟩ := ExponentialDecay.exists_ticks above hb η0
+  obtain ⟨n, h, h0, hh, fill⟩ := ExponentialDecay.SteadyDecay.exists_ticks above hb η0
   have fill : (n : α) * h = b - 0 := fill.trans (show b = b - 0 by constructive_ring)
   -- the ticks are short: both Γh and all the misses together stay under g
   have short : ((M + M') * b + Γ) * h ≤ g :=
