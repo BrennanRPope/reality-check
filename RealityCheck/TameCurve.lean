@@ -103,8 +103,9 @@ theorem Tame.times_place {F f : α → α} (s : Tame F f) : Tame (fun x => x * F
 theorem tame_one : Tame (fun _ : α => 1) (fun _ => 0) := by
   intro L _
   have o := le_of_lt (zero_lt_one (α := α))
-  refine ⟨1, o, fun x y _ _ _ => Within.of_eq (by constructive_ring) (mul_nonneg o (mul_self_nonneg _)), fun x _ _ => ⟨?_, ?_⟩⟩
-  · exact within_zero_iff.mpr ⟨le_refl 1, le_of_eq_add (c := 1 + 1) (by constructive_ring) (add_nonneg o o)⟩
+  refine ⟨1, o, fun x y _ _ _ => Within.of_eq (show (1 : α) = 1 + (y - x) * 0 by constructive_ring)
+    (mul_nonneg o (mul_self_nonneg _)), fun x _ _ => ⟨?_, ?_⟩⟩
+  · exact within_zero_iff.mpr ⟨le_refl 1, show -(1 : α) ≤ 1 from le_of_eq_add (c := 1 + 1) (by constructive_ring) (add_nonneg o o)⟩
   · exact Within.of_eq rfl o
 
 /-- **What has the same height far out both ways has its area at a glance**: if F(L) − F(−L) = A for every L from 1 on, the area under
