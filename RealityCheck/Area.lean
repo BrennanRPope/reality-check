@@ -173,7 +173,7 @@ theorem HasArea.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : α
   obtain ⟨δ, hδ, k⟩ := h η hη
   obtain ⟨δ', hδ', k'⟩ := h' η hη
   obtain ⟨d, hd, dδ, dδ'⟩ := exists_below_both hδ hδ'
-  obtain ⟨n, w, w0, wd, fill⟩ := ExponentialDecay.exists_ticks above (le_iff_sub_nonneg.mp hab) hd
+  obtain ⟨n, w, w0, wd, fill⟩ := ExponentialDecay.SteadyDecay.exists_ticks above (le_iff_sub_nonneg.mp hab) hd
   refine ((k n w w0 (lt_trans wd dδ) fill).symm.trans (k' n w w0 (lt_trans wd dδ') fill)).wider ?_
   rwa [show η + η = 2 * η by constructive_ring]
 
@@ -217,7 +217,7 @@ theorem HasArea.le (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f g : α �
   obtain ⟨δ, hδ, k⟩ := hf η hη
   obtain ⟨δ', hδ', k'⟩ := hg η hη
   obtain ⟨d, hd, dδ, dδ'⟩ := exists_below_both hδ hδ'
-  obtain ⟨n, w, w0, wd, fill⟩ := ExponentialDecay.exists_ticks above (le_iff_sub_nonneg.mp hab) hd
+  obtain ⟨n, w, w0, wd, fill⟩ := ExponentialDecay.SteadyDecay.exists_ticks above (le_iff_sub_nonneg.mp hab) hd
   have less := mul_nonneg w0 (le_iff_sub_nonneg.mp (sumTo_le n fun k (hk : k < n) =>
     under (stop a w k) (stop_inside w0 fill (Nat.le_of_lt hk)).1 (stop_inside w0 fill (Nat.le_of_lt hk)).2))
   have p := (k n w w0 (lt_trans wd dδ) fill).gaps.2
