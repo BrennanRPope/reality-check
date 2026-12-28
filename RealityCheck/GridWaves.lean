@@ -20,7 +20,7 @@ picture: beads on a string, evenly spaced. Position reads each bead's place; mom
   place of L fails on every grid.
 - **No finite table keeps the rule xp − px = c** (`no_finite_rule`). On finitely many points every product x·p on the diagonal is
   a trade between two points, and trades add up to nothing (`Exchange.pairwise_total`). So it holds over any field of
-  characteristic 0 (`no_finite_rule_field`), as well as for amplitudes on any numbers a theory can bring.
+  characteristic 0 (`no_finite_rule_charZero`), as well as for amplitudes on any numbers a theory can bring.
 - **What a ring keeps instead** (`ring_rule`): multiply the value at point j by ζʲ, where ζᴺ = 1, and move every value n points
   round the ring; the two orders differ by the factor ζⁿ, exactly. On the line it is the same with e^(ist) (`line_rule`). The ring's
   waves have one amplitude at each place, the line's any values amplitudes can scale; ζ is handed in, not built.
@@ -204,8 +204,16 @@ theorem points_times_rule {R : Type} [CommRing R] (n : Nat) (x p : Nat → Nat �
   rw [sumTo_congr (n + 1) (h := fun _ => c * 1) fun i hi => (rule i hi).trans (by constructive_ring), sumTo_scale] at none
   exact none
 
-/-- **No finite table keeps the rule xp − px = c**, unless c is 0, over any field in which that many ones don't add up to 0: every field
-of characteristic 0, for any number of points. -/
+/-- Adding up n ones gives the number n, in any commutative ring. -/
+theorem ones_count {R : Type} [CommRing R] (n : Nat) : sumTo n (fun _ => (1 : R)) = (OfNat.ofNat n : R) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    show sumTo n (fun _ => (1 : R)) + 1 = (OfNat.ofNat (n + 1) : R)
+    rw [ih, Semiring.ofNat_succ]
+
+/-- **No finite table keeps the rule xp − px = c**, unless c is 0, over any field in which that many ones don't add up to 0. That is asked
+for a reason: where 1 + 1 = 0, two points do keep the rule with c = 1. -/
 theorem no_finite_rule_field {K : Type} [Field K] (n : Nat) (ones : sumTo (n + 1) (fun _ => (1 : K)) ≠ 0) (x p : Nat → Nat → K) (c : K)
     (rule : ∀ i, i < n + 1 → sumTo (n + 1) (fun j => x i j * p j i - p i j * x j i) = c) : c = 0 := by
   have none := points_times_rule n x p c rule
@@ -214,6 +222,12 @@ theorem no_finite_rule_field {K : Type} [Field K] (n : Nat) (ones : sumTo (n + 1
   calc c = c * (N * N⁻¹) := by rw [over]; constructive_ring
     _ = c * N * N⁻¹ := by constructive_ring
     _ = 0 := by rw [none]; constructive_ring
+
+/-- **Over a field of characteristic 0**, where counting up never comes back to 0, no finite table keeps the rule for any number of
+points. -/
+theorem no_finite_rule_charZero {K : Type} [Field K] [IsCharP K 0] (n : Nat) (x p : Nat → Nat → K) (c : K)
+    (rule : ∀ i, i < n + 1 → sumTo (n + 1) (fun j => x i j * p j i - p i j * x j i) = c) : c = 0 :=
+  no_finite_rule_field n (by rw [ones_count]; exact OrderedFieldFacts.charZero_ofNat_ne_zero n) x p c rule
 
 variable {α : Type} [CommRing α] [LE α] [LT α] [ConstructiveOrderedField α]
 

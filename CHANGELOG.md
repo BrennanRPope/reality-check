@@ -13,11 +13,16 @@ step down; whichever way you climb, each link leaves one spacing.
   follows (`Ladder.uncertainty`). An even row of points is a ladder (`GridWaves.grid_ladder`), and `grid_uncertainty` is now that one
   proof with nothing added.
 - **Position and momentum are symmetric between any two waves** (`place_symmetric`, `momentum_symmetric`), so their averages are plain
-  numbers for a reason, not by a sum of their own. The lemmas `inner_momentum`, `links_back`, `place_mean` and `momentum_mean` are cases
-  of these and are gone.
-- **No finite table, over any field of characteristic 0** (`no_finite_rule_field`), beside the one for amplitudes: both read down the same
-  diagonal (`points_times_rule`).
+  numbers for a reason, not by a sum of their own (`Symmetric.mean_im`).
+- **No finite table, over any field of characteristic 0** (`no_finite_rule_charZero`), beside the one for amplitudes: both read down the
+  same diagonal (`points_times_rule`). It holds wherever as many ones as there are points don't add up to 0 (`no_finite_rule_field`).
 - **The line's rule for spinors too** (`line_rule`): the values at each place are anything amplitudes can scale.
+
+For a sheet that uses these files: `turned` and `line_rule` take a new argument, `scale`, how an amplitude scales a value, and
+`line_rule` asks that scaling twice is scaling by the product. For one amplitude at each place `scale` is multiplication, and the
+statement is the old one. The lemmas `inner_momentum`, `links_back`, `place_mean` and `momentum_mean` are cases of the new facts and are
+gone; `Symmetric.mean_im` gives the two means. Two helpers that nothing uses are gone too: `add_up_same`, which `sumTo_scale` with
+`ones_plain` gives, and `sumTo_im_zero` (a sum of amplitudes with no imaginary part has none), which has no replacement.
 
 Still only on Mathlib's reals: the ring's own root and its phase, and the limits as the spacing shrinks. No goal, window or score
 changed.

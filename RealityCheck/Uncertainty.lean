@@ -10,9 +10,10 @@ picture: take the parts of xs and ps off their means, u and v. The means drop ou
 ⟨u|v⟩ − ⟨v|u⟩ is still iħ, which makes the imaginary part of ⟨u|v⟩ ħ/2; and an inner product can't be larger than the two
 lengths multiplied (`cauchy_schwarz`).
 
-Any two steps that undo each other's overlaps, one up and one down, make such a pair: take the place X, and for momentum the step up
-less the step down (`Ladder`). Then the difference of the two orders is how much a state looks like itself one step on
-(`Ladder.gap`), and the bound follows (`Ladder.uncertainty`). A row of points is one (`GridWaves.grid_ladder`).
+A place X with a step up and a step down makes such a pair (`Ladder`), when the two steps mirror each other inside overlaps and each
+moves X's readings by one spacing: for momentum take the step up less the step down. In place of ħ then stands the real part of how
+much the state looks like itself one step on, Re ⟨s|Us⟩ (`Ladder.gap`), and the bound follows (`Ladder.uncertainty`). If the two steps
+don't mirror each other, the bound can fail. An even row of points is a ladder (`GridWaves.grid_ladder`).
 
 The spreads may be taken about any two centres, not only the means (`about_bound`); the means give the smallest ones.
 
@@ -195,11 +196,13 @@ structure Ladder (X U D : S → S) (a : α) : Prop where
 between the two neighbours. -/
 def stepMomentum (U D : S → S) (c : α) (s : S) : S := H.smul (-(I * ofScalar c)) (H.add (U s) (H.smul (-1) (D s)))
 
+/-- Overlapping with a state's momentum: −i·c times the overlap one step up less the overlap one step down. -/
 theorem inner_stepMomentum (U D : S → S) (c : α) (u v : S) :
     H.inner u (H.stepMomentum U D c v) = -(I * ofScalar c) * (H.inner u (U v) - H.inner u (D v)) := by
   unfold stepMomentum
   rw [H.inner_smul, H.inner_add, H.inner_smul]; constructive_ring
 
+/-- The same with the momentum on the left, where i changes sign. -/
 theorem stepMomentum_inner (U D : S → S) (c : α) (u v : S) :
     H.inner (H.stepMomentum U D c u) v = I * ofScalar c * (H.inner (U u) v - H.inner (D u) v) := by
   have e1 : conj (-(I * ofScalar c)) = I * ofScalar c :=
