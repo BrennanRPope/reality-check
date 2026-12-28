@@ -332,12 +332,14 @@ theorem aim_inside (n : Nat) : aim n ≤ 2 ∧ -2 ≤ aim n := by
   have p := share_pos n
   constructor <;> constructive_linarith
 
+/-- The quarter turn is not below 1. -/
 theorem one_le_quarter : 1 ≤ quarterTurn := by
   refine mk_le_mk (x := const 1) (y := walkRun) ⟨0, fun n _ => ?_⟩
   have a := (closing n).1.2; have p := share_pos n
   show 1 ≤ aim n
   constructive_linarith
 
+/-- The quarter turn is not above 2. -/
 theorem quarter_le_two : quarterTurn ≤ 2 := by
   refine mk_le_mk (x := walkRun) (y := const 2) ⟨0, fun n _ => ?_⟩
   exact (aim_inside n).1

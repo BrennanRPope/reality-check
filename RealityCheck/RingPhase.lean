@@ -90,7 +90,7 @@ theorem phase_grid (N m n : Nat) :
   constructive_ring
 
 /-- **Clock and shift on the ring, with the line's own phase**: shifting by n places after m ticks of the clock differs from the other
-order by e^(i(ma)(na)), exactly, for every wave on the ring. -/
+order by e^(i(ma)(na)), exactly, for every wave on the ring. That factor is the power ω^(mn) of the ring's own rule (`ticks_power`). -/
 theorem ring_phase (N m n : Nat) (f : Nat → Cx R) (j : Nat) :
     shift (N + 1) n (clock (omega N ^ m) f) j
       = turn (ofFraction (m : Fraction) * spacing N * (ofFraction (n : Fraction) * spacing N))

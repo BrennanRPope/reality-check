@@ -48,4 +48,5 @@ answer sheet is fine: it is met, and marked.
 ## After editing
 
 Run `python3 scripts/targets_md.py`, `python3 scripts/regimes.py` and, if you touched the theory
-column, `python3 scripts/predictions.py`, and record the change in [CHANGELOG.md](CHANGELOG.md).
+column, `python3 scripts/predictions.py`, and record the change in [CHANGELOG.md](CHANGELOG.md). A new Lean file goes on its layer's list (`RealityCheck.lean`,
+`RealityCheckCalculus.lean` or `Theories.lean`), or it is never built; `python3 scripts/imports.py` says which are missing.

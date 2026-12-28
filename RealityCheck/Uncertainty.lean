@@ -11,14 +11,16 @@ picture: take the parts of xs and ps off their means, u and v. The means drop ou
 lengths multiplied (`cauchy_schwarz`).
 
 A symmetric place X with a step up and a step down makes such a pair (`Ladder`), when the two steps mirror each other inside
-overlaps and each moves X's readings by one spacing: for momentum take the step up less the step down. In place of ħ then stands the
-real part of how much the state looks like itself one step on, Re ⟨s|Us⟩ (`Ladder.gap`), and the bound follows (`Ladder.uncertainty`). If the two steps
-don't mirror each other, the bound can fail. An even row of points is a ladder (`GridWaves.grid_ladder`).
+overlaps and each moves X's readings by one spacing (`EvenSteps`): for momentum take the step up less the step down. In place of ħ
+then stands the real part of how much the state looks like itself one step on, Re ⟨s|Us⟩ (`Ladder.gap`), and the bound follows
+(`Ladder.uncertainty`). If the two steps don't mirror each other, the bound can fail. An even row of points is a ladder
+(`GridWaves.grid_ladder`).
 
 The spreads may be taken about any two centres, not only the means (`about_bound`); the means give the smallest ones.
 
 The numbers are any that a theory can bring (`ConstructiveOrderedField`), the fractions and the constructive reals among them: no
-square root and no limit is taken, since the spreads are kept squared. Known mathematics (Cauchy and Schwarz; Robertson 1929). Core Lean only.
+square root and no limit is taken, since the spreads are kept squared (`lengths_bound` takes the roots, where there are some). Known
+mathematics (Cauchy and Schwarz; Robertson 1929). Core Lean only.
 -/
 
 namespace RealityCheck
@@ -131,6 +133,14 @@ theorem about_bound (s y z : S) (a b : α) (hy : (H.inner s y).im = 0) (hz : (H.
   exact Slope.le_of_eq_add (c := 4 * ((Q - (w.re * w.re + w.im * w.im)) + w.re * w.re)) (by constructive_ring)
     (mul_nonneg (le_of_lt Slope.four_pos) (add_nonneg (le_iff_sub_nonneg.mp cs) (mul_self_nonneg w.re)))
 
+/-- **From squares to lengths**: when u and v are lengths not below 0 with squares U and V, a number l whose square is at most 4·U·V lies
+between −2uv and 2uv. On the constructive reals every U not below 0 has such a length (`ConstructiveReal.root_pow` at 1), so every
+squared bound here can be read with its roots taken. -/
+theorem _root_.RealityCheck.lengths_bound {l U V u v : α} (hu : 0 ≤ u) (hv : 0 ≤ v) (eu : u * u = U) (ev : v * v = V)
+    (h : l * l ≤ 4 * (U * V)) : l ≤ 2 * (u * v) ∧ -(2 * (u * v)) ≤ l := by
+  refine Slope.within_of_mul_self_le (mul_nonneg (le_of_lt Slope.two_pos) (mul_nonneg hu hv)) ?_
+  rw [show 2 * (u * v) * (2 * (u * v)) = 4 * (u * u * (v * v)) by constructive_ring, eu, ev]; exact h
+
 /-- The part of xs off ⟨s|xs⟩, which is the mean when s has length 1: xs − ⟨s|xs⟩·s. -/
 def off (y s : S) : S := H.add y (H.smul (-(H.inner s y)) s)
 
@@ -183,14 +193,17 @@ theorem Symmetric.mean_im {A : S → S} (h : H.Symmetric A) (s : S) : (H.inner s
     _ = -(H.inner s (A s)).im + (H.inner s (A s)).im := by rw [← e]
     _ = 0 := by constructive_ring
 
-/-- **A ladder**: an observable X with a step up U and a step down D that move its readings by a. In plain words: overlapping with a
-state one step up is the same as stepping the other state down; X may act on either side; and reading X before or after a step
-differs by one spacing. The two orders are compared inside overlaps, so nothing is asked of how states add. -/
-structure Ladder (X U D : S → S) (a : α) : Prop where
-  symm : H.Symmetric X
+/-- **Even steps**: a step up U and a step down D that move an X's readings by a. In plain words: overlapping with a state one step up is
+the same as stepping the other state down, and reading X before or after a step differs by one spacing. The two orders are compared
+inside overlaps, so nothing is asked of how states add. -/
+structure EvenSteps (X U D : S → S) (a : α) : Prop where
   back : ∀ u v, H.inner u (U v) = H.inner (D u) v
   up : ∀ u v, H.inner u (X (U v)) - H.inner u (U (X v)) = -(ofScalar a * H.inner u (U v))
   down : ∀ u v, H.inner u (X (D v)) - H.inner u (D (X v)) = ofScalar a * H.inner u (D v)
+
+/-- **A ladder**: even steps of an observable, an X that may act on either side of an overlap. -/
+structure Ladder (X U D : S → S) (a : α) : Prop extends EvenSteps H X U D a where
+  symm : H.Symmetric X
 
 /-- **Momentum from steps**: −i·c times the step up less the step down. With c = 1/(2a), a the spacing, it is −i times the slope
 between the two neighbours. -/
@@ -224,27 +237,45 @@ theorem stepMomentum_symmetric {U D : S → S} (back : ∀ u v, H.inner u (U v) 
     H.Symmetric (H.stepMomentum U D c) := fun u v => by
   rw [H.inner_stepMomentum, H.stepMomentum_inner, step_other back u v, ← back u v]; constructive_ring
 
-/-- **The two orders on a ladder**: with spacing a and c = 1/(2a), ⟨Xs | Ps⟩ − ⟨Ps | Xs⟩ is i times the real part of ⟨s | s moved up by one
-step⟩. The picture: each link is met once going up and once going down, and the two meetings read places one step apart, so every
-place cancels and one spacing per link is left. -/
-theorem Ladder.gap {X U D : S → S} {a c : α} (L : H.Ladder X U D a) (hc : 2 * (a * c) = 1) (s : S) :
-    H.inner (X s) (H.stepMomentum U D c s) - H.inner (H.stepMomentum U D c s) (X s) = I * ofScalar (H.inner s (U s)).re := by
+/-- **The two orders of place and even steps**: with spacing a and c = 1/(2a), stepping first and reading X after, less reading first and
+stepping after, each weighed as momentum weighs its steps, is i times the real part of ⟨s | s moved up by one step⟩. The picture: each
+link is met once going up and once going down, and the two meetings read places one step apart, so every place cancels and one
+spacing per link is left. X need not be symmetric. -/
+theorem EvenSteps.orders {X U D : S → S} {a c : α} (L : H.EvenSteps X U D a) (hc : 2 * (a * c) = 1) (s : S) :
+    -(I * ofScalar c) * (H.inner s (X (U s)) - H.inner s (X (D s))) - -(I * ofScalar c) * (H.inner s (U (X s)) - H.inner s (D (X s)))
+      = I * ofScalar (H.inner s (U s)).re := by
   have e1 := L.up s s
   have e2 := L.down s s
   have e3 : H.inner s (D s) = conj (H.inner s (U s)) := (step_other L.back s s).symm.trans (H.inner_conj s (U s))
-  rw [H.inner_stepMomentum, H.stepMomentum_inner, ← L.symm s (U s), ← L.symm s (D s), step_other L.back s (X s), ← L.back s (X s)]
   rw [e3] at e2
   generalize H.inner s (X (U s)) = p at *; generalize H.inner s (U (X s)) = p' at *
   generalize H.inner s (X (D s)) = q at *; generalize H.inner s (D (X s)) = q' at *
   generalize H.inner s (U s) = l at *
   have both : l + conj l = ofScalar (2 * l.re) :=
     ext' (show l.re + l.re = 2 * l.re by constructive_ring) (show l.im + -l.im = 0 by constructive_ring)
-  calc -(I * ofScalar c) * (p - q) - I * ofScalar c * (q' - p')
+  calc -(I * ofScalar c) * (p - q) - -(I * ofScalar c) * (p' - q')
       = -(I * ofScalar c) * ((p - p') - (q - q')) := by constructive_ring
     _ = I * (ofScalar c * ofScalar a * (l + conj l)) := by rw [e1, e2]; constructive_ring
     _ = I * ofScalar (c * a * (2 * l.re)) := by rw [both, ← ofScalar_mul, ← ofScalar_mul]
     _ = I * ofScalar l.re := by
       rw [show c * a * (2 * l.re) = 2 * (a * c) * l.re by constructive_ring, hc, show 1 * l.re = l.re by constructive_ring]
+
+/-- **The commutator of place and momentum**: ⟨s | XPs⟩ − ⟨s | PXs⟩ is i times the real part of ⟨s | s moved up by one step⟩, for an X that
+keeps the one mix momentum makes: the step up less the step down, times a number. -/
+theorem EvenSteps.commutator {X U D : S → S} {a c : α} (L : H.EvenSteps X U D a) (hc : 2 * (a * c) = 1) (s : S)
+    (mix : ∀ (b : Cx α) (u v : S), H.inner s (X (H.smul b (H.add u (H.smul (-1) v)))) = b * (H.inner s (X u) - H.inner s (X v))) :
+    H.inner s (X (H.stepMomentum U D c s)) - H.inner s (H.stepMomentum U D c (X s)) = I * ofScalar (H.inner s (U s)).re := by
+  rw [H.inner_stepMomentum U D c s (X s), ← L.orders hc s]
+  show H.inner s (X (H.smul (-(I * ofScalar c)) (H.add (U s) (H.smul (-1) (D s))))) - _ = _
+  rw [mix]
+
+/-- **The two orders on a ladder**: with spacing a and c = 1/(2a), ⟨Xs | Ps⟩ − ⟨Ps | Xs⟩ is i times the real part of ⟨s | s moved up by one
+step⟩, since X may act on either side. -/
+theorem Ladder.gap {X U D : S → S} {a c : α} (L : H.Ladder X U D a) (hc : 2 * (a * c) = 1) (s : S) :
+    H.inner (X s) (H.stepMomentum U D c s) - H.inner (H.stepMomentum U D c s) (X s) = I * ofScalar (H.inner s (U s)).re := by
+  rw [H.inner_stepMomentum, H.stepMomentum_inner, ← L.symm s (U s), ← L.symm s (D s), step_other L.back s (X s), ← L.back s (X s),
+    ← L.toEvenSteps.orders hc s]
+  constructive_ring
 
 /-- **The uncertainty bound on any ladder.** With l = Re⟨s | s moved up by one step⟩, spacing a, c = 1/(2a) and any p and q:
 l² ≤ 4·‖(X − p)s‖²·‖(P − q)s‖². -/

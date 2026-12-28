@@ -17,6 +17,7 @@ that has an area hands the number over with it.
 - `area_of_rise`: a curve's rise is the area under its slope, F(b) − F(a), when the slope is measured evenly over the stretch, with a
   miss of at most M·h² for a step h. Familiar name: the fundamental theorem of calculus. The picture (`walk`): climb a staircase of
   small rises; the misses are n of size M·h², which is M·(b − a)·h in all, and that shrinks with h.
+- `EvenSlope.bends_up`: a curve whose slope rises bends up, so its height is below the middle of its neighbours'.
 - `LineArea`: the area under a whole line's curve, as its areas over the stretches from −L to L settle on one number.
 
 Known mathematics (Riemann sums; Newton and Leibniz; Bishop, *Foundations of Constructive Analysis*, 1967, for the even slope).
@@ -294,6 +295,44 @@ theorem level_of_no_slope (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {F :
   have e := (area_of_rise hab hM even).unique above hab (hasArea_nothing a b)
   calc F b = F b - F a + F a := by constructive_ring
     _ = F a := by rw [e]; constructive_ring
+
+/-- **A curve whose slope rises bends up**: its height is below the middle of its two neighbours', by the slope's gain. The picture:
+the climb over the next step e against the climb over the last one. Each height of the slope is above the one a step e back by at least
+c·e, so the area under it, which is the climb, is larger by at least c·e². Formally: if f(p) + c·(q − p) ≤ f(q) for p ≤ q in the stretch,
+then 2F(x) + c·e² ≤ F(x + e) + F(x − e). -/
+theorem EvenSlope.bends_up (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {F f : α → α} {a b M c x e : α} (hM : 0 ≤ M)
+    (even : EvenSlope F f a b M) (rising : ∀ p q, a ≤ p → p ≤ q → q ≤ b → f p + c * (q - p) ≤ f q)
+    (he : 0 ≤ e) (left : a ≤ x - e) (right : x + e ≤ b) : 2 * F x + c * (e * e) ≤ F (x + e) + F (x - e) := by
+  have next : x ≤ x + e := le_of_eq_add rfl he
+  have last : ∀ t, t - e ≤ t := fun t => le_of_eq_add (c := e) (by constructive_ring) he
+  have lo : ∀ t, x ≤ t → a ≤ t - e := fun t h =>
+    le_trans left (le_of_eq_add (c := t - x) (by constructive_ring) (le_iff_sub_nonneg.mp h))
+  -- the last step's climb, moved on by e and raised by c·e
+  have back : EvenSlope (fun t => F (t - e) + c * e * t) (fun t => f (t - e) + c * e) x (x + e) M := by
+    intro p q xp pq qe
+    have s := even (p - e) (q - e) (lo p xp) (le_of_eq_add (c := q - p) (by constructive_ring) (le_iff_sub_nonneg.mp pq))
+      (le_trans (last q) (le_trans qe right))
+    rw [show q - e - (p - e) = q - p by constructive_ring] at s
+    show Within (F (q - e) + c * e * q) (F (p - e) + c * e * p + (q - p) * (f (p - e) + c * e)) (M * ((q - p) * (q - p)))
+    obtain ⟨g1, g2⟩ := s.gaps
+    generalize F (q - e) = v at *; generalize F (p - e) = u at *; generalize f (p - e) = w at *
+    exact ⟨le_of_eq_add (c := u + (q - p) * w + M * ((q - p) * (q - p)) - v) (by constructive_ring) g1,
+      le_of_eq_add (c := v + M * ((q - p) * (q - p)) - (u + (q - p) * w)) (by constructive_ring) g2⟩
+  have on : EvenSlope F f x (x + e) M := fun p q xp pq qe => even p q (le_trans (lo p xp) (last p)) pq (le_trans qe right)
+  have more : ∀ t, x ≤ t → t ≤ x + e → f (t - e) + c * e ≤ f t := fun t xt te => by
+    have r := rising (t - e) t (lo t xt) (last t) (le_trans te right)
+    rwa [show t - (t - e) = e by constructive_ring] at r
+  have less : F (x + e - e) + c * e * (x + e) - (F (x - e) + c * e * x) ≤ F (x + e) - F x :=
+    HasArea.le above next (area_of_rise next hM back) (area_of_rise next hM on) more
+  rw [show x + e - e = x by constructive_ring] at less
+  have gap := le_iff_sub_nonneg.mp less
+  exact le_of_eq_add (c := F (x + e) - F x - (F x + c * e * (x + e) - (F (x - e) + c * e * x))) (by constructive_ring) gap
+
+/-- So twice its height is strictly below its neighbours' together, when the slope gains (c above 0) and the step is above 0. -/
+theorem EvenSlope.bends_up_strictly (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {F f : α → α} {a b M c x e : α} (hM : 0 ≤ M)
+    (hc : 0 < c) (even : EvenSlope F f a b M) (rising : ∀ p q, a ≤ p → p ≤ q → q ≤ b → f p + c * (q - p) ≤ f q)
+    (he : 0 < e) (left : a ≤ x - e) (right : x + e ≤ b) : 2 * F x < F (x + e) + F (x - e) :=
+  lt_of_lt_of_le (lt_of_eq_add rfl (mul_pos hc (mul_pos he he))) (even.bends_up above hM rising (le_of_lt he) left right)
 
 /-! ## The area under a whole line's curve -/
 
