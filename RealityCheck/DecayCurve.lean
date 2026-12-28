@@ -171,7 +171,7 @@ theorem tame_exp (k : R) : Tame (fun t => exp (k * t)) (fun t => k * exp (k * t)
   have e0 := le_of_lt (exp_pos C)
   -- k times a place or a step on the stretch is between −C and C
   have fits : ∀ z, z ≤ L + L → -(L + L) ≤ z → k * z ≤ C ∧ -C ≤ k * z := fun z hi lo => by
-    have w := (within_zero_iff.mpr (y := z) (M := L + L) ⟨hi, lo⟩).scaled k
+    have w := ((within_zero_iff (y := z) (M := L + L)).mpr ⟨hi, lo⟩).scaled k
     rw [show k * (0 : R) = 0 by constructive_ring, ← eC] at w
     exact within_zero_iff.mp w
   have K0 : 0 ≤ 2 * (exp C + 1 + C) := mul_nonneg (le_of_lt two_pos) (add_nonneg (add_nonneg e0 (le_of_lt zero_lt_one)) C0)
