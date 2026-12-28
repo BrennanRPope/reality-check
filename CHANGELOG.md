@@ -3,6 +3,17 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: the quarter turn, without choice
+
+`RealityCheck/QuarterTurn.lean` builds a constructive real where cosine is 0 and sine is 1; its familiar name is π/2. The picture: stand a
+little short of the top of the circle and go on by how far the hand still leans to the side. Each step leaves less than half of the
+lean it started with, so the walk settles, and where it settles nothing is left to lean.
+
+- **i, −1 and 1 are one, two and four quarter turns** (`turn_quarter`, `turn_half`, `turn_full`).
+- **No zero is searched for by comparing numbers**, which can't be done on constructive reals; every step of the walk is a fraction.
+
+No sheet uses it yet. No goal, window or score changed.
+
 ## Dec 28, 2026: the uncertainty bound for every smooth wave, without choice
 
 `RealityCheck/WaveUncertainty.lean` proves the bound on the line for every smooth wave that dies away, about any two centres:
