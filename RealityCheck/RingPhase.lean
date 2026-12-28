@@ -74,8 +74,6 @@ theorem quarter_le_two : quarterTurn ≤ 2 := by
   refine mk_le_mk (x := walkRun) (y := const 2) ⟨0, fun n _ => ?_⟩
   exact (aim_inside n).1
 
-theorem four_pos : (0 : R) < 4 := lt_of_fractions (p := 0) (q := 4) (by decide +kernel)
-
 theorem tick_pos (N : Nat) : 0 < tick N :=
   mul_pos (mul_pos four_pos (lt_of_lt_of_le zero_lt_one one_le_quarter)) (lt_of_fractions (p := 0) (WholeRoot.part_pos N))
 
