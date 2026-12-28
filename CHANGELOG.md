@@ -3,6 +3,17 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: the rate alone fixes the decay curve, without choice
+
+`RealityCheck/DecayCurve.lean` proves that S′ = −Γ·S with S(0) = 1 has one solution. The picture: run two such curves side by side in
+short ticks. Each tick keeps the same share of both, so only the ticks' tiny misses can part them, and those add up to nothing.
+
+- **One curve** (`decay_only`): any curve that starts at 1 and falls at the rate Γ times itself is e^(−Γt), Γ not below 0.
+- **The slope is asked evenly over the stretch**, with one bound for all of it, as Bishop asks; a slope at each point alone is not
+  enough to reason from without choice.
+
+No goal, window or score changed.
+
 ## Dec 28, 2026: a phase as many small straight steps, without choice
 
 `RealityCheck/StraightSteps.lean` builds a turn from the step Schrödinger's equation gives. The picture: a hand that steps along the
