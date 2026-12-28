@@ -383,7 +383,8 @@ def afterglow (warmer : Bool) : Fraction := if warmer then 272548 / 100000 * (1 
 
 /-- The universe on the constructive reals: the curve above, Planck's photons per mode 1/(e^(ν/T) − 1), the
 afterglow, and a small ripple 10⁻⁵·a, the matter era's growing mode, from redshift 99 to 3. The heat radiation is the sheet's own
-formula written again on these numbers; no theorem ties the two copies together. -/
+formula written again on these numbers, and the era's two ends are fractions near the sheet's own times; no theorem ties either pair
+together. -/
 def exactCosmos : Cosmos constructiveRealScalars :=
   { Expansion.cosmos with
     occupancyT := HeatRadiation.photons

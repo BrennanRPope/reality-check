@@ -444,8 +444,8 @@ def exp : ConstructiveReal → ConstructiveReal := ofFamily _ ExpSeries.evenly
 theorem exp_eq_ofSeries : exp = ofSeries ExpSeries.within_one :=
   ofFamily_congr (funext fun n => funext fun q => (ExpSeries.weighted_one q n).symm)
 
-/-- **The exponential at a fraction, between two fractions**: the first 16 terms and twice the next one. For a fraction from −2 to 2,
-so the bracket is narrower than a part in a hundred million. -/
+/-- **The exponential at a fraction, between two fractions**: the first 16 terms, give or take twice the term that 2's own
+series has next. So for a fraction from −2 to 2, e^q is within a hundred-millionth of that sum. -/
 theorem exp_between {q lo hi : Fraction} (near : q ≤ 2 ∧ -2 ≤ q)
     (below : lo + 2 * ExpSeries.term 2 16 ≤ ExpSeries.sum q 16) (above : ExpSeries.sum q 16 + 2 * ExpSeries.term 2 16 ≤ hi) :
     ofFraction lo ≤ exp (ofFraction q) ∧ exp (ofFraction q) ≤ ofFraction hi := by

@@ -269,6 +269,7 @@ theorem one_add_mu_pos : 0 < 1 + mu := add_pos zero_lt_one mu_pos
 theorem neg_le_neg {a b : R} (h : a ≤ b) : -b ≤ -a :=
   le_of_eq_add (c := b - a) (by constructive_ring) (le_iff_sub_nonneg.mp h)
 
+/-- g's second part gains too: μ is at least 1 and e⁻ᵗ falls, so its share of the gain is not below 0. -/
 theorem growth_falls_back {t t' : R} (h : t ≤ t') : 0 ≤ (mu - 1) * (exp (-t) - exp (-t')) :=
   mul_nonneg (le_iff_sub_nonneg.mp one_le_mu) (le_iff_sub_nonneg.mp (exp_le_exp (neg_le_neg h)))
 
@@ -409,7 +410,8 @@ theorem growth_at_end : ofFraction (12499 / 100000) ≤ growth matterEnd ∧ gro
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
   exact ⟨le_trans (of_fractions (by decide +kernel)) h.1, le_trans h.2 (of_fractions (by decide +kernel))⟩
 
-/-- The scale factor is between 99 and 101 ten-thousandths at the start of the matter era: redshift 99, to within one. -/
+/-- The scale factor is between 99 and 101 ten-thousandths at the start of the matter era: redshift 98 to
+about 100. -/
 theorem scale_at_start : ofFraction (99 / 10000) ≤ scale matterStart ∧ scale matterStart ≤ ofFraction (101 / 10000) :=
   scale_between growth_at_start (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
