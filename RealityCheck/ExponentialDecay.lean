@@ -87,7 +87,8 @@ attribute [local instance] Semiring.natCast
 
 /-- **Decay with no memory at the rate Γ**, as a list of what a chance S(t) to survive must do: start at 1; multiply over times
 laid end to end, so what comes next never depends on the time already survived; and over a short tick t lose the share Γt, to within
-(Γt)². That it stays a chance, from 0 to 1, follows (`SteadyDecay.share`). -/
+(Γt)². That it stays a chance, from 0 to 1, follows for a rate not below 0, on numbers with a whole number above each
+(`SteadyDecay.share`). -/
 structure SteadyDecay (Γ : α) (S : α → α) : Prop where
   start : S 0 = 1
   no_memory : ∀ {t s : α}, 0 ≤ t → 0 ≤ s → S (t + s) = S t * S s

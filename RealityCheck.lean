@@ -31,6 +31,7 @@ import RealityCheck.SharpPosition
 import RealityCheck.Exchange
 import RealityCheck.SeriesProduct
 import RealityCheck.Turning
+import RealityCheck.GridWaves
 import RealityCheck.TwoSpins
 import RealityCheck.HeatRadiation
 import RealityCheck.ExponentialDecay

@@ -315,7 +315,7 @@ theorem gap (s : Levels) : inner (x s) (p s) - inner (p s) (x s) = I * inner s s
 /-- **The uncertainty bound** in every unit state: 1 ≤ 4·(spread of x)²·(spread of p)², with ħ = 1. -/
 theorem uncertainty (s : Levels) (unit : inner s s = 1) :
     1 ≤ 4 * ((inner (product.off (x s) s) (product.off (x s) s)).re * (inner (product.off (p s) s) (product.off (p s) s)).re) := by
-  have h := product.robertson s (x s) (p s) 1 unit (mean_im x_symm s) (mean_im p_symm s) ((gap s).trans (by rw [unit]; rfl))
+  have h := product.robertson s (x s) (p s) 1 (mean_im x_symm s) (mean_im p_symm s) ((gap s).trans (by rw [unit]; rfl))
   rw [show (1 : Fraction) * 1 = 1 by decide +kernel] at h
   exact h
 

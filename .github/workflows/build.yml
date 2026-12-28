@@ -305,9 +305,6 @@ jobs:
           assert d["choiceFreeKnown"] and all(t["choiceFree"] in (True, False) for t in d["targets"] if t["met"]), name
           assert h["choiceFree"] == sum(t["met"] and t["choiceFree"] for t in inside) <= h["met"], (name, h)
           assert w["choiceFree"] == sum(t["met"] and bool(t["choiceFree"]) for t in d["targets"]) <= w["met"], (name, w)
-          # sheets whose every met target has a proof without choice; one that slips back fails here
-          if out.name == "page-quantumMechanics":
-              assert w["choiceFree"] == w["met"], (name, [t["id"] for t in d["targets"] if t["met"] and not t["choiceFree"]])
           # the overlap tier has its own ids, is asked only of a unifier, and nothing in it is ever met or derived
           ids = {t["id"] for t in d["targets"]}
           for r in d["overlap"]:
@@ -327,3 +324,14 @@ jobs:
                 + (", overlap tier asked" if d["unifies"] else ""))
           PY
           done
+
+      - name: Every goal quantum mechanics meets has a proof without choice, the newly met ones too; a sheet that is gone, renamed or meets nothing fails
+        run: |
+          python3 - "$RUNNER_TEMP/quantumMechanics.json" <<'PY'
+          import json, sys
+          met = [t for t in json.load(open(sys.argv[1]))["targets"] if t["met"]]
+          assert met, "quantum mechanics meets no goal"
+          leaning = [t["id"] for t in met if not t["choiceFree"]]
+          assert not leaning, f"met only with the axiom of choice: {leaning}"
+          print("ok: every goal quantum mechanics meets has a proof without choice")
+          PY

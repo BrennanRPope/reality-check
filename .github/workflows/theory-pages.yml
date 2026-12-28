@@ -44,7 +44,9 @@ jobs:
           done
 
       - name: Write the pages
-        run: python3 scripts/theory_pages.py --json-dir "$RUNNER_TEMP/runs" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -o pipefail
+          python3 scripts/theory_pages.py --json-dir "$RUNNER_TEMP/runs" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Commit them if they changed
         run: |
