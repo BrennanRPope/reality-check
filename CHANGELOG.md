@@ -3,6 +3,56 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: the rate alone fixes the decay curve, without choice
+
+`RealityCheck/DecayCurve.lean` proves that S′ = −Γ·S with S(0) = 1 has one solution. The picture: run two such curves side by side in
+short ticks. Each tick keeps the same share of both, so only the ticks' tiny misses can part them, and those add up to nothing.
+
+- **One curve** (`decay_only`): any curve that starts at 1 and falls at the rate Γ times itself is e^(−Γt), Γ not below 0.
+- **The slope is asked evenly over the stretch**, with one bound for all of it, as Bishop asks: the proof needs the
+  misses to add up to nothing.
+
+No goal, window or score changed.
+
+## Dec 28, 2026: a phase as many small straight steps, without choice
+
+`RealityCheck/StraightSteps.lean` builds a turn from the step Schrödinger's equation gives. The picture: a hand that steps along the
+tangent ends a little outside the circle each time, by about the step's square; n of those together are as small as you like once the
+steps are.
+
+- **The limit** (`turn_limit`): with n·u = T, (1 + iu)ⁿ comes within any margin of e^(iT) from some number of steps on.
+- **A number near 1 has powers near 1** (`power_near_one`), the one bound behind it.
+
+No goal, window or score changed.
+
+## Dec 28, 2026: the ring's own root and phase, without choice
+
+`RealityCheck/RingPhase.lean` hands the ring of points its own root of 1. The picture: cut a full turn into N equal ticks; after all of
+them the hand is back.
+
+- **The root** (`omega_pow`): the hand after one tick, whose N-th power is 1. Familiar name: e^(2πi/N). (In Lean `omega N` belongs to a
+  ring of N + 1 points, so there is always a point.)
+- **The phase is the line's at the grid points, exactly** (`phase_grid`, `ring_phase`): with a spacing a whose square is one tick, m·n
+  ticks turn the hand as far as the rectangle m·a by n·a does on the line.
+- **The line's rule is the limit of the ring's** (`phase_limit`): as the ring gets more points the spacing goes to 0 (`spacing_small`),
+  every place on the line has grid points within two steps of it (`near_point`), and the ring's phases there close in on the line's.
+  The nearest grid point can't be picked without choice, so the limit is proved for every one that near.
+
+No goal, window or score changed.
+
+## Dec 28, 2026: the quarter turn, without choice
+
+`RealityCheck/QuarterTurn.lean` builds a constructive real where cosine is 0 and sine is 1; its familiar name is π/2. The picture: stand a
+little short of the top of the circle and go on by how far the hand still leans to the side. Each step is kept below a bound and
+leaves the lean under half of it, so the bound halves every time, the walk settles, and where it settles nothing is left to lean.
+
+- **i, −1 and 1 are one, two and four quarter turns** (`turn_quarter`, `turn_half`, `turn_full`).
+- **No zero is searched for by comparing numbers**, which can't be done on constructive reals; every step of the walk is a fraction.
+- **The two coupled spins swap completely** (`TwoSpins.z_flip`): the one that started up is all the way down when the exchange's phase
+  has gone a quarter round.
+
+No goal, window or score changed.
+
 ## Dec 28, 2026: the uncertainty bound for every smooth wave, without choice
 
 `RealityCheck/WaveUncertainty.lean` proves the bound on the line for every smooth wave that dies away, about any two centres:

@@ -309,7 +309,7 @@ theorem stretch {L : α} (h : 0 ≤ L) : -L ≤ L := le_of_eq_add (c := L + L) (
 theorem exists_past_both {a b : α} (ha : 0 ≤ a) (hb : 0 ≤ b) : ∃ L, 0 ≤ L ∧ a ≤ L ∧ b ≤ L :=
   ⟨a + b, add_nonneg ha hb, le_of_eq_add rfl hb, le_of_eq_add (c := a) (by constructive_ring) ha⟩
 
-/-- A curve on the line has only one area. -/
+/-- A curve on the line has only one area, on numbers with a whole number above each. -/
 theorem LineArea.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : α → α} {A A' : α} (h : LineArea f A)
     (h' : LineArea f A') : A = A' := by
   obtain ⟨W, area, near⟩ := h; obtain ⟨W', area', near'⟩ := h'
