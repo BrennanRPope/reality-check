@@ -196,6 +196,9 @@ theorem within_zero {p e : Fraction} : Within (ofFraction p) 0 (ofFraction e) �
     exact ⟨show ofFraction p ≤ ofFraction (0 + e) from of_fractions (by constructive_linarith),
       show ofFraction 0 ≤ ofFraction (p + e) from of_fractions (by constructive_linarith)⟩
 
+/-- What is not below −x is not below −y for a wider y. -/
+theorem below_wider {x y z : Fraction} (h : x ≤ y) (k : -x ≤ z) : -y ≤ z := by constructive_linarith
+
 /-- **The walk closes in.** After n steps it stands between 1 and 2, with room for all the steps still to come; the next step is at most
 its share; and the hand is above half its height. -/
 theorem closing : ∀ n, (aim n ≤ 2 - 2 * share n ∧ 1 + 2 * share n ≤ aim n) ∧
@@ -288,7 +291,7 @@ theorem closing : ∀ n, (aim n ≤ 2 - 2 * share n ∧ 1 + 2 * share n ≤ aim 
       constructive_linarith
     constructor
     · exact OrderedFieldFacts.le_trans t1 fits
-    · generalize share (n + 1) * (1 / 64) + 31 * (share n * (1 / 64)) = x at *; constructive_linarith
+    · exact below_wider fits t2
 
 /-- All the steps from the n-th on together stay below twice its share. -/
 theorem aim_near (n : Nat) : ∀ j, aim (n + j) - aim n ≤ 2 * share n - 2 * share (n + j) ∧
