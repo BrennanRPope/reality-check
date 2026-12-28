@@ -145,7 +145,9 @@ theorem grid_gap (n : Nat) {x : Nat → α} {a c : α} (even : ∀ k, x (k + 1) 
 
 /-- **The uncertainty bound on every grid.** In plain words: on any even row of points, the spread in place times the spread in
 momentum, about any two centres, is at least half of how much the wave looks like itself moved by one step. Formally, in squares,
-with L = Re⟨ψ | ψ moved by one step⟩, spacing a, c = 1/(2a) and any p and q: L² ≤ 4·‖(x − p)ψ‖²·‖(P − q)ψ‖². -/
+with L = Re⟨ψ | ψ moved by one step⟩, spacing a, c = 1/(2a) and any p and q: L² ≤ 4·‖(x − p)ψ‖²·‖(P − q)ψ‖². For the plain lengths in
+place of their squares, use `lengths_bound`. The grid has at least one point; with none, every overlap is an empty sum and both sides
+are 0. -/
 theorem grid_uncertainty (n : Nat) {x : Nat → α} {a c : α} (even : ∀ k, x (k + 1) = x k + a) (hc : 2 * (a * c) = 1)
     (ψ : Nat → V) (p q : α) :
     ((onGrid K (n + 1)).inner ψ (up K n ψ)).re * ((onGrid K (n + 1)).inner ψ (up K n ψ)).re ≤
@@ -224,7 +226,8 @@ theorem no_finite_rule_field {K : Type} [Field K] (n : Nat) (ones : sumTo (n + 1
     _ = 0 := by rw [none]; constructive_ring
 
 /-- **Over a field of characteristic 0**, where counting up never comes back to 0, no finite table keeps the rule for any number of
-points. -/
+points. The points may carry any names: when a list `name` runs through them once each, a table X over the names is x i j = X (name i)
+(name j). -/
 theorem no_finite_rule_charZero {K : Type} [Field K] [IsCharP K 0] (n : Nat) (x p : Nat → Nat → K) (c : K)
     (rule : ∀ i, i < n + 1 → sumTo (n + 1) (fun j => x i j * p j i - p i j * x j i) = c) : c = 0 :=
   no_finite_rule_field n (fun h => OrderedFieldFacts.charZero_ofNat_ne_zero n ((ones_count (n + 1)).symm.trans h)) x p c rule

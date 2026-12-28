@@ -3,6 +3,15 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: three small gaps in the uncertainty bound on grids
+
+- **Place need not be symmetric** for the two orders of place and momentum to differ by i times how much the state looks like itself one
+  step on (`EvenSteps.orders`, `EvenSteps.commutator`); a ladder is even steps with a symmetric place, and only the bound asks for that.
+- **The bound with its roots taken** (`lengths_bound`), wherever the lengths have roots, as they do on the constructive reals.
+- **The points may carry any names**, by listing them; said where the finite rule is ruled out.
+
+No goal, window or score changed.
+
 ## Dec 28, 2026: a wave with its areas worked out, without choice
 
 `RealityCheck/BumpWave.lean` hands the uncertainty bound its first wave with all three areas: the square of the bump 1 − x², nought
