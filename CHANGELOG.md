@@ -18,9 +18,9 @@ No goal, window or score changed.
 
 ## Dec 28, 2026: the build fails on a Lean file that no list names
 
-A layer is built and audited from the list of imports at its top, so a file missing from the list was never compiled, and nothing said
-so. `scripts/imports.py`, the build's first step, now checks the lists of `RealityCheck/`, `RealityCheckCalculus/` and `Theories/`
-against their Lean files. It takes the place of a check on `Theories/` alone.
+A layer is built and audited from the list of imports at its top, so a file missing from the list is never compiled. For `Theories/`
+the build already said so; for `RealityCheck/` and `RealityCheckCalculus/` nothing did. `scripts/imports.py`, the build's first step,
+now checks all three lists against their Lean files, in place of the check on `Theories/` alone.
 
 No goal, window or score changed.
 
