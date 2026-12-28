@@ -1,5 +1,6 @@
 import RealityCheck.ConstructiveFunctions
 import RealityCheck.Goals
+import RealityCheck.Logarithm
 import RealityCheck.SeriesProduct
 import RealityCheck.Slope
 
@@ -25,6 +26,10 @@ out by hand, one argument for both directions of time.
 **The matter era** (`scale_rises`, `scale_at_start`, `scale_at_end`). g(t) is a rising curve plus a rising curve, so the scale factor
 grows at every time after the start. At t = −1.17915 it is 1/100 to within a part in a hundred, and at t = −0.99732 it is 1/4 to
 within a part in 250: redshift 99 to 3, the stretch over which K5 asks a ripple to keep step.
+
+**The start** (`start`). The curve is 0 at one time before now, t = −u₀, with e^(2u₀) = (μ + 1)/(μ − 1), so u₀ is half a logarithm. Counted
+from there the curve is the textbook one, sinh u / sinh u₀ (`growth_from_start`), with tanh u₀ = 1/μ (`start_ratio`), and the scale
+factor is above 0 and grows at every later time (`scale_pos`, `scale_rises_from_start`).
 
 Known physics and known mathematics; what this file adds is that no step chooses. Core Lean only.
 -/
@@ -399,6 +404,84 @@ theorem start_before_end : matterStart < matterEnd := lt_of_fractions (by decide
 /-- g is above 0 through the whole era. -/
 theorem growth_in_era {t : R} (h : matterStart ≤ t) : 0 ≤ growth t :=
   le_trans (le_trans (of_fractions (p := 0) (by decide +kernel)) growth_at_start.1) (growth_le h)
+
+/-! ## The start -/
+
+theorem mu_sub_one_pos : 0 < mu - 1 :=
+  lt_iff_sub_pos.mp (lt_of_lt_of_le (show ofFraction 1 < ofFraction (1208244 / 1000000) from lt_of_fractions (by decide +kernel))
+    mu_between.1)
+
+/-- **The start of the universe**, in the curve's unit of time from now: −u₀, with u₀ half the logarithm of
+(μ + 1)/(μ − 1) = 1 + 2/(μ − 1). -/
+def start : R := -(ofFraction (1 / 2) * log (1 + 2 * reciprocal (mu - 1) mu_sub_one_pos))
+
+/-- (μ − 1)·e^(2u₀) = 1 + μ. -/
+theorem start_square : (mu - 1) * (exp (-start) * exp (-start)) = 1 + mu := by
+  have inv : (mu - 1) * reciprocal (mu - 1) mu_sub_one_pos = 1 := mul_recip _ mu_sub_one_pos
+  have r0 : 0 < reciprocal (mu - 1) mu_sub_one_pos := recip_pos _ mu_sub_one_pos
+  have one : (1 : R) ≤ 1 + 2 * reciprocal (mu - 1) mu_sub_one_pos := le_of_eq_add rfl (mul_nonneg (num% 2) (le_of_lt r0))
+  have twice : -start + -start = log (1 + 2 * reciprocal (mu - 1) mu_sub_one_pos) := by
+    unfold start
+    generalize log (1 + 2 * reciprocal (mu - 1) mu_sub_one_pos) = l
+    calc - -(ofFraction (1 / 2) * l) + - -(ofFraction (1 / 2) * l) = 2 * ofFraction (1 / 2) * l := by constructive_ring
+      _ = l := by rw [two_half]; constructive_ring
+  rw [← exp_add, twice, exp_log one]
+  calc (mu - 1) * (1 + 2 * reciprocal (mu - 1) mu_sub_one_pos)
+      = mu - 1 + 2 * ((mu - 1) * reciprocal (mu - 1) mu_sub_one_pos) := by constructive_ring
+    _ = 1 + mu := by rw [inv]; constructive_ring
+
+/-- At the start the curve's two parts are equal and opposite: (1 + μ)·e^(−u₀) = (μ − 1)·e^(u₀). -/
+theorem start_balance : (1 + mu) * exp start = (mu - 1) * exp (-start) := by
+  calc (1 + mu) * exp start = (mu - 1) * (exp (-start) * exp (-start)) * exp start := by rw [start_square]
+    _ = (mu - 1) * exp (-start) * (exp start * exp (-start)) := by constructive_ring
+    _ = (mu - 1) * exp (-start) := by rw [exp_mul_exp_neg]; constructive_ring
+
+/-- **The curve is 0 at the start.** -/
+theorem growth_start : growth start = 0 := by
+  unfold growth
+  calc ofFraction (1 / 2) * ((1 + mu) * exp start + (1 - mu) * exp (-start))
+      = ofFraction (1 / 2) * ((mu - 1) * exp (-start) + (1 - mu) * exp (-start)) := by rw [start_balance]
+    _ = 0 := by constructive_ring
+
+/-- **Counted from the start the curve is the textbook one**: g·(e^(u₀) − e^(−u₀)) = eᵘ − e⁻ᵘ a time u after the start. Familiar form:
+sinh u / sinh u₀. -/
+theorem growth_from_start (u : R) : growth (start + u) * (exp (-start) - exp start) = exp u - exp (-u) := by
+  have b := start_balance; have s := start_square; have i := exp_mul_exp_neg start
+  unfold growth
+  rw [show -(start + u) = -start + -u by constructive_ring, exp_add, exp_add]
+  generalize exp start = l at *; generalize exp (-start) = h at *; generalize exp u = E; generalize exp (-u) = F
+  calc ofFraction (1 / 2) * ((1 + mu) * (l * E) + (1 - mu) * (h * F)) * (h - l)
+      = ofFraction (1 / 2) * ((1 + mu) * l * E - (mu - 1) * h * F) * (h - l) := by constructive_ring
+    _ = ofFraction (1 / 2) * ((mu - 1) * h * E - (mu - 1) * h * F) * (h - l) := by rw [b]
+    _ = ofFraction (1 / 2) * ((mu - 1) * (h * h) - (mu - 1) * (l * h)) * (E - F) := by constructive_ring
+    _ = 2 * ofFraction (1 / 2) * (E - F) := by rw [s, i]; constructive_ring
+    _ = E - F := by rw [two_half]; constructive_ring
+
+/-- μ·(e^(u₀) − e^(−u₀)) = e^(u₀) + e^(−u₀). Familiar form: tanh u₀ = 1/μ = √Ω_Λ, so u₀ is the textbook's. -/
+theorem start_ratio : mu * (exp (-start) - exp start) = exp (-start) + exp start := by
+  calc mu * (exp (-start) - exp start)
+      = exp (-start) + exp start + ((mu - 1) * exp (-start) - (1 + mu) * exp start) := by constructive_ring
+    _ = exp (-start) + exp start := by rw [start_balance]; constructive_ring
+
+/-- The start is before the matter era, and so before now. -/
+theorem start_before_era : start ≤ matterStart := by
+  have up : growth start < growth matterStart := by
+    rw [growth_start]; exact lt_of_lt_of_le (lt_of_fractions (p := 0) (by decide +kernel)) growth_at_start.1
+  exact le_iff_not_lt.mpr fun k => le_iff_not_lt.mp (growth_le (le_of_lt k)) up
+
+/-- The scale factor is 0 at the start. -/
+theorem scale_start : scale start = 0 := by
+  refine le_antisymm (le_of_cube_le (le_refl 0) ?_) (scale_nonneg _)
+  rw [scale_cube, growth_start]; exact le_of_eq (by constructive_ring)
+
+/-- **The scale factor grows at every time from the start on.** -/
+theorem scale_rises_from_start {t t' : R} (h0 : start ≤ t) (h : t < t') : scale t < scale t' :=
+  scale_rises (by rw [← growth_start]; exact growth_le h0) h
+
+/-- **And it is above 0 at every time after the start.** -/
+theorem scale_pos {t : R} (h : start < t) : 0 < scale t := by
+  have k := scale_rises_from_start (le_refl start) h
+  rwa [scale_start] at k
 
 /-! ## K1 on the constructive reals -/
 

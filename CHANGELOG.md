@@ -3,6 +3,19 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: the universe's curve from its start, without choice
+
+`RealityCheck/Logarithm.lean` gives a constructive real not below 1 its logarithm (`exp_log`). The picture: cut the line into equal parts
+and count how many fit before the exponential's first terms pass the number. The exponential is steep, so the counts settle.
+
+`RealityCheck/Expansion.lean` uses it to place the start of the flat universe's curve:
+
+- **The start** (`start`) is half a logarithm before now, and the scale factor is 0 there (`scale_start`).
+- **Counted from there** the curve is the textbook sinh u / sinh u₀ (`growth_from_start`), with tanh u₀ = √Ω_Λ (`start_ratio`).
+- **The scale factor grows at every later time** (`scale_rises_from_start`) and is above 0 there (`scale_pos`).
+
+No goal, window or score changed.
+
 ## Dec 28, 2026: the build fails on a Lean file that no list names
 
 A layer is built and audited from the list of imports at its top, so a file missing from the list was never compiled, and nothing said

@@ -29,6 +29,7 @@ import RealityCheck.Oscillator
 import RealityCheck.SharpPosition
 import RealityCheck.Exchange
 import RealityCheck.SeriesProduct
+import RealityCheck.Logarithm
 import RealityCheck.Expansion
 import RealityCheck.Turning
 import RealityCheck.GridWaves
