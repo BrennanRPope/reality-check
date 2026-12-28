@@ -3,6 +3,30 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 27, 2026: every ladder of steps has the bound, without choice
+
+Four things the grids still had only on Mathlib's side are proved without choice. The picture: a ladder is a place, a step up and a
+step down; whichever way you climb, each link leaves one spacing.
+
+- **Any ladder, not only a grid's** (`InnerProduct.Ladder`): when a step up in one state is a step down in the other, and each step
+  moves the place by the same spacing, the two orders differ by how much a state looks like itself one step on, and the bound
+  follows (`Ladder.uncertainty`). An even row of points is a ladder (`GridWaves.grid_ladder`), and `grid_uncertainty` is now that one
+  proof with nothing added.
+- **Position and momentum are symmetric between any two waves** (`place_symmetric`, `momentum_symmetric`), so their averages are plain
+  numbers for a reason, not by a sum of their own (`Symmetric.mean_im`).
+- **No finite table, over any field of characteristic 0** (`no_finite_rule_charZero`), beside the one for amplitudes: both read down the
+  same diagonal (`points_times_rule`). It holds wherever as many ones as there are points don't add up to 0 (`no_finite_rule_field`).
+- **The line's rule for spinors too** (`line_rule`): the values at each place are anything amplitudes can scale.
+
+For a sheet that uses these files: `turned` and `line_rule` take a new argument, `scale`, how an amplitude scales a value, and
+`line_rule` asks that scaling twice is scaling by the product. For one amplitude at each place `scale` is multiplication, and the
+statement is the old one. The lemmas `inner_momentum`, `links_back`, `place_mean` and `momentum_mean` are cases of the new facts and are
+gone; `Symmetric.mean_im` gives the two means. Two helpers that nothing uses are gone too: `add_up_same`, which `sumTo_scale` with
+`ones_plain` gives, and `sumTo_im_zero` (a sum of amplitudes with no imaginary part has none), which has no replacement.
+
+Still only on Mathlib's reals: the ring's own root and its phase, and the limits as the spacing shrinks. No goal, window or score
+changed.
+
 ## Dec 27, 2026: the uncertainty bound on every grid, without choice
 
 The exact uncertainty bound for waves on finitely many points, the wave on one point, the rule no table keeps, and the clock and
