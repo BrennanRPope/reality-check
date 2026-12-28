@@ -5,8 +5,12 @@ A goal is only ever reworked, never deleted.
 
 ## Dec 28, 2026: three small gaps in the uncertainty bound on grids
 
-- **Place need not be symmetric** for the two orders of place and momentum to differ by i times how much the state looks like itself one
-  step on (`EvenSteps.orders`, `EvenSteps.commutator`); a ladder is even steps with a symmetric place, and only the bound asks for that.
+- **Place need not be symmetric** for the two orders of place and momentum to differ by i times the real part of how much the state looks
+  like itself one step on (`EvenSteps.orders`). `EvenSteps.commutator` says it with momentum itself, for a place that keeps the one mix
+  momentum makes, the step up less the step down, times a number. A ladder is even steps with a symmetric place; its bound, and the
+  comparison with place moved to the left of the overlap (`Ladder.gap`), still ask for that.
+- `Ladder`'s fields `back`, `up` and `down` now come from `EvenSteps`: `L.back` still works, but the full name `Ladder.back` and the old
+  order of its parts don't.
 - **The bound with its roots taken** (`lengths_bound`), wherever the lengths have roots, as they do on the constructive reals.
 - **The points may carry any names**, by listing them; said where the finite rule is ruled out.
 
@@ -20,7 +24,12 @@ outside −1 to 1.
 - **No corner**: what is left of a number above 0 has a corner, and its square has none, by one inequality for both sides.
 - **Its areas are fractions** (`wave_areas`): size 256/315, squared spread in place 256/3465 and in momentum 256/105. Each power of the
   bump has a fixed share of the area of the one before, since x·Bⁿ is 0 at both ends.
-- **It comes near the limit** (`near_bound`): four times the two spreads is twelve elevenths of the squared size.
+- **It meets the bound and comes near the limit** (`wave_bound`, `near_bound`): four times the two squared spreads multiplied is twelve
+  elevenths of the squared size.
+
+No goal, window or score changed.
+
+## Dec 28, 2026: a curve whose slope rises bends up, without choice
 
 `RealityCheck/Area.lean` gains `EvenSlope.bends_up`: a curve whose slope rises bends up, so its height is below the middle of its
 neighbours'.
@@ -32,11 +41,13 @@ No goal, window or score changed.
 `RealityCheck/DecayCurve.lean` proves that S′ = −Γ·S has one solution for each start. The picture: run one curve forwards and another
 with the same rate backwards at once. What one loses the other gains, so their product is level, and its two ends compare the curves.
 
+- **One curve** (`decay_only`): on the constructive reals, any curve that changes at the rate −Γ times itself is S(0)·e^(−Γt), for decay
+  and growth alike, before time 0 and after, by one argument. It takes the place of an earlier statement for a start of 1, a rate not
+  below 0 and the time from 0 on, which it gives back.
 - **Two curves with the same rate keep their ratio** (`TameCurve.ratio_of_same_rate`): S(b)·T(a) = S(a)·T(b), on numbers with a whole
   number above each.
-- **One curve** (`decay_only`): any curve that changes at the rate −Γ times itself is S(0)·e^(−Γt), for decay and growth alike, before
-  time 0 and after. One argument covers all four, and replaces the first version's, which followed two curves side by side in short
-  ticks from time 0 on with Γ not below 0 (`same_fall`).
+- **Two curves that start together stay together** (`same_fall`), on the same numbers, for a rate not below 0 and any start: side by
+  side in short ticks, each tick keeps the same share of both, so only the ticks' tiny misses can part them.
 - **The slope is asked evenly over the stretch**, with one bound for all of it.
 - **The rules it needs** are in `RealityCheck/TameCurve.lean`: the slopes of sums, multiples and products, for even slopes.
 

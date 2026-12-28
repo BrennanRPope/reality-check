@@ -38,6 +38,7 @@ import RealityCheck.SmoothCurves
 import RealityCheck.Area
 import RealityCheck.WaveUncertainty
 import RealityCheck.TameCurve
+import RealityCheck.DecayCurve
 import RealityCheck.BumpWave
 import RealityCheck.QuarterTurn
 import RealityCheck.RingPhase

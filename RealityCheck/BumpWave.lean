@@ -17,7 +17,7 @@ Its areas come one from another. The curve x·Bⁿ starts and ends at 0, so ther
 (2n + 1)·Bⁿ − 2n·Bⁿ⁻¹. So each power's area is 2n/(2n + 1) of the one before (`area_power`), starting from 4/3 (`area_bump`).
 
 For the wave B² that gives size N = 256/315, spread in place U = 256/3465 and spread in momentum W = 256/105 (`wave_areas`), and 4UW is
-twelve elevenths of N² (`near_bound`): the bound's limit is missed by an eleventh.
+twelve elevenths of N² (`wave_bound`, `near_bound`): in squares, the bound's limit is missed by an eleventh.
 
 Known mathematics (Wallis's products; the wave is one of the spline-like bumps). On any numbers with a rule for what is left above 0
 (`IsPart`); the constructive reals have one (`aboveZero`). Core Lean only, no choice.
@@ -427,8 +427,6 @@ section Numbers
 open ConstructiveReal
 local notation "R" => ConstructiveReal
 
-theorem two_halves : (2 : R) * ofFraction (1 / 2) = 1 := congrArg ofFraction (show (2 : Fraction) * (1 / 2) = 1 by decide +kernel)
-
 /-- What is left of a constructive real above 0: half of v and its size together, with the size as the root of v². -/
 def aboveZero (v : R) : R := ofFraction (1 / 2) * (v + root 1 (v * v))
 
@@ -440,7 +438,7 @@ theorem aboveZero_part (v : R) : IsPart v (aboveZero v) := by
     rwa [show root 1 (v * v) ^ (1 + 1) = root 1 (v * v) * root 1 (v * v) by
       show 1 * root 1 (v * v) * root 1 (v * v) = _; constructive_ring] at this
   have b := within_of_mul_self_le r0 (le_of_eq rr.symm)
-  have t := two_halves
+  have t : (2 : R) * ofFraction (1 / 2) = 1 := congrArg ofFraction (show (2 : Fraction) * (1 / 2) = 1 by decide +kernel)
   have h0 : (0 : R) ≤ ofFraction (1 / 2) := of_fractions (p := 0) (by decide +kernel)
   unfold aboveZero
   generalize root 1 (v * v) = r at *; generalize ofFraction (1 / 2) = k at *
@@ -492,7 +490,12 @@ theorem wave_areas : LineArea (fun x => (amplitude.inner (wave x) (wave x)).re) 
     congrArg ofFraction (show (16 : Fraction) * (16 / 15 + -1 * (32 / 35)) = 256 / 105 by decide +kernel)] at w
   exact ⟨n, u, w⟩
 
-/-- **How near the bound it comes**: 4·U·W is twelve elevenths of N². -/
+/-- The uncertainty bound on this wave, N² ≤ 4·U·W: `wave_uncertainty` with the three areas put in. -/
+theorem wave_bound : ofFraction (256 / 315) * ofFraction (256 / 315) ≤ 4 * (ofFraction (256 / 3465) * ofFraction (256 / 105)) :=
+  wave_uncertainty exists_whole_above wave_smooth wave_areas.1 wave_areas.2.1 wave_areas.2.2
+
+/-- **How near the bound it comes**, on those same fractions: 4·U·W is twelve elevenths of N². With the roots taken, 2·√U·√W is about
+1.044 of N. -/
 theorem near_bound : 11 * (4 * ((256 / 3465 : Fraction) * (256 / 105))) = 12 * (256 / 315 * (256 / 315)) := by decide +kernel
 
 end Numbers
