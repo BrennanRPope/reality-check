@@ -5,10 +5,10 @@ import RealityCheck.ExponentialDecay
 /-!
 # The rate alone fixes the decay curve, without choice
 
-Any curve that is 1 at time 0 and changes, evenly over a stretch around it, at the rate −Γ times itself is e^(−Γt) there
+Any curve that changes, evenly over a stretch around time 0, at the rate −Γ times itself is its value at time 0 times e^(−Γt) there
 (`decay_only`), whatever the sign of Γ and on both sides of time 0: decay and growth, later and earlier, by one argument. The picture:
-undo the decay as it goes, by stretching the curve by e^(Γt). What the curve loses in each short time the stretching gives back, so
-the product is level (`undone_is_level`), and it is 1 at time 0.
+run the curve forwards and e^(−Γt) backwards at once. What one loses the other gains, so their product is level, and its two ends
+compare the two curves (`TameCurve.ratio_of_same_rate`).
 
 The slope is asked evenly over the stretch (`Area.EvenSlope`): one bound for all of it. The exponential has it (`tame_exp`).
 `ExponentialDecay.survival_only` starts from no memory and one tick instead; here only the slope is asked.
@@ -87,25 +87,28 @@ theorem tame_exp (k : R) : Tame (fun t => exp (k * t)) (fun t => k * exp (k * t)
       constructive_ring] at s
   exact s
 
-/-- **Undone as it goes, the curve is level**: S(t)·e^(Γt) is the same at the two ends of any stretch over which S has the even slope
-−Γ·S. -/
-theorem undone_is_level {S : R → R} {Γ a b M : R} (hab : a ≤ b) (hM : 0 ≤ M) (even : EvenSlope S (fun t => -Γ * S t) a b M) :
-    S b * exp (Γ * b) = S a * exp (Γ * a) := by
-  obtain ⟨N, N0, flat, _⟩ := (tame_of_rate hab hM even).mul hab ((tame_exp Γ).on a b)
-  have none : (fun t => -Γ * S t * exp (Γ * t) + S t * (Γ * exp (Γ * t))) = fun _ => (0 : R) := funext fun t => by
-    show -Γ * S t * exp (Γ * t) + S t * (Γ * exp (Γ * t)) = 0; constructive_ring
-  exact level_of_no_slope exists_whole_above (F := fun t => S t * exp (Γ * t)) hab N0 (by rw [← none]; exact flat)
+/-- The survival curve e^(−Γt) is tame, with slope −Γ times itself. -/
+theorem tame_survival (Γ : R) : Tame (survival Γ) (fun t => -Γ * survival Γ t) := by
+  have e : ∀ t : R, exp (-Γ * t) = survival Γ t := fun t => by
+    rw [show -Γ * t = -(Γ * t) by constructive_ring]; rfl
+  exact (tame_exp (-Γ)).congr e fun t => by rw [e t]
 
-/-- **The rate alone fixes the curve**: a curve that is 1 at time 0 and has the even slope −Γ·S over a stretch from a to b with 0 in it is
-e^(−Γt) everywhere on the stretch. Γ above 0 is decay and below 0 growth. Familiar form: S′ = −Γ·S with S(0) = 1 has one solution. -/
-theorem decay_only {S : R → R} {Γ a b M : R} (ha : a ≤ 0) (hb : 0 ≤ b) (hM : 0 ≤ M) (start : S 0 = 1)
-    (even : EvenSlope S (fun t => -Γ * S t) a b M) {t : R} (at_ : a ≤ t) (tb : t ≤ b) : S t = survival Γ t := by
-  have go : ∀ c, a ≤ c → c ≤ b → S c * exp (Γ * c) = S a * exp (Γ * a) := fun c ac cb =>
-    undone_is_level ac hM fun x y ax xy yc => even x y ax xy (le_trans yc cb)
-  have one : S t * exp (Γ * t) = 1 := by
-    rw [go t at_ tb, ← go 0 ha hb, start, show Γ * 0 = 0 by constructive_ring, exp_zero]; constructive_ring
-  calc S t = S t * (exp (Γ * t) * exp (-(Γ * t))) := by rw [exp_mul_exp_neg]; constructive_ring
-    _ = S t * exp (Γ * t) * exp (-(Γ * t)) := by constructive_ring
-    _ = survival Γ t := by rw [one]; show 1 * exp (-(Γ * t)) = exp (-(Γ * t)); constructive_ring
+/-- **The rate alone fixes the curve**: a curve with the even slope −Γ·S over a stretch from a to b with 0 in it is S(0)·e^(−Γt)
+everywhere on the stretch. Γ above 0 is decay and below 0 growth. Familiar form: S′ = −Γ·S has one solution for each start. -/
+theorem decay_only {S : R → R} {Γ a b M : R} (ha : a ≤ 0) (hb : 0 ≤ b) (hM : 0 ≤ M)
+    (even : EvenSlope S (fun t => -Γ * S t) a b M) {t : R} (at_ : a ≤ t) (tb : t ≤ b) : S t = S 0 * survival Γ t := by
+  obtain ⟨M', M0', even', _⟩ := (tame_survival Γ).on a b
+  have go : ∀ c, a ≤ c → c ≤ b → S c * survival Γ a = S a * survival Γ c := fun c ac cb =>
+    ratio_of_same_rate exists_whole_above ac hM M0' (fun x y ax xy yc => even x y ax xy (le_trans yc cb))
+      (fun x y ax xy yc => even' x y ax xy (le_trans yc cb))
+  have now := go 0 ha hb
+  rw [survival_zero] at now
+  have undo : survival Γ a * exp (Γ * a) = 1 := by
+    rw [← exp_mul_exp_neg (Γ * a)]; show exp (-(Γ * a)) * exp (Γ * a) = _; constructive_ring
+  calc S t = S t * (survival Γ a * exp (Γ * a)) := by rw [undo]; constructive_ring
+    _ = S t * survival Γ a * exp (Γ * a) := by constructive_ring
+    _ = S a * 1 * exp (Γ * a) * survival Γ t := by rw [go t at_ tb]; constructive_ring
+    _ = S 0 * (survival Γ a * exp (Γ * a)) * survival Γ t := by rw [← now]; constructive_ring
+    _ = S 0 * survival Γ t := by rw [undo]; constructive_ring
 
 end RealityCheck.DecayCurve

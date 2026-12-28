@@ -8,7 +8,8 @@ step's square) and both F and f are bounded, with one number M for all of it (`T
 −L to L (`Tame`).
 
 Tame curves add, scale and multiply, and times the place they stay tame, each with the slope the usual rules give (`Tame.add`,
-`Tame.scaled`, `Tame.times_place`, `TameOn.mul`). A curve that keeps a steady rate evenly is tame by itself (`tame_of_rate`). And a tame
+`Tame.scaled`, `Tame.times_place`, `TameOn.mul`). A curve that keeps a steady rate evenly is tame by itself (`tame_of_rate`), and two
+curves with the same rate keep their ratio (`ratio_of_same_rate`). And a tame
 curve that ends as high as it starts, far out both ways, has its area over the line at a glance (`Tame.line_area`).
 
 Known mathematics (the rules of slopes; the even slope is close to Bishop's, *Foundations of Constructive Analysis*, 1967, who asks no
@@ -208,5 +209,62 @@ theorem tame_of_rate {F : α → α} {k a b M : α} (hab : a ≤ b) (M0 : 0 ≤ 
     rw [show k * (0 : α) = 0 by constructive_ring] at kb
     exact ⟨b.wider (le_of_eq_add (c := M + (k * k + 1) * B) (by constructive_ring) (add_nonneg M0 KB)),
       kb.wider (le_of_eq_add (c := M + B) (by constructive_ring) (add_nonneg M0 B0))⟩
+
+/-- **Run backwards, a curve with rate k has rate −k**: F(a + b − x), which goes from b back to a. -/
+theorem _root_.RealityCheck.Area.EvenSlope.reversed_rate {F : α → α} {k a b M : α} (hab : a ≤ b) (M0 : 0 ≤ M)
+    (even : EvenSlope F (fun x => k * F x) a b M) :
+    ∃ M', 0 ≤ M' ∧ EvenSlope (fun x => F (a + b - x)) (fun x => -k * F (a + b - x)) a b M' := by
+  obtain ⟨B, B0, _, near⟩ := tame_of_rate hab M0 even
+  obtain ⟨W, eW⟩ : ∃ W, W = b - a := ⟨_, rfl⟩
+  have W0 : 0 ≤ W := by rw [eW]; exact le_iff_sub_nonneg.mp hab
+  have o := le_of_lt (zero_lt_one (α := α))
+  obtain ⟨C, eC⟩ : ∃ C, C = (k * k + 1) * W := ⟨_, rfl⟩
+  have C0 : 0 ≤ C := by rw [eC]; exact mul_nonneg (add_nonneg (mul_self_nonneg k) o) W0
+  refine ⟨(C + 1) * M + k * k * B, add_nonneg (mul_nonneg (add_nonneg C0 o) M0) (mul_nonneg (mul_self_nonneg k) B0),
+    fun x y ax xy yb => ?_⟩
+  have h0 := le_iff_sub_nonneg.mp xy; have hx := le_iff_sub_nonneg.mp ax; have hy := le_iff_sub_nonneg.mp yb
+  have low : a ≤ a + b - y := le_of_eq_add (c := b - y) (by constructive_ring) hy
+  have mid : a + b - y ≤ a + b - x := le_of_eq_add (c := y - x) (by constructive_ring) h0
+  have top : a + b - x ≤ b := le_of_eq_add (c := x - a) (by constructive_ring) hx
+  -- the step seen the right way round
+  have e : Within (F (a + b - x)) (F (a + b - y) + (a + b - x - (a + b - y)) * (k * F (a + b - y)))
+      (M * ((a + b - x - (a + b - y)) * (a + b - x - (a + b - y)))) := even (a + b - y) (a + b - x) low mid top
+  rw [show a + b - x - (a + b - y) = y - x by constructive_ring] at e
+  have small := within_zero_iff.mp (near (a + b - y) low (le_trans mid top)).1
+  -- k times the step is between −C and C
+  have step : Within (y - x) 0 W := within_zero_iff.mpr
+    ⟨by rw [eW]; exact le_of_eq_add (c := (b - y) + (x - a)) (by constructive_ring) (add_nonneg hy hx),
+      le_of_eq_add (c := y - x + W) (by constructive_ring) (add_nonneg h0 W0)⟩
+  have turn := step.scaled k
+  rw [show k * (0 : α) = 0 by constructive_ring, ← eC] at turn
+  have turn := within_zero_iff.mp turn
+  have t := e.times (m := k * (y - x) - 1) (P := C + 1)
+    (le_of_eq_add (c := (C - k * (y - x)) + (1 + 1)) (by constructive_ring)
+      (add_nonneg (le_iff_sub_nonneg.mp turn.1) (add_nonneg o o)))
+    (le_of_eq_add (c := k * (y - x) - -C) (by constructive_ring) (le_iff_sub_nonneg.mp turn.2))
+  show Within (F (a + b - y)) (F (a + b - x) + (y - x) * (-k * F (a + b - x))) _
+  generalize F (a + b - y) = v at *; generalize F (a + b - x) = u at *
+  obtain ⟨g1, g2⟩ := t.gaps
+  have kk := mul_nonneg (mul_self_nonneg (y - x)) (mul_self_nonneg k)
+  have p1 := mul_nonneg kk (le_iff_sub_nonneg.mp small.1)
+  have p2 := mul_nonneg kk (le_iff_sub_nonneg.mp small.2)
+  constructor
+  · exact le_of_eq_add (by constructive_ring) (add_nonneg g1 p1)
+  · exact le_of_eq_add (by constructive_ring) (add_nonneg g2 p2)
+
+/-- **Two curves with the same rate keep their ratio**, whatever the sign of the rate: S(b)·T(a) = S(a)·T(b). The picture: run S forwards
+and T backwards at once. What one gains the other loses, so the product S(x)·T(a + b − x) is level, and its two ends are the two sides.
+On numbers with a whole number above each. -/
+theorem ratio_of_same_rate (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {S T : α → α} {k a b M M' : α} (hab : a ≤ b) (hM : 0 ≤ M)
+    (hM' : 0 ≤ M') (hS : EvenSlope S (fun x => k * S x) a b M) (hT : EvenSlope T (fun x => k * T x) a b M') :
+    S b * T a = S a * T b := by
+  obtain ⟨N, N0, back⟩ := hT.reversed_rate hab hM'
+  obtain ⟨P, P0, flat, _⟩ := (tame_of_rate hab hM hS).mul hab (tame_of_rate hab N0 back)
+  have none : (fun x => k * S x * T (a + b - x) + S x * (-k * T (a + b - x))) = fun _ => (0 : α) := funext fun x => by
+    show k * S x * T (a + b - x) + S x * (-k * T (a + b - x)) = 0; constructive_ring
+  have ends : S b * T (a + b - b) = S a * T (a + b - a) :=
+    level_of_no_slope above (F := fun x => S x * T (a + b - x)) hab P0 (by rw [← none]; exact flat)
+  rw [show a + b - b = a by constructive_ring, show a + b - a = b by constructive_ring] at ends
+  exact ends
 
 end RealityCheck.TameCurve

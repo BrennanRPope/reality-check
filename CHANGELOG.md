@@ -29,12 +29,14 @@ No goal, window or score changed.
 
 ## Dec 28, 2026: the rate alone fixes the decay curve, without choice
 
-`RealityCheck/DecayCurve.lean` proves that S′ = −Γ·S with S(0) = 1 has one solution. The picture: undo the decay as it goes, by
-stretching the curve by e^(Γt). What the curve loses the stretching gives back, so the product stays level.
+`RealityCheck/DecayCurve.lean` proves that S′ = −Γ·S has one solution for each start. The picture: run one curve forwards and another
+with the same rate backwards at once. What one loses the other gains, so their product is level, and its two ends compare the curves.
 
-- **One curve** (`decay_only`): any curve that is 1 at time 0 and changes at the rate −Γ times itself is e^(−Γt), for decay and growth
-  alike, before time 0 and after. One argument covers all four, and replaces the first version's, which ran two curves side by side
-  from time 0 on with Γ not below 0 (`same_fall`).
+- **Two curves with the same rate keep their ratio** (`TameCurve.ratio_of_same_rate`): S(b)·T(a) = S(a)·T(b), on numbers with a whole
+  number above each.
+- **One curve** (`decay_only`): any curve that changes at the rate −Γ times itself is S(0)·e^(−Γt), for decay and growth alike, before
+  time 0 and after. One argument covers all four, and replaces the first version's, which followed two curves side by side in short
+  ticks from time 0 on with Γ not below 0 (`same_fall`).
 - **The slope is asked evenly over the stretch**, with one bound for all of it.
 - **The rules it needs** are in `RealityCheck/TameCurve.lean`: the slopes of sums, multiples and products, for even slopes.
 
