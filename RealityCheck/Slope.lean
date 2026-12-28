@@ -39,6 +39,10 @@ theorem le_of_eq_add {a b c : α} (e : b = a + c) (h : 0 ≤ c) : a ≤ b :=
 theorem lt_of_eq_add {a b c : α} (e : b = a + c) (h : 0 < c) : a < b :=
   lt_iff_sub_pos.mpr (by rw [e, show a + c - a = c by constructive_ring]; exact h)
 
+/-- Turning two numbers round 0 swaps their order. -/
+theorem neg_le_neg {a b : α} (h : a ≤ b) : -b ≤ -a :=
+  le_of_eq_add (c := b - a) (by constructive_ring) (le_iff_sub_nonneg.mp h)
+
 theorem two_pos : (0 : α) < 2 := by
   have h : (0 : α) < 1 + 1 := add_pos zero_lt_one zero_lt_one
   rwa [show (1 : α) + 1 = 2 by constructive_ring] at h
@@ -69,6 +73,28 @@ theorem mul_self_lt {a b : α} (ha : 0 ≤ a) (h : a < b) : a * a < b * b := by
   have hd := lt_iff_sub_pos.mp h
   have hs : 0 < b - a + (a + a) := lt_of_lt_of_le hd (le_of_eq_add rfl (add_nonneg ha ha))
   exact lt_of_eq_add (by constructive_ring) (mul_pos hd hs)
+
+/-- A number not below 0 whose cube is above 0 is above 0. -/
+theorem pos_of_cube_pos {b : α} (hb : 0 ≤ b) (h : 0 < b * b * b) : 0 < b := by
+  obtain ⟨ε, ε0, ε1, εb⟩ := exists_below_both zero_lt_one h
+  rcases lt_or_lt ε0 b with k | k
+  · exact k
+  · have e0 := le_of_lt ε0
+    have gap := mul_nonneg (le_of_lt (lt_iff_sub_pos.mp k))
+      (add_nonneg (add_nonneg (mul_nonneg e0 e0) (mul_nonneg e0 hb)) (mul_nonneg hb hb))
+    have rest := mul_nonneg (mul_nonneg e0 (le_of_lt (lt_iff_sub_pos.mp ε1))) (add_nonneg (le_of_lt zero_lt_one) e0)
+    have small : b * b * b ≤ ε :=
+      le_of_eq_add (c := (ε - b) * (ε * ε + ε * b + b * b) + ε * (1 - ε) * (1 + ε)) (by constructive_ring) (add_nonneg gap rest)
+    exact absurd εb (le_iff_not_lt.mp small)
+
+/-- Of two numbers not below 0, the one with the smaller cube is the smaller. -/
+theorem lt_of_cube_lt {a b : α} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a * a * a < b * b * b) : a < b := by
+  have hp := pos_of_cube_pos hb (lt_of_le_of_lt (mul_nonneg (mul_nonneg ha ha) ha) h)
+  have wide : 0 < b * b + (b * a + a * a) :=
+    lt_of_lt_of_le (mul_pos hp hp) (le_of_eq_add rfl (add_nonneg (mul_nonneg hb ha) (mul_nonneg ha ha)))
+  refine lt_iff_sub_pos.mpr (pos_of_mul_pos wide ?_)
+  have := lt_iff_sub_pos.mp h
+  rwa [show b * b * b - a * a * a = (b * b + (b * a + a * a)) * (b - a) by constructive_ring] at this
 
 /-- A square's root is at most another's when the squares are in order. -/
 theorem le_of_mul_self_le {a b : α} (hb : 0 ≤ b) (h : a * a ≤ b * b) : a ≤ b :=

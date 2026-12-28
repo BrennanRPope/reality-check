@@ -3,6 +3,34 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: the uncertainty bound for every smooth wave, without choice
+
+`RealityCheck/WaveUncertainty.lean` proves the bound on the line for every smooth wave that dies away, about any two centres:
+N² ≤ 4·U·W, with N the wave's size and U and W its squared spreads in place and momentum. It holds on any numbers a theory can bring that
+have a whole number above each, as the fractions and the constructive reals do; without that it can fail.
+
+- **One picture, no grids**: a mix of the wave's two spreads never has a size below 0, and the cross term's area is −N because what dies
+  away has no area under its slope (`SmoothWave.no_area`).
+- **What is asked of the wave** is written out (`SmoothWave`), and its three areas are handed over with it.
+
+The build's list of sample sheets now fails when two rows name the same sheet, and three facts about order moved from `Expansion.lean`
+to `Slope.lean`, where any numbers a theory can bring have them (`neg_le_neg`, `pos_of_cube_pos`, `lt_of_cube_lt`).
+
+No sheet uses it yet: it needs a wave with its areas worked out. No goal, window or score changed.
+
+## Dec 28, 2026: the area under a curve, without choice
+
+The first piece of the uncertainty bound for every smooth wave: areas, on any numbers a theory can bring (`RealityCheck/Area.lean`).
+The picture: a row of thin boxes under the curve. The area is the one number that no thin enough row misses by more than you allow.
+
+- **A property of a number, not an operation**, so no limit is built and nothing is chosen. Areas add and stretch
+  with the heights. On numbers with a whole number above each, a curve has at most one area (`HasArea.unique`) and areas keep their order;
+  without that, a stretch too long for any row of thin boxes has every number as its area.
+- **A rise is the area under its slope** (`area_of_rise`), when the slope is measured evenly over the stretch.
+- **Over the whole line** the areas from −L to L settle on one number (`LineArea`).
+
+No sheet uses it yet. No goal, window or score changed.
+
 ## Dec 28, 2026: ripples in step with the universe, without choice
 
 ΛCDM's exact model carries K5 too: from redshift 99 to 3 a small ripple keeps growing, in step with the model's own scale factor. It

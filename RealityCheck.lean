@@ -36,6 +36,8 @@ import RealityCheck.TwoSpins
 import RealityCheck.HeatRadiation
 import RealityCheck.ExponentialDecay
 import RealityCheck.SmoothCurves
+import RealityCheck.Area
+import RealityCheck.WaveUncertainty
 import RealityCheck.Mixing
 import RealityCheck.Decay
 import RealityCheck.Undo

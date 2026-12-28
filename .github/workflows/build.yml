@@ -325,14 +325,16 @@ jobs:
           PY
           done
 
-      - name: Every goal a sample sheet meets has a proof without choice; a sheet in Theories/ that isn't listed or didn't run fails, and so does quantum mechanics meeting nothing
+      - name: Every goal a sample sheet meets has a proof without choice; a sheet in Theories/ that isn't listed, is listed twice or didn't run fails, and so does quantum mechanics meeting nothing
         run: |
           python3 - "$RUNNER_TEMP" theory-pages/theories.tsv <<'PY'
           import csv, json, pathlib, sys
           runs, listed = pathlib.Path(sys.argv[1]), list(csv.DictReader(open(sys.argv[2]), delimiter="\t"))
           written = {p.stem for p in pathlib.Path("Theories").glob("*.lean")} - {"Blank"}  # the blank form isn't a theory
           assert {r["file"] for r in listed} == written, f"listed and written sheets differ: {written ^ {r['file'] for r in listed}}"
-          sheets = [r["ident"] for r in listed]
+          sheets, files = [r["ident"] for r in listed], [r["file"] for r in listed]
+          twice = sorted({x for column in (sheets, files) for x in column if column.count(x) > 1})
+          assert not twice, f"two rows name the same sheet: {twice}"
           met = {s: [t for t in json.load(open(runs / f"{s}.json"))["targets"] if t["met"]] for s in sheets}
           leaning = [(s, t["id"]) for s in sheets for t in met[s] if not t["choiceFree"]]
           assert not leaning, f"met only with the axiom of choice: {leaning}"
