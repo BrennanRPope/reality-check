@@ -253,8 +253,12 @@ theorem closing : ∀ n, (aim n ≤ 2 - 2 * share n ∧ 1 + 2 * share n ≤ aim 
         - (ofFraction (stepAt n) + -(64 * ofFraction (share n * (1 / 64)) * (64 * ofFraction (share n * (1 / 64))))))
         (by constructive_ring) (le_iff_sub_nonneg.mp b2)⟩
     have there : ofFraction (aim (n + 1)) = ofFraction (aim n) + ofFraction (stepAt n) := rfl
-    rw [← cos_add, ← sin_add, ← there] at next
-    obtain ⟨lean, high'⟩ := next
+    have lean : Within (cos (ofFraction (aim (n + 1)))) 0 (31 * ofFraction (share n * (1 / 64))) := by
+      rw [there, cos_add]; exact next.1
+    have top : 1 ≤ 2 * (sin (ofFraction (aim n)) * cos (ofFraction (stepAt n))
+      + cos (ofFraction (aim n)) * sin (ofFraction (stepAt n))) := next.2
+    have high' : 1 ≤ 2 * sin (ofFraction (aim (n + 1))) := by
+      rw [there, sin_add]; exact le_trans top (le_of_eq (by constructive_ring))
     have here : aim (n + 1) = aim n + stepAt n := rfl
     have half' : share (n + 1) = share n * (1 / 2) := rfl
     have r1' : aim (n + 1) ≤ 2 - 2 * share (n + 1) := by
@@ -332,8 +336,10 @@ theorem cos_quarter : cos quarterTurn = 0 := by
   have n2 := Nat.le_trans n1 (Nat.le_add_right (M + j) 10)
   obtain ⟨p1, p2⟩ := aim_inside (M + j)
   have δ0 : aim (M + j) - aim (M + j) ≤ δ := by constructive_linarith
-  have a := even _ _ n1 n2 _ _ p1 p2 p1 p2 δ0 δ0
-  have b := even _ _ n2 n1 _ _ p1 p2 p1 p2 δ0 δ0
+  have a : weighted cosWeight (aim (M + j)) (M + j) - weighted cosWeight (aim (M + j)) (M + j + 10) ≤ ε * (1 / 2) :=
+    even _ _ n1 n2 _ _ p1 p2 p1 p2 δ0 δ0
+  have b : weighted cosWeight (aim (M + j)) (M + j + 10) - weighted cosWeight (aim (M + j)) (M + j) ≤ ε * (1 / 2) :=
+    even _ _ n2 n1 _ _ p1 p2 p1 p2 δ0 δ0
   obtain ⟨c, d⟩ := (closing (M + j)).2.1
   have k := (aim_near M j).1; have k' := (aim_near M j).2
   have e := half_add ε; have q := share_pos (M + j); have q' := share_pos M
