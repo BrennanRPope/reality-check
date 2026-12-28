@@ -3,12 +3,13 @@ import RealityCheck.Area
 /-!
 # The rate alone fixes the decay curve, without choice
 
-A sample falls at the rate Γ times what is left. Any curve that starts at 1 and does that, evenly over a stretch, is e^(−Γt)
-(`decay_only`). The picture: run two such curves side by side in short ticks h. In one tick each keeps the share 1 − Γh of what it
+A sample falls at the rate Γ times what is left, Γ not below 0. Any curve that starts at 1 and does that, evenly over a stretch from time
+0, is e^(−Γt) (`decay_only`). The picture: run two such curves side by side in short ticks h. In one tick each keeps the share 1 − Γh of what it
 had, to within a miss of the size of h², and keeping a share never widens a gap. So the gap grows by the misses alone, n of size h²,
 which is as small as you like once the ticks are (`same_fall`).
 
-The slope is measured evenly over the stretch (`Area.EvenSlope`), as Bishop asks: one bound for all of it. The survival curve itself
+The slope is measured evenly over the stretch (`Area.EvenSlope`): one bound for all of it, as Bishop asks, and a little more, a miss of at
+most M times the step's square. The survival curve itself
 has it (`survival_even`). `ExponentialDecay.survival_only` starts from no memory and one tick instead; here only the slope is asked.
 
 Known mathematics. `same_fall` holds on any numbers a theory can bring that have a whole number above each; core Lean only, no choice.
@@ -22,9 +23,9 @@ section Any
 variable {α : Type} [CommRing α] [LE α] [LT α] [ConstructiveOrderedField α]
 attribute [local instance] Semiring.natCast
 
-/-- **Two curves that start together and fall at the same rate stay together.** In plain words: each short tick keeps the same share of
-both, so only the ticks' tiny misses can part them, and those add up to nothing. Formally, S and T with S(0) = T(0) and the even
-slopes −Γ·S and −Γ·T over the stretch from 0 to b, Γ not below 0, agree at b. -/
+/-- **Two curves that start together and fall at the same rate stay together.** In plain words: each short tick keeps the same share
+of both, so only the ticks' tiny misses can part them, and those add up to nothing. Formally, on numbers with a whole number above
+each, S and T with S(0) = T(0) and the even slopes −Γ·S and −Γ·T over the stretch from 0 to b, Γ not below 0, agree at b. -/
 theorem same_fall (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {S T : α → α} {Γ b M M' : α} (hΓ : 0 ≤ Γ) (hb : 0 ≤ b) (hM : 0 ≤ M)
     (hM' : 0 ≤ M') (start : S 0 = T 0) (hS : EvenSlope S (fun t => -(Γ * S t)) 0 b M)
     (hT : EvenSlope T (fun t => -(Γ * T t)) 0 b M') : S b = T b := by

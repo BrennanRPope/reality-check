@@ -64,16 +64,6 @@ def omega (N : Nat) : Cx R := turn (tick N)
 theorem omega_pow (N : Nat) : omega N ^ (N + 1) = 1 :=
   (turn_times (tick N) (N + 1)).symm.trans ((congrArg turn (ticks_round N)).trans turn_full)
 
-theorem one_le_quarter : 1 ≤ quarterTurn := by
-  refine mk_le_mk (x := const 1) (y := walkRun) ⟨0, fun n _ => ?_⟩
-  have a := (closing n).1.2; have p := share_pos n
-  show 1 ≤ aim n
-  constructive_linarith
-
-theorem quarter_le_two : quarterTurn ≤ 2 := by
-  refine mk_le_mk (x := walkRun) (y := const 2) ⟨0, fun n _ => ?_⟩
-  exact (aim_inside n).1
-
 theorem tick_pos (N : Nat) : 0 < tick N :=
   mul_pos (mul_pos four_pos (lt_of_lt_of_le zero_lt_one one_le_quarter)) (lt_of_fractions (p := 0) (WholeRoot.part_pos N))
 
@@ -252,8 +242,8 @@ theorem spacing_pos (N : Nat) : 0 < spacing N := by
   exact pos_of_mul_pos (add_pos sq zero_lt_one)
     (lt_of_lt_of_le sq (le_of_eq_add (c := (b * b + 1 - b) * b) (by constructive_ring) (mul_nonneg wide b0)))
 
-/-- The phase after m steps of place and n of momentum, forwards or back: m·n ticks. For whole numbers it is the power ω^(mn)
-(`turn_times`), and a step back undoes a step forward (`turn_add`). -/
+/-- The phase after m steps of place and n of momentum, forwards or back: m·n ticks. For whole numbers not below 0 it is the power
+ω^(mn) (`ticks_power`), and a step back undoes a step forward (`turn_add`). -/
 theorem phase_grid_int (N : Nat) (m n : Int) : turn (ofFraction ((m * n : Int) : Fraction) * tick N)
     = turn (ofFraction (m : Fraction) * spacing N * (ofFraction (n : Fraction) * spacing N)) := by
   have e : ofFraction ((m * n : Int) : Fraction) = ofFraction (m : Fraction) * ofFraction (n : Fraction) :=
@@ -261,6 +251,13 @@ theorem phase_grid_int (N : Nat) (m n : Int) : turn (ofFraction ((m * n : Int) :
   refine congrArg turn ?_
   rw [e, ← spacing_sq N]
   constructive_ring
+
+/-- For whole numbers not below 0 the m·n ticks are the power ω^(mn) that the ring's rule has (`ring_rule_ticks`). -/
+theorem ticks_power (N m n : Nat) : turn (ofFraction ((((m : Int) * (n : Int) : Int)) : Fraction) * tick N) = omega N ^ (m * n) := by
+  have e : ((((m : Int) * (n : Int) : Int)) : Fraction) = ((m * n : Nat) : Fraction) :=
+    (OrderedFieldFacts.intCast_mul_natCast (m : Int) n).trans
+      ((congrArg (· * (n : Fraction)) (OrderedFieldFacts.intCast_natCast m)).trans (OrderedFieldFacts.natCast_mul m n).symm)
+  exact (congrArg (fun q => turn (ofFraction q * tick N)) e).trans (turn_times (tick N) (m * n))
 
 /-- **The line's rule is the limit of the ring's.** Take any place s and momentum t on the line and any margin ε. From some number of
 points on, the ring's phase at every pair of grid points within two steps of them is within ε of the line's e^(ist), and such pairs

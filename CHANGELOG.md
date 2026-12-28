@@ -9,8 +9,8 @@ A goal is only ever reworked, never deleted.
 short ticks. Each tick keeps the same share of both, so only the ticks' tiny misses can part them, and those add up to nothing.
 
 - **One curve** (`decay_only`): any curve that starts at 1 and falls at the rate Γ times itself is e^(−Γt), Γ not below 0.
-- **The slope is asked evenly over the stretch**, with one bound for all of it, as Bishop asks; a slope at each point alone is not
-  enough to reason from without choice.
+- **The slope is asked evenly over the stretch**, with one bound for all of it, as Bishop asks: the proof needs the
+  misses to add up to nothing.
 
 No goal, window or score changed.
 
@@ -30,7 +30,8 @@ No goal, window or score changed.
 `RealityCheck/RingPhase.lean` hands the ring of points its own root of 1. The picture: cut a full turn into N equal ticks; after all of
 them the hand is back.
 
-- **The root** (`omega_pow`): the hand after one tick, whose N-th power is 1. Familiar name: e^(2πi/N).
+- **The root** (`omega_pow`): the hand after one tick, whose N-th power is 1. Familiar name: e^(2πi/N). (In Lean `omega N` belongs to a
+  ring of N + 1 points, so there is always a point.)
 - **The phase is the line's at the grid points, exactly** (`phase_grid`, `ring_phase`): with a spacing a whose square is one tick, m·n
   ticks turn the hand as far as the rectangle m·a by n·a does on the line.
 - **The line's rule is the limit of the ring's** (`phase_limit`): as the ring gets more points the spacing goes to 0 (`spacing_small`),
@@ -42,8 +43,8 @@ No goal, window or score changed.
 ## Dec 28, 2026: the quarter turn, without choice
 
 `RealityCheck/QuarterTurn.lean` builds a constructive real where cosine is 0 and sine is 1; its familiar name is π/2. The picture: stand a
-little short of the top of the circle and go on by how far the hand still leans to the side. Each step leaves less than half of the
-lean it started with, so the walk settles, and where it settles nothing is left to lean.
+little short of the top of the circle and go on by how far the hand still leans to the side. Each step is kept below a bound and
+leaves the lean under half of it, so the bound halves every time, the walk settles, and where it settles nothing is left to lean.
 
 - **i, −1 and 1 are one, two and four quarter turns** (`turn_quarter`, `turn_half`, `turn_full`).
 - **No zero is searched for by comparing numbers**, which can't be done on constructive reals; every step of the walk is a fraction.

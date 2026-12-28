@@ -26,7 +26,7 @@ levels are two plane waves instead of up and down, and the algebra is the same.
 **What is put in by hand:** the energy operator with its two couplings; that an energy state turns at the rate of its energy
 (Schrödinger's equation, solved; `phase_tick` is its first step); and, for C2 and C3, which two waves the levels are. C2 and C3
 rest on the same swing as C1. The units make half the field energy and half the exchange energy 1, with ħ = 1; π
-comes in only as the time of the full swap.
+comes in only as the time of the full swap, a quarter turn, π/2.
 
 Known physics (Heisenberg 1926 for the exchange; Larmor precession). `Theories/QuantumMechanics.lean` hands this pair over in
 its exact model, for C1 to C3, and has the same pair on Mathlib's reals. On the constructive reals; core Lean only, no choice.

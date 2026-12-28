@@ -4,14 +4,18 @@ import RealityCheck.Turning
 /-!
 # The quarter turn, without choosing anything
 
-There is a constructive real where cosine is 0 and sine is 1: `quarterTurn`, whose familiar name is π/2. So i is a turn (`turn_quarter`), −1 is
+There is a constructive real where cosine is 0 and sine is 1: `quarterTurn`, whose familiar name is π/2. So i is a quarter turn (`turn_quarter`), −1 is
 two of them (`turn_half`) and four bring the hand back to where it started (`turn_full`).
 
 It is built by walking to it. Stand at p on the circle, a little short of the top, and go on by cos p, which is how far the hand still
 leans to the side. The picture: near the top the lean and the way left to go are the same to within a small multiple of the lean's
-square, so each step leaves less than half of the lean it started with (`next_lean`). Start at 3/2, take cos p from the first few terms
-of its series, a term more each time, and every step is a fraction (`aim`). The steps halve, so the walk settles, and where it settles
-nothing is left to lean.
+square. Start at 3/2, take cos p from the first few terms of its series, a term more each time, and every step is a fraction (`aim`).
+Each step is kept below a bound, a quarter at first, and leaves the lean under half of that bound (`next_lean`), so the next step can be
+kept below half of it (`closing`). The bound halves every time, so the walk settles, and where it settles nothing is left to lean. One
+step alone need not shrink the lean, since the series is cut short; the bound is what the proof goes by.
+
+The place lies between 1 and 2 (`one_le_quarter`, `quarter_le_two`), and on paper that is what earns it the name: cosine is 0 only once
+there. That it is the only such place isn't proved here, and nothing uses it.
 
 No zero is searched for by comparing numbers, which on constructive reals can't be done, and no area or angle formula is needed. Known
 mathematics (the first positive zero of cosine is how π is often defined; the walk p ↦ p + cos p is an old way to compute it). Root
@@ -28,9 +32,9 @@ local notation "R" => ConstructiveReal
 section Step
 variable {c C S a b δ : R}
 
-/-- **Each step leaves less than half of the lean.** Here C and S are the hand's lean and height at p, c the step taken, a and b the
+/-- **Each step leaves the lean under half of the step's bound.** Here C and S are the hand's lean and height at p, c the step taken, a and b the
 lean and height of the hand turned by c alone, and 64·δ bounds the step: with c within δ of C, a within (64δ)² of 1 and b within
-(64δ)² of c, the new lean C·a − S·b is within 31·δ of 0, and the new height S·a + C·b stays above a half. -/
+(64δ)² of c, the new lean C·a − S·b is within 31·δ of 0, under half of 64·δ, and the new height S·a + C·b stays above a half. -/
 theorem next_lean (h0 : 0 ≤ δ) (h1 : 256 * δ ≤ 1) (one : C * C + S * S = 1) (high : 1 ≤ 2 * S) (near : Within c C δ)
     (size : Within c 0 (64 * δ)) (ha : Within a 1 (64 * δ * (64 * δ))) (hb : Within b c (64 * δ * (64 * δ))) :
     Within (C * a - S * b) 0 (31 * δ) ∧ 1 ≤ 2 * (S * a + C * b) := by
@@ -165,7 +169,7 @@ theorem share_small {ε : Fraction} (hε : 0 < ε) : ∃ N, 4 * share N ≤ ε :
     _ = 4 * (1 / 4) * ((N + 1 : Nat) : Fraction)⁻¹ := by constructive_ring
     _ = ((N + 1 : Nat) : Fraction)⁻¹ := by rw [q]; constructive_ring
 
-/-! ## Each step is less than half the one before -/
+/-! ## Each step's bound is half the one before -/
 
 /-- A series' first M terms are within e of the whole, for inputs up to 2, once twice the next term of 2's own is below e. -/
 theorem series_near {σ : Nat → Fraction} (hσ : WithinOne σ) {q e : Fraction} (near : q ≤ 2 ∧ -2 ≤ q) {M : Nat}
@@ -327,6 +331,16 @@ theorem aim_inside (n : Nat) : aim n ≤ 2 ∧ -2 ≤ aim n := by
   obtain ⟨⟨a, b⟩, _⟩ := closing n
   have p := share_pos n
   constructor <;> constructive_linarith
+
+theorem one_le_quarter : 1 ≤ quarterTurn := by
+  refine mk_le_mk (x := const 1) (y := walkRun) ⟨0, fun n _ => ?_⟩
+  have a := (closing n).1.2; have p := share_pos n
+  show 1 ≤ aim n
+  constructive_linarith
+
+theorem quarter_le_two : quarterTurn ≤ 2 := by
+  refine mk_le_mk (x := walkRun) (y := const 2) ⟨0, fun n _ => ?_⟩
+  exact (aim_inside n).1
 
 /-- **At the quarter turn nothing is left to lean**: cosine is 0. -/
 theorem cos_quarter : cos quarterTurn = 0 := by
