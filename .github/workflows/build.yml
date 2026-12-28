@@ -203,11 +203,11 @@ jobs:
         run: |
           set -o pipefail
           printf 'import Theories.LambdaCDM\n' > "$RUNNER_TEMP/CosmologyReasons.lean"
-          for t in k3_exact scale_from_friedmann contrast_from_growth k5_matter; do
+          for t in k3_exact k5_exact scale_from_friedmann contrast_from_growth k5_matter; do
             printf '#print axioms Theories.LCDM.%s\n' "$t" >> "$RUNNER_TEMP/CosmologyReasons.lean"
           done
           lake env lean "$RUNNER_TEMP/CosmologyReasons.lean" | tee "$RUNNER_TEMP/cosmology-reasons.txt"
-          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/cosmology-reasons.txt")" = 4 ]
+          [ "$(grep -cE 'depends on axioms|does not depend on any axioms' "$RUNNER_TEMP/cosmology-reasons.txt")" = 5 ]
           if grep -qE 'Classical.choice|sorryAx' "$RUNNER_TEMP/cosmology-reasons.txt"; then
             echo "::error::A reason for K3 or K5 reaches the axiom of choice or sorry."; exit 1
           fi
@@ -325,13 +325,17 @@ jobs:
           PY
           done
 
-      - name: Every goal quantum mechanics meets has a proof without choice, the newly met ones too; a sheet that is gone, renamed or meets nothing fails
+      - name: Every goal a sample sheet meets has a proof without choice; a sheet in Theories/ that isn't listed or didn't run fails, and so does quantum mechanics meeting nothing
         run: |
-          python3 - "$RUNNER_TEMP/quantumMechanics.json" <<'PY'
-          import json, sys
-          met = [t for t in json.load(open(sys.argv[1]))["targets"] if t["met"]]
-          assert met, "quantum mechanics meets no goal"
-          leaning = [t["id"] for t in met if not t["choiceFree"]]
+          python3 - "$RUNNER_TEMP" theory-pages/theories.tsv <<'PY'
+          import csv, json, pathlib, sys
+          runs, listed = pathlib.Path(sys.argv[1]), list(csv.DictReader(open(sys.argv[2]), delimiter="\t"))
+          written = {p.stem for p in pathlib.Path("Theories").glob("*.lean")} - {"Blank"}  # the blank form isn't a theory
+          assert {r["file"] for r in listed} == written, f"listed and written sheets differ: {written ^ {r['file'] for r in listed}}"
+          sheets = [r["ident"] for r in listed]
+          met = {s: [t for t in json.load(open(runs / f"{s}.json"))["targets"] if t["met"]] for s in sheets}
+          leaning = [(s, t["id"]) for s in sheets for t in met[s] if not t["choiceFree"]]
           assert not leaning, f"met only with the axiom of choice: {leaning}"
-          print("ok: every goal quantum mechanics meets has a proof without choice")
+          assert met["quantumMechanics"], "quantum mechanics meets no goal"
+          print("ok: every goal a sample sheet meets has a proof without choice")
           PY
