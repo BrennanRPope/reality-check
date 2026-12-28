@@ -15,9 +15,9 @@ On any numbers that have a whole number above each, two curves that start togeth
 only the ticks' tiny misses can part them.
 
 The slope is measured evenly over the stretch (`Area.EvenSlope`): one bound for all of it, as Bishop asks, and a little more, a miss of
-at most M times the step's square. The exponential has it for any rate (`tame_exp`), and from time 0 on the survival curve has it with
-the bound 2Γ², however long the stretch (`survival_even`). `ExponentialDecay.survival_only` starts from no memory and one tick instead;
-here only the slope is asked.
+at most M times the step's square. The exponential has it for any rate (`tame_exp`). For Γ not below 0 the survival curve
+has it from time 0 on with the bound 2Γ², however long the stretch (`survival_even`). `ExponentialDecay.survival_only` starts from no
+memory and one tick instead; here only the slope is asked.
 
 Known mathematics. On the constructive reals, but for `same_fall`; core Lean only, no choice.
 -/
@@ -32,7 +32,7 @@ attribute [local instance] Semiring.natCast
 
 /-- **Two curves that start together and fall at the same rate stay together.** In plain words: each short tick keeps the same share
 of both, so only the ticks' tiny misses can part them, and those add up to nothing. Formally, on numbers with a whole number above
-each, S and T with S(0) = T(0) and the even slopes −Γ·S and −Γ·T over the stretch from 0 to b, Γ not below 0, agree at b.On the
+each, S and T with S(0) = T(0) and the even slopes −Γ·S and −Γ·T over the stretch from 0 to b, Γ not below 0, agree at b. On the
 constructive reals `decay_only` gives this for a rate of either sign. -/
 theorem same_fall (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {S T : α → α} {Γ b M M' : α} (hΓ : 0 ≤ Γ) (hb : 0 ≤ b) (hM : 0 ≤ M)
     (hM' : 0 ≤ M') (start : S 0 = T 0) (hS : EvenSlope S (fun t => -(Γ * S t)) 0 b M)

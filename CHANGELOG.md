@@ -3,6 +3,14 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: the build fails on a Lean file that no list names
+
+A layer is built and audited from the list of imports at its top, so a file missing from the list was never compiled, and nothing said
+so. `scripts/imports.py`, the build's first step, now checks the lists of `RealityCheck/`, `RealityCheckCalculus/` and `Theories/`
+against their Lean files. It takes the place of a check on `Theories/` alone.
+
+No goal, window or score changed.
+
 ## Dec 28, 2026: three small gaps in the uncertainty bound on grids
 
 - **Place need not be symmetric** for the two orders of place and momentum to differ by i times the real part of how much the state looks
