@@ -1,5 +1,5 @@
 import RealityCheck.Goals
-import RealityCheck.Turning
+import RealityCheck.QuarterTurn
 
 /-!
 # Two spins that trade energy, without choice (for C1 to C3)
@@ -16,7 +16,7 @@ time only turns each one's amplitude, by e^(−iEt) (`phase`), and never changes
 - **What stays.** Every total here is made of the four sizes, so nothing can change it (`energy_kept`, `carried_kept`).
 - **What moves.** Started as up-down, the two mixtures turn apart, and the first spin's z part is cos of twice the exchange
   rate times t (`swing`): up at the start, more down than up at t = 1. Its energy in the field has gone to the second spin,
-  while the exchange energy is zero throughout.
+  while the exchange energy is zero throughout. After a quarter turn of its phase the first spin is all the way down (`z_flip`).
 - **On its own**, a spin turns about the field (Larmor precession). Two spins that both lie along x do just that, side by side,
   at every time (`both_alone`).
 
@@ -25,8 +25,8 @@ levels are two plane waves instead of up and down, and the algebra is the same.
 
 **What is put in by hand:** the energy operator with its two couplings; that an energy state turns at the rate of its energy
 (Schrödinger's equation, solved; `phase_tick` is its first step); and, for C2 and C3, which two waves the levels are. C2 and C3
-rest on the same swing as C1. The units make half the field energy and half the exchange energy 1, with ħ = 1, so
-nothing here needs π.
+rest on the same swing as C1. The units make half the field energy and half the exchange energy 1, with ħ = 1; π
+comes in only as the time of the full swap.
 
 Known physics (Heisenberg 1926 for the exchange; Larmor precession). `Theories/QuantumMechanics.lean` hands this pair over in
 its exact model, for C1 to C3, and has the same pair on Mathlib's reals. On the constructive reals; core Lean only, no choice.
@@ -425,6 +425,13 @@ theorem z_start : (part 0 upDown).z = 1 := by
 
 theorem z_later : (part 0 (evolve 1 upDown)).z = cos 2 := by
   rw [swing, show -(exchangeRate * 1) + -(exchangeRate * 1) = -(2 : R) by unfold exchangeRate; constructive_ring, cos_neg]
+
+/-- **The full swap**: after a quarter turn of the exchange's phase the first spin, started up, is all the way down. In plain words: the
+two hands started level and turn opposite ways, so when each has gone a quarter round they point opposite ways. -/
+theorem z_flip : (part 0 (evolve QuarterTurn.quarterTurn upDown)).z = -1 := by
+  rw [swing, show -(exchangeRate * QuarterTurn.quarterTurn) + -(exchangeRate * QuarterTurn.quarterTurn)
+    = -(QuarterTurn.quarterTurn + QuarterTurn.quarterTurn) by unfold exchangeRate; constructive_ring, cos_neg]
+  exact congrArg Cx.re QuarterTurn.turn_half
 
 theorem between_upDown : between upDown = 0 := by
   show exchangeRate * (normSq (0 : Cx R) + normSq (0 : Cx R) + 2 * normSq (ofScalar half) - 2 * normSq (ofScalar half)) = 0

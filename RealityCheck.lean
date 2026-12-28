@@ -32,13 +32,13 @@ import RealityCheck.SeriesProduct
 import RealityCheck.Expansion
 import RealityCheck.Turning
 import RealityCheck.GridWaves
-import RealityCheck.TwoSpins
 import RealityCheck.HeatRadiation
 import RealityCheck.ExponentialDecay
 import RealityCheck.SmoothCurves
 import RealityCheck.Area
 import RealityCheck.WaveUncertainty
 import RealityCheck.QuarterTurn
+import RealityCheck.TwoSpins
 import RealityCheck.Mixing
 import RealityCheck.Decay
 import RealityCheck.Undo

@@ -11,8 +11,10 @@ lean it started with, so the walk settles, and where it settles nothing is left 
 
 - **i, −1 and 1 are one, two and four quarter turns** (`turn_quarter`, `turn_half`, `turn_full`).
 - **No zero is searched for by comparing numbers**, which can't be done on constructive reals; every step of the walk is a fraction.
+- **The two coupled spins swap completely** (`TwoSpins.z_flip`): the one that started up is all the way down when the exchange's phase
+  has gone a quarter round.
 
-No sheet uses it yet. No goal, window or score changed.
+No goal, window or score changed.
 
 ## Dec 28, 2026: the uncertainty bound for every smooth wave, without choice
 
