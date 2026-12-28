@@ -333,6 +333,7 @@ jobs:
           written = {p.stem for p in pathlib.Path("Theories").glob("*.lean")} - {"Blank"}  # the blank form isn't a theory
           assert {r["file"] for r in listed} == written, f"listed and written sheets differ: {written ^ {r['file'] for r in listed}}"
           sheets = [r["ident"] for r in listed]
+          assert len(set(sheets)) == len(sheets), f"two rows name the same sheet: {sorted(s for s in set(sheets) if sheets.count(s) > 1)}"
           met = {s: [t for t in json.load(open(runs / f"{s}.json"))["targets"] if t["met"]] for s in sheets}
           leaning = [(s, t["id"]) for s in sheets for t in met[s] if not t["choiceFree"]]
           assert not leaning, f"met only with the axiom of choice: {leaning}"

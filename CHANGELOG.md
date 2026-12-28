@@ -12,6 +12,9 @@ numbers a theory can bring: N² ≤ 4·U·W, with N the wave's size and U and W 
   away has no area under its slope (`SmoothWave.no_area`).
 - **What is asked of the wave** is written out (`SmoothWave`), and its three areas are handed over with it.
 
+The build's list of sample sheets now fails when two rows name the same sheet, and three facts about order moved from `Expansion.lean`
+to `Slope.lean`, where any numbers a theory can bring have them (`neg_le_neg`, `pos_of_cube_pos`, `lt_of_cube_lt`).
+
 No sheet uses it yet: it needs a wave with its areas worked out. No goal, window or score changed.
 
 ## Dec 28, 2026: the area under a curve, without choice

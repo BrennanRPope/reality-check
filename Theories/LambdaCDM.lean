@@ -18,19 +18,18 @@ Collaboration, 2018 results VI (2020); Peebles, Principles of Physical Cosmology
 Cosmology (2003); Weinberg, Cosmology (2008).
 
 A first pass, written Dec 5, 2026. Corrections welcome.
-Only a target proved in Lean counts as met, and this sheet meets four. Since Dec 7, 2026 its numbers are Mathlib's
-reals (the run reads only its predicted numbers, `Model.runPart`), so its scale factor is ΛCDM's own for matter and
-the cosmological constant, `a ∝ sinh^(2/3)`. It meets: the expansion now at the rate galaxies recede (K1), with
-Mathlib's derivatives; Planck's spectrum (K3), with Mathlib's exponential; the growth of ripples in step with the
-scale factor from redshift 99 to 3 (K5), with the matter era's growing mode (the cosmological constant's small
-correction to the ripple left out); and the afterglow's temperature at redshift 0.89 (K7), worked out in Lean as
-today's temperature times 1 + z from declared inputs (that formula is the model's own result for light in an
-expanding universe, written in and not derived in Lean). ΛCDM is a model built on two other
+This sheet proves four targets in Lean; one counts as met, and the others have pieces written in. Since Dec 7, 2026
+its numbers are Mathlib's reals (the run reads only its predicted numbers, `Model.runPart`), so its scale factor is
+ΛCDM's own for matter and the cosmological constant, `a ∝ sinh^(2/3)`. It proves: the expansion now at the rate
+galaxies recede (K1), with Mathlib's derivatives; Planck's spectrum (K3), with Mathlib's exponential; the growth of
+ripples in step with the scale factor from redshift 99 to 3 (K5), with the matter era's growing mode (the
+cosmological constant's small correction to the ripple left out); and the afterglow's temperature at redshift 0.89
+(K7), worked out in Lean as today's temperature times 1 + z from declared inputs (that formula is the model's own
+result for light in an expanding universe, written in and not derived in Lean). ΛCDM is a model built on two other
 theories, so most of what it leans on is marked unproven here (taken as given from general relativity or the
 Standard Model), and its own six numbers are forced fits. What it derives itself, the expansion history, the
-afterglow and the light elements, is worked out with differential equations and simulations, not in Lean, so
-those are marked checked. Dark matter and the cosmological constant are named
-but not explained.
+afterglow and the light elements, is worked out with differential equations and simulations, not in Lean, so those
+are marked checked. Dark matter and the cosmological constant are named but not explained.
 
 Domain: cosmology. It claims the universe as a whole and leans on general relativity and the Standard Model
 for everything else, so the other targets are outside its domain.

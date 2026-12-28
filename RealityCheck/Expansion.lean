@@ -32,7 +32,7 @@ Known physics and known mathematics; what this file adds is that no step chooses
 namespace RealityCheck.Expansion
 
 open Lean.Grind Constructive ConstructiveOrderedField ConstructiveReal
-open Slope (le_of_eq_add le_of_mul_self_le mul_self_le_of_within)
+open Slope (le_of_eq_add le_of_mul_self_le mul_self_le_of_within neg_le_neg lt_of_cube_lt)
 
 local notation "R" => ConstructiveReal
 
@@ -266,9 +266,6 @@ theorem growth_gain (t t' : R) : growth t' = growth t +
 theorem half_pos : (0 : R) < ofFraction (1 / 2) := lt_of_fractions (p := 0) (by decide +kernel)
 theorem one_add_mu_pos : 0 < 1 + mu := add_pos zero_lt_one mu_pos
 
-theorem neg_le_neg {a b : R} (h : a ≤ b) : -b ≤ -a :=
-  le_of_eq_add (c := b - a) (by constructive_ring) (le_iff_sub_nonneg.mp h)
-
 /-- g's second part gains too: μ is at least 1 and e⁻ᵗ falls, so its share of the gain is not below 0. -/
 theorem growth_falls_back {t t' : R} (h : t ≤ t') : 0 ≤ (mu - 1) * (exp (-t) - exp (-t')) :=
   mul_nonneg (le_iff_sub_nonneg.mp one_le_mu) (le_iff_sub_nonneg.mp (exp_le_exp (neg_le_neg h)))
@@ -282,28 +279,6 @@ theorem growth_le {t t' : R} (h : t ≤ t') : growth t ≤ growth t' :=
 theorem growth_rises {t t' : R} (h : t < t') : growth t < growth t' :=
   Slope.lt_of_eq_add (growth_gain t t') (mul_pos half_pos (lt_of_lt_of_le
     (mul_pos one_add_mu_pos (lt_iff_sub_pos.mp (exp_lt_exp h))) (le_of_eq_add rfl (growth_falls_back (le_of_lt h)))))
-
-/-- A number not below 0 whose cube is above 0 is above 0. -/
-theorem pos_of_cube_pos {b : R} (hb : 0 ≤ b) (h : 0 < b * b * b) : 0 < b := by
-  obtain ⟨ε, ε0, ε1, εb⟩ := Slope.exists_below_both zero_lt_one h
-  rcases lt_or_lt ε0 b with k | k
-  · exact k
-  · have e0 := le_of_lt ε0
-    have gap := mul_nonneg (le_of_lt (lt_iff_sub_pos.mp k))
-      (add_nonneg (add_nonneg (mul_nonneg e0 e0) (mul_nonneg e0 hb)) (mul_nonneg hb hb))
-    have rest := mul_nonneg (mul_nonneg e0 (le_of_lt (lt_iff_sub_pos.mp ε1))) (add_nonneg (le_of_lt zero_lt_one) e0)
-    have small : b * b * b ≤ ε :=
-      le_of_eq_add (c := (ε - b) * (ε * ε + ε * b + b * b) + ε * (1 - ε) * (1 + ε)) (by constructive_ring) (add_nonneg gap rest)
-    exact absurd εb (le_iff_not_lt.mp small)
-
-/-- Of two numbers not below 0, the one with the smaller cube is the smaller. -/
-theorem lt_of_cube_lt {a b : R} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a * a * a < b * b * b) : a < b := by
-  have hp := pos_of_cube_pos hb (lt_of_le_of_lt (mul_nonneg (mul_nonneg ha ha) ha) h)
-  have wide : 0 < b * b + (b * a + a * a) :=
-    lt_of_lt_of_le (mul_pos hp hp) (le_of_eq_add rfl (add_nonneg (mul_nonneg hb ha) (mul_nonneg ha ha)))
-  refine lt_iff_sub_pos.mpr (pos_of_mul_pos wide ?_)
-  have := lt_iff_sub_pos.mp h
-  rwa [show b * b * b - a * a * a = (b * b + (b * a + a * a)) * (b - a) by constructive_ring] at this
 
 /-- **The scale factor grows** from any time at which g is not below 0, that is, at every time after the start. -/
 theorem scale_rises {t t' : R} (start : 0 ≤ growth t) (h : t < t') : scale t < scale t' := by
