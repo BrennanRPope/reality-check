@@ -3,14 +3,31 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: a wave with its areas worked out, without choice
+
+`RealityCheck/BumpWave.lean` hands the uncertainty bound its first wave with all three areas: the square of the bump 1 − x², nought
+outside −1 to 1.
+
+- **No corner**: what is left of a number above 0 has a corner, and its square has none, by one inequality for both sides.
+- **Its areas are fractions** (`wave_areas`): size 256/315, squared spread in place 256/3465 and in momentum 256/105. Each power of the
+  bump has a fixed share of the area of the one before, since x·Bⁿ is 0 at both ends.
+- **It comes near the limit** (`near_bound`): four times the two spreads is twelve elevenths of the squared size.
+
+`RealityCheck/Area.lean` gains `EvenSlope.bends_up`: a curve whose slope rises bends up, so its height is below the middle of its
+neighbours'.
+
+No goal, window or score changed.
+
 ## Dec 28, 2026: the rate alone fixes the decay curve, without choice
 
-`RealityCheck/DecayCurve.lean` proves that S′ = −Γ·S with S(0) = 1 has one solution. The picture: run two such curves side by side in
-short ticks. Each tick keeps the same share of both, so only the ticks' tiny misses can part them, and those add up to nothing.
+`RealityCheck/DecayCurve.lean` proves that S′ = −Γ·S with S(0) = 1 has one solution. The picture: undo the decay as it goes, by
+stretching the curve by e^(Γt). What the curve loses the stretching gives back, so the product stays level.
 
-- **One curve** (`decay_only`): any curve that starts at 1 and falls at the rate Γ times itself is e^(−Γt), Γ not below 0.
-- **The slope is asked evenly over the stretch**, with one bound for all of it, as Bishop asks: the proof needs the
-  misses to add up to nothing.
+- **One curve** (`decay_only`): any curve that is 1 at time 0 and changes at the rate −Γ times itself is e^(−Γt), for decay and growth
+  alike, before time 0 and after. One argument covers all four, and replaces the first version's, which ran two curves side by side
+  from time 0 on with Γ not below 0 (`same_fall`).
+- **The slope is asked evenly over the stretch**, with one bound for all of it.
+- **The rules it needs** are in `RealityCheck/TameCurve.lean`: the slopes of sums, multiples and products, for even slopes.
 
 No goal, window or score changed.
 

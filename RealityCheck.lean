@@ -37,10 +37,11 @@ import RealityCheck.ExponentialDecay
 import RealityCheck.SmoothCurves
 import RealityCheck.Area
 import RealityCheck.WaveUncertainty
+import RealityCheck.TameCurve
+import RealityCheck.BumpWave
 import RealityCheck.QuarterTurn
 import RealityCheck.RingPhase
 import RealityCheck.StraightSteps
-import RealityCheck.DecayCurve
 import RealityCheck.TwoSpins
 import RealityCheck.Mixing
 import RealityCheck.Decay
