@@ -55,15 +55,15 @@ theorem same_fall (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {S T : α �
       have next := (stop_inside h0 fill hk).2
       have go : stop 0 h k ≤ stop 0 h (k + 1) := by rw [stop_succ]; exact le_of_eq_add rfl h0
       have wide : stop 0 h (k + 1) - stop 0 h k = h := by rw [stop_succ]; constructive_ring
-      have s := hS _ _ here go next
-      have t := hT _ _ here go next
+      have s : Within (S (stop 0 h (k + 1))) (S (stop 0 h k) + (stop 0 h (k + 1) - stop 0 h k) * -(Γ * S (stop 0 h k)))
+        (M * ((stop 0 h (k + 1) - stop 0 h k) * (stop 0 h (k + 1) - stop 0 h k))) := hS _ _ here go next
+      have t : Within (T (stop 0 h (k + 1))) (T (stop 0 h k) + (stop 0 h (k + 1) - stop 0 h k) * -(Γ * T (stop 0 h k)))
+        (M' * ((stop 0 h (k + 1) - stop 0 h k) * (stop 0 h (k + 1) - stop 0 h k))) := hT _ _ here go next
       have both := (ih (Nat.le_of_lt hk)).times up down
       rw [wide] at s t
       rw [Semiring.natCast_succ]
       generalize S (stop 0 h (k + 1)) = v at *; generalize T (stop 0 h (k + 1)) = w at *
       generalize S (stop 0 h k) = p at *; generalize T (stop 0 h k) = q at *
-      have s : Within v (p + h * -(Γ * p)) (M * (h * h)) := s
-      have t : Within w (q + h * -(Γ * q)) (M' * (h * h)) := t
       rw [show p + h * -(Γ * p) = (1 - Γ * h) * p by constructive_ring] at s
       rw [show q + h * -(Γ * q) = (1 - Γ * h) * q by constructive_ring] at t
       exact ((s.trans both).trans t.symm).wider (le_of_eq (by constructive_ring))
