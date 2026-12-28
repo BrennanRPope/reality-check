@@ -3,6 +3,17 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: a phase as many small straight steps, without choice
+
+`RealityCheck/StraightSteps.lean` builds a turn from the step Schrödinger's equation gives. The picture: a hand that steps along the
+tangent ends a little outside the circle each time, by about the step's square; n of those together are as small as you like once the
+steps are.
+
+- **The limit** (`turn_limit`): with n·u = T, (1 + iu)ⁿ comes within any margin of e^(iT) from some number of steps on.
+- **A number near 1 has powers near 1** (`power_near_one`), the one bound behind it.
+
+No goal, window or score changed.
+
 ## Dec 28, 2026: the ring's own root and phase, without choice
 
 `RealityCheck/RingPhase.lean` hands the ring of points its own root of 1. The picture: cut a full turn into N equal ticks; after all of

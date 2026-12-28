@@ -39,6 +39,7 @@ import RealityCheck.Area
 import RealityCheck.WaveUncertainty
 import RealityCheck.QuarterTurn
 import RealityCheck.RingPhase
+import RealityCheck.StraightSteps
 import RealityCheck.TwoSpins
 import RealityCheck.Mixing
 import RealityCheck.Decay
