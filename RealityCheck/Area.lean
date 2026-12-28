@@ -11,8 +11,9 @@ boxes miss less, and A is the one number that no thin enough row misses by more 
 It is a statement about a number A, not an operation on the curve, so nothing has to be chosen and no limit has to be built. A curve
 that has an area hands the number over with it.
 
-- `HasArea.unique`: a curve has only one area over a stretch.
-- `HasArea.add`, `HasArea.scaled`, `HasArea.le`: areas add, stretch with the heights and keep their order.
+- `HasArea.unique`: a curve has only one area over a stretch, on numbers with a whole number above each.
+- `HasArea.add`, `HasArea.scaled`, `HasArea.le`: areas add and stretch with the heights, and, on numbers with a whole number above each, keep
+  their order.
 - `area_of_rise`: a curve's rise is the area under its slope, F(b) − F(a), when the slope is measured evenly over the stretch, with a
   miss of at most M·h² for a step h. Familiar name: the fundamental theorem of calculus. The picture (`walk`): climb a staircase of
   small rises; the misses are n of size M·h², which is M·(b − a)·h in all, and that shrinks with h.
@@ -20,7 +21,9 @@ that has an area hands the number over with it.
 
 Known mathematics (Riemann sums; Newton and Leibniz; Bishop, *Foundations of Constructive Analysis*, 1967, for the even slope).
 Root Composition builds areas from brackets of fractions by the same steps (`areaUnder`, its page 9.2.5.4.14); here the area is a
-property of a number, on any numbers a theory can bring. Core Lean only, no choice.
+property of a number, on any numbers a theory can bring. That there is only one, and that areas keep their order, asks for a whole number
+above each number (`above`), as the fractions and the constructive reals have; without it a stretch can be too long for any row of thin
+boxes, and then every number is its area. Core Lean only, no choice.
 -/
 
 namespace RealityCheck.Area
@@ -161,7 +164,8 @@ theorem walk {u g : Nat → α} {h c : α} : ∀ n : Nat, (∀ k, k < n → With
 
 /-- **A is the area under f from a to b.** In plain words: every row of equal boxes, thin enough, comes as near to A as you like.
 Formally: for every ε > 0 there is a δ > 0 such that n steps of width h < δ from a to b have h·Σ f(a + k·h) within ε of A. Familiar
-name: the Riemann integral. -/
+name: the Riemann integral, which it agrees with on every curve that has one, continuous curves on the reals among them. Reading equal
+boxes at their left ends alone also gives a number to some curves that have none. -/
 def HasArea (f : α → α) (a b A : α) : Prop :=
   ∀ ε, 0 < ε → ∃ δ, 0 < δ ∧ ∀ (n : Nat) (h : α), 0 ≤ h → h < δ → (n : α) * h = b - a → Within (boxes f a h n) A ε
 
@@ -239,6 +243,25 @@ differentiable, with derivative f and a second-order bound. -/
 def EvenSlope (F f : α → α) (a b M : α) : Prop :=
   ∀ x y, a ≤ x → x ≤ y → y ≤ b → Within (F y) (F x + (y - x) * f x) (M * ((y - x) * (y - x)))
 
+/-- **The slope of a curve multiplied by its distance from p**: (x − p)·F has slope F + (x − p)·F′, evenly, when F has the even slope
+F′ and F′ is bounded. Familiar name: the product rule, for one factor a line. -/
+theorem EvenSlope.times_place {F F' : α → α} {a b C B P p : α} (even : EvenSlope F F' a b C)
+    (steep : ∀ x, a ≤ x → x ≤ b → F' x ≤ B ∧ -B ≤ F' x) (far : ∀ y, a ≤ y → y ≤ b → y - p ≤ P ∧ -P ≤ y - p) :
+    EvenSlope (fun x => (x - p) * F x) (fun x => F x + (x - p) * F' x) a b (P * C + B) := by
+  intro x y ax xy yb
+  have ay := le_trans ax xy
+  have xb := le_trans xy yb
+  have miss := (even x y ax xy yb).times (far y ay yb).1 (far y ay yb).2
+  have hh := mul_self_nonneg (y - x)
+  have u := mul_nonneg hh (le_iff_sub_nonneg.mp (steep x ax xb).1)
+  have d := mul_nonneg hh (le_iff_sub_nonneg.mp (steep x ax xb).2)
+  -- what the product of the two small steps leaves
+  have corner : Within ((y - p) * (F x + (y - x) * F' x)) ((x - p) * F x + (y - x) * (F x + (x - p) * F' x))
+      (B * ((y - x) * (y - x))) :=
+    ⟨le_of_eq_add (c := (y - x) * (y - x) * (B - F' x)) (by constructive_ring) u,
+      le_of_eq_add (c := (y - x) * (y - x) * (F' x - -B)) (by constructive_ring) d⟩
+  exact (miss.trans corner).wider (le_of_eq (by constructive_ring))
+
 /-- **A curve's rise is the area under its slope**: F(b) − F(a) is the area under f from a to b, for any F with the even slope f. -/
 theorem area_of_rise {F f : α → α} {a b M : α} (hab : a ≤ b) (hM : 0 ≤ M) (even : EvenSlope F f a b M) :
     HasArea f a b (F b - F a) := by
@@ -275,9 +298,10 @@ theorem level_of_no_slope (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {F :
 /-! ## The area under a whole line's curve -/
 
 /-- **A is the area under f over the whole line**: f has an area W L over every stretch from −L to L, and those settle on A as L
-grows. Familiar name: the improper Riemann integral, taken evenly both ways. -/
+grows. Familiar name: the improper Riemann integral, taken evenly both ways, so a curve that is odd about 0 has area 0. -/
 def LineArea (f : α → α) (A : α) : Prop :=
-  ∃ W : α → α, (∀ L, 0 ≤ L → HasArea f (-L) L (W L)) ∧ ∀ ε, 0 < ε → ∃ L₀, 0 ≤ L₀ ∧ ∀ L, L₀ ≤ L → Within (W L) A ε
+  ∃ W : α → α, (∀ L, 0 ≤ L → HasArea f (-L) L (W L)) ∧
+    ∀ ε, 0 < ε → ∃ L₀, 0 ≤ L₀ ∧ ∀ L, L₀ ≤ L → Within (W L) A ε
 
 theorem stretch {L : α} (h : 0 ≤ L) : -L ≤ L := le_of_eq_add (c := L + L) (by constructive_ring) (add_nonneg h h)
 

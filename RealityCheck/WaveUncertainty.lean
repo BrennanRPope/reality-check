@@ -23,8 +23,9 @@ The centre q drops out, since a wave and i times itself have no real overlap. No
 `SmoothWave` says what is asked of the wave: over each stretch its slope is even and both it and its slope are bounded, and L·|f(±L)|²
 goes to 0. The three areas are asked for as numbers (`LineArea`): a wave hands them over with it.
 
-Known mathematics and physics (Weyl 1928; Kennard 1927; Robertson 1929). It hands over no wave. On any numbers a theory can bring; core
-Lean only, no choice.
+Known mathematics and physics (Weyl 1928; Kennard 1927; Robertson 1929). It hands over no wave. It holds on any
+numbers a theory can bring that have a whole number above each (`above`), as the fractions and the constructive reals do; without that a
+stretch can be too long for any row of thin boxes, and the bound can fail. Core Lean only, no choice.
 -/
 
 namespace RealityCheck.WaveUncertainty
@@ -33,27 +34,6 @@ open Lean.Grind Constructive ConstructiveOrderedField Slope Area
 
 variable {α : Type} [CommRing α] [LE α] [LT α] [ConstructiveOrderedField α]
 attribute [local instance] Semiring.natCast
-
-/-! ## Even slopes -/
-
-/-- **The slope of a curve multiplied by its distance from p**: (x − p)·F has slope F + (x − p)·F′, evenly, when F has the even slope
-F′ and F′ is bounded. Familiar name: the product rule, for one factor a line. -/
-theorem _root_.RealityCheck.Area.EvenSlope.times_place {F F' : α → α} {a b C B P p : α} (even : EvenSlope F F' a b C)
-    (steep : ∀ x, a ≤ x → x ≤ b → F' x ≤ B ∧ -B ≤ F' x) (far : ∀ y, a ≤ y → y ≤ b → y - p ≤ P ∧ -P ≤ y - p) :
-    EvenSlope (fun x => (x - p) * F x) (fun x => F x + (x - p) * F' x) a b (P * C + B) := by
-  intro x y ax xy yb
-  have ay := le_trans ax xy
-  have xb := le_trans xy yb
-  have miss := (even x y ax xy yb).times (far y ay yb).1 (far y ay yb).2
-  have hh := mul_self_nonneg (y - x)
-  have u := mul_nonneg hh (le_iff_sub_nonneg.mp (steep x ax xb).1)
-  have d := mul_nonneg hh (le_iff_sub_nonneg.mp (steep x ax xb).2)
-  -- what the product of the two small steps leaves
-  have corner : Within ((y - p) * (F x + (y - x) * F' x)) ((x - p) * F x + (y - x) * (F x + (x - p) * F' x))
-      (B * ((y - x) * (y - x))) :=
-    ⟨le_of_eq_add (c := (y - x) * (y - x) * (B - F' x)) (by constructive_ring) u,
-      le_of_eq_add (c := (y - x) * (y - x) * (F' x - -B)) (by constructive_ring) d⟩
-  exact (miss.trans corner).wider (le_of_eq (by constructive_ring))
 
 /-! ## Sizes of values -/
 
@@ -88,8 +68,8 @@ theorem overlap_within {s t : V} {A B c : α} (hs : (K.inner s s).re ≤ A) (ht 
 
 /-- **A smooth wave f with slope f′ that dies away.** In plain words: on every stretch, the wave goes along its slope with a miss no
 larger than some number times the step's square; the wave and its slope stay bounded there; and far out the wave is small enough that
-its size times the distance goes to nothing. Every wave that is twice differentiable with bounded curvature on each stretch and falls
-faster than 1/√|x| is one. -/
+its size times the distance goes to nothing. On paper, every wave on the reals that is twice differentiable with bounded curvature on each
+stretch and falls faster than 1/√|x| is one. -/
 structure SmoothWave (f f' : α → V) : Prop where
   even : ∀ L, 0 ≤ L → ∃ M, 0 ≤ M ∧ ∀ x y, -L ≤ x → x ≤ y → y ≤ L → ∃ e : V,
     f y = K.add (K.add (f x) (K.smul (Cx.ofScalar (y - x)) (f' x))) e ∧
@@ -222,13 +202,13 @@ end Sizes
 
 /-- **If no mix is below 0, the cross term is small.** From s²U + t²W − stN ≥ 0 for every s and t, N² ≤ 4UW. Familiar name: the
 discriminant of a form that is never negative. The mix that shows it is s = N, t a little more than 2U. -/
-theorem le_of_mixes {U W N : α} (hU : 0 ≤ U) (hW : 0 ≤ W) (mix : ∀ s t : α, 0 ≤ s * s * U + (t * t * W + s * t * (0 + -1 * N))) :
+theorem le_of_mixes {U W N : α} (hU : 0 ≤ U) (hW : 0 ≤ W) (mix : ∀ s t : α, 0 ≤ s * s * U + t * t * W - s * t * N) :
     N * N ≤ 4 * (U * W) := by
   refine le_iff_not_lt.mpr fun gap => ?_
   have gap := lt_iff_sub_pos.mp gap
   obtain ⟨η, hη, fits⟩ := exists_share gap (add_nonneg hW (le_of_lt zero_lt_one))
   have m := mix N (2 * U + η)
-  rw [show N * N * U + ((2 * U + η) * (2 * U + η) * W + N * (2 * U + η) * (0 + -1 * N))
+  rw [show N * N * U + (2 * U + η) * (2 * U + η) * W - N * (2 * U + η) * N
     = 0 - (η * η + (U * (N * N - 4 * (U * W)) + η * (N * N - 4 * (U * W) - (W + 1) * η))) by constructive_ring] at m
   refine le_iff_not_lt.mp (le_iff_sub_nonneg.mpr m) (lt_of_lt_of_le (mul_pos hη hη) (le_of_eq_add rfl ?_))
   exact add_nonneg (mul_nonneg hU (le_of_lt gap)) (mul_nonneg (le_of_lt hη) (le_iff_sub_nonneg.mp fits))
@@ -254,13 +234,14 @@ theorem off_overlap (p q x : α) (f f' : α → V) :
 /-- **The uncertainty bound for every smooth wave on the line.** In plain words: a wave that is narrow in place is wide in momentum;
 the two squared spreads multiply to at least a quarter of the wave's squared size, about any two centres. Formally: N² ≤ 4·U·W, where N
 is the area under |f|², U the area under |x·f − p·f|² and W the area under |−i·f′ − q·f|², for every smooth wave f with slope f′ that dies
-away. For N = 1 it is Δx·Δp ≥ ħ/2 with ħ = 1, in squares. -/
+away, on numbers with a whole number above each. For N = 1 it is Δx·Δp ≥ ħ/2 with ħ = 1, in squares. -/
 theorem wave_uncertainty (above : ∀ c : α, ∃ n : Nat, c ≤ (n : α)) {f f' : α → V} (wave : SmoothWave K f f') {p q N U W : α}
     (size : LineArea (fun x => (K.inner (f x) (f x)).re) N)
     (inPlace : LineArea (fun x => (K.inner (offPlace K p f x) (offPlace K p f x)).re) U)
     (inMomentum : LineArea (fun x => (K.inner (offMomentum K q f f' x) (offMomentum K q f f' x)).re) W) :
     N * N ≤ 4 * (U * W) := by
   refine le_of_mixes (inPlace.nonneg above fun x => K.inner_nonneg _) (inMomentum.nonneg above fun x => K.inner_nonneg _) fun s t => ?_
+  rw [show s * s * U + t * t * W - s * t * N = s * s * U + (t * t * W + s * t * (0 + -1 * N)) by constructive_ring]
   refine LineArea.nonneg above ((inPlace.scaled (s * s)).add ((inMomentum.scaled (t * t)).add
     (((wave.no_area p).add (size.scaled (-1))).scaled (s * t)))) fun x => ?_
   show 0 ≤ s * s * (K.inner (offPlace K p f x) (offPlace K p f x)).re
