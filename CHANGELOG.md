@@ -3,6 +3,20 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Dec 28, 2026: the ring's own root and phase, without choice
+
+`RealityCheck/RingPhase.lean` hands the ring of points its own root of 1. The picture: cut a full turn into N equal ticks; after all of
+them the hand is back.
+
+- **The root** (`omega_pow`): the hand after one tick, whose N-th power is 1. Familiar name: e^(2πi/N).
+- **The phase is the line's at the grid points, exactly** (`phase_grid`, `ring_phase`): with a spacing a whose square is one tick, m·n
+  ticks turn the hand as far as the rectangle m·a by n·a does on the line.
+- **The line's rule is the limit of the ring's** (`phase_limit`): as the ring gets more points the spacing goes to 0 (`spacing_small`),
+  every place on the line has grid points within two steps of it (`near_point`), and the ring's phases there close in on the line's.
+  The nearest grid point can't be picked without choice, so the limit is proved for every one that near.
+
+No goal, window or score changed.
+
 ## Dec 28, 2026: the quarter turn, without choice
 
 `RealityCheck/QuarterTurn.lean` builds a constructive real where cosine is 0 and sine is 1; its familiar name is π/2. The picture: stand a
