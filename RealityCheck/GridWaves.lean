@@ -210,7 +210,7 @@ theorem ones_count {R : Type} [CommRing R] (n : Nat) : sumTo n (fun _ => (1 : R)
   | zero => rfl
   | succ n ih =>
     show sumTo n (fun _ => (1 : R)) + 1 = (OfNat.ofNat (n + 1) : R)
-    rw [ih, Semiring.ofNat_succ]
+    exact (congrArg (· + 1) ih).trans (Semiring.ofNat_succ n).symm
 
 /-- **No finite table keeps the rule xp − px = c**, unless c is 0, over any field in which that many ones don't add up to 0. That is asked
 for a reason: where 1 + 1 = 0, two points do keep the rule with c = 1. -/
@@ -227,7 +227,7 @@ theorem no_finite_rule_field {K : Type} [Field K] (n : Nat) (ones : sumTo (n + 1
 points. -/
 theorem no_finite_rule_charZero {K : Type} [Field K] [IsCharP K 0] (n : Nat) (x p : Nat → Nat → K) (c : K)
     (rule : ∀ i, i < n + 1 → sumTo (n + 1) (fun j => x i j * p j i - p i j * x j i) = c) : c = 0 :=
-  no_finite_rule_field n (by rw [ones_count]; exact OrderedFieldFacts.charZero_ofNat_ne_zero n) x p c rule
+  no_finite_rule_field n (fun h => OrderedFieldFacts.charZero_ofNat_ne_zero n ((ones_count (n + 1)).symm.trans h)) x p c rule
 
 variable {α : Type} [CommRing α] [LE α] [LT α] [ConstructiveOrderedField α]
 
