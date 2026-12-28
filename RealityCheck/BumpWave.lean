@@ -492,7 +492,7 @@ theorem wave_areas : LineArea (fun x => (amplitude.inner (wave x) (wave x)).re) 
 
 /-- The uncertainty bound on this wave, N² ≤ 4·U·W: `wave_uncertainty` with the three areas put in. -/
 theorem wave_bound : ofFraction (256 / 315) * ofFraction (256 / 315) ≤ 4 * (ofFraction (256 / 3465) * ofFraction (256 / 105)) :=
-  wave_uncertainty exists_whole_above wave_smooth wave_areas.1 wave_areas.2.1 wave_areas.2.2
+  wave_uncertainty amplitude exists_whole_above wave_smooth wave_areas.1 wave_areas.2.1 wave_areas.2.2
 
 /-- **How near the bound it comes**, on those same fractions: 4·U·W is twelve elevenths of N². With the roots taken, 2·√U·√W is about
 1.044 of N. -/
