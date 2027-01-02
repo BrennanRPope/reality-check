@@ -7,13 +7,13 @@ import RealityCheck.PlaneArea
 Two particles with spin have four amplitudes at each pair of places, for up-up, up-down, down-up and down-down (`SpinPair`). Two waves side by side
 make a pair wave (`both`); swapping the particles trades the two middle amplitudes, and the two places with them (`swapped`).
 
-**No average tells the two orders apart.** The total spin along a direction n, added up over all pairs of places (`Average`), is the same after the
+**No average of the total spin tells the two orders apart.** The total spin along a direction n, added up over all pairs of places (`Average`), is the same after the
 swap, for every pair wave, side by side or tied together (`average_swapped`). The picture: at each pair of places the two readings are traded, and
 over the whole square of places the trade only reads rows as columns (`Area.PlaneArea.swap`).
 
 For two waves side by side the average is worked out from the two waves: each one's spin times the other's size (`average_both`). Two waves that
-are both up average 2N² along the up-down axis, N their size (`average_both_up`), and no pair at all averages 0 (`average_nothing`), so the average is
-not the same for every pair.
+are both up average 2N² along the up-down axis, N their size (`average_both_up`), and two tied to be opposite average 0 along every direction
+(`average_tied`), so the average is not the same for every pair.
 
 The direction's three numbers are handed over as they are; nothing here asks for its length to be 1. Known physics (two particles of spin one half).
 Core Lean only, no choice.
@@ -121,10 +121,11 @@ theorem total_both (n : Along α) (s t : Spin α) :
 
 /-! ## Averages over all pairs of places -/
 
-/-- **A is the average total spin along n** of the pair wave P, added up over all pairs of places. -/
+/-- **A is the average total spin along n** of the pair wave P, added up over all pairs of places. It isn't divided by
+the pair's size, so it is the usual average for a pair of size 1. -/
 def Average (n : Along α) (P : α → α → SpinPair α) (A : α) : Prop := PlaneArea (fun x y => total n (P x y)) A
 
-/-- **Swapping the two particles changes no average**, for any pair wave: traded at every pair of places, and the places traded too. -/
+/-- **Swapping the two particles changes no average of the total spin**, for any pair wave: traded at every pair of places, and the places traded too. -/
 theorem average_swapped {n : Along α} {P : α → α → SpinPair α} {A : α} (h : Average n P A) : Average n (fun x y => swapped (P y x)) A :=
   (PlaneArea.swap h).congr fun x y => (total_swapped n (P y x)).symm
 
@@ -156,17 +157,45 @@ theorem average_both_up {g : α → Cx α} {N : α} (size : LineArea (fun x => C
   have k := average_both hS hN hS hN
   rwa [show N * N + N * N = 2 * (N * N) by constructive_ring] at k
 
-/-- No pair at all averages 0. -/
-theorem average_nothing (n : Along α) : Average n (fun _ _ => both ⟨0, 0⟩ ⟨0, 0⟩) 0 := by
+/-- A height of 0 everywhere has area 0 over the plane. -/
+theorem plane_nothing : PlaneArea (fun _ _ : α => (0 : α)) 0 := by
   have none : LineArea (fun _ : α => (0 : α)) 0 :=
     ⟨fun _ => 0, fun L _ => hasArea_nothing (-L) L, fun ε hε => ⟨0, le_refl 0, fun _ _ => Within.of_eq rfl (le_of_lt hε)⟩⟩
   have k := none.times none
   rw [show (0 : α) * 0 = 0 by constructive_ring] at k
-  refine k.congr fun _ _ => ?_
-  rw [total_both]
-  have z : (spin.inner (⟨0, 0⟩ : Spin α) ⟨0, 0⟩).re = 0 := by
-    show (0 : α) * 0 - -(0 : α) * 0 + ((0 : α) * 0 - -(0 : α) * 0) = 0
+  exact k.congr fun _ _ => by constructive_ring
+
+/-- No pair at all averages 0. -/
+theorem average_nothing (n : Along α) : Average n (fun _ _ => both ⟨0, 0⟩ ⟨0, 0⟩) 0 :=
+  plane_nothing.congr fun _ _ => by
+    have z : (spin.inner (⟨0, 0⟩ : Spin α) ⟨0, 0⟩).re = 0 := by
+      show (0 : α) * 0 - -(0 : α) * 0 + ((0 : α) * 0 - -(0 : α) * 0) = 0
+      constructive_ring
+    rw [total_both, z]; constructive_ring
+
+/-- **Two spins tied to be opposite show no total spin in any direction**: a up-down less a down-up. Familiar name: the singlet. -/
+theorem total_tied (n : Along α) (a : Cx α) : total n ⟨0, a, -a, 0⟩ = 0 := by
+  have none : Cx.conj (0 : Cx α) = 0 := Cx.ext' rfl (show -(0 : α) = 0 by constructive_ring)
+  have back : Cx.conj (-a) = -Cx.conj a := rfl
+  have first : overlap ⟨0, a, -a, 0⟩ (onFirst n ⟨0, a, -a, 0⟩) = 0 := by
+    show Cx.conj 0 * (Cx.ofScalar n.z * 0 + n.lower * -a) + Cx.conj a * (Cx.ofScalar n.z * a + n.lower * 0)
+      + Cx.conj (-a) * (n.raise * 0 - Cx.ofScalar n.z * -a) + Cx.conj 0 * (n.raise * a - Cx.ofScalar n.z * 0) = 0
+    rw [none, back]
+    generalize Cx.conj a = b; generalize Cx.ofScalar n.z = z; generalize n.lower = l; generalize n.raise = r
     constructive_ring
-  rw [z]; constructive_ring
+  have second : overlap ⟨0, a, -a, 0⟩ (onSecond n ⟨0, a, -a, 0⟩) = 0 := by
+    show Cx.conj 0 * (Cx.ofScalar n.z * 0 + n.lower * a) + Cx.conj a * (n.raise * 0 - Cx.ofScalar n.z * a)
+      + Cx.conj (-a) * (Cx.ofScalar n.z * -a + n.lower * 0) + Cx.conj 0 * (n.raise * -a - Cx.ofScalar n.z * 0) = 0
+    rw [none, back]
+    generalize Cx.conj a = b; generalize Cx.ofScalar n.z = z; generalize n.lower = l; generalize n.raise = r
+    constructive_ring
+  unfold total
+  rw [first, second]
+  show (0 : α) + 0 = 0
+  constructive_ring
+
+/-- So a tied pair averages 0 along every direction, wherever its two particles are. -/
+theorem average_tied (n : Along α) (g : α → α → Cx α) : Average n (fun x y => ⟨0, g x y, -g x y, 0⟩) 0 :=
+  plane_nothing.congr fun x y => (total_tied n (g x y)).symm
 
 end RealityCheck.PairWaves

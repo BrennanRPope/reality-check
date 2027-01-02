@@ -15,7 +15,8 @@ the wave has on the whole line:
 - its squared spread in place and in momentum about any centres (`wide_place`, `wide_momentum`),
 - its averages (`average_settles`), and its spreads about the averages the grid itself reads (`own_centre`).
 
-So the grid's exact bound becomes the line's as the grid grows. Held at κ = π, with N points, the step is √(2π/N), the grid on which the ring's phases are
+So the grid's exact bound reaches the line's as the grid grows (`bound_from_grids`), and on the constructive reals there are such grids as fine as you
+like (`fine_rows`). Held at κ = π, with N points, the step is √(2π/N), the grid on which the ring's phases are
 the line's (`RingPhase`).
 
 **Why wider and finer together.** At the two ends the grid sees the wave cut off: reading 0 past the end L costs about |f(L)|²/(4h). On a fixed
@@ -117,6 +118,34 @@ theorem Settles.scaled {S : Nat → α → α → α → α} {A : α} (hS : Sett
   obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (mul_self_nonneg m) (le_of_lt zero_lt_one))
   obtain ⟨δ, hδ, k⟩ := hS η hη
   exact ⟨δ, hδ, fun n h L c row hh => ((k n h L c row hh).scaled m).wider fits⟩
+
+/-- What two kinds of readings settle on multiplies with them. -/
+theorem Settles.mul {S T : Nat → α → α → α → α} {A B : α} (hS : Settles κ S A) (hT : Settles κ T B) :
+    Settles κ (fun n h L c => S n h L c * T n h L c) (A * B) := by
+  intro ε hε
+  have o := le_of_lt (zero_lt_one (α := α))
+  obtain ⟨η, hη, small, fits⟩ := exists_small_share hε
+    (add_nonneg (add_nonneg (add_nonneg (mul_self_nonneg A) o) o) (add_nonneg (mul_self_nonneg B) o))
+  obtain ⟨δ, hδ, k⟩ := hS η hη; obtain ⟨δ', hδ', k'⟩ := hT η hη
+  obtain ⟨d, hd, dδ, dδ'⟩ := exists_below_both hδ hδ'
+  refine ⟨d, hd, fun n h L c row hh => ?_⟩
+  have a : Within (S n h L c) A η := k n h L c row (lt_trans hh dδ)
+  have b : Within (T n h L c) B η := k' n h L c row (lt_trans hh dδ')
+  exact (a.mul b small).wider fits
+
+/-- **What holds on every row holds for what the rows settle on**, as long as there are rows as fine as you like. -/
+theorem Settles.le (rows : ∀ δ, 0 < δ → ∃ n h L c, Row κ n h L c ∧ h < δ) {S T : Nat → α → α → α → α} {A B : α} (hS : Settles κ S A)
+    (hT : Settles κ T B) (under : ∀ n h L c, Row κ n h L c → S n h L c ≤ T n h L c) : A ≤ B := by
+  refine le_of_margins fun ε hε => ?_
+  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
+  obtain ⟨δ, hδ, k⟩ := hS η hη; obtain ⟨δ', hδ', k'⟩ := hT η hη
+  obtain ⟨d, hd, dδ, dδ'⟩ := exists_below_both hδ hδ'
+  obtain ⟨n, h, L, c, row, hh⟩ := rows d hd
+  have a := (k n h L c row (lt_trans hh dδ)).gaps.2; have b := (k' n h L c row (lt_trans hh dδ')).gaps.1
+  have u := le_iff_sub_nonneg.mp (under n h L c row); have f := le_iff_sub_nonneg.mp fits
+  generalize S n h L c = s at *; generalize T n h L c = t at *
+  exact le_of_eq_add (c := (s + η - A) + (B + η - t) + (t - s) + (ε - 2 * η)) (by constructive_ring)
+    (add_nonneg (add_nonneg (add_nonneg a b) u) f)
 
 /-- A step times a fixed number settles on 0. -/
 theorem settles_step {C : α} (C0 : 0 ≤ C) : Settles κ (fun _ h _ _ => C * h) 0 := by
@@ -600,6 +629,32 @@ theorem wide_up (hκ : 0 < κ) (wave : SmoothWave K f f') (whole : EvenWave K f 
   · refine le_iff_sub_nonneg.mpr (of_twice (le_trans (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg v top) nn) (add_nonneg p' q')) (add_nonneg q q)) r)
       (le_of_eq ?_)))
     constructive_ring
+
+/-! ## The line's bound, reached by the grids' -/
+
+/-- **The grids' exact bound reaches the line's**: on every row N² ≤ 4·U·W holds with the row's own readings (`GridWaves.grid_uncertainty`), all three
+settle on the line's, and so the line's bound is their limit. `WaveUncertainty.wave_uncertainty` gives the same bound straight from the slopes and
+asks less of the wave; this is the road from finitely many places. -/
+theorem bound_from_grids (hκ : 0 < κ) (rows : ∀ δ, 0 < δ → ∃ n h L c, Row κ n h L c ∧ h < δ) (wave : SmoothWave K f f')
+    (whole : EvenWave K f f') (p q : α) {N U W : α} (size : WideArea (fun x => (K.inner (f x) (f x)).re) N)
+    (inPlace : WideArea (fun x => (K.inner (offPlace K p f x) (offPlace K p f x)).re) U)
+    (inMomentum : WideArea (fun x => (K.inner (offMomentum K q f f' x) (offMomentum K q f f' x)).re) W) : N * N ≤ 4 * (U * W) := by
+  have left := wide_up hκ wave whole size
+  have right := ((wide_place hκ wave p inPlace).mul (wide_momentum hκ wave whole q inMomentum)).scaled 4
+  refine (left.mul left).le rows right fun n h L c row => ?_
+  have g := grid_uncertainty (K := K) n (x := stop (-L) h) (stop_succ (-L) h) row.half (onRow f L h) p q
+  have hh := mul_nonneg (le_of_lt row.pos) (le_of_lt row.pos)
+  show h * ((onGrid K (n + 1)).inner (onRow f L h) (up K n (onRow f L h))).re * (h * ((onGrid K (n + 1)).inner (onRow f L h) (up K n (onRow f L h))).re)
+    ≤ 4 * (h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about p (place K (stop (-L) h) (onRow f L h)) (onRow f L h))
+        ((onGrid K (n + 1)).about p (place K (stop (-L) h) (onRow f L h)) (onRow f L h))).re
+      * (h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about q (momentum K n c (onRow f L h)) (onRow f L h))
+        ((onGrid K (n + 1)).about q (momentum K n c (onRow f L h)) (onRow f L h))).re))
+  generalize ((onGrid K (n + 1)).inner (onRow f L h) (up K n (onRow f L h))).re = a at *
+  generalize ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about p (place K (stop (-L) h) (onRow f L h)) (onRow f L h))
+    ((onGrid K (n + 1)).about p (place K (stop (-L) h) (onRow f L h)) (onRow f L h))).re = b at *
+  generalize ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about q (momentum K n c (onRow f L h)) (onRow f L h))
+    ((onGrid K (n + 1)).about q (momentum K n c (onRow f L h)) (onRow f L h))).re = d at *
+  exact le_of_eq_add (c := h * h * (4 * (b * d) - a * a)) (by constructive_ring) (mul_nonneg hh (le_iff_sub_nonneg.mp g))
 
 /-! ## Averages, and the grid's own centres -/
 

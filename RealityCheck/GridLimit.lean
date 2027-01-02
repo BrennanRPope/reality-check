@@ -6,13 +6,13 @@ import RealityCheck.WaveRules
 On a grid of step h, momentum is read from a wave's two neighbours: −i·c times the height one step up less the height one step down, with c = 1/(2h)
 (`gridMomentum`, `GridWaves.momentum` away from the ends). Add up the squared spreads read that way over the grid's places, and the sums settle on the
 wave's own squared spread in momentum over the stretch (`grid_momentum`). For place the grid's sum is a step sum already, and `Area.HasArea` says
-what it settles on. The average momentum settles too (`grid_average`). So the bound on a grid and the bound on the line speak of the same spreads.
+what it settles on. The average momentum settles too (`grid_average`). This is one stretch of fixed length, and the places next to its two
+ends read the wave just outside it, where `GridWaves.momentum` reads 0. Passing the grid's own bound to the whole line takes grids that widen as they
+get finer: `WideGrid`.
 
 The picture: from one place to the one two steps on, a smooth wave goes along its slope at the first of them, with a miss of the size of h². So what
 the grid reads at a place is the slope one step back, with a miss of the size of h (`near_slope`), and a row of boxes read one step back differs from
 the row by its two ends only.
-
-The places next to the two ends read the wave just outside the stretch, where `GridWaves.momentum` reads 0.
 
 Known mathematics (the central difference). On any numbers a theory can bring; core Lean only, no choice.
 -/

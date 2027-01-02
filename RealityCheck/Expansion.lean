@@ -29,7 +29,7 @@ grows at every time after the start. Each height y of g up to today's 1 has its 
 K5 asks a ripple to keep step.
 
 **The start** (`start`). The curve is 0 at one time before now, t = −u₀, with e^(2u₀) = (μ + 1)/(μ − 1), so u₀ is half a logarithm. Counted
-from there the curve is the textbook one, sinh u / sinh u₀ (`growth_from_start`), with tanh u₀ = 1/μ (`start_ratio`), and the scale
+from there the curve is the textbook one, sinh u / sinh u₀ (`growth_from_start`, `start_gap_pos`), with tanh u₀ = 1/μ (`start_ratio`), and the scale
 factor is above 0 and grows at every later time (`scale_pos`, `scale_rises_from_start`).
 
 Known physics and known mathematics; what this file adds is that no step chooses. Core Lean only.
@@ -38,7 +38,7 @@ Known physics and known mathematics; what this file adds is that no step chooses
 namespace RealityCheck.Expansion
 
 open Lean.Grind Constructive ConstructiveOrderedField ConstructiveReal
-open Slope (le_of_eq_add le_of_mul_self_le mul_self_le_of_within neg_le_neg lt_of_cube_lt)
+open Slope (le_of_eq_add lt_of_eq_add le_of_mul_self_le mul_self_le_of_within neg_le_neg lt_of_cube_lt)
 
 local notation "R" => ConstructiveReal
 
@@ -460,6 +460,19 @@ theorem start_before_era : start ≤ matterStart := by
   have up : growth start < growth matterStart := by
     rw [growth_start, growth_at_start]; exact lt_of_fractions (p := 0) (by decide +kernel)
   exact le_iff_not_lt.mpr fun k => le_iff_not_lt.mp (growth_le (le_of_lt k)) up
+
+/-- **There is only one such time**: wherever the curve is 0 is the start. -/
+theorem start_unique {t : R} (h : growth t = 0) : t = start :=
+  le_antisymm (le_iff_not_lt.mpr fun k => ConstructiveOrderedField.lt_irrefl (0 : R) (by
+      have g := growth_rises k; rwa [growth_start, h] at g))
+    (le_iff_not_lt.mpr fun k => ConstructiveOrderedField.lt_irrefl (0 : R) (by
+      have g := growth_rises k; rwa [growth_start, h] at g))
+
+/-- The start is before now, so e^(u₀) − e^(−u₀) is above 0 and `growth_from_start` may be divided by it. -/
+theorem start_gap_pos : 0 < exp (-start) - exp start := by
+  have early : start < 0 := lt_of_growth_lt (by rw [growth_start, growth_now]; exact zero_lt_one)
+  exact lt_iff_sub_pos.mp (exp_lt_exp (lt_trans early (lt_of_eq_add (a := 0) (c := -start) (by constructive_ring)
+    (lt_of_lt_of_le (lt_iff_sub_pos.mp early) (le_of_eq (by constructive_ring))))))
 
 /-- The scale factor is 0 at the start. -/
 theorem scale_start : scale start = 0 := by

@@ -74,7 +74,8 @@ theorem Grown.mul {on on' both : α → α → Prop} (times : ∀ {L A B}, on L 
 /-- **The step sum over a square**: n by n boxes with sides h from the corner (a, a) on, each as high as F at its first corner. -/
 def squares (F : α → α → α) (a h : α) (n : Nat) : α := h * (h * sumTo n fun i => sumTo n fun j => F (stop a h i) (stop a h j))
 
-/-- **A is the area under F over the square from a to b both ways.** Familiar name: the double Riemann integral. -/
+/-- **A is the area under F over the square from a to b both ways**, with both sides cut into the same number of steps. Familiar name: the double
+Riemann integral, which asks for more: that any two fine enough cuts, not alike too, come as near. -/
 def HasPlaneArea (F : α → α → α) (a b A : α) : Prop := Settles (fun n h => squares F a h n) (b - a) A
 
 /-- **A is the area under F over the whole plane**, as the squares from −L to L grow. -/

@@ -5,18 +5,23 @@ A goal is only ever reworked, never deleted.
 
 ## Jan 1, 2027: waves with spin and pairs of waves, without choice
 
-The last facts about waves that were proved only on Mathlib's reals, said again in the core for waves handed over with their areas:
+Facts about waves that were proved only on Mathlib's reals, said again in the core for waves handed over with their areas:
 
 - **Squeezing a wave** (`RealityCheck/WaveRules.lean`): its size and two spreads change by fixed factors (`squeezed_areas`), so there is a wave of
-  size 1 as narrow as you like (`RealityCheck/NarrowWave.lean`, `narrow`). Two smooth waves mix to one (`SmoothWave.mix`), and momentum may act on
+  size 1 as narrow as you like (`RealityCheck/NarrowWave.lean`, `narrow`), and every wave kept to a short stretch has a small spread
+  (`short_spread`). Two smooth waves mix to one (`SmoothWave.mix`), and momentum may act on
   either side of an overlap (`SmoothWave.momentum_symmetric`).
-- **Momentum read on a grid** (`RealityCheck/GridLimit.lean`): the squared spread read from neighbours settles on the wave's own (`grid_momentum`).
+- **Momentum read on a grid** (`RealityCheck/GridLimit.lean`): over a stretch, the squared spread read from neighbours settles on the wave's own
+  (`grid_momentum`).
 - **A grid that gets wider as it gets finer** (`RealityCheck/WideGrid.lean`): the wave's size, spreads and averages, read on the grid with nothing past its
-  ends, settle on the line's (`wide_momentum`). `Area.WideArea` is the area with one step length for every stretch.
+  ends, settle on the line's (`wide_momentum`), and the grid's exact bound reaches the line's (`bound_from_grids`). `Area.WideArea` is the area with one step length for every stretch, and a curve
+  whose ups and downs are bounded in all has it as soon as it has an area (`Area.LineArea.wide`).
 - **Asking a wave with spin** (`RealityCheck/SpinWaves.lean`): what a yes leaves decides every later chance (`asked_next`), three paths interfere
   only in pairs (`three_paths`), and a full turn is −1 (`full_turn`).
-- **Pairs** (`RealityCheck/PairWaves.lean`): swapping two particles changes no average (`average_swapped`), by areas over the plane
+- **Pairs** (`RealityCheck/PairWaves.lean`): swapping two particles changes no average of the total spin (`average_swapped`), by areas over the plane
   (`RealityCheck/PlaneArea.lean`).
+- **The matter era's two ends are exact** (`RealityCheck/Expansion.lean`): the curve has each height up to today's at a time worked out with one root
+  and one logarithm (`timeAt`), so the scale factor is exactly 1/100 and exactly 1/4 there. They were fractions near those times before.
 - **Growth from small steps** (`RealityCheck/StraightSteps.lean`): (1 + x/n)ⁿ closes in on e^x for any x, growing or falling (`exp_limit`).
 - `Area.HasArea` and `Area.LineArea` are now two cases of `Area.Settles` and `Area.Grown`, and the plane's area is a third. They say what they said
   before.

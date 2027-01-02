@@ -182,7 +182,7 @@ namespace RealityCheck.ConstructiveReal
 
 open Lean.Grind Constructive OrderedFieldFacts SettlingRun WholeRoot
 
-/-- **The logarithm** of a number not below 1 (0 for a number below 1). Familiar name: ln a. -/
+/-- **The logarithm** of a number not below 1. Nothing is claimed for a number below 1. Familiar name: ln a. -/
 def log : ConstructiveReal → ConstructiveReal := ofFamily _ ExpSeries.logRule_settles
 
 /-- **The logarithm undoes the exponential**: e^(log a) = a, for a not below 1. At each step a lies between two sums that settle on each
