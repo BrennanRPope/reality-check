@@ -41,7 +41,12 @@ import RealityCheck.WaveUncertainty
 import RealityCheck.TameCurve
 import RealityCheck.DecayCurve
 import RealityCheck.BumpWave
+import RealityCheck.WaveRules
+import RealityCheck.NarrowWave
 import RealityCheck.QuarterTurn
+import RealityCheck.SpinWaves
+import RealityCheck.PlaneArea
+import RealityCheck.PairWaves
 import RealityCheck.RingPhase
 import RealityCheck.StraightSteps
 import RealityCheck.TwoSpins

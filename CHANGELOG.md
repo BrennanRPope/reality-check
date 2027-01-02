@@ -3,7 +3,23 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
-## Dec 28, 2026: the universe's curve from its start, without choice
+## Jan 1, 2027: waves with spin and pairs of waves, without choice
+
+The last facts about waves that were proved only on Mathlib's reals, said again in the core for waves handed over with their areas:
+
+- **Squeezing a wave** (`RealityCheck/WaveRules.lean`): its size and two spreads change by fixed factors (`squeezed_areas`), so there is a wave of
+  size 1 as narrow as you like (`RealityCheck/NarrowWave.lean`, `narrow`). Two smooth waves mix to one (`SmoothWave.mix`), and momentum may act on
+  either side of an overlap (`SmoothWave.momentum_symmetric`).
+- **Asking a wave with spin** (`RealityCheck/SpinWaves.lean`): what a yes leaves decides every later chance (`asked_next`), three paths interfere
+  only in pairs (`three_paths`), and a full turn is −1 (`full_turn`).
+- **Pairs** (`RealityCheck/PairWaves.lean`): swapping two particles changes no average (`average_swapped`), by areas over the plane
+  (`RealityCheck/PlaneArea.lean`).
+- `Area.HasArea` and `Area.LineArea` are now two cases of `Area.Settles` and `Area.Grown`, and the plane's area is a third. They say what they said
+  before.
+
+No goal, window or score changed.
+
+## Jan 1, 2027: the universe's curve from its start, without choice
 
 `RealityCheck/Logarithm.lean` gives a constructive real not below 1 its logarithm (`exp_log`). The picture: cut the line into equal parts
 and count how many fit before the exponential's first terms pass the number. The exponential is steep, so the counts settle.

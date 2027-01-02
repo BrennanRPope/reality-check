@@ -31,9 +31,7 @@ local notation "R" => ConstructiveReal
 /-- **How big a number is**, whichever its sign: the root of its square. Nothing asks which side of 0 the number is on. -/
 theorem exists_size (x : R) : ∃ e, 0 ≤ e ∧ e * e = x * x ∧ x ≤ e ∧ -e ≤ x := by
   have n := root_nonneg 1 (x * x)
-  have r := root_pow 1 (mul_self_nonneg x)
-  rw [show root 1 (x * x) ^ (1 + 1) = root 1 (x * x) * root 1 (x * x) by
-    show 1 * root 1 (x * x) * root 1 (x * x) = _; constructive_ring] at r
+  have r := root_mul_self (mul_self_nonneg x)
   obtain ⟨up, down⟩ := within_of_mul_self_le n (le_of_eq r.symm)
   exact ⟨_, n, r, up, down⟩
 

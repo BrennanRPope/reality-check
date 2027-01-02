@@ -433,10 +433,7 @@ def aboveZero (v : R) : R := ofFraction (1 / 2) * (v + root 1 (v * v))
 theorem aboveZero_part (v : R) : IsPart v (aboveZero v) := by
   have sq := mul_self_nonneg v
   have r0 : 0 ≤ root 1 (v * v) := root_nonneg _ _
-  have rr : root 1 (v * v) * root 1 (v * v) = v * v := by
-    have := root_pow 1 sq
-    rwa [show root 1 (v * v) ^ (1 + 1) = root 1 (v * v) * root 1 (v * v) by
-      show 1 * root 1 (v * v) * root 1 (v * v) = _; constructive_ring] at this
+  have rr := root_mul_self sq
   have b := within_of_mul_self_le r0 (le_of_eq rr.symm)
   have t : (2 : R) * ofFraction (1 / 2) = 1 := congrArg ofFraction (show (2 : Fraction) * (1 / 2) = 1 by decide +kernel)
   have h0 : (0 : R) ≤ ofFraction (1 / 2) := of_fractions (p := 0) (by decide +kernel)

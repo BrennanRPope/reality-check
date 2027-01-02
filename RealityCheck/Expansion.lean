@@ -64,11 +64,7 @@ theorem le_of_cube_le {a b : R} (hb : 0 ≤ b) (h : a * a * a ≤ b * b * b) : a
 /-- μ = coth u₀ = 1/√Ω_Λ, the positive root of 1000/685 = 200/137 (Ω_Λ = 0.685). -/
 def mu : R := root 1 (ofFraction (200 / 137))
 
-theorem mu_sq : mu * mu = ofFraction (200 / 137) := by
-  have h : (0 : R) ≤ ofFraction (200 / 137) := of_fractions (by decide +kernel)
-  have := root_pow 1 h
-  rwa [show root 1 (ofFraction (200 / 137)) ^ (1 + 1) = mu * mu by
-    show 1 * mu * mu = _; constructive_ring] at this
+theorem mu_sq : mu * mu = ofFraction (200 / 137) := root_mul_self (of_fractions (p := 0) (by decide +kernel))
 
 theorem mu_nonneg : 0 ≤ mu := root_nonneg _ _
 theorem one_le_mu : 1 ≤ mu := by

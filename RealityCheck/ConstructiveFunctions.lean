@@ -566,6 +566,11 @@ theorem root_pow (d : Nat) {a : ConstructiveReal} (h : 0 ≤ a) : root d a ^ (d 
   generalize ε * (1 / 2) = u at *
   constructor <;> constructive_linarith
 
+/-- The square root's square. -/
+theorem root_mul_self {a : ConstructiveReal} (h : 0 ≤ a) : root 1 a * root 1 a = a := by
+  have r := root_pow 1 h
+  rwa [show root 1 a ^ (1 + 1) = root 1 a * root 1 a by show 1 * root 1 a * root 1 a = _; constructive_ring] at r
+
 theorem root_nonneg (d : Nat) (a : ConstructiveReal) : 0 ≤ root d a := by
   induction a using ind
   exact mk_le_mk ⟨0, fun n _ => rule_nonneg d n _⟩

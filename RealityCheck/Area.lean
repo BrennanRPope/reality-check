@@ -12,8 +12,8 @@ It is a statement about a number A, not an operation on the curve, so nothing ha
 that has an area hands the number over with it.
 
 - `HasArea.unique`: a curve has only one area over a stretch, on numbers with a whole number above each.
-- `HasArea.add`, `HasArea.scaled`, `HasArea.le`: areas add and stretch with the heights, and, on numbers with a whole number above each, keep
-  their order.
+- `HasArea.add`, `HasArea.scaled`, `HasArea.squeezed`, `HasArea.le`: areas add, stretch with the heights and shrink when the curve is
+  squeezed along the line, and, on numbers with a whole number above each, keep their order.
 - `area_of_rise`: a curve's rise is the area under its slope, F(b) − F(a), when the slope is measured evenly over the stretch, with a
   miss of at most M·h² for a step h. Familiar name: the fundamental theorem of calculus. The picture (`walk`): climb a staircase of
   small rises; the misses are n of size M·h², which is M·(b − a)·h in all, and that shrinks with h.
@@ -161,53 +161,105 @@ theorem walk {u g : Nat → α} {h c : α} : ∀ n : Nat, (∀ k, k < n → With
     exact ⟨le_of_eq_add (c := (w + h * g n + c - v) + (u 0 + h * S + N * c - w)) (by constructive_ring) (add_nonneg p a),
       le_of_eq_add (c := (v + c - (w + h * g n)) + (w + N * c - (u 0 + h * S))) (by constructive_ring) (add_nonneg q b)⟩
 
+/-! ## What step sums settle on -/
+
+/-- **The step sums S settle on A over a length l.** In plain words: cut the length into n equal steps of width h; once the steps are
+short enough, every such sum is as near to A as you like. Areas under curves and over squares (`HasArea`, `PlaneArea.HasPlaneArea`)
+are both this. -/
+def Settles (S : Nat → α → α) (l A : α) : Prop :=
+  ∀ ε, 0 < ε → ∃ δ, 0 < δ ∧ ∀ (n : Nat) (h : α), 0 ≤ h → h < δ → (n : α) * h = l → Within (S n h) A ε
+
+theorem Settles.congr {S T : Nat → α → α} {l A : α} (k : Settles S l A) (e : ∀ n h, S n h = T n h) : Settles T l A := by
+  have e : S = T := funext fun n => funext fun h => e n h
+  rw [← e]; exact k
+
+/-- Two sums are near what they settle on with the same steps. -/
+theorem Settles.both {S T : Nat → α → α} {l A B η : α} (hS : Settles S l A) (hT : Settles T l B) (hη : 0 < η) :
+    ∃ δ, 0 < δ ∧ ∀ (n : Nat) (h : α), 0 ≤ h → h < δ → (n : α) * h = l → Within (S n h) A η ∧ Within (T n h) B η := by
+  obtain ⟨δ, hδ, k⟩ := hS η hη
+  obtain ⟨δ', hδ', k'⟩ := hT η hη
+  obtain ⟨d, hd, dδ, dδ'⟩ := exists_below_both hδ hδ'
+  exact ⟨d, hd, fun n h h0 hh fill => ⟨k n h h0 (lt_trans hh dδ) fill, k' n h h0 (lt_trans hh dδ') fill⟩⟩
+
+/-- **They settle on one number only**, on numbers with a whole number above each. -/
+theorem Settles.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {S : Nat → α → α} {l A A' : α} (hl : 0 ≤ l)
+    (h : Settles S l A) (h' : Settles S l A') : A = A' := by
+  refine eq_of_within fun ε hε => ?_
+  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
+  obtain ⟨δ, hδ, k⟩ := h.both h' hη
+  obtain ⟨n, w, w0, wd, fill⟩ := ExponentialDecay.SteadyDecay.exists_ticks above hl hδ
+  obtain ⟨a, b⟩ := k n w w0 wd fill
+  refine (a.symm.trans b).wider ?_
+  rwa [show η + η = 2 * η by constructive_ring]
+
+theorem Settles.add {S T : Nat → α → α} {l A B : α} (hS : Settles S l A) (hT : Settles T l B) :
+    Settles (fun n h => S n h + T n h) l (A + B) := by
+  intro ε hε
+  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
+  obtain ⟨δ, hδ, k⟩ := hS.both hT hη
+  refine ⟨δ, hδ, fun n h h0 hh fill => ?_⟩
+  obtain ⟨a, b⟩ := k n h h0 hh fill
+  refine (a.add b).wider ?_
+  rwa [show η + η = 2 * η by constructive_ring]
+
+theorem Settles.scaled {S : Nat → α → α} {l A : α} (hS : Settles S l A) (m : α) : Settles (fun n h => m * S n h) l (m * A) := by
+  intro ε hε
+  obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (mul_self_nonneg m) (le_of_lt zero_lt_one))
+  obtain ⟨δ, hδ, k⟩ := hS η hη
+  exact ⟨δ, hδ, fun n h h0 hh fill => ((k n h h0 hh fill).scaled m).wider fits⟩
+
 /-! ## The area over a stretch -/
 
 /-- **A is the area under f from a to b.** In plain words: every row of equal boxes, thin enough, comes as near to A as you like.
 Formally: for every ε > 0 there is a δ > 0 such that n steps of width h < δ from a to b have h·Σ f(a + k·h) within ε of A. Familiar
 name: the Riemann integral, which it agrees with on every curve that has one, continuous curves on the reals among them. Reading equal
 boxes at their left ends alone also gives a number to some curves that have none. -/
-def HasArea (f : α → α) (a b A : α) : Prop :=
-  ∀ ε, 0 < ε → ∃ δ, 0 < δ ∧ ∀ (n : Nat) (h : α), 0 ≤ h → h < δ → (n : α) * h = b - a → Within (boxes f a h n) A ε
+def HasArea (f : α → α) (a b A : α) : Prop := Settles (fun n h => boxes f a h n) (b - a) A
 
 /-- **A curve has only one area over a stretch**, on numbers with a whole number above each. -/
 theorem HasArea.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : α → α} {a b A A' : α} (hab : a ≤ b)
-    (h : HasArea f a b A) (h' : HasArea f a b A') : A = A' := by
-  refine eq_of_within fun ε hε => ?_
-  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
-  obtain ⟨δ, hδ, k⟩ := h η hη
-  obtain ⟨δ', hδ', k'⟩ := h' η hη
-  obtain ⟨d, hd, dδ, dδ'⟩ := exists_below_both hδ hδ'
-  obtain ⟨n, w, w0, wd, fill⟩ := ExponentialDecay.SteadyDecay.exists_ticks above (le_iff_sub_nonneg.mp hab) hd
-  refine ((k n w w0 (lt_trans wd dδ) fill).symm.trans (k' n w w0 (lt_trans wd dδ') fill)).wider ?_
-  rwa [show η + η = 2 * η by constructive_ring]
+    (h : HasArea f a b A) (h' : HasArea f a b A') : A = A' :=
+  Settles.unique above (le_iff_sub_nonneg.mp hab) h h'
 
 /-- **Areas add.** -/
 theorem HasArea.add {f g : α → α} {a b A B : α} (hf : HasArea f a b A) (hg : HasArea g a b B) :
     HasArea (fun x => f x + g x) a b (A + B) := by
-  intro ε hε
-  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
-  obtain ⟨δ, hδ, k⟩ := hf η hη
-  obtain ⟨δ', hδ', k'⟩ := hg η hη
-  obtain ⟨d, hd, dδ, dδ'⟩ := exists_below_both hδ hδ'
-  refine ⟨d, hd, fun n h h0 hh fill => ?_⟩
-  have e : boxes (fun x => f x + g x) a h n = boxes f a h n + boxes g a h n := by
-    show h * sumTo n (fun k => f (stop a h k) + g (stop a h k)) = h * sumTo n _ + h * sumTo n _
-    rw [sumTo_add]; constructive_ring
-  rw [e]
-  refine ((k n h h0 (lt_trans hh dδ) fill).add (k' n h h0 (lt_trans hh dδ') fill)).wider ?_
-  rwa [show η + η = 2 * η by constructive_ring]
+  refine (Settles.add hf hg).congr fun n h => ?_
+  show h * sumTo n _ + h * sumTo n _ = h * sumTo n (fun k => f (stop a h k) + g (stop a h k))
+  rw [sumTo_add]; constructive_ring
 
 /-- **Stretch the heights by m and the area stretches by m.** -/
 theorem HasArea.scaled {f : α → α} {a b A : α} (hf : HasArea f a b A) (m : α) : HasArea (fun x => m * f x) a b (m * A) := by
+  refine (Settles.scaled hf m).congr fun n h => ?_
+  show m * (h * sumTo n _) = h * sumTo n (fun k => m * f (stop a h k))
+  rw [sumTo_scale]; constructive_ring
+
+/-- **Squeeze a curve along the line and its area shrinks alike.** The curve x ↦ f(m·x) has the heights of f, met m times as fast; its
+area from a to b is w = 1/m times the area of f from m·a to m·b, since every box is w times as wide. -/
+theorem HasArea.squeezed {f : α → α} {a b A m w : α} (hm : 0 < m) (hw : 0 < w) (e : m * w = 1) (hf : HasArea f (m * a) (m * b) A) :
+    HasArea (fun x => f (m * x)) a b (w * A) := by
   intro ε hε
-  obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (mul_self_nonneg m) (le_of_lt zero_lt_one))
+  obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (mul_self_nonneg w) (le_of_lt zero_lt_one))
   obtain ⟨δ, hδ, k⟩ := hf η hη
-  refine ⟨δ, hδ, fun n h h0 hh fill => ?_⟩
-  have e : boxes (fun x => m * f x) a h n = m * boxes f a h n := by
-    show h * sumTo n (fun k => m * f (stop a h k)) = m * (h * sumTo n _)
-    rw [sumTo_scale]; constructive_ring
-  rw [e]; exact ((k n h h0 hh fill).scaled m).wider fits
+  refine ⟨w * δ, mul_pos hw hδ, fun n h h0 hh fill => ?_⟩
+  have short : m * h < δ := by
+    have s := (mul_lt_mul_left hm).mpr hh
+    rwa [show m * (w * δ) = δ by
+      calc m * (w * δ) = m * w * δ := by constructive_ring
+        _ = δ := by rw [e]; constructive_ring] at s
+  have wide : (n : α) * (m * h) = m * b - m * a := by
+    calc (n : α) * (m * h) = m * ((n : α) * h) := by constructive_ring
+      _ = m * b - m * a := by rw [fill]; constructive_ring
+  have same : boxes (fun x => f (m * x)) a h n = w * boxes f (m * a) (m * h) n := by
+    show h * sumTo n (fun k => f (m * stop a h k)) = w * (m * h * sumTo n (fun k => f (stop (m * a) (m * h) k)))
+    rw [show (fun k => f (m * stop a h k)) = fun k => f (stop (m * a) (m * h) k) from funext fun k => congrArg f
+      (show m * (a + (k : α) * h) = m * a + (k : α) * (m * h) by constructive_ring)]
+    generalize sumTo n (fun k => f (stop (m * a) (m * h) k)) = S
+    calc h * S = m * w * (h * S) := by rw [e]; constructive_ring
+      _ = w * (m * h * S) := by constructive_ring
+  show Within (boxes (fun x => f (m * x)) a h n) (w * A) ε
+  rw [same]
+  exact ((k n (m * h) (mul_nonneg (le_of_lt hm) h0) short wide).scaled w).wider fits
 
 theorem sumTo_le (n : Nat) {g h : Nat → α} (le : ∀ k, k < n → g k ≤ h k) : sumTo n g ≤ sumTo n h := by
   induction n with
@@ -225,8 +277,8 @@ theorem HasArea.le (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f g : α �
   obtain ⟨n, w, w0, wd, fill⟩ := ExponentialDecay.SteadyDecay.exists_ticks above (le_iff_sub_nonneg.mp hab) hd
   have less := mul_nonneg w0 (le_iff_sub_nonneg.mp (sumTo_le n fun k (hk : k < n) =>
     under (stop a w k) (stop_inside w0 fill (Nat.le_of_lt hk)).1 (stop_inside w0 fill (Nat.le_of_lt hk)).2))
-  have p := (k n w w0 (lt_trans wd dδ) fill).gaps.2
-  have q := (k' n w w0 (lt_trans wd dδ') fill).gaps.1
+  have p := (show Within (boxes f a w n) A η from k n w w0 (lt_trans wd dδ) fill).gaps.2
+  have q := (show Within (boxes g a w n) B η from k' n w w0 (lt_trans wd dδ') fill).gaps.1
   unfold boxes at p q
   generalize sumTo n (fun k => f (stop a w k)) = F at *; generalize sumTo n (fun k => g (stop a w k)) = G at *
   exact le_of_eq_add (c := (w * F + η - A) + (B + η - w * G) + w * (G - F) + (ε - 2 * η)) (by constructive_ring)
@@ -285,6 +337,7 @@ theorem area_of_rise {F f : α → α} {a b M : α} (hab : a ≤ b) (hM : 0 ≤ 
     refine le_trans (le_of_eq_add (c := M * (b - a) * (δ - h)) (by constructive_ring)
       (mul_nonneg (mul_nonneg hM (le_iff_sub_nonneg.mp hab)) (le_of_lt (lt_iff_sub_pos.mp hh)))) fits
   obtain ⟨p, q⟩ := (climb.wider small).gaps
+  show Within (boxes f a h n) (F b - F a) ε
   generalize boxes f a h n = S at *
   exact ⟨le_of_eq_add (c := F b + ε - (F a + S)) (by constructive_ring) q,
     le_of_eq_add (c := F a + S + ε - F b) (by constructive_ring) p⟩
@@ -336,21 +389,21 @@ theorem EvenSlope.bends_up_strictly (above : ∀ c : α, ∃ N : Nat, c ≤ (N :
 
 /-! ## The area under a whole line's curve -/
 
-/-- **A is the area under f over the whole line**: f has an area W L over every stretch from −L to L, and those settle on A as L
-grows. Familiar name: the improper Riemann integral, taken evenly both ways, so a curve that is odd about 0 has area 0. -/
-def LineArea (f : α → α) (A : α) : Prop :=
-  ∃ W : α → α, (∀ L, 0 ≤ L → HasArea f (-L) L (W L)) ∧
-    ∀ ε, 0 < ε → ∃ L₀, 0 ≤ L₀ ∧ ∀ L, L₀ ≤ L → Within (W L) A ε
-
 theorem stretch {L : α} (h : 0 ≤ L) : -L ≤ L := le_of_eq_add (c := L + L) (by constructive_ring) (add_nonneg h h)
 
 /-- Two stretches fit in one. -/
 theorem exists_past_both {a b : α} (ha : 0 ≤ a) (hb : 0 ≤ b) : ∃ L, 0 ≤ L ∧ a ≤ L ∧ b ≤ L :=
   ⟨a + b, add_nonneg ha hb, le_of_eq_add rfl hb, le_of_eq_add (c := a) (by constructive_ring) ha⟩
 
-/-- A curve on the line has only one area, on numbers with a whole number above each. -/
-theorem LineArea.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : α → α} {A A' : α} (h : LineArea f A)
-    (h' : LineArea f A') : A = A' := by
+/-- **A is where a quantity settles as the stretch from −L to L grows**: it has a number W L for every L not below 0, and those settle
+on A. -/
+def Grown (on : α → α → Prop) (A : α) : Prop :=
+  ∃ W : α → α, (∀ L, 0 ≤ L → on L (W L)) ∧
+    ∀ ε, 0 < ε → ∃ L₀, 0 ≤ L₀ ∧ ∀ L, L₀ ≤ L → Within (W L) A ε
+
+/-- A quantity with one number for every stretch has one over the whole line. -/
+theorem Grown.unique {on : α → α → Prop} (one : ∀ {L A A'}, 0 ≤ L → on L A → on L A' → A = A') {A A' : α} (h : Grown on A)
+    (h' : Grown on A') : A = A' := by
   obtain ⟨W, area, near⟩ := h; obtain ⟨W', area', near'⟩ := h'
   refine eq_of_within fun ε hε => ?_
   obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
@@ -358,9 +411,37 @@ theorem LineArea.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : �
   obtain ⟨q, q0, hq⟩ := near' η hη
   obtain ⟨L, L0, pL, qL⟩ := exists_past_both p0 q0
   have a := hp L pL; have b := hq L qL
-  rw [(area L L0).unique above (stretch L0) (area' L L0)] at a
+  rw [one L0 (area L L0) (area' L L0)] at a
   refine (a.symm.trans b).wider ?_
   rwa [show η + η = 2 * η by constructive_ring]
+
+theorem Grown.add {on on' both : α → α → Prop} (adds : ∀ {L A B}, on L A → on' L B → both L (A + B)) {A B : α} (h : Grown on A)
+    (h' : Grown on' B) : Grown both (A + B) := by
+  obtain ⟨W, area, near⟩ := h; obtain ⟨W', area', near'⟩ := h'
+  refine ⟨fun L => W L + W' L, fun L L0 => adds (area L L0) (area' L L0), fun ε hε => ?_⟩
+  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
+  obtain ⟨p, p0, hp⟩ := near η hη
+  obtain ⟨q, q0, hq⟩ := near' η hη
+  obtain ⟨L₀, L0, pL, qL⟩ := exists_past_both p0 q0
+  refine ⟨L₀, L0, fun L hL => ((hp L (le_trans pL hL)).add (hq L (le_trans qL hL))).wider ?_⟩
+  rwa [show η + η = 2 * η by constructive_ring]
+
+theorem Grown.scaled {on on' : α → α → Prop} (m : α) (scales : ∀ {L A}, on L A → on' L (m * A)) {A : α} (h : Grown on A) :
+    Grown on' (m * A) := by
+  obtain ⟨W, area, near⟩ := h
+  refine ⟨fun L => m * W L, fun L L0 => scales (area L L0), fun ε hε => ?_⟩
+  obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (mul_self_nonneg m) (le_of_lt zero_lt_one))
+  obtain ⟨L₀, L0, k⟩ := near η hη
+  exact ⟨L₀, L0, fun L hL => ((k L hL).scaled m).wider fits⟩
+
+/-- **A is the area under f over the whole line**: f has an area W L over every stretch from −L to L, and those settle on A as L
+grows. Familiar name: the improper Riemann integral, taken evenly both ways, so a curve that is odd about 0 has area 0. -/
+def LineArea (f : α → α) (A : α) : Prop := Grown (fun L A => HasArea f (-L) L A) A
+
+/-- A curve on the line has only one area, on numbers with a whole number above each. -/
+theorem LineArea.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : α → α} {A A' : α} (h : LineArea f A)
+    (h' : LineArea f A') : A = A' :=
+  Grown.unique (fun L0 p q => HasArea.unique above (stretch L0) p q) h h'
 
 /-- **A curve that is nowhere below 0 has an area that is not below 0.** -/
 theorem LineArea.nonneg (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : α → α} {A : α} (h : LineArea f A)
@@ -370,23 +451,31 @@ theorem LineArea.nonneg (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : �
   obtain ⟨L, L0, k⟩ := near ε hε
   exact le_trans (HasArea.le above (stretch L0) (hasArea_nothing (-L) L) (area L L0) fun x _ _ => up x) (k L (le_refl L)).1
 
+theorem LineArea.congr {f g : α → α} {A : α} (h : LineArea f A) (e : ∀ x, f x = g x) : LineArea g A := by
+  rw [← show f = g from funext e]; exact h
+
 /-- Areas over the line add. -/
-theorem LineArea.add {f g : α → α} {A B : α} (hf : LineArea f A) (hg : LineArea g B) : LineArea (fun x => f x + g x) (A + B) := by
-  obtain ⟨W, area, near⟩ := hf; obtain ⟨W', area', near'⟩ := hg
-  refine ⟨fun L => W L + W' L, fun L L0 => (area L L0).add (area' L L0), fun ε hε => ?_⟩
-  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
-  obtain ⟨p, p0, hp⟩ := near η hη
-  obtain ⟨q, q0, hq⟩ := near' η hη
-  obtain ⟨L₀, L0, pL, qL⟩ := exists_past_both p0 q0
-  refine ⟨L₀, L0, fun L hL => ((hp L (le_trans pL hL)).add (hq L (le_trans qL hL))).wider ?_⟩
-  rwa [show η + η = 2 * η by constructive_ring]
+theorem LineArea.add {f g : α → α} {A B : α} (hf : LineArea f A) (hg : LineArea g B) : LineArea (fun x => f x + g x) (A + B) :=
+  Grown.add (both := fun L A => HasArea (fun x => f x + g x) (-L) L A) (fun p q => HasArea.add p q) hf hg
 
 /-- And stretch with the heights. -/
-theorem LineArea.scaled {f : α → α} {A : α} (hf : LineArea f A) (m : α) : LineArea (fun x => m * f x) (m * A) := by
+theorem LineArea.scaled {f : α → α} {A : α} (hf : LineArea f A) (m : α) : LineArea (fun x => m * f x) (m * A) :=
+  Grown.scaled (on' := fun L A => HasArea (fun x => m * f x) (-L) L A) m (fun p => HasArea.scaled p m) hf
+
+/-- And shrink when the curve is squeezed: x ↦ f(m·x) has w = 1/m times the area. -/
+theorem LineArea.squeezed {f : α → α} {A m w : α} (hm : 0 < m) (hw : 0 < w) (e : m * w = 1) (hf : LineArea f A) :
+    LineArea (fun x => f (m * x)) (w * A) := by
   obtain ⟨W, area, near⟩ := hf
-  refine ⟨fun L => m * W L, fun L L0 => (area L L0).scaled m, fun ε hε => ?_⟩
-  obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (mul_self_nonneg m) (le_of_lt zero_lt_one))
-  obtain ⟨L₀, L0, h⟩ := near η hη
-  exact ⟨L₀, L0, fun L hL => ((h L hL).scaled m).wider fits⟩
+  refine ⟨fun L => w * W (m * L), fun L L0 => ?_, fun ε hε => ?_⟩
+  · have k : HasArea f (-(m * L)) (m * L) (W (m * L)) := area (m * L) (mul_nonneg (le_of_lt hm) L0)
+    rw [show -(m * L) = m * -L by constructive_ring] at k
+    exact k.squeezed hm hw e
+  · obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (mul_self_nonneg w) (le_of_lt zero_lt_one))
+    obtain ⟨L₀, L0, k⟩ := near η hη
+    refine ⟨w * L₀, mul_nonneg (le_of_lt hw) L0, fun L hL => ((k (m * L) ?_).scaled w).wider fits⟩
+    have far := (mul_le_mul_left hm).mpr hL
+    rwa [show m * (w * L₀) = L₀ by
+      calc m * (w * L₀) = m * w * L₀ := by constructive_ring
+        _ = L₀ := by rw [e]; constructive_ring] at far
 
 end RealityCheck.Area
