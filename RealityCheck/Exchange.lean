@@ -10,7 +10,8 @@ charge, a count):
 - `transfer_total`, `transfer_moves`: one part hands δ to another; the total stays, and each part's share changes
   when δ ≠ 0. This is the shape goals C1 to C4 ask for with two parts.
 - `pairwise_total`: n parts, where part i gains f i j from part j and what i gains from j is what j loses to i
-  (f i j + f j i = 0, Newton's third law when f is a force times a time). The gains summed over all parts are 0.
+  (f i j + f j i = 0, Newton's third law when f is a force times a time). The gains summed over all parts are 0. So a double sum may
+  be taken in either order (`sumTo_swap`).
 - `iter_keeps`, `flow_keeps`: a quantity one step keeps is kept by any number of steps, and by a step and its
   undoing alike.
 
@@ -77,6 +78,19 @@ theorem pairwise_total (f : Nat → Nat → R) (anti : ∀ i j, f i j + f j i = 
     have : sumTo n (fun i => f i n) + sumTo n (f n) = 0 := by
       rw [← sumTo_add]; exact sumTo_zero n _ (fun i => anti i n)
     constructive_arith
+
+/-- **The order of a double sum doesn't matter**: add a square of numbers up by rows or by columns. The two totals differ by pairwise
+trades, each number against its mirror image. -/
+theorem sumTo_swap (F : Nat → Nat → R) (n : Nat) : sumTo n (fun i => sumTo n (F i)) = sumTo n fun j => sumTo n fun i => F i j := by
+  have none : sumTo n (fun i => sumTo n fun j => F i j + -1 * F j i) = 0 :=
+    pairwise_total (fun i j => F i j + -1 * F j i) (fun i j => by show F i j + -1 * F j i + (F j i + -1 * F i j) = 0; constructive_ring)
+      (fun i => by show F i i + -1 * F i i = 0; constructive_ring) n
+  rw [show (fun i => sumTo n fun j => F i j + -1 * F j i) = fun i => sumTo n (F i) + -1 * sumTo n (fun j => F j i) from
+    funext fun i => by rw [sumTo_add n (F i) (fun j => -1 * F j i), sumTo_scale],
+    sumTo_add n (fun i => sumTo n (F i)) (fun i => -1 * sumTo n fun j => F j i), sumTo_scale] at none
+  generalize sumTo n (fun i => sumTo n (F i)) = A at *; generalize sumTo n (fun j => sumTo n fun i => F i j) = B at *
+  calc A = A + -1 * B + B := by constructive_ring
+    _ = B := by rw [none]; constructive_ring
 
 /-- So the total after the trades is the total before. -/
 theorem total_after_trades (p : Nat → R) (f : Nat → Nat → R) (anti : ∀ i j, f i j + f j i = 0)

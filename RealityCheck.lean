@@ -29,6 +29,7 @@ import RealityCheck.Oscillator
 import RealityCheck.SharpPosition
 import RealityCheck.Exchange
 import RealityCheck.SeriesProduct
+import RealityCheck.Logarithm
 import RealityCheck.Expansion
 import RealityCheck.Turning
 import RealityCheck.GridWaves
@@ -40,7 +41,14 @@ import RealityCheck.WaveUncertainty
 import RealityCheck.TameCurve
 import RealityCheck.DecayCurve
 import RealityCheck.BumpWave
+import RealityCheck.WaveRules
+import RealityCheck.NarrowWave
+import RealityCheck.GridLimit
 import RealityCheck.QuarterTurn
+import RealityCheck.SpinWaves
+import RealityCheck.PlaneArea
+import RealityCheck.WideGrid
+import RealityCheck.PairWaves
 import RealityCheck.RingPhase
 import RealityCheck.StraightSteps
 import RealityCheck.TwoSpins

@@ -138,6 +138,11 @@ theorem bump_far {L : α} (hL : 1 ≤ L) : bump part L = 0 ∧ bump part (-L) = 
   have low : 1 - L * L ≤ 0 := le_of_eq_add (c := L * L - 1) (by constructive_ring) (le_iff_sub_nonneg.mp out)
   exact ⟨(bump_part h L).eq_zero low, (bump_part h (-L)).eq_zero (by rwa [show 1 - -L * -L = 1 - L * L by constructive_ring])⟩
 
+/-- And up to −1. -/
+theorem bump_before {x : α} (hx : x ≤ -1) : bump part x = 0 := by
+  have k := (bump_far h (L := -x) (le_of_eq_add (c := -1 - x) (by constructive_ring) (le_iff_sub_nonneg.mp hx))).2
+  rwa [show - -x = x by constructive_ring] at k
+
 /-- Each power from the second on is the one before it times 1 − x². -/
 theorem bump_power (x : α) (n : Nat) : bump part x ^ (n + 2) = bump part x ^ (n + 1) * (1 - x * x) := by
   have s := (bump_part h x).split
@@ -251,7 +256,7 @@ theorem tame_power (n : Nat) :
 /-! ## Its areas, one from another -/
 
 /-- **The area under the bump**, three times over: 4. -/
-theorem area_bump : LineArea (fun x => 3 * bump part x) 4 := by
+theorem area_bump : WholeArea (fun x => 3 * bump part x) 4 := by
   have m1 : (1 : α) * 1 = 1 := by constructive_ring
   have m2 : (-1 : α) * -1 = 1 := by constructive_ring
   have E := tame_side h (k := -1) m1; have E' := tame_side h (k := -1) m2
@@ -280,25 +285,38 @@ theorem area_bump : LineArea (fun x => 3 * bump part x) 4 := by
           = 3 * ((1 + e + e') * (1 + e + e') - x * x) + 2 * (e * (x - 1) - e * e) + 2 * (e' * (-x - 1) - e' * e') - 6 * (e * e') := by
             constructive_ring
         _ = 3 * ((1 + e + e') * (1 + e + e') - x * x) := by rw [a, b, z]; constructive_ring
-  refine whole.line_area fun L hL => ?_
-  have g := le_iff_sub_nonneg.mp hL
-  have low : -L - 1 ≤ 0 := by
-    have o := le_of_lt (zero_lt_one (α := α))
-    exact le_of_eq_add (c := (L - 1) + (1 + 1)) (by constructive_ring) (add_nonneg g (add_nonneg o o))
-  show 3 * L - L * L * L + part (L - 1) * part (L - 1) * (L + 2) + part (-L - 1) * part (-L - 1) * (L - 2)
-    - (3 * -L - -L * -L * -L + part (-L - 1) * part (-L - 1) * (-L + 2) + part (- -L - 1) * part (- -L - 1) * (-L - 2)) = 4
-  rw [show - -L - 1 = L - 1 by constructive_ring, (h (L - 1)).eq_self g, (h (-L - 1)).eq_zero low]
-  constructive_ring
+  have o := le_of_lt (zero_lt_one (α := α))
+  -- it is level at 2 from 1 on, and at −2 up to −1
+  have k := whole.whole_area (A₀ := -2) (A₁ := 2) (fun x hx => ?_) (fun x hx => ?_)
+  · rwa [show (2 : α) - -2 = 4 by constructive_ring] at k
+  · have g := le_iff_sub_nonneg.mp hx
+    have low : -x - 1 ≤ 0 := le_of_eq_add (c := (x - 1) + (1 + 1)) (by constructive_ring) (add_nonneg g (add_nonneg o o))
+    constructor
+    · show 3 * x - x * x * x + part (x - 1) * part (x - 1) * (x + 2) + part (-x - 1) * part (-x - 1) * (x - 2) = 2
+      rw [(h (x - 1)).eq_self g, (h (-x - 1)).eq_zero low]; constructive_ring
+    · show 3 * bump part x = 0
+      rw [(bump_far h hx).1]; constructive_ring
+  · have g : 0 ≤ -x - 1 := le_of_eq_add (c := -1 - x) (by constructive_ring) (le_iff_sub_nonneg.mp hx)
+    have low : x - 1 ≤ 0 := le_of_eq_add (c := (-x - 1) + (1 + 1)) (by constructive_ring) (add_nonneg g (add_nonneg o o))
+    constructor
+    · show 3 * x - x * x * x + part (x - 1) * part (x - 1) * (x + 2) + part (-x - 1) * part (-x - 1) * (x - 2) = -2
+      rw [(h (x - 1)).eq_zero low, (h (-x - 1)).eq_self g]; constructive_ring
+    · show 3 * bump part x = 0
+      rw [bump_before h hx]; constructive_ring
 
 /-- **Each power's area is 2m/(2m + 1) of the one before**, m = n + 2: x·Bᵐ is 0 at both ends, so there is no area under its slope,
 (2m + 1)·Bᵐ − 2m·Bᵐ⁻¹. Said with r the reciprocal of 2m + 1. -/
-theorem area_power (n : Nat) {A r : α} (before : LineArea (fun x => bump part x ^ (n + 1)) A)
-    (hr : r * (2 * ((n : α) + 2) + 1) = 1) : LineArea (fun x => bump part x ^ (n + 2)) (r * (2 * ((n : α) + 2) * A)) := by
-  have none : LineArea (fun x => bump part x ^ (n + 2) + x * (-(2 * ((n : α) + 2)) * (x * bump part x ^ (n + 1)))) 0 := by
-    refine (tame_power h n).times_place.line_area fun L hL => ?_
-    obtain ⟨a, b⟩ := bump_far h hL
-    show L * bump part L ^ (n + 2) - -L * bump part (-L) ^ (n + 2) = 0
-    rw [a, b, Semiring.pow_succ]; constructive_ring
+theorem area_power (n : Nat) {A r : α} (before : WholeArea (fun x => bump part x ^ (n + 1)) A)
+    (hr : r * (2 * ((n : α) + 2) + 1) = 1) : WholeArea (fun x => bump part x ^ (n + 2)) (r * (2 * ((n : α) + 2) * A)) := by
+  have none : WholeArea (fun x => bump part x ^ (n + 2) + x * (-(2 * ((n : α) + 2)) * (x * bump part x ^ (n + 1)))) 0 := by
+    have past : ∀ x, bump part x = 0 → x * bump part x ^ (n + 2) = 0 ∧
+        bump part x ^ (n + 2) + x * (-(2 * ((n : α) + 2)) * (x * bump part x ^ (n + 1))) = 0 := fun x z => by
+      have a : bump part x ^ (n + 1) = 0 := by rw [z, Semiring.pow_succ]; constructive_ring
+      have b : bump part x ^ (n + 2) = 0 := by rw [z, Semiring.pow_succ]; constructive_ring
+      rw [a, b]; exact ⟨by constructive_ring, by constructive_ring⟩
+    have k := (tame_power h n).times_place.whole_area (A₀ := 0) (A₁ := 0) (fun x hx => past x (bump_far h hx).1)
+      (fun x hx => past x (bump_before h hx))
+    rwa [show (0 : α) - 0 = 0 by constructive_ring] at k
   have k := (none.add (before.scaled (2 * ((n : α) + 2)))).scaled r
   rw [show (0 : α) + 2 * ((n : α) + 2) * A = 2 * ((n : α) + 2) * A by constructive_ring] at k
   have e : (fun x => bump part x ^ (n + 2)) = fun x => r * (bump part x ^ (n + 2)
@@ -333,23 +351,28 @@ theorem size_plain (r : α) : ((amplitude (α := α)).inner (Cx.ofScalar r) (Cx.
   show r * r - -(0 : α) * 0 = r * r
   constructive_ring
 
+/-- A step that misses by at most m, read as amplitudes. -/
+theorem plain_step {h a b s m : α} (k : Within b (a + h * s) m) : ∃ e : Cx α,
+    Cx.ofScalar b = amplitude.add (amplitude.add (Cx.ofScalar a) (amplitude.smul (Cx.ofScalar h) (Cx.ofScalar s))) e ∧
+      (amplitude.inner e e).re ≤ m * m := by
+  refine ⟨Cx.ofScalar (b - (a + h * s)), ?_, ?_⟩
+  · refine Cx.ext' ?_ ?_
+    · show b = a + (h * s - 0 * 0) + (b - (a + h * s))
+      constructive_ring
+    · show (0 : α) = 0 + (h * 0 + 0 * s) + 0
+      constructive_ring
+  · rw [size_plain]
+    exact mul_self_le_of_within (le_of_eq_add (c := a + h * s + m - b) (by constructive_ring) (le_iff_sub_nonneg.mp k.1))
+      (le_of_eq_add (c := b + m - (a + h * s)) (by constructive_ring) (le_iff_sub_nonneg.mp k.2))
+
 /-- A tame curve that is 0 from 1 on, both ways, is a smooth wave that dies away. -/
 theorem _root_.RealityCheck.TameCurve.Tame.smooth_wave {F f : α → α} (t : Tame F f) (far : ∀ L, 1 ≤ L → F L = 0 ∧ F (-L) = 0) :
     SmoothWave amplitude (fun x => Cx.ofScalar (F x)) (fun x => Cx.ofScalar (f x)) where
   even L L0 := by
     obtain ⟨M, M0, even, _⟩ := t L L0
-    refine ⟨M * M, mul_nonneg M0 M0, fun x y lx xy yl => ⟨Cx.ofScalar (F y - (F x + (y - x) * f x)), ?_, ?_⟩⟩
-    · refine Cx.ext' ?_ ?_
-      · show F y = F x + ((y - x) * f x - 0 * 0) + (F y - (F x + (y - x) * f x))
-        constructive_ring
-      · show (0 : α) = 0 + ((y - x) * 0 + 0 * f x) + 0
-        constructive_ring
-    · rw [size_plain]
-      have k := even x y lx xy yl
-      refine le_trans (mul_self_le_of_within (b := M * ((y - x) * (y - x)))
-        (le_of_eq_add (c := F x + (y - x) * f x + M * ((y - x) * (y - x)) - F y) (by constructive_ring) (le_iff_sub_nonneg.mp k.1))
-        (le_of_eq_add (c := F y + M * ((y - x) * (y - x)) - (F x + (y - x) * f x)) (by constructive_ring)
-          (le_iff_sub_nonneg.mp k.2))) (le_of_eq (by constructive_ring))
+    refine ⟨M * M, mul_nonneg M0 M0, fun x y lx xy yl => ?_⟩
+    obtain ⟨e, step, small⟩ := plain_step (even x y lx xy yl)
+    exact ⟨e, step, le_trans small (le_of_eq (by constructive_ring))⟩
   bounded L L0 := by
     obtain ⟨M, _, _, near⟩ := t L L0
     refine ⟨M * M, fun x lo hi => ?_⟩
@@ -377,13 +400,13 @@ theorem bump_wave : SmoothWave amplitude (fun x => Cx.ofScalar (bump part x * bu
 
 /-- **Its three areas**, from the areas A₂ to A₅ under the bump's powers: size A₄, spread in place A₄ − A₅ and spread in momentum
 16·(A₂ − A₃), all about 0. What makes them so short is x²·Bᵐ⁻¹ = Bᵐ⁻¹ − Bᵐ. -/
-theorem sizes {A₂ A₃ A₄ A₅ : α} (a₂ : LineArea (fun x => bump part x ^ 2) A₂) (a₃ : LineArea (fun x => bump part x ^ 3) A₃)
-    (a₄ : LineArea (fun x => bump part x ^ 4) A₄) (a₅ : LineArea (fun x => bump part x ^ 5) A₅) :
+theorem sizes {A₂ A₃ A₄ A₅ : α} (a₂ : WholeArea (fun x => bump part x ^ 2) A₂) (a₃ : WholeArea (fun x => bump part x ^ 3) A₃)
+    (a₄ : WholeArea (fun x => bump part x ^ 4) A₄) (a₅ : WholeArea (fun x => bump part x ^ 5) A₅) :
     let f : α → Cx α := fun x => Cx.ofScalar (bump part x * bump part x)
     let f' : α → Cx α := fun x => Cx.ofScalar (-4 * (x * bump part x))
-    LineArea (fun x => (amplitude.inner (f x) (f x)).re) A₄ ∧
-      LineArea (fun x => (amplitude.inner (offPlace amplitude 0 f x) (offPlace amplitude 0 f x)).re) (A₄ + -1 * A₅) ∧
-      LineArea (fun x => (amplitude.inner (offMomentum amplitude 0 f f' x) (offMomentum amplitude 0 f f' x)).re)
+    WholeArea (fun x => (amplitude.inner (f x) (f x)).re) A₄ ∧
+      WholeArea (fun x => (amplitude.inner (offPlace amplitude 0 f x) (offPlace amplitude 0 f x)).re) (A₄ + -1 * A₅) ∧
+      WholeArea (fun x => (amplitude.inner (offMomentum amplitude 0 f f' x) (offMomentum amplitude 0 f f' x)).re)
         (16 * (A₂ + -1 * A₃)) := by
   intro f f'
   have two : ∀ b : α, b ^ 2 = b * b := fun b => by rw [Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_zero]; constructive_ring
@@ -433,10 +456,7 @@ def aboveZero (v : R) : R := ofFraction (1 / 2) * (v + root 1 (v * v))
 theorem aboveZero_part (v : R) : IsPart v (aboveZero v) := by
   have sq := mul_self_nonneg v
   have r0 : 0 ≤ root 1 (v * v) := root_nonneg _ _
-  have rr : root 1 (v * v) * root 1 (v * v) = v * v := by
-    have := root_pow 1 sq
-    rwa [show root 1 (v * v) ^ (1 + 1) = root 1 (v * v) * root 1 (v * v) by
-      show 1 * root 1 (v * v) * root 1 (v * v) = _; constructive_ring] at this
+  have rr := root_mul_self sq
   have b := within_of_mul_self_le r0 (le_of_eq rr.symm)
   have t : (2 : R) * ofFraction (1 / 2) = 1 := congrArg ofFraction (show (2 : Fraction) * (1 / 2) = 1 by decide +kernel)
   have h0 : (0 : R) ≤ ofFraction (1 / 2) := of_fractions (p := 0) (by decide +kernel)
@@ -458,12 +478,12 @@ def waveSlope (x : R) : Cx R := Cx.ofScalar (-4 * (x * bump aboveZero x))
 theorem wave_smooth : SmoothWave amplitude wave waveSlope := bump_wave aboveZero_part
 
 /-- **The wave's three areas as numbers**: size 256/315, squared spread in place 256/3465 and squared spread in momentum 256/105. -/
-theorem wave_areas : LineArea (fun x => (amplitude.inner (wave x) (wave x)).re) (ofFraction (256 / 315)) ∧
-    LineArea (fun x => (amplitude.inner (offPlace amplitude 0 wave x) (offPlace amplitude 0 wave x)).re) (ofFraction (256 / 3465)) ∧
-    LineArea (fun x => (amplitude.inner (offMomentum amplitude 0 wave waveSlope x) (offMomentum amplitude 0 wave waveSlope x)).re)
+theorem wave_wholes : WholeArea (fun x => (amplitude.inner (wave x) (wave x)).re) (ofFraction (256 / 315)) ∧
+    WholeArea (fun x => (amplitude.inner (offPlace amplitude 0 wave x) (offPlace amplitude 0 wave x)).re) (ofFraction (256 / 3465)) ∧
+    WholeArea (fun x => (amplitude.inner (offMomentum amplitude 0 wave waveSlope x) (offMomentum amplitude 0 wave waveSlope x)).re)
       (ofFraction (256 / 105)) := by
   have p := aboveZero_part
-  have a₁ : LineArea (fun x => bump aboveZero x ^ (0 + 1)) (ofFraction (4 / 3)) := by
+  have a₁ : WholeArea (fun x => bump aboveZero x ^ (0 + 1)) (ofFraction (4 / 3)) := by
     have k := (area_bump p).scaled (ofFraction (1 / 3))
     have third : ofFraction (1 / 3) * 3 = 1 := congrArg ofFraction (show (1 / 3 : Fraction) * 3 = 1 by decide +kernel)
     rw [show (fun x => bump aboveZero x ^ (0 + 1)) = fun x => ofFraction (1 / 3) * (3 * bump aboveZero x) from funext fun x => by
@@ -473,9 +493,9 @@ theorem wave_areas : LineArea (fun x => (amplitude.inner (wave x) (wave x)).re) 
       show ofFraction (4 / 3) = ofFraction (1 / 3) * 4 from congrArg ofFraction (show (4 / 3 : Fraction) = 1 / 3 * 4 by decide +kernel)]
     exact k
   -- each next power's area is its share of the one before
-  have next : ∀ (n : Nat) (A r B : Fraction), LineArea (fun x => bump aboveZero x ^ (n + 1)) (ofFraction A) →
+  have next : ∀ (n : Nat) (A r B : Fraction), WholeArea (fun x => bump aboveZero x ^ (n + 1)) (ofFraction A) →
       r * (2 * ((n : Fraction) + 2) + 1) = 1 → r * (2 * ((n : Fraction) + 2) * A) = B →
-      LineArea (fun x => bump aboveZero x ^ (n + 2)) (ofFraction B) := fun n A r B before hr hB => by
+      WholeArea (fun x => bump aboveZero x ^ (n + 2)) (ofFraction B) := fun n A r B before hr hB => by
     have k := area_power p n (r := ofFraction r) before
       (show ofFraction (r * (2 * ((n : Fraction) + 2) + 1)) = ofFraction 1 from congrArg ofFraction hr)
     rw [← hB]; exact k
@@ -489,6 +509,43 @@ theorem wave_areas : LineArea (fun x => (amplitude.inner (wave x) (wave x)).re) 
   rw [show 16 * (ofFraction (16 / 15) + -1 * ofFraction (32 / 35)) = ofFraction (256 / 105) from
     congrArg ofFraction (show (16 : Fraction) * (16 / 15 + -1 * (32 / 35)) = 256 / 105 by decide +kernel)] at w
   exact ⟨n, u, w⟩
+
+/-- The bump wave's average place is 0: x times its size is the slope of a curve that is 0 at both ends. -/
+theorem wave_average : WholeArea (fun x => x * (amplitude.inner (wave x) (wave x)).re) 0 := by
+  have t := tame_power aboveZero_part 3
+  have k := ((t.whole_area (A₀ := 0) (A₁ := 0)
+    (fun x hx => by
+      have z := (bump_far aboveZero_part hx).1
+      constructor
+      · show bump aboveZero x ^ (4 + 1) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring
+      · show -(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring)
+    (fun x hx => by
+      have z := bump_before aboveZero_part hx
+      constructor
+      · show bump aboveZero x ^ (4 + 1) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring
+      · show -(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring))).scaled (-ofFraction (1 / 10))
+  rw [show -ofFraction (1 / 10) * ((0 : R) - 0) = 0 by constructive_ring] at k
+  refine k.congr fun x => ?_
+  have tenth : ofFraction (1 / 10) * (2 * (((3 : Nat) : R) + 2)) = 1 :=
+    congrArg ofFraction (show (1 / 10 : Fraction) * (2 * (((3 : Nat) : Fraction) + 2)) = 1 by decide +kernel)
+  show -ofFraction (1 / 10) * (-(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)))
+    = x * (amplitude.inner (Cx.ofScalar (bump aboveZero x * bump aboveZero x)) (Cx.ofScalar (bump aboveZero x * bump aboveZero x))).re
+  rw [size_plain]
+  calc -ofFraction (1 / 10) * (-(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)))
+      = ofFraction (1 / 10) * (2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) := by constructive_ring
+    _ = x * (bump aboveZero x * bump aboveZero x * (bump aboveZero x * bump aboveZero x)) := by
+      rw [tenth, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_zero]; constructive_ring
+
+/-- The same three numbers as areas over the line, the kind that `wave_uncertainty` and the rules for waves take. -/
+theorem wave_areas : LineArea (fun x => (amplitude.inner (wave x) (wave x)).re) (ofFraction (256 / 315)) ∧
+    LineArea (fun x => (amplitude.inner (offPlace amplitude 0 wave x) (offPlace amplitude 0 wave x)).re) (ofFraction (256 / 3465)) ∧
+    LineArea (fun x => (amplitude.inner (offMomentum amplitude 0 wave waveSlope x) (offMomentum amplitude 0 wave waveSlope x)).re)
+      (ofFraction (256 / 105)) :=
+  ⟨wave_wholes.1.1, wave_wholes.2.1.1, wave_wholes.2.2.1⟩
 
 /-- The uncertainty bound on this wave, N² ≤ 4·U·W: `wave_uncertainty` with the three areas put in. -/
 theorem wave_bound : ofFraction (256 / 315) * ofFraction (256 / 315) ≤ 4 * (ofFraction (256 / 3465) * ofFraction (256 / 105)) :=

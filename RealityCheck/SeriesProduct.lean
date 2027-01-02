@@ -395,6 +395,24 @@ theorem exp_le_exp {a b : ConstructiveReal} (h : a ≤ b) : exp a ≤ exp b := b
 theorem exp_lt_exp {a b : ConstructiveReal} (h : a < b) : exp a < exp b :=
   Slope.lt_of_eq_add (exp_gain a b) (mul_pos (exp_pos a) (lt_iff_sub_pos.mp (one_lt_exp (lt_iff_sub_pos.mp h))))
 
+/-- **And back**: of two numbers the one with the larger exponential is larger. -/
+theorem lt_of_exp_lt {a b : ConstructiveReal} (h : exp a < exp b) : a < b := by
+  have gain := lt_iff_sub_pos.mp h
+  rw [show exp b - exp a = exp a * (exp (b - a) - 1) by rw [exp_gain a b]; constructive_ring] at gain
+  have up := pos_of_mul_pos (exp_pos a) gain
+  refine lt_iff_sub_pos.mpr ?_
+  generalize b - a = d at *
+  have d0 : 0 ≤ d := le_iff_not_lt.mpr fun k => by
+    have e := exp_lt_exp k
+    rw [exp_zero] at e
+    exact ConstructiveOrderedField.lt_irrefl _ (lt_trans (lt_iff_sub_pos.mpr up) e)
+  -- either d is above 0 already, or it is below 1, where eᵈ is at most 1 + d + d²
+  rcases lt_or_lt (zero_lt_one (α := ConstructiveReal)) d with k | k
+  · exact k
+  · have near := (exp_near_zero d0 (le_of_lt k) (le_refl d) (Slope.le_of_eq_add (c := d + d) (by constructive_ring) (add_nonneg d0 d0))).1
+    refine pos_of_mul_pos (a := 1 + d) (lt_of_lt_of_le zero_lt_one (Slope.le_of_eq_add rfl d0))
+      (lt_of_lt_of_le up (Slope.le_of_eq_add (c := 1 + d + d * d - exp d) (by constructive_ring) (le_iff_sub_nonneg.mp near)))
+
 /-- For a above zero, e⁻ᵃ is below 1. -/
 theorem exp_neg_lt_one {a : ConstructiveReal} (h : 0 < a) : exp (-a) < 1 := by
   have := exp_lt_exp (Slope.lt_of_eq_add (a := -a) (b := 0) (by constructive_ring) h)

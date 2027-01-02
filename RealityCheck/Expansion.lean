@@ -1,5 +1,6 @@
 import RealityCheck.ConstructiveFunctions
 import RealityCheck.Goals
+import RealityCheck.Logarithm
 import RealityCheck.SeriesProduct
 import RealityCheck.Slope
 
@@ -23,8 +24,13 @@ a(t) = 1 + Ht to within any share ε of He, for |t| ≤ e and e small enough, wi
 out by hand, one argument for both directions of time.
 
 **The matter era** (`scale_rises`, `scale_at_start`, `scale_at_end`). g(t) is a rising curve plus a rising curve, so the scale factor
-grows at every time after the start. At t = −1.17915 it is 1/100 to within a part in a hundred, and at t = −0.99732 it is 1/4 to
-within a part in 250: redshift 99 to 3, the stretch over which K5 asks a ripple to keep step.
+grows at every time after the start. Each height y of g up to today's 1 has its time, by one root and one logarithm (`timeAt`,
+`growth_at_time`), and two of them are where the scale factor is exactly 1/100 and exactly 1/4: redshift 99 to 3, the stretch over which
+K5 asks a ripple to keep step.
+
+**The start** (`start`). The curve is 0 at one time before now, t = −u₀, with e^(2u₀) = (μ + 1)/(μ − 1), so u₀ is half a logarithm. Counted
+from there the curve is the textbook one, sinh u / sinh u₀ (`growth_from_start`, `start_gap_pos`), with tanh u₀ = 1/μ (`start_ratio`), and the scale
+factor is above 0 and grows at every later time (`scale_pos`, `scale_rises_from_start`).
 
 Known physics and known mathematics; what this file adds is that no step chooses. Core Lean only.
 -/
@@ -32,7 +38,7 @@ Known physics and known mathematics; what this file adds is that no step chooses
 namespace RealityCheck.Expansion
 
 open Lean.Grind Constructive ConstructiveOrderedField ConstructiveReal
-open Slope (le_of_eq_add le_of_mul_self_le mul_self_le_of_within neg_le_neg lt_of_cube_lt)
+open Slope (le_of_eq_add lt_of_eq_add le_of_mul_self_le mul_self_le_of_within neg_le_neg lt_of_cube_lt)
 
 local notation "R" => ConstructiveReal
 
@@ -59,11 +65,7 @@ theorem le_of_cube_le {a b : R} (hb : 0 ≤ b) (h : a * a * a ≤ b * b * b) : a
 /-- μ = coth u₀ = 1/√Ω_Λ, the positive root of 1000/685 = 200/137 (Ω_Λ = 0.685). -/
 def mu : R := root 1 (ofFraction (200 / 137))
 
-theorem mu_sq : mu * mu = ofFraction (200 / 137) := by
-  have h : (0 : R) ≤ ofFraction (200 / 137) := of_fractions (by decide +kernel)
-  have := root_pow 1 h
-  rwa [show root 1 (ofFraction (200 / 137)) ^ (1 + 1) = mu * mu by
-    show 1 * mu * mu = _; constructive_ring] at this
+theorem mu_sq : mu * mu = ofFraction (200 / 137) := root_mul_self (of_fractions (p := 0) (by decide +kernel))
 
 theorem mu_nonneg : 0 ≤ mu := root_nonneg _ _
 theorem one_le_mu : 1 ≤ mu := by
@@ -295,110 +297,204 @@ theorem mu_between : ofFraction (1208244 / 1000000) ≤ mu ∧ mu ≤ ofFraction
   · refine le_of_mul_self_le (of_fractions (p := 0) (by decide +kernel)) ?_
     rw [mu_sq]; exact of_fractions (q := 1208245 / 1000000 * (1208245 / 1000000)) (by decide +kernel)
 
-/-- g worked out from brackets: for μ, eᵗ and e⁻ᵗ each at one end of its bracket. -/
-def growthAt (m n e f : Fraction) : Fraction := 1 / 2 * ((1 + m) * e + -((n + -1) * f))
+theorem mu_sub_one_pos : 0 < mu - 1 :=
+  lt_iff_sub_pos.mp (lt_of_lt_of_le (show ofFraction 1 < ofFraction (1208244 / 1000000) from lt_of_fractions (by decide +kernel))
+    mu_between.1)
 
-theorem growthAt_real (m n e f : Fraction) : ofFraction (growthAt m n e f)
-    = ofFraction (1 / 2) * ((1 + ofFraction m) * ofFraction e + -((ofFraction n + -1) * ofFraction f)) :=
-  eq_of (x := SettlingRun.const (growthAt m n e f))
-    (y := .mul (.const (1 / 2)) (.add (.mul (.add (.const 1) (.const m)) (.const e))
-      (.neg (.mul (.add (.const n) (.neg (.const 1))) (.const f))))) fun _ => rfl
+/-! ## The time at which the curve has a given height -/
 
-/-- **g between two fractions**, from brackets of μ, eᵗ and e⁻ᵗ. -/
-theorem growth_between {t : R} {m m' e e' f f' : Fraction} (hm : ofFraction m ≤ mu ∧ mu ≤ ofFraction m')
-    (he : ofFraction e ≤ exp t ∧ exp t ≤ ofFraction e') (hf : ofFraction f ≤ exp (-t) ∧ exp (-t) ≤ ofFraction f')
-    (m1 : 1 ≤ m) (e0 : 0 ≤ e) (f0 : 0 ≤ f) :
-    ofFraction (growthAt m m' e f') ≤ growth t ∧ growth t ≤ ofFraction (growthAt m' m e' f) := by
-  have hh := le_of_lt half_pos
-  have m1 : (1 : R) ≤ ofFraction m := of_fractions m1
-  have e0 : (0 : R) ≤ ofFraction e := of_fractions e0
-  have f0 : (0 : R) ≤ ofFraction f := of_fractions f0
-  rw [growthAt_real, growthAt_real]
+/-- **The time at which g is y**, for any y up to 1: −log((√(y² + μ² − 1) − y)/(μ − 1)). It is where (1 + μ)eᵗ and (μ − 1)e⁻ᵗ, whose product never
+changes, are 2y apart. Familiar form: t = arsinh(y·sinh u₀) − u₀. -/
+def timeAt (y : R) : R := -log ((root 1 (y * y + (mu * mu - 1)) - y) * reciprocal (mu - 1) mu_sub_one_pos)
+
+theorem growth_at_time {y : R} (y1 : y ≤ 1) : growth (timeAt y) = y := by
+  have inv : (mu - 1) * reciprocal (mu - 1) mu_sub_one_pos = 1 := mul_recip _ mu_sub_one_pos
+  have r0 : 0 ≤ reciprocal (mu - 1) mu_sub_one_pos := le_of_lt (recip_pos _ mu_sub_one_pos)
+  have m0 := le_of_lt mu_sub_one_pos
+  have under : 0 ≤ y * y + (mu * mu - 1) := by
+    rw [show mu * mu - 1 = (mu - 1) * (1 + mu) by constructive_ring]
+    exact add_nonneg (mul_self_nonneg y) (mul_nonneg m0 (le_of_lt one_add_mu_pos))
+  have s0 := root_nonneg 1 (y * y + (mu * mu - 1)); have ss := root_mul_self under
+  have i := exp_mul_exp_neg (timeAt y)
+  have back : ∀ a : R, - -a = a := fun a => by constructive_ring
+  have top : ∀ a : R, a = (root 1 (y * y + (mu * mu - 1)) - y) * reciprocal (mu - 1) mu_sub_one_pos → -timeAt y = log a := fun a e => by
+    rw [e]; exact back _
+  generalize root 1 (y * y + (mu * mu - 1)) = s at *
+  generalize reciprocal (mu - 1) mu_sub_one_pos = r at *
+  have top := top _ rfl
+  have far : 0 ≤ s - y - (mu - 1) := by
+    refine le_trans (le_iff_sub_nonneg.mp (le_of_mul_self_le (a := y + (mu - 1)) s0 ?_)) (le_of_eq (by constructive_ring))
+    rw [ss]
+    exact le_of_eq_add (c := 2 * ((mu - 1) * (1 - y))) (by constructive_ring) (mul_nonneg (num% 2) (mul_nonneg m0 (le_iff_sub_nonneg.mp y1)))
+  have one : 1 ≤ (s - y) * r := by
+    refine le_of_eq_add (c := (s - y - (mu - 1)) * r) ?_ (mul_nonneg far r0)
+    calc (s - y) * r = (mu - 1) * r + (s - y - (mu - 1)) * r := by constructive_ring
+      _ = 1 + (s - y - (mu - 1)) * r := by rw [inv]
   unfold growth
-  obtain ⟨a1, a2⟩ := hm; obtain ⟨b1, b2⟩ := he; obtain ⟨c1, c2⟩ := hf
-  have mu1 := le_iff_sub_nonneg.mp (le_trans m1 a1)
-  have E0 := le_trans e0 b1; have F0 := le_trans f0 c1
-  have a1' := le_iff_sub_nonneg.mp a1; have a2' := le_iff_sub_nonneg.mp a2
-  have b1' := le_iff_sub_nonneg.mp b1; have b2' := le_iff_sub_nonneg.mp b2
-  have c1' := le_iff_sub_nonneg.mp c1; have c2' := le_iff_sub_nonneg.mp c2
-  have M0 : 0 ≤ 1 + mu := le_of_lt one_add_mu_pos
-  generalize exp t = E at *; generalize exp (-t) = F at *; generalize mu = μ at *
-  generalize ofFraction (1 / 2) = h at *
-  generalize ofFraction m = p at *; generalize ofFraction m' = p' at *
-  generalize ofFraction e = x at *; generalize ofFraction e' = x' at *
-  generalize ofFraction f = y at *; generalize ofFraction f' = y' at *
-  constructor
-  · -- the low end: μ, eᵗ low in the first part, high in the second
-    refine le_of_eq_add (c := h * ((μ - p) * x + (1 + μ) * (E - x) + ((p' - μ) * y' + (μ - 1) * (y' - F)))) (by constructive_ring)
-      (mul_nonneg hh (add_nonneg (add_nonneg (mul_nonneg a1' e0) (mul_nonneg M0 b1'))
-        (add_nonneg (mul_nonneg a2' (le_trans F0 c2)) (mul_nonneg mu1 c2'))))
-  · refine le_of_eq_add (c := h * ((p' - μ) * x' + (1 + μ) * (x' - E) + ((μ - p) * y + (μ - 1) * (F - y)))) (by constructive_ring)
-      (mul_nonneg hh (add_nonneg (add_nonneg (mul_nonneg a2' (le_trans E0 b2)) (mul_nonneg M0 b2'))
-        (add_nonneg (mul_nonneg a1' f0) (mul_nonneg mu1 c1'))))
+  rw [top, exp_log one] at i ⊢
+  generalize exp (timeAt y) = E at *
+  have rise : (1 + mu) * E = s + y := by
+    calc (1 + mu) * E = (mu - 1) * r * ((1 + mu) * E) := by rw [inv]; constructive_ring
+      _ = (y * y + (mu * mu - 1) - y * y) * r * E := by constructive_ring
+      _ = (s * s - y * y) * r * E := by rw [ss]
+      _ = (s + y) * (E * ((s - y) * r)) := by constructive_ring
+      _ = s + y := by rw [i]; constructive_ring
+  calc ofFraction (1 / 2) * ((1 + mu) * E + (1 - mu) * ((s - y) * r))
+      = ofFraction (1 / 2) * ((1 + mu) * E - (mu - 1) * r * (s - y)) := by constructive_ring
+    _ = 2 * ofFraction (1 / 2) * y := by rw [rise, inv]; constructive_ring
+    _ = y := by rw [two_half]; constructive_ring
 
-/-- The scale factor between two fractions, from a bracket of g: their cubes bracket g². -/
-theorem scale_between {t : R} {g g' s s' : Fraction} (hg : ofFraction g ≤ growth t ∧ growth t ≤ ofFraction g')
-    (g0 : 0 ≤ g) (s0 : 0 ≤ s') (low : s * s * s ≤ g * g) (high : g' * g' ≤ s' * s' * s') :
-    ofFraction s ≤ scale t ∧ scale t ≤ ofFraction s' := by
-  have g0 : (0 : R) ≤ ofFraction g := of_fractions g0
-  have G0 := le_trans g0 hg.1
-  have down : ∀ {a b : R}, 0 ≤ a → 0 ≤ b → -a ≤ b := fun {a b} ha hb =>
-    le_of_eq_add (c := a + b) (by constructive_ring) (add_nonneg ha hb)
-  constructor
-  · refine le_of_cube_le (scale_nonneg t) ?_
-    rw [scale_cube]
-    exact le_trans (of_fractions (p := s * s * s) (q := g * g) low)
-      (mul_self_le_of_within hg.1 (down G0 g0))
-  · refine le_of_cube_le (of_fractions (p := 0) s0) ?_
-    rw [scale_cube]
-    exact le_trans (mul_self_le_of_within hg.2 (down (le_trans G0 hg.2) G0))
-      (of_fractions (p := g' * g') (q := s' * s' * s') high)
+/-- Of two times the one at which the curve is higher is later. -/
+theorem lt_of_growth_lt {t t' : R} (h : growth t < growth t') : t < t' := by
+  have gain := lt_iff_sub_pos.mp h
+  have i := exp_mul_exp_neg t; have i' := exp_mul_exp_neg t'
+  have p := exp_pos (-t); have p' := exp_pos (-t')
+  rw [growth_gain t t'] at gain
+  refine lt_of_exp_lt (lt_iff_sub_pos.mpr ?_)
+  have whole : ofFraction (1 / 2) * ((1 + mu) * (exp t' - exp t) + (mu - 1) * (exp (-t) - exp (-t')))
+      = ofFraction (1 / 2) * (1 + mu + (mu - 1) * (exp (-t) * exp (-t'))) * (exp t' - exp t) := by
+    generalize exp t = a at *; generalize exp t' = b at *; generalize exp (-t) = c at *; generalize exp (-t') = d at *
+    calc ofFraction (1 / 2) * ((1 + mu) * (b - a) + (mu - 1) * (c - d))
+        = ofFraction (1 / 2) * ((1 + mu) * (b - a) + (mu - 1) * (c * 1 - d * 1)) := by constructive_ring
+      _ = ofFraction (1 / 2) * ((1 + mu) * (b - a) + (mu - 1) * (c * (b * d) - d * (a * c))) := by rw [i, i']
+      _ = ofFraction (1 / 2) * (1 + mu + (mu - 1) * (c * d)) * (b - a) := by constructive_ring
+  have steep : 0 < ofFraction (1 / 2) * (1 + mu + (mu - 1) * (exp (-t) * exp (-t'))) :=
+    mul_pos half_pos (add_pos one_add_mu_pos (mul_pos mu_sub_one_pos (mul_pos p p')))
+  refine pos_of_mul_pos steep ?_
+  rw [← whole]
+  exact lt_of_lt_of_le gain (le_of_eq (by constructive_ring))
 
-/-- When the matter era is taken to start, in the curve's unit of time from now: the scale factor is 1/100, to within a part in a
-hundred (`scale_at_start`). -/
-def matterStart : R := ofFraction (-117915 / 100000)
+/-- The scale factor is b when b³ = g². -/
+theorem scale_eq {t b : R} (b0 : 0 ≤ b) (h : b * b * b = growth t * growth t) : scale t = b := by
+  have c := (scale_cube t).trans h.symm
+  exact le_antisymm (le_of_cube_le b0 (le_of_eq c)) (le_of_cube_le (scale_nonneg t) (le_of_eq c.symm))
 
-/-- And to end: the scale factor is 1/4, to within a part in 250 (`scale_at_end`). -/
-def matterEnd : R := ofFraction (-99732 / 100000)
+/-- When the matter era is taken to start, in the curve's unit of time from now: redshift 99 (`scale_at_start`). -/
+def matterStart : R := timeAt (ofFraction (1 / 1000))
 
-theorem growth_at_start : ofFraction (9960 / 10000000) ≤ growth matterStart ∧ growth matterStart ≤ ofFraction (9980 / 10000000) := by
-  have h := growth_between (t := matterStart) mu_between
-    (exp_between (q := -117915 / 100000) (lo := 3075400 / 10000000) (hi := 3075401 / 10000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel))
-    (by
-      rw [show -matterStart = ofFraction (117915 / 100000) from eq_of (x := .neg (.const (-117915 / 100000)))
-        (y := .const (117915 / 100000)) fun _ => show -(-117915 / 100000 : Fraction) = 117915 / 100000 by decide +kernel]
-      exact exp_between (lo := 32516091 / 10000000) (hi := 32516092 / 10000000)
-        (by decide +kernel) (by decide +kernel) (by decide +kernel))
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  exact ⟨le_trans (of_fractions (by decide +kernel)) h.1, le_trans h.2 (of_fractions (by decide +kernel))⟩
+/-- And to end: redshift 3 (`scale_at_end`). -/
+def matterEnd : R := timeAt (ofFraction (1 / 8))
 
-theorem growth_at_end : ofFraction (12499 / 100000) ≤ growth matterEnd ∧ growth matterEnd ≤ ofFraction (12501 / 100000) := by
-  have h := growth_between (t := matterEnd) mu_between
-    (exp_between (q := -99732 / 100000) (lo := 3688666 / 10000000) (hi := 3688667 / 10000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel))
-    (by
-      rw [show -matterEnd = ofFraction (99732 / 100000) from eq_of (x := .neg (.const (-99732 / 100000)))
-        (y := .const (99732 / 100000)) fun _ => show -(-99732 / 100000 : Fraction) = 99732 / 100000 by decide +kernel]
-      exact exp_between (lo := 27110065 / 10000000) (hi := 27110066 / 10000000)
-        (by decide +kernel) (by decide +kernel) (by decide +kernel))
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  exact ⟨le_trans (of_fractions (by decide +kernel)) h.1, le_trans h.2 (of_fractions (by decide +kernel))⟩
+theorem growth_at_start : growth matterStart = ofFraction (1 / 1000) :=
+  growth_at_time (of_fractions (q := 1) (by decide +kernel))
 
-/-- The scale factor is between 99 and 101 ten-thousandths at the start of the matter era: redshift 98 to
-about 100. -/
-theorem scale_at_start : ofFraction (99 / 10000) ≤ scale matterStart ∧ scale matterStart ≤ ofFraction (101 / 10000) :=
-  scale_between growth_at_start (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+theorem growth_at_end : growth matterEnd = ofFraction (1 / 8) :=
+  growth_at_time (of_fractions (q := 1) (by decide +kernel))
 
-/-- And between 249 and 251 thousandths at its end: redshift 3, to within a fiftieth. -/
-theorem scale_at_end : ofFraction (249 / 1000) ≤ scale matterEnd ∧ scale matterEnd ≤ ofFraction (251 / 1000) :=
-  scale_between growth_at_end (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+/-- **The scale factor is exactly 1/100 at the start of the matter era.** -/
+theorem scale_at_start : scale matterStart = ofFraction (1 / 100) :=
+  scale_eq (of_fractions (p := 0) (by decide +kernel)) (by
+    rw [growth_at_start]
+    exact congrArg ofFraction (show (1 / 100 : Fraction) * (1 / 100) * (1 / 100) = 1 / 1000 * (1 / 1000) by decide +kernel))
 
-theorem start_before_end : matterStart < matterEnd := lt_of_fractions (by decide +kernel)
+/-- **And exactly 1/4 at its end.** -/
+theorem scale_at_end : scale matterEnd = ofFraction (1 / 4) :=
+  scale_eq (of_fractions (p := 0) (by decide +kernel)) (by
+    rw [growth_at_end]
+    exact congrArg ofFraction (show (1 / 4 : Fraction) * (1 / 4) * (1 / 4) = 1 / 8 * (1 / 8) by decide +kernel))
+
+theorem start_before_end : matterStart < matterEnd :=
+  lt_of_growth_lt (by rw [growth_at_start, growth_at_end]; exact lt_of_fractions (by decide +kernel))
 
 /-- g is above 0 through the whole era. -/
-theorem growth_in_era {t : R} (h : matterStart ≤ t) : 0 ≤ growth t :=
-  le_trans (le_trans (of_fractions (p := 0) (by decide +kernel)) growth_at_start.1) (growth_le h)
+theorem growth_in_era {t : R} (h : matterStart ≤ t) : 0 ≤ growth t := by
+  refine le_trans ?_ (growth_le h)
+  rw [growth_at_start]; exact of_fractions (p := 0) (by decide +kernel)
+
+/-! ## The start -/
+
+/-- **The start of the universe**, in the curve's unit of time from now: −u₀, with u₀ half the logarithm of
+(μ + 1)/(μ − 1) = 1 + 2/(μ − 1). -/
+def start : R := -(ofFraction (1 / 2) * log (1 + 2 * reciprocal (mu - 1) mu_sub_one_pos))
+
+/-- (μ − 1)·e^(2u₀) = 1 + μ. -/
+theorem start_square : (mu - 1) * (exp (-start) * exp (-start)) = 1 + mu := by
+  have inv : (mu - 1) * reciprocal (mu - 1) mu_sub_one_pos = 1 := mul_recip _ mu_sub_one_pos
+  have r0 : 0 < reciprocal (mu - 1) mu_sub_one_pos := recip_pos _ mu_sub_one_pos
+  have one : (1 : R) ≤ 1 + 2 * reciprocal (mu - 1) mu_sub_one_pos := le_of_eq_add rfl (mul_nonneg (num% 2) (le_of_lt r0))
+  have twice : -start + -start = log (1 + 2 * reciprocal (mu - 1) mu_sub_one_pos) := by
+    unfold start
+    generalize log (1 + 2 * reciprocal (mu - 1) mu_sub_one_pos) = l
+    calc - -(ofFraction (1 / 2) * l) + - -(ofFraction (1 / 2) * l) = 2 * ofFraction (1 / 2) * l := by constructive_ring
+      _ = l := by rw [two_half]; constructive_ring
+  rw [← exp_add, twice, exp_log one]
+  calc (mu - 1) * (1 + 2 * reciprocal (mu - 1) mu_sub_one_pos)
+      = mu - 1 + 2 * ((mu - 1) * reciprocal (mu - 1) mu_sub_one_pos) := by constructive_ring
+    _ = 1 + mu := by rw [inv]; constructive_ring
+
+/-- At the start the curve's two parts are equal and opposite: (1 + μ)·e^(−u₀) = (μ − 1)·e^(u₀). -/
+theorem start_balance : (1 + mu) * exp start = (mu - 1) * exp (-start) := by
+  calc (1 + mu) * exp start = (mu - 1) * (exp (-start) * exp (-start)) * exp start := by rw [start_square]
+    _ = (mu - 1) * exp (-start) * (exp start * exp (-start)) := by constructive_ring
+    _ = (mu - 1) * exp (-start) := by rw [exp_mul_exp_neg]; constructive_ring
+
+/-- **The curve is 0 at the start.** -/
+theorem growth_start : growth start = 0 := by
+  unfold growth
+  calc ofFraction (1 / 2) * ((1 + mu) * exp start + (1 - mu) * exp (-start))
+      = ofFraction (1 / 2) * ((mu - 1) * exp (-start) + (1 - mu) * exp (-start)) := by rw [start_balance]
+    _ = 0 := by constructive_ring
+
+/-- **Counted from the start the curve is the textbook one**: g·(e^(u₀) − e^(−u₀)) = eᵘ − e⁻ᵘ a time u after the start. Familiar form:
+sinh u / sinh u₀. -/
+theorem growth_from_start (u : R) : growth (start + u) * (exp (-start) - exp start) = exp u - exp (-u) := by
+  have b := start_balance; have s := start_square; have i := exp_mul_exp_neg start
+  unfold growth
+  rw [show -(start + u) = -start + -u by constructive_ring, exp_add, exp_add]
+  generalize exp start = l at *; generalize exp (-start) = h at *; generalize exp u = E; generalize exp (-u) = F
+  calc ofFraction (1 / 2) * ((1 + mu) * (l * E) + (1 - mu) * (h * F)) * (h - l)
+      = ofFraction (1 / 2) * ((1 + mu) * l * E - (mu - 1) * h * F) * (h - l) := by constructive_ring
+    _ = ofFraction (1 / 2) * ((mu - 1) * h * E - (mu - 1) * h * F) * (h - l) := by rw [b]
+    _ = ofFraction (1 / 2) * ((mu - 1) * (h * h) - (mu - 1) * (l * h)) * (E - F) := by constructive_ring
+    _ = 2 * ofFraction (1 / 2) * (E - F) := by rw [s, i]; constructive_ring
+    _ = E - F := by rw [two_half]; constructive_ring
+
+/-- μ·(e^(u₀) − e^(−u₀)) = e^(u₀) + e^(−u₀). Familiar form: tanh u₀ = 1/μ = √Ω_Λ, so u₀ is the textbook's. -/
+theorem start_ratio : mu * (exp (-start) - exp start) = exp (-start) + exp start := by
+  calc mu * (exp (-start) - exp start)
+      = exp (-start) + exp start + ((mu - 1) * exp (-start) - (1 + mu) * exp start) := by constructive_ring
+    _ = exp (-start) + exp start := by rw [start_balance]; constructive_ring
+
+/-- The start is before the matter era, and so before now. -/
+theorem start_before_era : start ≤ matterStart := by
+  have up : growth start < growth matterStart := by
+    rw [growth_start, growth_at_start]; exact lt_of_fractions (p := 0) (by decide +kernel)
+  exact le_iff_not_lt.mpr fun k => le_iff_not_lt.mp (growth_le (le_of_lt k)) up
+
+/-- **There is only one such time**: wherever the curve is 0 is the start. -/
+theorem start_unique {t : R} (h : growth t = 0) : t = start :=
+  le_antisymm (le_iff_not_lt.mpr fun k => ConstructiveOrderedField.lt_irrefl (0 : R) (by
+      have g := growth_rises k; rwa [growth_start, h] at g))
+    (le_iff_not_lt.mpr fun k => ConstructiveOrderedField.lt_irrefl (0 : R) (by
+      have g := growth_rises k; rwa [growth_start, h] at g))
+
+/-- The start is before now, so e^(u₀) − e^(−u₀) is above 0 and `growth_from_start` may be divided by it. -/
+theorem start_gap_pos : 0 < exp (-start) - exp start := by
+  have early : start < 0 := lt_of_growth_lt (by rw [growth_start, growth_now]; exact zero_lt_one)
+  exact lt_iff_sub_pos.mp (exp_lt_exp (lt_trans early (lt_of_eq_add (a := 0) (c := -start) (by constructive_ring)
+    (lt_of_lt_of_le (lt_iff_sub_pos.mp early) (le_of_eq (by constructive_ring))))))
+
+/-- The scale factor is 0 at the start. -/
+theorem scale_start : scale start = 0 := by
+  refine le_antisymm (le_of_cube_le (le_refl 0) ?_) (scale_nonneg _)
+  rw [scale_cube, growth_start]; exact le_of_eq (by constructive_ring)
+
+/-- And only there. -/
+theorem scale_start_unique {t : R} (h : scale t = 0) : t = start := by
+  have c := scale_cube t
+  rw [h] at c
+  have sq : growth t * growth t ≤ 0 * 0 := by rw [← c]; exact le_of_eq (by constructive_ring)
+  obtain ⟨up, down⟩ := Slope.within_of_mul_self_le (le_refl (0 : R)) sq
+  exact start_unique (le_antisymm up (le_trans (le_of_eq (by constructive_ring)) down))
+
+/-- **The scale factor grows at every time from the start on.** -/
+theorem scale_rises_from_start {t t' : R} (h0 : start ≤ t) (h : t < t') : scale t < scale t' :=
+  scale_rises (by rw [← growth_start]; exact growth_le h0) h
+
+/-- **And it is above 0 at every time after the start.** -/
+theorem scale_pos {t : R} (h : start < t) : 0 < scale t := by
+  have k := scale_rises_from_start (le_refl start) h
+  rwa [scale_start] at k
 
 /-! ## K1 on the constructive reals -/
 

@@ -17,7 +17,9 @@ def problems(top: Path, layer: str) -> list[str]:
     """What is wrong with one layer's list, one line each."""
     folder = top / layer
     files = {".".join(f.relative_to(top).with_suffix("").parts) for f in folder.rglob("*.lean")}
-    named = re.findall(rf"^import ({layer}\.\S+)\s*$", (top / f"{layer}.lean").read_text(encoding="utf-8"), re.M)
+    # an import inside a comment names nothing; one with a comment after it still counts
+    text = re.sub(r"/-.*?-/|--[^\n]*", "", (top / f"{layer}.lean").read_text(encoding="utf-8"), flags=re.S)
+    named = re.findall(rf"^(?:public )?import ({layer}\.\S+)\s*$", text, re.M)
     return (
         ([] if files else [f"{layer}/ has no Lean files"])
         + [f"{f} is a file, but {layer}.lean doesn't import it: it is never built" for f in sorted(files - set(named))]

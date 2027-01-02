@@ -3,11 +3,49 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Jan 1, 2027: waves with spin and pairs of waves, without choice
+
+Facts about waves that were proved only on Mathlib's reals, said again in the core for waves handed over with their areas:
+
+- **Squeezing a wave** (`RealityCheck/WaveRules.lean`): its size and two spreads change by fixed factors (`squeezed_areas`), so there is a wave of
+  size 1 as narrow as you like (`RealityCheck/NarrowWave.lean`, `narrow`), and every wave kept to a short stretch has a small spread
+  (`short_spread`). Two smooth waves mix to one (`SmoothWave.mix`), and momentum may act on
+  either side of an overlap (`SmoothWave.momentum_symmetric`).
+- **Momentum read on a grid** (`RealityCheck/GridLimit.lean`): over a stretch, the squared spread read from neighbours settles on the wave's own
+  (`grid_momentum`).
+- **A grid that gets wider as it gets finer** (`RealityCheck/WideGrid.lean`): the wave's size, spreads and averages, read on the grid with nothing past its
+  ends, settle on the line's (`wide_momentum`), and the grid's exact bound reaches the line's (`bound_from_grids`). `Area.WideArea` is the area with one step length for every stretch, and a curve
+  whose ups and downs are bounded in all has it as soon as it has an area (`Area.LineArea.wide`).
+- **Asking a wave with spin** (`RealityCheck/SpinWaves.lean`): what a yes leaves decides every later chance (`asked_next`), three paths interfere
+  only in pairs (`three_paths`), and a full turn is −1 (`full_turn`).
+- **Pairs** (`RealityCheck/PairWaves.lean`): swapping two particles changes no average of the total spin (`average_swapped`), by areas over the plane
+  (`RealityCheck/PlaneArea.lean`).
+- **The matter era's two ends are exact** (`RealityCheck/Expansion.lean`): the curve has each height up to today's at a time worked out with one root
+  and one logarithm (`timeAt`), so the scale factor is exactly 1/100 and exactly 1/4 there. They were fractions near those times before.
+- **Growth from small steps** (`RealityCheck/StraightSteps.lean`): (1 + x/n)ⁿ closes in on e^x for any x, growing or falling (`exp_limit`).
+- `Area.HasArea` and `Area.LineArea` are now two cases of `Area.Settles` and `Area.Grown`, and the plane's area is a third. They say what they said
+  before.
+
+No goal, window or score changed.
+
+## Jan 1, 2027: the universe's curve from its start, without choice
+
+`RealityCheck/Logarithm.lean` gives a constructive real not below 1 its logarithm (`exp_log`). The picture: cut the line into equal parts
+and count how many fit before the exponential's first terms pass the number. The exponential is steep, so the counts settle.
+
+`RealityCheck/Expansion.lean` uses it to place the start of the flat universe's curve:
+
+- **The start** (`start`) is half a logarithm before now, and the scale factor is 0 there (`scale_start`).
+- **Counted from there** the curve is the textbook sinh u / sinh u₀ (`growth_from_start`), with tanh u₀ = √Ω_Λ (`start_ratio`).
+- **The scale factor grows at every later time** (`scale_rises_from_start`) and is above 0 there (`scale_pos`).
+
+No goal, window or score changed.
+
 ## Dec 28, 2026: the build fails on a Lean file that no list names
 
-A layer is built and audited from the list of imports at its top, so a file missing from the list was never compiled, and nothing said
-so. `scripts/imports.py`, the build's first step, now checks the lists of `RealityCheck/`, `RealityCheckCalculus/` and `Theories/`
-against their Lean files. It takes the place of a check on `Theories/` alone.
+A layer is built and audited from the list of imports at its top, so a file missing from the list is never compiled. For `Theories/`
+the build already said so; for `RealityCheck/` and `RealityCheckCalculus/` nothing did. `scripts/imports.py`, the build's first step,
+now checks all three lists against their Lean files, in place of the check on `Theories/` alone.
 
 No goal, window or score changed.
 

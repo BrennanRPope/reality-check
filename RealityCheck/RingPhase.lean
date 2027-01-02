@@ -72,10 +72,7 @@ theorem tick_pos (N : Nat) : 0 < tick N :=
 /-- The spacing of the grid, in place and in momentum alike: the side of a square as large as one tick. Familiar name: √(2π/(N + 1)). -/
 def spacing (N : Nat) : R := root 1 (tick N)
 
-theorem spacing_sq (N : Nat) : spacing N * spacing N = tick N := by
-  have := root_pow 1 (le_of_lt (tick_pos N))
-  rwa [show root 1 (tick N) ^ (1 + 1) = spacing N * spacing N by
-    show 1 * spacing N * spacing N = _; constructive_ring] at this
+theorem spacing_sq (N : Nat) : spacing N * spacing N = tick N := root_mul_self (le_of_lt (tick_pos N))
 
 theorem spacing_nonneg (N : Nat) : 0 ≤ spacing N := root_nonneg _ _
 

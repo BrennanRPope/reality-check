@@ -2,7 +2,7 @@ import RealityCheck.RingPhase
 import RealityCheck.SmoothCurves
 
 /-!
-# A turn as the limit of small straight steps, without choice
+# Turning and growing as the limit of small straight steps, without choice
 
 Schrödinger's equation says how a phase starts out: over a short time it goes from 1 to 1 + iu, straight along the tangent. Take the
 same short straight step n times and the places multiply, (1 + iu)ⁿ. The picture: a hand that steps along the tangent ends a little
@@ -10,7 +10,8 @@ outside the circle each time; the miss is of the size of u², and n of them toge
 steps close in on the turn itself, e^(iT) with T = n·u (`turn_limit`).
 
 One argument for every T and either direction: undo the turn from each straight step, and what is left is a number within 3u² of 1,
-whose n-th power is within 12·n·u² of 1 (`power_near_one`).
+whose n-th power is within 12·n·u² of 1 (`power_near_one`). Growth and decay go the same way: (1 + u)ⁿ closes in on e^x with x = n·u, for any x
+(`exp_limit`).
 
 Known mathematics (Euler's limit). On the constructive reals; core Lean only, no choice.
 -/
@@ -101,14 +102,10 @@ theorem step_against_turn {u : R} (short : u * u ≤ 1) :
     calc u = u * (cos u * cos u + sin u * sin u) := by rw [one]; constructive_ring
       _ = _ := by constructive_ring
 
-/-- **A turn is the limit of small straight steps**: for any T and any margin ε, from some number of steps on, n equal steps u with
-n·u = T give (1 + iu)ⁿ within ε of e^(iT), each part. With T = −E·t this is how an energy state's phase builds up from its first-order
-steps. -/
-theorem turn_limit (T : R) {ε : R} (hε : 0 < ε) : ∃ M : Nat, ∀ n, M ≤ n → ∀ u, ofFraction (n : Fraction) * u = T →
-    Close ((⟨1, u⟩ : Cx R) ^ n) (turn T) ε := by
-  obtain ⟨g, g0, g1, gε⟩ := exists_below_both zero_lt_one hε
-  have k0 : (0 : R) ≤ 24 := of_fractions (p := 0) (q := 24) (by decide +kernel)
-  obtain ⟨η, η0, hη⟩ := exists_share g0 k0
+/-- **Enough steps are short ones**: from some number of steps on, n equal steps u that make up T have squares that add to at most η, and so is
+each square. -/
+theorem small_steps (T : R) {η : R} (η0 : 0 < η) : ∃ M : Nat, ∀ n, M ≤ n → ∀ u, ofFraction (n : Fraction) * u = T →
+    0 < ofFraction (n : Fraction) ∧ ofFraction (n : Fraction) * (u * u) ≤ η ∧ u * u ≤ η := by
   obtain ⟨r, e⟩ : ∃ r, η * r = 1 := ⟨ConstructiveOrderedField.recip η η0, ConstructiveOrderedField.mul_recip η η0⟩
   obtain ⟨M, hM⟩ := exists_whole_above (T * T * r)
   have hM : T * T * r ≤ ofFraction (M : Fraction) := hM
@@ -118,8 +115,6 @@ theorem turn_limit (T : R) {ε : R} (hε : 0 < ε) : ∃ M : Nat, ∀ n, M ≤ n
   have nM : ofFraction (M : Fraction) ≤ ofFraction (n : Fraction) :=
     of_fractions (OrderedFieldFacts.natCast_le_natCast_of_le (Nat.le_trans (Nat.le_succ M) hn))
   have n0 : 0 < ofFraction (n : Fraction) := lt_of_lt_of_le zero_lt_one n1
-  have sq := mul_self_nonneg u
-  -- all the squared steps together are at most η
   have total : ofFraction (n : Fraction) * (u * u) ≤ η := by
     refine (mul_le_mul_left n0).mp ?_
     have a := mul_nonneg (le_iff_sub_nonneg.mp (le_trans hM nM)) (le_of_lt η0)
@@ -129,12 +124,24 @@ theorem turn_limit (T : R) {ε : R} (hε : 0 < ε) : ∃ M : Nat, ∀ n, M ≤ n
     calc m * η = m * (m * (u * u)) + (m * η - m * (m * (u * u)) * 1) := by constructive_ring
       _ = m * (m * (u * u)) + (m * η - m * (m * (u * u)) * (η * r)) := by rw [e]
       _ = m * (m * (u * u)) + (m - m * u * (m * u) * r) * η := by constructive_ring
-  have short : u * u ≤ 1 := by
-    have one_n : u * u ≤ ofFraction (n : Fraction) * (u * u) :=
-      le_of_eq_add (c := (ofFraction (n : Fraction) - 1) * (u * u)) (by constructive_ring) (mul_nonneg (le_iff_sub_nonneg.mp n1) sq)
-    have η1 : η ≤ 24 * η := le_of_eq_add (c := 23 * η) (by constructive_ring)
-      (mul_nonneg (of_fractions (p := 0) (q := 23) (by decide +kernel)) (le_of_lt η0))
-    exact le_trans one_n (le_trans total (le_trans η1 (le_trans hη (le_of_lt g1))))
+  exact ⟨n0, total, le_trans (le_of_eq_add (c := (ofFraction (n : Fraction) - 1) * (u * u)) (by constructive_ring)
+    (mul_nonneg (le_iff_sub_nonneg.mp n1) (mul_self_nonneg u))) total⟩
+
+/-- **A turn is the limit of small straight steps**: for any T and any margin ε, from some number of steps on, n equal steps u with
+n·u = T give (1 + iu)ⁿ within ε of e^(iT), each part. With T = −E·t this is how an energy state's phase builds up from its first-order
+steps. -/
+theorem turn_limit (T : R) {ε : R} (hε : 0 < ε) : ∃ M : Nat, ∀ n, M ≤ n → ∀ u, ofFraction (n : Fraction) * u = T →
+    Close ((⟨1, u⟩ : Cx R) ^ n) (turn T) ε := by
+  obtain ⟨g, g0, g1, gε⟩ := exists_below_both zero_lt_one hε
+  have k0 : (0 : R) ≤ 24 := of_fractions (p := 0) (q := 24) (by decide +kernel)
+  obtain ⟨η, η0, hη⟩ := exists_share g0 k0
+  obtain ⟨M, small⟩ := small_steps T η0
+  refine ⟨M, fun n hn u hu => ?_⟩
+  obtain ⟨n0, total, each⟩ := small n hn u hu
+  have sq := mul_self_nonneg u
+  have η1 : η ≤ 24 * η := le_of_eq_add (c := 23 * η) (by constructive_ring)
+    (mul_nonneg (of_fractions (p := 0) (q := 23) (by decide +kernel)) (le_of_lt η0))
+  have short : u * u ≤ 1 := le_trans each (le_trans η1 (le_trans hη (le_of_lt g1)))
   obtain ⟨x, y, hx, hy, split⟩ := step_against_turn short
   have three0 : (0 : R) ≤ 3 := of_fractions (p := 0) (q := 3) (by decide +kernel)
   have half : 2 * (ofFraction (n : Fraction) * (4 * (3 * (u * u)))) ≤ g :=
@@ -161,5 +168,69 @@ theorem turn_limit (T : R) {ε : R} (hε : 0 < ε) : ∃ M : Nat, ∀ n, M ≤ n
     show cos T * 1 + -sin T * 0 = cos T by constructive_ring] at X
   rw [show cos T * 0 + sin T * 1 = sin T by constructive_ring] at Y
   exact ⟨X.wider wide, Y.wider wide⟩
+
+/-! ## Growth and decay, the same way -/
+
+/-- Growing for n times u is growing n times by u. -/
+theorem exp_times (u : R) : ∀ n : Nat, exp (ofFraction (n : Fraction) * u) = exp u ^ n
+  | 0 => (congrArg exp (times_zero u)).trans (exp_zero.trans (Semiring.pow_zero (exp u)).symm)
+  | n + 1 => (congrArg exp (times_succ n u)).trans ((exp_add _ _).trans
+      ((congrArg (· * exp u) (exp_times u n)).trans (Semiring.pow_succ (exp u) n).symm))
+
+/-- Powers of an amplitude with no imaginary part are powers of its real part. -/
+theorem level_pow (a : R) (n : Nat) : (⟨a, 0⟩ : Cx R) ^ n = ⟨a ^ n, 0⟩ := by
+  induction n with
+  | zero => rw [Semiring.pow_zero, Semiring.pow_zero]; rfl
+  | succ n ih =>
+    rw [Semiring.pow_succ, Semiring.pow_succ, ih]
+    generalize a ^ n = b
+    exact Cx.ext' (show b * a - 0 * 0 = b * a by constructive_ring) (show b * 0 + 0 * a = 0 by constructive_ring)
+
+/-- **One straight step against one step of growth**: take e^u out of the step 1 + u, and what is left is within 3u² of 1. -/
+theorem step_against_growth {u : R} (short : u * u ≤ 1) : ∃ x, Within x 0 (3 * (u * u)) ∧ 1 + u = exp u * (1 + x) := by
+  have sq := mul_self_nonneg u
+  obtain ⟨u1, u2⟩ := within_of_mul_self_le (b := (1 : R)) (le_of_lt zero_lt_one) (le_trans short (le_of_eq (by constructive_ring)))
+  have near : Within (exp (-u) - (1 + -u)) 0 (u * u) := by
+    have k := SmoothCurves.exp_miss (x := -u) (le_trans (le_of_eq (by constructive_ring)) short)
+    rw [show -u * -u = u * u by constructive_ring] at k
+    obtain ⟨a, b⟩ := within_of_mul_self_le sq k
+    exact ⟨le_trans a (le_of_eq (by constructive_ring)),
+      le_of_eq_add (c := exp (-u) - (1 + -u) - -(u * u)) (by constructive_ring) (le_iff_sub_nonneg.mp b)⟩
+  have flat : Within (-(u * u)) 0 (u * u) :=
+    ⟨le_of_eq_add (c := u * u + u * u) (by constructive_ring) (add_nonneg sq sq), le_of_eq (by constructive_ring)⟩
+  have x := (flat.add near).add (times_small u1 u2 near)
+  rw [show (0 : R) + 0 + 0 = 0 by constructive_ring] at x
+  refine ⟨_, x.wider (le_of_eq (by constructive_ring)), ?_⟩
+  calc 1 + u = exp u * exp (-u) * (1 + u) := by rw [exp_mul_exp_neg]; constructive_ring
+    _ = exp u * (1 + (-(u * u) + (exp (-u) - (1 + -u)) + u * (exp (-u) - (1 + -u)))) := by constructive_ring
+
+/-- **The exponential is the limit of small straight steps**, growing or falling: for any x and any margin ε, from some number of steps on, n equal
+steps u with n·u = x give (1 + u)ⁿ within ε of e^x. With x = −Γt it is decay by many small equal losses. -/
+theorem exp_limit (x : R) {ε : R} (hε : 0 < ε) : ∃ M : Nat, ∀ n, M ≤ n → ∀ u, ofFraction (n : Fraction) * u = x →
+    Within ((1 + u) ^ n) (exp x) ε := by
+  have E0 := le_of_lt (exp_pos x)
+  obtain ⟨κ, κ0, fits⟩ := exists_share hε E0
+  obtain ⟨g, g0, g1, gκ⟩ := exists_below_both zero_lt_one κ0
+  have c0 : (0 : R) ≤ 12 := of_fractions (p := 0) (q := 12) (by decide +kernel)
+  obtain ⟨η, η0, hη⟩ := exists_share g0 c0
+  obtain ⟨M, small⟩ := small_steps x η0
+  refine ⟨M, fun n hn u hu => ?_⟩
+  obtain ⟨_, total, each⟩ := small n hn u hu
+  have η1 : η ≤ 12 * η := le_of_eq_add (c := 11 * η) (by constructive_ring)
+    (mul_nonneg (of_fractions (p := 0) (q := 11) (by decide +kernel)) (le_of_lt η0))
+  obtain ⟨y, hy, split⟩ := step_against_growth (le_trans each (le_trans η1 (le_trans hη (le_of_lt g1))))
+  have d0 : 0 ≤ 3 * (u * u) := mul_nonneg (of_fractions (p := 0) (q := 3) (by decide +kernel)) (mul_self_nonneg u)
+  have miss : ofFraction (n : Fraction) * (4 * (3 * (u * u))) ≤ g :=
+    le_trans (le_of_eq_add (c := 12 * (η - ofFraction (n : Fraction) * (u * u))) (by constructive_ring)
+      (mul_nonneg c0 (le_iff_sub_nonneg.mp total))) hη
+  have near := (power_near_one d0 hy (Within.of_eq (x := (0 : R)) rfl d0) n (le_trans miss (le_of_lt g1))).1
+  rw [level_pow] at near
+  have near : Within ((1 + y) ^ n) 1 (ofFraction (n : Fraction) * (4 * (3 * (u * u)))) := near
+  rw [split, OrderedFieldFacts.mul_pow, ← exp_times, hu]
+  generalize ofFraction (n : Fraction) * (4 * (3 * (u * u))) = V at *
+  have k := near.times (m := exp x) (P := exp x) (le_refl _) (le_of_eq_add (c := exp x + exp x) (by constructive_ring) (add_nonneg E0 E0))
+  rw [show exp x * 1 = exp x by constructive_ring] at k
+  exact k.wider (le_trans (le_of_eq_add (c := exp x * (κ - V)) (by constructive_ring)
+    (mul_nonneg E0 (le_iff_sub_nonneg.mp (le_trans miss (le_of_lt gκ))))) fits)
 
 end RealityCheck.StraightSteps
