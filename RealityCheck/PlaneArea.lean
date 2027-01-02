@@ -86,7 +86,7 @@ theorem PlaneArea.congr {F G : α → α → α} {A : α} (h : PlaneArea F A) (e
 /-- One number only, on numbers with a whole number above each. -/
 theorem PlaneArea.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {F : α → α → α} {A A' : α} (h : PlaneArea F A) (h' : PlaneArea F A') :
     A = A' :=
-  Grown.unique (fun L0 p q => Settles.unique above (le_iff_sub_nonneg.mp (stretch L0)) p q) h h'
+  Grown.unique (on := fun L A => HasPlaneArea F (-L) L A) (fun L0 p q => Settles.unique above (le_iff_sub_nonneg.mp (stretch L0)) p q) h h'
 
 theorem PlaneArea.add {F G : α → α → α} {A B : α} (h : PlaneArea F A) (k : PlaneArea G B) :
     PlaneArea (fun x y => F x y + G x y) (A + B) := by

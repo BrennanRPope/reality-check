@@ -10,6 +10,7 @@ The last facts about waves that were proved only on Mathlib's reals, said again 
 - **Squeezing a wave** (`RealityCheck/WaveRules.lean`): its size and two spreads change by fixed factors (`squeezed_areas`), so there is a wave of
   size 1 as narrow as you like (`RealityCheck/NarrowWave.lean`, `narrow`). Two smooth waves mix to one (`SmoothWave.mix`), and momentum may act on
   either side of an overlap (`SmoothWave.momentum_symmetric`).
+- **Momentum read on a grid** (`RealityCheck/GridLimit.lean`): the squared spread read from neighbours settles on the wave's own (`grid_momentum`).
 - **Asking a wave with spin** (`RealityCheck/SpinWaves.lean`): what a yes leaves decides every later chance (`asked_next`), three paths interfere
   only in pairs (`three_paths`), and a full turn is −1 (`full_turn`).
 - **Pairs** (`RealityCheck/PairWaves.lean`): swapping two particles changes no average (`average_swapped`), by areas over the plane

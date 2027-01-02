@@ -43,6 +43,7 @@ import RealityCheck.DecayCurve
 import RealityCheck.BumpWave
 import RealityCheck.WaveRules
 import RealityCheck.NarrowWave
+import RealityCheck.GridLimit
 import RealityCheck.QuarterTurn
 import RealityCheck.SpinWaves
 import RealityCheck.PlaneArea
