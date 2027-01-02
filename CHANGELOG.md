@@ -19,9 +19,13 @@ they already had on the library's constructive reals, and meet the same targets 
 - **A sheet that imports `RealityCheckCalculus`, or passes `layers: calculus`,** has to change. The reals come in with one line,
   `{ S := ℝ }`, as in the example; for the kits, cite Mathlib's own theorems or the library's. The workflow no longer has a `layers:`
   setting. A sheet that isn't ready can stay on `run.yml@v0.2.0` with `targets-ref: v0.2.0`.
-- **The build** fetches nothing but Lean for its own package, and fails if any file but the example imports Mathlib. A new check shows that
-  a target met with choice, and proved again without it on an exact copy of the model, counts as choice-free; the two sheets showed that
-  until now.
+- **Carrying pieces from the fractions to Mathlib's reals** went with the layer: `realScalars`, `realEmbedding`, the facts about reading a
+  fraction as a real (`toR`), and `Quanta.toReals`, `Thermo.toReals` and `Derived.toReals`. The example now has the one piece such a sheet
+  needs, `realEmbedding`; the library's own `Quanta.carry`, `Thermo.carry` and `Derived.carry` do the rest.
+- **A package that got Mathlib through this one** has to ask for it itself.
+- **The build** fetches nothing but Lean for its own package, and fails if any file but the example imports Mathlib. A new check,
+  `examples/ExactCopy.lean`, shows that a target met with choice, and proved again without it on an exact copy of the model, counts as
+  choice-free, a derived number included; the two sheets showed that until now.
 - Every fine enough grid has averages of its own (`WideGrid.exists_own_average`), which the spreads about them asked for.
 
 No goal, window or score changed, and each score's choice-free figure is the same.

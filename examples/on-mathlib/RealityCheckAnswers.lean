@@ -78,6 +78,49 @@ theorem speeding_up : Statement .K2 model := by
     rw [zero_add, zero_sub, Real.exp_zero]
     linarith
 
+/-! ## Carrying pieces over from the fractions
+
+Not used by this theory. A sheet with pieces on Reality Check's fractions can carry them to Mathlib's reals in one step
+(`RealityCheck/Lift.lean`): it hands over the copy of the fractions inside the reals, `realEmbedding`, and every reading stays the same
+number. Known mathematics (the rationals are an ordered subfield of the reals). -/
+
+section Carry
+open Goals Constructive
+
+/-- A fraction, read as a real. -/
+noncomputable def toR (x : Fraction) : ℝ := Fraction.cast (α := ℝ) x
+
+theorem toR_natCast (n : Nat) : toR (OfNat.ofNat n : Fraction) = (n : ℝ) :=
+  (Fraction.cast_ofNat (α := ℝ) n).trans (Lean.Grind.Semiring.ofNat_eq_natCast (α := ℝ) n)
+theorem toR_zero : toR (0 : Fraction) = 0 := (toR_natCast 0).trans Nat.cast_zero
+theorem toR_one : toR (1 : Fraction) = 1 := (toR_natCast 1).trans Nat.cast_one
+theorem toR_lt {a b : Fraction} : toR a < toR b ↔ a < b := Fraction.cast_lt_iff (α := ℝ)
+
+/-- **The fractions inside Mathlib's reals**: sums, products, 1 and order carry over, and below every real above 0 there is a fraction
+above 0, one over a large enough whole number. -/
+noncomputable def realEmbedding : FractionEmbedding reals.S where
+  embed := toR
+  map_add a b := Fraction.cast_add (α := ℝ) a b
+  map_mul a b := Fraction.cast_mul (α := ℝ) a b
+  map_one := toR_one
+  lt_iff := toR_lt
+  exists_below {ε} hε := by
+    obtain ⟨m, hm⟩ := exists_nat_one_div_lt (show (0 : ℝ) < ε from hε)
+    have whole : toR (ofInt (sc := fractionScalars) (m + 1)) = (((m + 1 : Int)) : ℝ) := Fraction.cast_intCast (α := ℝ) (m + 1)
+    obtain ⟨w, hw⟩ : ∃ w : Fraction, toR w = (m : ℝ) + 1 := ⟨_, whole.trans (by simp)⟩
+    have e : toR (1 / w) = 1 / ((m : ℝ) + 1) := by
+      rw [show toR (1 / w) = toR 1 / toR w from Fraction.cast_div (α := ℝ) 1 w, toR_one, hw]
+    exact ⟨1 / w, toR_lt.mp (by rw [toR_zero, e]; positivity), lt_of_eq_of_lt e hm⟩
+
+/-- A quantum kit on the fractions, on the reals; only the survival curve is given anew. -/
+noncomputable example (q : Quanta fractionScalars) (survival : q.Kind → ℝ → ℝ) : Quanta reals :=
+  q.carry (sc := reals) realEmbedding survival
+/-- A number derived on the fractions, derived on the reals. -/
+noncomputable example {inputs : List Input} (d : Derived fractionScalars inputs) : Derived reals inputs :=
+  d.carry (sc := reals) realEmbedding
+
+end Carry
+
 def theory : Theory := {
   name := "Steady universe (an outside sheet on Mathlib)", model := model, domains := [.cosmology],
   met := [⟨.K2, speeding_up⟩],

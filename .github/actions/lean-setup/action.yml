@@ -24,7 +24,7 @@ runs:
     - name: Nothing here imports Mathlib but the outside example, a package of its own
       shell: bash
       run: |
-        if grep -rlE '^(public )?import Mathlib' --include='*.lean' --exclude-dir=.lake --exclude-dir=on-mathlib .; then
+        if grep -rlE '^ *((public|meta) +)*import +(all +)?Mathlib' --include='*.lean' --exclude-dir=.lake --exclude-dir=on-mathlib .; then
           echo "::error::Reality Check stands on core Lean alone; only examples/on-mathlib may import Mathlib."; exit 1
         fi
         python3 -c 'import json; assert json.load(open("lake-manifest.json"))["packages"] == [], "the main package depends on nothing"'

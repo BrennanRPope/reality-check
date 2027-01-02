@@ -134,7 +134,7 @@ run to produce it, and it doesn't lean on an assumption no experiment could chec
 - **A model on Mathlib's reals uses choice in every proof**, because the reals themselves do. If its exact part also
   lives on the fractions or on the constructive reals, the sheet can hand that over beside it (`exactModel`, `exactMet`,
   `exactDerived`): a target met by the model, and proved again there without choice, counts as choice-free.
-  CI checks this on [examples/ChoiceProof.lean](examples/ChoiceProof.lean).
+  CI checks this on [examples/ExactCopy.lean](examples/ExactCopy.lean), a number included.
 - **Real numbers built without choice fit too.** Two such numbers can't always be told apart by a finite check, so the
   goals ask for numbers to be *apart* (one above the other) instead of *not equal*, and never divide by a number that
   hasn't been shown to be above zero. One interface covers these reals, the fractions and Mathlib's reals, and each
@@ -363,14 +363,16 @@ choice, but not always in the same form. Four things cost more this way:
   Here a wave is handed over with those numbers, and with bounds on its slopes, and the facts are proved about waves that have them. A
   number can't be built here out of step sums that only settle, because that would take one pick for each sum, and a run of picks like
   that is a use of choice. A grid that widens asks for a little more: one bound for every place, and areas that one step length serves on
-  every stretch, which a tally of the curve's ups and downs gives. One wave is worked out in full ([BumpWave](RealityCheck/BumpWave.lean)), with every squeeze and mix of it.
+  every stretch, which a tally of the curve's ups and downs gives. One wave is worked out in full ([BumpWave](RealityCheck/BumpWave.lean)), with every squeeze and mix of
+  it; only that wave itself is shown to have what a widening grid asks.
 - **No model made of waves meets the goals as they are written.** Quantum mechanics' model is a spin with a finite mix of oscillator levels, and it meets every
   goal the sheet claims. For a wave with a value at each place the same facts are theorems of their own, and no one model carries them
   all.
 - **Bending up needs a steady gain.** A curve bends up ([Area](RealityCheck/Area.lean), `EvenSlope.bends_up_strictly`) when its slope gains at
   some one rate above zero. Mathlib takes any curve that is strictly convex. This is for K2, which no sample sheet claims.
 
-A theory that would rather not pay can bring Mathlib itself ([Plug in your theory](#plug-in-your-theory)).
+A theory that would rather not pay can bring Mathlib itself ([Plug in your theory](#plug-in-your-theory)). Pieces it has on the
+library's fractions carry over to Mathlib's reals in one step ([examples/on-mathlib](examples/on-mathlib), `realEmbedding`).
 
 [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean), [Theories/Newton.lean](Theories/Newton.lean)
 and [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) build their own pieces on the sheet and prove

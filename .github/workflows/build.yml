@@ -164,24 +164,27 @@ jobs:
               assert (d["headline"]["met"], d["headline"]["choiceFree"]) == (1, int(want)), d["headline"]
           print("ok: the same target is met both ways, and only the proof without choice is counted as choice-free")
           PY
-          # a theory whose model needs choice may hand over an exact copy of it beside it, and then the target counts as choice-free
-          python3 - "$RUNNER_TEMP/ChoiceAllowed.lean" "$RUNNER_TEMP/ExactCopy.lean" <<'PY'
-          import sys
-          sheet, met = open(sys.argv[1]).read(), "met := [⟨.T4, t4_met⟩],"
-          assert sheet.count(met) == 1, sheet
-          open(sys.argv[2], "w").write(sheet.replace(met, met + " exactModel := model, exactMet := [⟨.T4, t4_plain⟩],"))
-          PY
-          set +e
-          REALITY_CHECK_JSON="$RUNNER_TEMP/exact.json" lake env lean --run "$RUNNER_TEMP/ExactCopy.lean"
-          code=$?
-          set -e
-          [ "$code" = 1 ] || { echo "expected exit 1 (targets open), got $code"; exit 1; }
-          python3 - "$RUNNER_TEMP/exact.json" <<'PY'
+
+      - name: A target met with choice, a number included, counts as choice-free when an exact copy of the model proves it without
+        run: |
+          grep -v '^  exactDerived := ' examples/ExactCopy.lean > "$RUNNER_TEMP/NoExactNumber.lean"
+          grep -v '^  exact[A-Z][a-z]* := ' examples/ExactCopy.lean > "$RUNNER_TEMP/NoExactCopy.lean"
+          for case in examples/ExactCopy.lean:T4,K7 "$RUNNER_TEMP/NoExactNumber.lean:T4" "$RUNNER_TEMP/NoExactCopy.lean:"; do
+            set +e
+            REALITY_CHECK_JSON="$RUNNER_TEMP/exact.json" lake env lean --run "${case%:*}"
+            code=$?
+            set -e
+            [ "$code" = 1 ] || { echo "expected exit 1 (targets open), got $code"; exit 1; }
+            python3 - "$RUNNER_TEMP/exact.json" "${case##*:}" <<'PY'
           import json, sys
-          d = json.load(open(sys.argv[1]))
-          assert (d["headline"]["met"], d["headline"]["choiceFree"]) == (1, 1), d["headline"]
-          print("ok: met with choice and proved again without it on the exact copy, the target counts as choice-free")
+          d, want = json.load(open(sys.argv[1])), set(filter(None, sys.argv[2].split(",")))
+          met = {t["id"]: t["choiceFree"] for t in d["targets"] if t["met"]}
+          assert set(met) == {"T4", "K7"}, met
+          assert {i for i, free in met.items() if free} == want, (met, want)
+          print("ok: T4 and K7 met with choice; choice-free by an exact copy:", ", ".join(sorted(want)) or "neither")
           PY
+            rm "$RUNNER_TEMP/exact.json"
+          done
 
       - name: An empty-handed model meets no statement goal (the goals' own fairness check)
         run: |
