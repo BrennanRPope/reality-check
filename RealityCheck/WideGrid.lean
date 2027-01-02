@@ -13,10 +13,11 @@ the wave has on the whole line:
 - its size (`wide_size`), and how much it looks like itself moved by one step, which is the left side of the grid's own bound
   (`wide_up`, `GridWaves.grid_uncertainty`),
 - its squared spread in place and in momentum about any centres (`wide_place`, `wide_momentum`),
-- its averages (`average_settles`), and its spreads about the averages the grid itself reads (`own_centre`).
+- its average place and momentum (`place_average`, `momentum_average`), and its spreads about the averages the grid itself reads
+  (`place_own_centre`, `momentum_own_centre`).
 
 So the grid's exact bound reaches the line's as the grid grows (`bound_from_grids`), and on the constructive reals there are such grids as fine as you
-like (`fine_rows`). Held at κ = π, with N points, the step is √(2π/N), the grid on which the ring's phases are
+like (`fine_rows`). Held at κ = π, the step is √(2π/n) for n steps, the grid on which the ring's phases are
 the line's (`RingPhase`).
 
 **Why wider and finer together.** At the two ends the grid sees the wave cut off: reading 0 past the end L costs about |f(L)|²/(4h). On a fixed
@@ -24,7 +25,7 @@ stretch that grows without limit as h shrinks. Here it is L·|f(L)|²/(4κ), and
 Inside, the grid's slope misses by the size of h at each place, and the squares of the misses add to about 2κ·h.
 
 **What is handed over**: a smooth wave (`SmoothWave`) with one bound for all places (`EvenWave`), and its areas with one step length for every stretch
-(`Area.WideArea`). The bump wave has both (`wave_even`, `BumpWave.wave_wholes`).
+(`Area.WideArea`). The bump wave has both (`wave_even`, `BumpWave.wave_wholes`, `wave_means`).
 
 Known mathematics and physics (Schwinger 1960 for the finite spaces; the central difference). On any numbers a theory can bring, the example on the
 constructive reals; core Lean only, no choice.
@@ -691,23 +692,18 @@ theorem average_settles {y : Nat → α → α → α → Nat → V} {N W M : α
       _ = h * m := by rw [e]; constructive_ring
   rwa [same] at near
 
-/-- **The grid's own centres do as well.** For a wave of size 1, take the spread about the average the row itself reads: k, its average over its
-size. It still settles on the spread about the wave's own average, W − M². -/
-theorem own_centre {y : Nat → α → α → α → Nat → V} {W M : α}
-    (size : Settles κ (fun n h L _ => h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re) 1)
-    (square : Settles κ (fun n h L c => h * ((onGrid K (n + 1)).inner (y n h L c) (y n h L c)).re) W)
-    (average : Settles κ (fun n h L c => h * ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re) M) {ε : α} (hε : 0 < ε) :
-    ∃ δ, 0 < δ ∧ ∀ n h L c, Row κ n h L c → h < δ → ∀ k, k * (h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re)
-      = h * ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re →
-      Within (h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about k (y n h L c) (onRow f L h))
-        ((onGrid K (n + 1)).about k (y n h L c) (onRow f L h))).re) (W - M * M) ε := by
+/-- **A spread about the average read on the row itself**, said for any readings: when a row's size S settles on 1, its square Q on W and its average A
+on M, then for k the average over the size, Q − k·A settles on W − M². -/
+theorem own_settles {S Q A : Nat → α → α → α → α} {W M : α} (size : Settles κ S 1) (square : Settles κ Q W) (average : Settles κ A M) {ε : α}
+    (hε : 0 < ε) : ∃ δ, 0 < δ ∧ ∀ n h L c, Row κ n h L c → h < δ → ∀ k, k * S n h L c = A n h L c →
+      Within (Q n h L c - k * A n h L c) (W - M * M) ε := by
   have o := le_of_lt (zero_lt_one (α := α))
   have two0 : (0 : α) ≤ 2 := le_of_lt two_pos
   have MM := mul_self_nonneg M
   obtain ⟨t, ht, e⟩ : ∃ t : α, 0 < t ∧ 2 * t = 1 := ⟨recip _ two_pos, recip_pos _ two_pos, mul_recip _ two_pos⟩
-  obtain ⟨A, eA⟩ : ∃ A, A = M * M + 1 + 1 + (M * M + 1) := ⟨_, rfl⟩
-  have A0 : 0 ≤ A := by rw [eA]; exact add_nonneg (add_nonneg (add_nonneg MM o) o) (add_nonneg MM o)
-  obtain ⟨κ', hκ', fits⟩ := exists_share hε (add_nonneg (add_nonneg (mul_nonneg two0 (add_nonneg MM A0)) A0) o)
+  obtain ⟨C, eC⟩ : ∃ C, C = M * M + 1 + 1 + (M * M + 1) := ⟨_, rfl⟩
+  have C0 : 0 ≤ C := by rw [eC]; exact add_nonneg (add_nonneg (add_nonneg MM o) o) (add_nonneg MM o)
+  obtain ⟨κ', hκ', fits⟩ := exists_share hε (add_nonneg (add_nonneg (mul_nonneg two0 (add_nonneg MM C0)) C0) o)
   obtain ⟨η₀, h₀, ηκ, ηt⟩ := exists_below_both hκ' ht
   obtain ⟨η, hη, η0, η1⟩ := exists_below_both h₀ (zero_lt_one (α := α))
   obtain ⟨δ₁, d₁, k₁⟩ := size η hη; obtain ⟨δ₂, d₂, k₂⟩ := square η hη; obtain ⟨δ₃, d₃, k₃⟩ := average η hη
@@ -716,21 +712,13 @@ theorem own_centre {y : Nat → α → α → α → Nat → V} {W M : α}
   refine ⟨δ, hδ, fun n h L c row hh k own => ?_⟩
   have r := k₁ n h L c row (lt_trans hh (lt_trans b1 a1)); have z := k₂ n h L c row (lt_trans hh (lt_trans b1 a2))
   have m := k₃ n h L c row (lt_trans hh b2)
-  have r : Within (h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re) 1 η := r
-  have z : Within (h * ((onGrid K (n + 1)).inner (y n h L c) (y n h L c)).re) W η := z
-  have m : Within (h * ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re) M η := m
-  rw [size_about]
-  have split : h * (((onGrid K (n + 1)).inner (y n h L c) (y n h L c)).re + k * k * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re
-      + 2 * (-k * ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re))
-      = h * ((onGrid K (n + 1)).inner (y n h L c) (y n h L c)).re + k * (k * (h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re))
-        + 2 * (-k * (h * ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re)) := by constructive_ring
-  rw [split, own]
-  generalize h * ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re = b at *
-  generalize h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re = a at *
-  generalize h * ((onGrid K (n + 1)).inner (y n h L c) (y n h L c)).re = s at *
+  have r : Within (S n h L c) 1 η := r
+  have z : Within (Q n h L c) W η := z
+  have m : Within (A n h L c) M η := m
+  generalize A n h L c = b at *; generalize S n h L c = a at *; generalize Q n h L c = s at *
   -- what is taken off, k·b, is b² over the size a, and a is near 1
   have bb := m.mul m (le_of_lt η1)
-  rw [← eA] at bb
+  rw [← eC] at bb
   have sq := mul_self_nonneg b
   have whole : k * b * a = b * b := by
     calc k * b * a = k * a * b := by constructive_ring
@@ -755,19 +743,121 @@ theorem own_centre {y : Nat → α → α → α → Nat → V} {W M : α}
   rw [show k * b * (1 + η - a) = k * b + k * b * η - k * b * a by constructive_ring, whole] at g1
   rw [show k * b * (a + η - 1) = k * b * a + k * b * η - k * b by constructive_ring, whole] at g2
   have big := mul_nonneg (mul_nonneg two0 hη) b1
-  have flat := mul_nonneg (mul_nonneg two0 (mul_nonneg A0 hη)) (le_iff_sub_nonneg.mp (le_of_lt η1))
-  have room : (2 * (M * M + A) + A + 1) * η ≤ ε := le_trans (le_of_eq_add (c := (2 * (M * M + A) + A + 1) * (κ' - η)) (by constructive_ring)
-    (mul_nonneg (add_nonneg (add_nonneg (mul_nonneg two0 (add_nonneg MM A0)) A0) o) (le_of_lt (lt_iff_sub_pos.mp (lt_trans η0 ηκ))))) fits
+  have flat := mul_nonneg (mul_nonneg two0 (mul_nonneg C0 hη)) (le_iff_sub_nonneg.mp (le_of_lt η1))
+  have room : (2 * (M * M + C) + C + 1) * η ≤ ε := le_trans (le_of_eq_add (c := (2 * (M * M + C) + C + 1) * (κ' - η)) (by constructive_ring)
+    (mul_nonneg (add_nonneg (add_nonneg (mul_nonneg two0 (add_nonneg MM C0)) C0) o) (le_of_lt (lt_iff_sub_pos.mp (lt_trans η0 ηκ))))) fits
   have room := le_iff_sub_nonneg.mp room
-  rw [show s + k * b + 2 * (-k * b) = s - k * b by constructive_ring]
   generalize k * b = x at *
   constructor
-  · exact le_of_eq_add (c := (W + η - s) + (x + x * η - b * b) + (b * b + A * η - M * M) + η * (2 * (b * b) - x)
-      + 2 * η * (M * M + A * η - b * b) + 2 * (A * η) * (1 - η) + (ε - (2 * (M * M + A) + A + 1) * η)) (by constructive_ring)
+  · exact le_of_eq_add (c := (W + η - s) + (x + x * η - b * b) + (b * b + C * η - M * M) + η * (2 * (b * b) - x)
+      + 2 * η * (M * M + C * η - b * b) + 2 * (C * η) * (1 - η) + (ε - (2 * (M * M + C) + C + 1) * η)) (by constructive_ring)
       (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg z1 g1) b2) lowη) big) flat) room)
-  · exact le_of_eq_add (c := (s + η - W) + (b * b + x * η - x) + (M * M + A * η - b * b) + η * (2 * (b * b) - x)
-      + 2 * η * (M * M + A * η - b * b) + 2 * (A * η) * (1 - η) + (ε - (2 * (M * M + A) + A + 1) * η)) (by constructive_ring)
+  · exact le_of_eq_add (c := (s + η - W) + (b * b + x * η - x) + (M * M + C * η - b * b) + η * (2 * (b * b) - x)
+      + 2 * η * (M * M + C * η - b * b) + 2 * (C * η) * (1 - η) + (ε - (2 * (M * M + C) + C + 1) * η)) (by constructive_ring)
       (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg z2 g2) b1) lowη) big) flat) room)
+
+/-- **The grid's own centres do as well**, for place, for momentum, or for any reading y. Take the spread about the average the row itself reads: k, its
+average over its size. It still settles on the spread about the wave's own average, W − r·M², with r one over the wave's size N. For a wave of
+size 1 that is W − M². -/
+theorem own_centre {y : Nat → α → α → α → Nat → V} {N W M r : α} (hr : N * r = 1)
+    (size : Settles κ (fun n h L _ => h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re) N)
+    (spread : ∀ q, Settles κ (fun n h L c => h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about q (y n h L c) (onRow f L h))
+      ((onGrid K (n + 1)).about q (y n h L c) (onRow f L h))).re) (W + q * q * N + 2 * (-q * M))) {ε : α} (hε : 0 < ε) :
+    ∃ δ, 0 < δ ∧ ∀ n h L c, Row κ n h L c → h < δ → ∀ k, k * (h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re)
+      = h * ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re →
+      Within (h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about k (y n h L c) (onRow f L h))
+        ((onGrid K (n + 1)).about k (y n h L c) (onRow f L h))).re) (W - r * (M * M)) ε := by
+  obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (mul_self_nonneg N) (le_of_lt zero_lt_one))
+  -- scaled to size 1, and back at the end
+  have one := size.scaled r
+  rw [show r * N = N * r by constructive_ring, hr] at one
+  obtain ⟨δ, hδ, near⟩ := own_settles one ((spread 0).scaled r) ((average_settles size spread).scaled r) hη
+  refine ⟨δ, hδ, fun n h L c row hh k own => ?_⟩
+  have near := near n h L c row hh k (by
+    show k * (r * (h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re)) = r * (h * ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re)
+    rw [← own]; constructive_ring)
+  have near : Within (r * (h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about 0 (y n h L c) (onRow f L h))
+      ((onGrid K (n + 1)).about 0 (y n h L c) (onRow f L h))).re) - k * (r * (h * ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re)))
+    (r * (W + 0 * 0 * N + 2 * (-0 * M)) - r * M * (r * M)) η := near
+  have back := (near.scaled N).wider fits
+  rw [size_about (onGrid K (n + 1)) 0 (y n h L c) (onRow f L h)] at back
+  rw [size_about (onGrid K (n + 1)) k (y n h L c) (onRow f L h)]
+  generalize ((onGrid K (n + 1)).inner (y n h L c) (onRow f L h)).re = m at *
+  generalize ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re = s at *
+  generalize ((onGrid K (n + 1)).inner (y n h L c) (y n h L c)).re = z at *
+  have left : N * (r * (h * (z + 0 * 0 * s + 2 * (-0 * m))) - k * (r * (h * m))) = h * (z + k * k * s + 2 * (-k * m)) := by
+    calc N * (r * (h * (z + 0 * 0 * s + 2 * (-0 * m))) - k * (r * (h * m))) = N * r * (h * z - k * (h * m)) := by constructive_ring
+      _ = h * z + k * (h * m) - 2 * (k * (h * m)) := by rw [hr]; constructive_ring
+      _ = h * z + k * (k * (h * s)) - 2 * (k * (h * m)) := by rw [own]
+      _ = h * (z + k * k * s + 2 * (-k * m)) := by constructive_ring
+  have right : N * (r * (W + 0 * 0 * N + 2 * (-0 * M)) - r * M * (r * M)) = W - r * (M * M) := by
+    calc N * (r * (W + 0 * 0 * N + 2 * (-0 * M)) - r * M * (r * M)) = N * r * (W - r * (M * M)) := by constructive_ring
+      _ = W - r * (M * M) := by rw [hr]; constructive_ring
+  rwa [left, right] at back
+
+/-! ## The same for a wave, from its areas -/
+
+/-- The squared spread about any centre q, from the one about 0, the size N and the average M, with one step length for every stretch.
+`WaveUncertainty.spread_about` says it for areas over the line. -/
+theorem wide_about {y f : α → V} {N W M : α} (square : WideArea (fun x => (K.inner (K.about 0 (y x) (f x)) (K.about 0 (y x) (f x))).re) W)
+    (size : WideArea (fun x => (K.inner (f x) (f x)).re) N) (mean : WideArea (fun x => (K.inner (y x) (f x)).re) M) (q : α) :
+    WideArea (fun x => (K.inner (K.about q (y x) (f x)) (K.about q (y x) (f x))).re) (W + q * q * N + 2 * (-q * M)) :=
+  ((square.add (size.scaled (q * q))).add ((mean.scaled (-q)).scaled 2)).congr fun x => by
+    show (K.inner (K.about 0 (y x) (f x)) (K.about 0 (y x) (f x))).re + q * q * (K.inner (f x) (f x)).re + 2 * (-q * (K.inner (y x) (f x)).re) = _
+    rw [size_about K 0 (y x) (f x), size_about K q (y x) (f x)]; constructive_ring
+
+section Centres
+variable {N W M : α} (hκ : 0 < κ) (wave : SmoothWave K f f') (size : WideArea (fun x => (K.inner (f x) (f x)).re) N)
+include hκ wave size
+
+/-- The squared spreads in place about every centre, read on the row, from three of the wave's areas. -/
+theorem place_about (square : WideArea (fun x => (K.inner (offPlace K 0 f x) (offPlace K 0 f x)).re) W)
+    (mean : WideArea (fun x => (K.inner (K.smul (Cx.ofScalar x) (f x)) (f x)).re) M) (q : α) :
+    Settles κ (fun n h L _ => h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about q (place K (stop (-L) h) (onRow f L h)) (onRow f L h))
+      ((onGrid K (n + 1)).about q (place K (stop (-L) h) (onRow f L h)) (onRow f L h))).re) (W + q * q * N + 2 * (-q * M)) :=
+  wide_place hκ wave q (wide_about (y := fun x => K.smul (Cx.ofScalar x) (f x)) square size mean q)
+
+/-- **The average place the grid reads settles on the wave's own.** -/
+theorem place_average (square : WideArea (fun x => (K.inner (offPlace K 0 f x) (offPlace K 0 f x)).re) W)
+    (mean : WideArea (fun x => (K.inner (K.smul (Cx.ofScalar x) (f x)) (f x)).re) M) :
+    Settles κ (fun n h L _ => h * ((onGrid K (n + 1)).inner (place K (stop (-L) h) (onRow f L h)) (onRow f L h)).re) M :=
+  average_settles (y := fun _ h L _ => place K (stop (-L) h) (onRow f L h)) (wide_size hκ wave size) (place_about hκ wave size square mean)
+
+/-- **And the squared spread in place about the grid's own average settles on the wave's about its own.** -/
+theorem place_own_centre {r : α} (hr : N * r = 1) (square : WideArea (fun x => (K.inner (offPlace K 0 f x) (offPlace K 0 f x)).re) W)
+    (mean : WideArea (fun x => (K.inner (K.smul (Cx.ofScalar x) (f x)) (f x)).re) M) {ε : α} (hε : 0 < ε) :
+    ∃ δ, 0 < δ ∧ ∀ n h L c, Row κ n h L c → h < δ → ∀ k, k * (h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re)
+      = h * ((onGrid K (n + 1)).inner (place K (stop (-L) h) (onRow f L h)) (onRow f L h)).re →
+      Within (h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about k (place K (stop (-L) h) (onRow f L h)) (onRow f L h))
+        ((onGrid K (n + 1)).about k (place K (stop (-L) h) (onRow f L h)) (onRow f L h))).re) (W - r * (M * M)) ε :=
+  own_centre (y := fun _ h L _ => place K (stop (-L) h) (onRow f L h)) hr (wide_size hκ wave size) (place_about hκ wave size square mean) hε
+
+variable (whole : EvenWave K f f')
+include whole
+
+/-- The squared spreads in momentum about every centre, read on the row, from three of the wave's areas. -/
+theorem momentum_about (square : WideArea (fun x => (K.inner (offMomentum K 0 f f' x) (offMomentum K 0 f f' x)).re) W)
+    (mean : WideArea (fun x => (K.inner (K.smul (-Cx.I) (f' x)) (f x)).re) M) (q : α) :
+    Settles κ (fun n h L c => h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about q (momentum K n c (onRow f L h)) (onRow f L h))
+      ((onGrid K (n + 1)).about q (momentum K n c (onRow f L h)) (onRow f L h))).re) (W + q * q * N + 2 * (-q * M)) :=
+  wide_momentum hκ wave whole q (wide_about (y := fun x => K.smul (-Cx.I) (f' x)) square size mean q)
+
+/-- **The average momentum the grid reads settles on the wave's own.** -/
+theorem momentum_average (square : WideArea (fun x => (K.inner (offMomentum K 0 f f' x) (offMomentum K 0 f f' x)).re) W)
+    (mean : WideArea (fun x => (K.inner (K.smul (-Cx.I) (f' x)) (f x)).re) M) :
+    Settles κ (fun n h L c => h * ((onGrid K (n + 1)).inner (momentum K n c (onRow f L h)) (onRow f L h)).re) M :=
+  average_settles (y := fun n h L c => momentum K n c (onRow f L h)) (wide_size hκ wave size) (momentum_about hκ wave size whole square mean)
+
+/-- **And the squared spread in momentum about the grid's own average settles on the wave's about its own.** -/
+theorem momentum_own_centre {r : α} (hr : N * r = 1) (square : WideArea (fun x => (K.inner (offMomentum K 0 f f' x) (offMomentum K 0 f f' x)).re) W)
+    (mean : WideArea (fun x => (K.inner (K.smul (-Cx.I) (f' x)) (f x)).re) M) {ε : α} (hε : 0 < ε) :
+    ∃ δ, 0 < δ ∧ ∀ n h L c, Row κ n h L c → h < δ → ∀ k, k * (h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re)
+      = h * ((onGrid K (n + 1)).inner (momentum K n c (onRow f L h)) (onRow f L h)).re →
+      Within (h * ((onGrid K (n + 1)).inner ((onGrid K (n + 1)).about k (momentum K n c (onRow f L h)) (onRow f L h))
+        ((onGrid K (n + 1)).about k (momentum K n c (onRow f L h)) (onRow f L h))).re) (W - r * (M * M)) ε :=
+  own_centre (y := fun n h L c => momentum K n c (onRow f L h)) hr (wide_size hκ wave size) (momentum_about hκ wave size whole square mean) hε
+
+end Centres
 
 /-! ## One such wave -/
 
@@ -800,6 +890,33 @@ theorem wave_momentum_read {κ : R} (hκ : 0 < κ) : Settles κ (fun n h L c =>
     h * ((onGrid amplitude (n + 1)).inner ((onGrid amplitude (n + 1)).about 0 (momentum amplitude n c (onRow wave L h)) (onRow wave L h))
       ((onGrid amplitude (n + 1)).about 0 (momentum amplitude n c (onRow wave L h)) (onRow wave L h))).re) (ofFraction (256 / 105)) :=
   wide_momentum hκ wave_smooth wave_even 0 wave_wholes.2.2.2
+
+/-- Its average place is 0 and so is its average momentum, with one step length for every stretch. -/
+theorem wave_means : WideArea (fun x => (amplitude.inner (amplitude.smul (Cx.ofScalar x) (wave x)) (wave x)).re) 0 ∧
+    WideArea (fun x => (amplitude.inner (amplitude.smul (-Cx.I) (waveSlope x)) (wave x)).re) 0 := by
+  refine ⟨wave_average.2.congr fun x => ?_, wideArea_nothing.congr fun x => ?_⟩
+  · rw [amplitude.smul_inner]
+    generalize amplitude.inner (wave x) (wave x) = z
+    show x * z.re = x * z.re - -(0 : R) * z.im
+    constructive_ring
+  · -- a real wave's momentum is off by a quarter turn from it at every place
+    show (0 : R) = (-(0 : R) * (-4 * (x * bump aboveZero x)) - -1 * 0) * (bump aboveZero x * bump aboveZero x)
+      - -(-(0 : R) * 0 + -1 * (-4 * (x * bump aboveZero x))) * 0
+    constructive_ring
+
+/-! The bump wave has all that the theorems above ask for: its bound is the limit of the grids', and the averages and the spreads about them that the
+grids read close in on its own, with r one over its size. -/
+
+example : ofFraction (256 / 315) * ofFraction (256 / 315) ≤ 4 * (ofFraction (256 / 3465) * ofFraction (256 / 105)) :=
+  bound_from_grids zero_lt_one (fun _ => fine_rows zero_lt_one) wave_smooth wave_even 0 0 wave_wholes.1.2 wave_wholes.2.1.2 wave_wholes.2.2.2
+
+example {κ : R} (hκ : 0 < κ) :
+    Settles κ (fun n h L c => h * ((onGrid amplitude (n + 1)).inner (momentum amplitude n c (onRow wave L h)) (onRow wave L h)).re) 0 :=
+  momentum_average hκ wave_smooth wave_wholes.1.2 wave_even wave_wholes.2.2.2 wave_means.2
+
+example {κ r ε : R} (hκ : 0 < κ) (hr : ofFraction (256 / 315) * r = 1) (hε : 0 < ε) := And.intro
+  (place_own_centre hκ wave_smooth wave_wholes.1.2 hr wave_wholes.2.1.2 wave_means.1 hε)
+  (momentum_own_centre hκ wave_smooth wave_wholes.1.2 wave_even hr wave_wholes.2.2.2 wave_means.2 hε)
 
 end Example
 

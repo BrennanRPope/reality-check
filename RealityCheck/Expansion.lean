@@ -479,6 +479,14 @@ theorem scale_start : scale start = 0 := by
   refine le_antisymm (le_of_cube_le (le_refl 0) ?_) (scale_nonneg _)
   rw [scale_cube, growth_start]; exact le_of_eq (by constructive_ring)
 
+/-- And only there. -/
+theorem scale_start_unique {t : R} (h : scale t = 0) : t = start := by
+  have c := scale_cube t
+  rw [h] at c
+  have sq : growth t * growth t ≤ 0 * 0 := by rw [← c]; exact le_of_eq (by constructive_ring)
+  obtain ⟨up, down⟩ := Slope.within_of_mul_self_le (le_refl (0 : R)) sq
+  exact start_unique (le_antisymm up (le_trans (le_of_eq (by constructive_ring)) down))
+
 /-- **The scale factor grows at every time from the start on.** -/
 theorem scale_rises_from_start {t t' : R} (h0 : start ≤ t) (h : t < t') : scale t < scale t' :=
   scale_rises (by rw [← growth_start]; exact growth_le h0) h

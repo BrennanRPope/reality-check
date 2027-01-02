@@ -503,8 +503,32 @@ theorem WideArea.scaled {f : α → α} {A : α} (hf : WideArea f A) (m : α) : 
   rw [e] at s
   exact s.wider fits
 
+theorem WideArea.congr {f g : α → α} {A : α} (h : WideArea f A) (e : ∀ x, f x = g x) : WideArea g A := by
+  rw [← show f = g from funext e]; exact h
+
+/-- Nothing under the curve, no area. -/
+theorem wideArea_nothing : WideArea (fun _ : α => 0) 0 := fun ε hε => ⟨1, 0, zero_lt_one, le_refl 0, fun n h _ _ _ _ _ =>
+  Within.of_eq (show h * sumTo n (fun _ => (0 : α)) = 0 by rw [sumTo_zero n _ fun _ => rfl]; constructive_ring) (le_of_lt hε)⟩
+
 /-- Both ways of adding up the whole line agree on A. -/
 def WholeArea (f : α → α) (A : α) : Prop := LineArea f A ∧ WideArea f A
+
+/-- **The two ways of adding up the whole line can't disagree**: a curve with an area of each kind has the same number for both, on numbers with a
+whole number above each. -/
+theorem LineArea.eq_wide (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : α → α} {A B : α} (line : LineArea f A) (wide : WideArea f B) : A = B := by
+  obtain ⟨W, area, near⟩ := line
+  refine eq_of_within fun ε hε => ?_
+  obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (le_of_lt two_pos) (le_of_lt (zero_lt_one (α := α))))
+  obtain ⟨p, p0, hp⟩ := near η hη
+  obtain ⟨δ, q, hδ, q0, hq⟩ := wide η hη
+  obtain ⟨L, L0, pL, qL⟩ := exists_past_both p0 q0
+  obtain ⟨δ', hδ', k⟩ := area L L0 η hη
+  obtain ⟨d, hd, dδ, dδ'⟩ := exists_below_both hδ hδ'
+  -- one row of boxes fine enough and wide enough for both
+  obtain ⟨n, w, w0, wd, fill⟩ := ExponentialDecay.SteadyDecay.exists_ticks above (le_iff_sub_nonneg.mp (stretch L0)) hd
+  have a : Within (boxes f (-L) w n) (W L) η := k n w w0 (lt_trans wd dδ') fill
+  have b := hq n w L w0 (lt_trans wd dδ) qL fill
+  exact (((hp L pL).symm.trans a.symm).trans b).wider (le_trans (le_of_eq (by constructive_ring)) fits)
 
 /-- A curve on the line has only one area, on numbers with a whole number above each. -/
 theorem LineArea.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : α → α} {A A' : α} (h : LineArea f A)
@@ -532,6 +556,9 @@ theorem LineArea.scaled {f : α → α} {A : α} (hf : LineArea f A) (m : α) : 
 
 theorem WholeArea.add {f g : α → α} {A B : α} (hf : WholeArea f A) (hg : WholeArea g B) : WholeArea (fun x => f x + g x) (A + B) :=
   ⟨hf.1.add hg.1, hf.2.add hg.2⟩
+
+theorem WholeArea.congr {f g : α → α} {A : α} (h : WholeArea f A) (e : ∀ x, f x = g x) : WholeArea g A := by
+  rw [← show f = g from funext e]; exact h
 
 theorem WholeArea.scaled {f : α → α} {A : α} (hf : WholeArea f A) (m : α) : WholeArea (fun x => m * f x) (m * A) :=
   ⟨hf.1.scaled m, hf.2.scaled m⟩

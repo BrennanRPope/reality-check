@@ -510,6 +510,37 @@ theorem wave_wholes : WholeArea (fun x => (amplitude.inner (wave x) (wave x)).re
     congrArg ofFraction (show (16 : Fraction) * (16 / 15 + -1 * (32 / 35)) = 256 / 105 by decide +kernel)] at w
   exact ⟨n, u, w⟩
 
+/-- The bump wave's average place is 0: x times its size is the slope of a curve that is 0 at both ends. -/
+theorem wave_average : WholeArea (fun x => x * (amplitude.inner (wave x) (wave x)).re) 0 := by
+  have t := tame_power aboveZero_part 3
+  have k := ((t.whole_area (A₀ := 0) (A₁ := 0)
+    (fun x hx => by
+      have z := (bump_far aboveZero_part hx).1
+      constructor
+      · show bump aboveZero x ^ (4 + 1) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring
+      · show -(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring)
+    (fun x hx => by
+      have z := bump_before aboveZero_part hx
+      constructor
+      · show bump aboveZero x ^ (4 + 1) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring
+      · show -(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring))).scaled (-ofFraction (1 / 10))
+  rw [show -ofFraction (1 / 10) * ((0 : R) - 0) = 0 by constructive_ring] at k
+  refine k.congr fun x => ?_
+  have tenth : ofFraction (1 / 10) * (2 * (((3 : Nat) : R) + 2)) = 1 :=
+    congrArg ofFraction (show (1 / 10 : Fraction) * (2 * (((3 : Nat) : Fraction) + 2)) = 1 by decide +kernel)
+  show -ofFraction (1 / 10) * (-(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)))
+    = x * (amplitude.inner (Cx.ofScalar (bump aboveZero x * bump aboveZero x)) (Cx.ofScalar (bump aboveZero x * bump aboveZero x))).re
+  rw [size_plain]
+  calc -ofFraction (1 / 10) * (-(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)))
+      = ofFraction (1 / 10) * (2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) := by constructive_ring
+    _ = x * (bump aboveZero x * bump aboveZero x * (bump aboveZero x * bump aboveZero x)) := by
+      rw [tenth, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_zero]; constructive_ring
+
+/-- The same three numbers as areas over the line, the kind that `wave_uncertainty` and the rules for waves take. -/
 theorem wave_areas : LineArea (fun x => (amplitude.inner (wave x) (wave x)).re) (ofFraction (256 / 315)) ∧
     LineArea (fun x => (amplitude.inner (offPlace amplitude 0 wave x) (offPlace amplitude 0 wave x)).re) (ofFraction (256 / 3465)) ∧
     LineArea (fun x => (amplitude.inner (offMomentum amplitude 0 wave waveSlope x) (offMomentum amplitude 0 wave waveSlope x)).re)

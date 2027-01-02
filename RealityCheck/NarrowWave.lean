@@ -146,36 +146,6 @@ section Narrow
 open ConstructiveReal
 local notation "R" => ConstructiveReal
 
-/-- The bump wave's average place is 0: x times its size is the slope of a curve that is 0 at both ends. -/
-theorem wave_average : LineArea (fun x => x * (amplitude.inner (wave x) (wave x)).re) 0 := by
-  have t := tame_power aboveZero_part 3
-  have k := ((t.whole_area (A₀ := 0) (A₁ := 0)
-    (fun x hx => by
-      have z := (bump_far aboveZero_part hx).1
-      constructor
-      · show bump aboveZero x ^ (4 + 1) = 0
-        rw [z, Semiring.pow_succ]; constructive_ring
-      · show -(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) = 0
-        rw [z, Semiring.pow_succ]; constructive_ring)
-    (fun x hx => by
-      have z := bump_before aboveZero_part hx
-      constructor
-      · show bump aboveZero x ^ (4 + 1) = 0
-        rw [z, Semiring.pow_succ]; constructive_ring
-      · show -(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) = 0
-        rw [z, Semiring.pow_succ]; constructive_ring)).1).scaled (-ofFraction (1 / 10))
-  rw [show -ofFraction (1 / 10) * ((0 : R) - 0) = 0 by constructive_ring] at k
-  refine k.congr fun x => ?_
-  have tenth : ofFraction (1 / 10) * (2 * (((3 : Nat) : R) + 2)) = 1 :=
-    congrArg ofFraction (show (1 / 10 : Fraction) * (2 * (((3 : Nat) : Fraction) + 2)) = 1 by decide +kernel)
-  show -ofFraction (1 / 10) * (-(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)))
-    = x * (amplitude.inner (Cx.ofScalar (bump aboveZero x * bump aboveZero x)) (Cx.ofScalar (bump aboveZero x * bump aboveZero x))).re
-  rw [size_plain]
-  calc -ofFraction (1 / 10) * (-(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)))
-      = ofFraction (1 / 10) * (2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) := by constructive_ring
-    _ = x * (bump aboveZero x * bump aboveZero x * (bump aboveZero x * bump aboveZero x)) := by
-      rw [tenth, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_zero]; constructive_ring
-
 /-- **A wave of size 1 as narrow as you like.** In plain words: name any margin above 0; there is a smooth wave that dies away, of size 1 and
 average place 0, whose squared spread about that average is below the margin. All it takes is one value s whose size is above 0, a spin for
 instance. -/
@@ -224,7 +194,7 @@ theorem narrow {V : Type} (K : InnerProduct R V) (rules : K.VectorRules) {s : V}
     have k : LineArea (fun x => (K.inner (along K (squeeze amplitude c m wave) s x) (along K (squeeze amplitude c m wave) s x)).re)
         ((K.inner s s).re * (c * c * (w * ofFraction (256 / 315)))) := (n.scaled _).congr fun x => (size_along K _ s x).symm
     rwa [one] at k
-  · have k := (wave_average.squeezed hm hw e).scaled ((K.inner s s).re * (c * c) * w)
+  · have k := (wave_average.1.squeezed hm hw e).scaled ((K.inner s s).re * (c * c) * w)
     rw [show (K.inner s s).re * (c * c) * w * (w * (0 : R)) = 0 by constructive_ring] at k
     refine k.congr fun x => ?_
     show (K.inner s s).re * (c * c) * w * (m * x * (amplitude.inner (wave (m * x)) (wave (m * x))).re) = _
