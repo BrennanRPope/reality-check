@@ -49,6 +49,14 @@ theorem Within.of_gaps {x y ε : α} (h : 0 ≤ y + ε - x) (k : 0 ≤ x + ε - 
 theorem Within.of_eq {x y ε : α} (e : x = y) (h : 0 ≤ ε) : Within x y ε := by
   subst e; exact ⟨le_of_eq_add rfl h, le_of_eq_add rfl h⟩
 
+/-- Two numbers that can't fail to be near are near: nearness is two comparisons, and each only says that something is not so. -/
+theorem Within.stable {x y ε : α} (h : ¬¬Within x y ε) : Within x y ε :=
+  ⟨le_iff_not_lt.mpr fun l => h fun w => le_iff_not_lt.mp w.1 l, le_iff_not_lt.mpr fun l => h fun w => le_iff_not_lt.mp w.2 l⟩
+
+/-- So it may be shown on either side of any place b, with no way asked for to tell which side a number a is on. -/
+theorem Within.by_sides {x y ε a b : α} (low : a ≤ b → Within x y ε) (high : b < a → Within x y ε) : Within x y ε :=
+  Within.stable fun k => k (low (le_iff_not_lt.mpr fun l => k (high l)))
+
 theorem Within.symm {x y ε : α} (h : Within x y ε) : Within y x ε := ⟨h.2, h.1⟩
 
 theorem Within.wider {x y ε ε' : α} (h : Within x y ε) (w : ε ≤ ε') : Within x y ε' :=
@@ -438,6 +446,43 @@ theorem Grown.scaled {on on' : α → α → Prop} (m : α) (scales : ∀ {L A},
 grows. Familiar name: the improper Riemann integral, taken evenly both ways, so a curve that is odd about 0 has area 0. -/
 def LineArea (f : α → α) (A : α) : Prop := Grown (fun L A => HasArea f (-L) L A) A
 
+/-- **A is the area under f over the whole line, with one step length for every stretch.** In plain words: name a margin; there is a step length
+and a width, and every row of boxes at least that fine and that wide comes within the margin of A. So the row may widen as it gets finer. In
+`LineArea` each stretch has a step length of its own. Familiar name: f is directly Riemann integrable. -/
+def WideArea (f : α → α) (A : α) : Prop :=
+  ∀ ε, 0 < ε → ∃ δ L₀, 0 < δ ∧ 0 ≤ L₀ ∧ ∀ (n : Nat) (h L : α), 0 ≤ h → h < δ → L₀ ≤ L → (n : α) * h = L - -L → Within (boxes f (-L) h n) A ε
+
+theorem WideArea.add {f g : α → α} {A B : α} (hf : WideArea f A) (hg : WideArea g B) : WideArea (fun x => f x + g x) (A + B) := by
+  intro ε hε
+  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
+  obtain ⟨δ, p, hδ, p0, k⟩ := hf η hη
+  obtain ⟨δ', q, hδ', q0, k'⟩ := hg η hη
+  obtain ⟨d, hd, dδ, dδ'⟩ := exists_below_both hδ hδ'
+  obtain ⟨L₀, L0, pL, qL⟩ := exists_past_both p0 q0
+  refine ⟨d, L₀, hd, L0, fun n h L h0 hh hL fill => ?_⟩
+  have s := (k n h L h0 (lt_trans hh dδ) (le_trans pL hL) fill).add (k' n h L h0 (lt_trans hh dδ') (le_trans qL hL) fill)
+  have e : boxes f (-L) h n + boxes g (-L) h n = boxes (fun x => f x + g x) (-L) h n := by
+    show h * sumTo n _ + h * sumTo n _ = h * sumTo n (fun k => f (stop (-L) h k) + g (stop (-L) h k))
+    rw [sumTo_add]; constructive_ring
+  rw [e] at s
+  refine s.wider ?_
+  rwa [show η + η = 2 * η by constructive_ring]
+
+theorem WideArea.scaled {f : α → α} {A : α} (hf : WideArea f A) (m : α) : WideArea (fun x => m * f x) (m * A) := by
+  intro ε hε
+  obtain ⟨η, hη, fits⟩ := exists_share hε (add_nonneg (mul_self_nonneg m) (le_of_lt zero_lt_one))
+  obtain ⟨δ, L₀, hδ, L0, k⟩ := hf η hη
+  refine ⟨δ, L₀, hδ, L0, fun n h L h0 hh hL fill => ?_⟩
+  have s := (k n h L h0 hh hL fill).scaled m
+  have e : m * boxes f (-L) h n = boxes (fun x => m * f x) (-L) h n := by
+    show m * (h * sumTo n _) = h * sumTo n (fun k => m * f (stop (-L) h k))
+    rw [sumTo_scale]; constructive_ring
+  rw [e] at s
+  exact s.wider fits
+
+/-- Both ways of adding up the whole line agree on A. -/
+def WholeArea (f : α → α) (A : α) : Prop := LineArea f A ∧ WideArea f A
+
 /-- A curve on the line has only one area, on numbers with a whole number above each. -/
 theorem LineArea.unique (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f : α → α} {A A' : α} (h : LineArea f A)
     (h' : LineArea f A') : A = A' :=
@@ -461,6 +506,12 @@ theorem LineArea.add {f g : α → α} {A B : α} (hf : LineArea f A) (hg : Line
 /-- And stretch with the heights. -/
 theorem LineArea.scaled {f : α → α} {A : α} (hf : LineArea f A) (m : α) : LineArea (fun x => m * f x) (m * A) :=
   Grown.scaled (on' := fun L A => HasArea (fun x => m * f x) (-L) L A) m (fun p => HasArea.scaled p m) hf
+
+theorem WholeArea.add {f g : α → α} {A B : α} (hf : WholeArea f A) (hg : WholeArea g B) : WholeArea (fun x => f x + g x) (A + B) :=
+  ⟨hf.1.add hg.1, hf.2.add hg.2⟩
+
+theorem WholeArea.scaled {f : α → α} {A : α} (hf : WholeArea f A) (m : α) : WholeArea (fun x => m * f x) (m * A) :=
+  ⟨hf.1.scaled m, hf.2.scaled m⟩
 
 /-- And shrink when the curve is squeezed: x ↦ f(m·x) has w = 1/m times the area. -/
 theorem LineArea.squeezed {f : α → α} {A m w : α} (hm : 0 < m) (hw : 0 < w) (e : m * w = 1) (hf : LineArea f A) :

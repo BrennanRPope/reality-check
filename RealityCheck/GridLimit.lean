@@ -46,27 +46,20 @@ theorem size_from (y z : V) : (K.inner y y).re = (K.inner z z).re + (K.inner (K.
 
 variable {K} {f f' : α → V}
 
-/-- **What the grid reads at x is what the wave has at x − h, to within the step**: off any centre q, the two differ by a value whose squared size is at
-most C·h², with one C for the whole stretch. -/
-theorem near_slope (wave : SmoothWave K f f') (q : α) {L : α} (L0 : 0 ≤ L) : ∃ C, 0 ≤ C ∧ ∀ x h c, 0 ≤ h → h ≤ 1 → 2 * (h * c) = 1 →
-    -L ≤ x - h → x + h ≤ L →
+/-- **What the grid reads at x is what the wave has at x − h, to within the step**: off any centre q, the two differ by a value whose squared size is a
+fixed number times h². M bounds the two steps on from x − h, and B the slope there. -/
+theorem near_slope_at {M B : α} (M0 : 0 ≤ M) (q : α) {x h c : α} (h0 : 0 ≤ h) (h1 : h ≤ 1) (hc : 2 * (h * c) = 1)
+    (one : ∃ e, f x = K.add (K.add (f (x - h)) (K.smul (Cx.ofScalar h) (f' (x - h)))) e ∧ (K.inner e e).re ≤ M * (h * h * (h * h)))
+    (twice : ∃ e, f (x + h) = K.add (K.add (f (x - h)) (K.smul (Cx.ofScalar (2 * h)) (f' (x - h)))) e ∧
+      (K.inner e e).re ≤ M * (2 * h * (2 * h) * (2 * h * (2 * h))))
+    (slope : (K.inner (f' (x - h)) (f' (x - h))).re ≤ B) :
     (K.inner (K.add (K.about q (gridMomentum K c h f x) (f x)) (K.smul (-1) (offMomentum K q f f' (x - h))))
-      (K.add (K.about q (gridMomentum K c h f x) (f x)) (K.smul (-1) (offMomentum K q f f' (x - h))))).re ≤ C * (h * h) := by
+      (K.add (K.about q (gridMomentum K c h f x) (f x)) (K.smul (-1) (offMomentum K q f f' (x - h))))).re
+      ≤ (2 * (4 * M) + 2 * (2 * (q * q * B) + 2 * (q * q * M))) * (h * h) := by
   have two : (0 : α) ≤ 2 := le_of_lt two_pos
   have four : (0 : α) ≤ 4 := le_of_lt four_pos
   have qq := mul_self_nonneg q
-  obtain ⟨M, M0, even⟩ := wave.even L L0; obtain ⟨B, bounded⟩ := wave.bounded L L0
-  have B0 : 0 ≤ B := le_trans (K.inner_nonneg _) (bounded L (stretch L0) (le_refl L)).1
-  refine ⟨2 * (4 * M) + 2 * (2 * (q * q * B) + 2 * (q * q * M)), add_nonneg (mul_nonneg two (mul_nonneg four M0))
-    (mul_nonneg two (add_nonneg (mul_nonneg two (mul_nonneg qq B0)) (mul_nonneg two (mul_nonneg qq M0)))), fun x h c h0 h1 hc lo hi => ?_⟩
-  have up : x - h ≤ x := le_of_eq_add (c := h) (by constructive_ring) h0
-  have on : x ≤ x + h := le_of_eq_add rfl h0
-  -- one step on from x − h, and two
-  obtain ⟨e, step, small⟩ := even (x - h) x lo up (le_trans on hi)
-  obtain ⟨e', step', small'⟩ := even (x - h) (x + h) lo (le_trans up on) hi
-  have slope := (bounded (x - h) lo (le_trans up (le_trans on hi))).2
-  rw [show x - (x - h) = h by constructive_ring] at step small
-  rw [show x + h - (x - h) = 2 * h by constructive_ring] at step' small'
+  obtain ⟨e, step, small⟩ := one; obtain ⟨e', step', small'⟩ := twice
   have same : ∀ u, K.inner u (K.add (K.about q (gridMomentum K c h f x) (f x)) (K.smul (-1) (offMomentum K q f f' (x - h))))
       = K.inner u (K.add (K.smul (-(Cx.I * Cx.ofScalar c)) e')
         (K.add (K.smul (Cx.ofScalar (-(q * h))) (f' (x - h))) (K.smul (Cx.ofScalar (-q)) e))) := fun u => by
@@ -114,6 +107,39 @@ theorem near_slope (wave : SmoothWave K f f') (q : α) {L : α} (L0 : 0 ≤ L) :
     (add_nonneg (add_nonneg (add_nonneg (add_nonneg (mul_nonneg two p1) (mul_nonneg two p5)) (mul_nonneg four p2)) (mul_nonneg four p3))
       (mul_nonneg four p4))
 
+/-- The number that stands before h² is not below 0. -/
+theorem miss_nonneg {M B : α} (M0 : 0 ≤ M) (B0 : 0 ≤ B) (q : α) : 0 ≤ 2 * (4 * M) + 2 * (2 * (q * q * B) + 2 * (q * q * M)) := by
+  have two : (0 : α) ≤ 2 := le_of_lt two_pos
+  have qq := mul_self_nonneg q
+  exact add_nonneg (mul_nonneg two (mul_nonneg (le_of_lt four_pos) M0))
+    (mul_nonneg two (add_nonneg (mul_nonneg two (mul_nonneg qq B0)) (mul_nonneg two (mul_nonneg qq M0))))
+
+/-- So on every stretch one number C does, for any smooth wave. -/
+theorem near_slope (wave : SmoothWave K f f') (q : α) {L : α} (L0 : 0 ≤ L) : ∃ C, 0 ≤ C ∧ ∀ x h c, 0 ≤ h → h ≤ 1 → 2 * (h * c) = 1 →
+    -L ≤ x - h → x + h ≤ L →
+    (K.inner (K.add (K.about q (gridMomentum K c h f x) (f x)) (K.smul (-1) (offMomentum K q f f' (x - h))))
+      (K.add (K.about q (gridMomentum K c h f x) (f x)) (K.smul (-1) (offMomentum K q f f' (x - h))))).re ≤ C * (h * h) := by
+  obtain ⟨M, M0, even⟩ := wave.even L L0; obtain ⟨B, bounded⟩ := wave.bounded L L0
+  have B0 : 0 ≤ B := le_trans (K.inner_nonneg _) (bounded L (stretch L0) (le_refl L)).1
+  refine ⟨_, miss_nonneg M0 B0 q, fun x h c h0 h1 hc lo hi => ?_⟩
+  have up : x - h ≤ x := le_of_eq_add (c := h) (by constructive_ring) h0
+  have on : x ≤ x + h := le_of_eq_add rfl h0
+  have one := even (x - h) x lo up (le_trans on hi)
+  have twice := even (x - h) (x + h) lo (le_trans up on) hi
+  rw [show x - (x - h) = h by constructive_ring] at one
+  rw [show x + h - (x - h) = 2 * h by constructive_ring] at twice
+  exact near_slope_at M0 q h0 h1 hc one twice (bounded (x - h) lo (le_trans up (le_trans on hi))).2
+
+/-- Off any centre, the wave's part in momentum is no larger than its slope and its height allow. -/
+theorem size_offMomentum_le (q : α) (x : α) {B : α} (height : (K.inner (f x) (f x)).re ≤ B) (slope : (K.inner (f' x) (f' x)).re ≤ B) :
+    (K.inner (offMomentum K q f f' x) (offMomentum K q f f' x)).re ≤ 2 * B + 2 * (q * q * B) := by
+  have two : (0 : α) ≤ 2 := le_of_lt two_pos
+  have k := size_add_le K (K.smul (-Cx.I) (f' x)) (K.smul (-(Cx.ofScalar q)) (f x))
+  rw [size_smul, size_smul, Cx.normSq_neg, Cx.normSq_neg, Cx.normSq_I, Cx.normSq_ofScalar] at k
+  refine le_trans k ?_
+  exact le_of_eq_add (c := 2 * (B - (K.inner (f' x) (f' x)).re) + 2 * (q * q * (B - (K.inner (f x) (f x)).re))) (by constructive_ring)
+    (add_nonneg (mul_nonneg two (le_iff_sub_nonneg.mp slope)) (mul_nonneg two (mul_nonneg (mul_self_nonneg q) (le_iff_sub_nonneg.mp height))))
+
 /-- A row read one step back is the row but for its two ends. -/
 theorem sumTo_back (g : Nat → α) : ∀ n, sumTo n (fun k => g (k + 1)) + g 0 = sumTo n g + g n
   | 0 => rfl
@@ -141,13 +167,7 @@ theorem grid_momentum (wave : SmoothWave K f f') (q : α) {L W : α} (L0 : 0 ≤
   have Z0 : 0 ≤ Z := by rw [eZ]; exact add_nonneg (mul_nonneg two B0) (mul_nonneg two (mul_nonneg qq B0))
   -- the wave's own part off q is bounded
   have size : ∀ x, -(L + 1) ≤ x → x ≤ L + 1 → (K.inner (offMomentum K q f f' x) (offMomentum K q f f' x)).re ≤ Z := fun x lo hi => by
-    obtain ⟨b, b'⟩ := bounded x lo hi
-    have k := size_add_le K (K.smul (-Cx.I) (f' x)) (K.smul (-(Cx.ofScalar q)) (f x))
-    rw [size_smul, size_smul, Cx.normSq_neg, Cx.normSq_neg, Cx.normSq_I, Cx.normSq_ofScalar] at k
-    refine le_trans k ?_
-    rw [eZ]
-    exact le_of_eq_add (c := 2 * (B - (K.inner (f' x) (f' x)).re) + 2 * (q * q * (B - (K.inner (f x) (f x)).re))) (by constructive_ring)
-      (add_nonneg (mul_nonneg two (le_iff_sub_nonneg.mp b')) (mul_nonneg two (mul_nonneg qq (le_iff_sub_nonneg.mp b))))
+    rw [eZ]; exact size_offMomentum_le q x (bounded x lo hi).1 (bounded x lo hi).2
   obtain ⟨D, eD⟩ : ∃ D, D = C + 2 * (Z + C) := ⟨_, rfl⟩
   have D0 : 0 ≤ D := by rw [eD]; exact add_nonneg C0 (mul_nonneg two (add_nonneg Z0 C0))
   have LL := add_nonneg L0 L0
@@ -257,10 +277,6 @@ theorem grid_average (wave : SmoothWave K f f') {L N W M : α} (L0 : 0 ≤ L) (s
         = fun x => (K.inner (K.smul (-Cx.I) (f' x)) (K.smul (-Cx.I) (f' x))).re + q * q * (K.inner (f x) (f x)).re
           + 2 * (-q * (K.inner (K.smul (-Cx.I) (f' x)) (f x)).re) := funext fun x => size_about K q (K.smul (-Cx.I) (f' x)) (f x)
     rw [same]; exact k
-  obtain ⟨t, ht, e⟩ : ∃ t : α, 0 < t ∧ 2 * t = 1 := ⟨recip _ two_pos, recip_pos _ two_pos, mul_recip _ two_pos⟩
-  have half : ∀ x : α, 0 ≤ 2 * x → 0 ≤ x := fun x hx => by
-    have k := mul_nonneg (le_of_lt ht) hx
-    rwa [show t * (2 * x) = 2 * t * x by constructive_ring, e, show 1 * x = x by constructive_ring] at k
   obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
   obtain ⟨δ₀, h₀, near₀⟩ := grid_momentum wave 0 L0 (about 0) hη
   obtain ⟨δ₁, h₁, near₁⟩ := grid_momentum wave 1 L0 (about 1) hη
@@ -293,9 +309,9 @@ theorem grid_average (wave : SmoothWave K f f') {L N W M : α} (L0 : 0 ≤ L) (s
   generalize boxes (fun x => (K.inner (f x) (f x)).re) (-L) h n = r at *
   generalize boxes (fun x => (K.inner (gridMomentum K c h f x) (gridMomentum K c h f x)).re) (-L) h n = z at *
   constructor
-  · refine le_iff_sub_nonneg.mpr (half _ (le_trans (add_nonneg (add_nonneg (add_nonneg a1 s1) b2) rest) (le_of_eq ?_)))
+  · refine le_iff_sub_nonneg.mpr (of_twice (le_trans (add_nonneg (add_nonneg (add_nonneg a1 s1) b2) rest) (le_of_eq ?_)))
     constructive_ring
-  · refine le_iff_sub_nonneg.mpr (half _ (le_trans (add_nonneg (add_nonneg (add_nonneg a2 s2) b1) rest) (le_of_eq ?_)))
+  · refine le_iff_sub_nonneg.mpr (of_twice (le_trans (add_nonneg (add_nonneg (add_nonneg a2 s2) b1) rest) (le_of_eq ?_)))
     constructive_ring
 
 end RealityCheck.GridLimit

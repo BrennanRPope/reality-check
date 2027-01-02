@@ -10,7 +10,7 @@ step's square) and both F and f are bounded, with one number M for all of it (`T
 Tame curves add, scale and multiply, and times the place they stay tame, each with the slope the usual rules give (`Tame.add`,
 `Tame.scaled`, `Tame.times_place`, `TameOn.mul`). A curve that keeps a steady rate evenly is tame by itself (`tame_of_rate`), and two
 curves with the same rate keep their ratio (`ratio_of_same_rate`). And a tame
-curve that ends as high as it starts, far out both ways, has its area over the line at a glance (`Tame.line_area`).
+curve that ends as high as it starts, far out both ways, has its area over the line at a glance (`Tame.line_area`), and one that is level past 1 has it with one step length for every stretch (`Tame.wide_area`).
 
 Known mathematics (the rules of slopes; the even slope is close to Bishop's, *Foundations of Constructive Analysis*, 1967, who asks no
 square). On any numbers a theory can bring; core Lean only, no choice.
@@ -113,6 +113,107 @@ its slope over the whole line is A. -/
 theorem Tame.line_area {F f : α → α} {A : α} (t : Tame F f) (ends : ∀ L, 1 ≤ L → F L - F (-L) = A) : LineArea f A :=
   ⟨fun L => F L - F (-L), fun L L0 => by obtain ⟨M, M0, even, _⟩ := t L L0; exact area_of_rise (stretch L0) M0 even,
     fun ε hε => ⟨1, le_of_lt zero_lt_one, fun L hL => Within.of_eq (ends L hL) (le_of_lt hε)⟩⟩
+
+/-- **A tame curve that is level past 1, both ways, has one miss for all steps no longer than 1**, wherever they start: a step past the end of the
+bend misses nothing. -/
+theorem Tame.every_step {F f : α → α} {A₀ A₁ : α} (t : Tame F f) (after : ∀ x, 1 ≤ x → F x = A₁ ∧ f x = 0)
+    (before : ∀ x, x ≤ -1 → F x = A₀ ∧ f x = 0) : ∃ M, 0 ≤ M ∧ (∀ x h, 0 ≤ h → h ≤ 1 → Within (F (x + h)) (F x + h * f x) (M * (h * h))) ∧
+      ∀ x, Within (F x) 0 M ∧ Within (f x) 0 M := by
+  have two0 : (0 : α) ≤ 2 := le_of_lt two_pos
+  have o := le_of_lt (zero_lt_one (α := α))
+  have up1 : (1 : α) ≤ 2 := le_of_eq_add (c := 1) (by constructive_ring) o
+  have low1 : -2 ≤ (1 : α) := le_of_eq_add (c := 1 + 1 + 1) (by constructive_ring) (add_nonneg (add_nonneg o o) o)
+  obtain ⟨M, M0, even, near⟩ := t 2 two0
+  have one := near 1 low1 up1
+  have back := near (-1) (neg_le_neg up1) (le_of_eq_add (c := 1 + 1 + 1) (by constructive_ring) (add_nonneg (add_nonneg o o) o))
+  rw [(after 1 (le_refl 1)).1] at one; rw [(before (-1) (le_refl (-1))).1] at back
+  refine ⟨M, M0, fun x h h0 h1 => ?_, fun x => ?_⟩
+  · have on : x ≤ x + h := le_of_eq_add rfl h0
+    have level : F (x + h) = F x → f x = 0 → Within (F (x + h)) (F x + h * f x) (M * (h * h)) := fun e z =>
+      Within.of_eq (by rw [e, z]; constructive_ring) (mul_nonneg M0 (mul_self_nonneg h))
+    refine Within.by_sides (a := x + h) (b := -1) (fun out => ?_) (fun inn => ?_)
+    · exact level ((before _ out).1.trans (before x (le_trans on out)).1.symm) (before x (le_trans on out)).2
+    · refine Within.by_sides (a := 1) (b := x) (fun out => ?_) (fun inn' => ?_)
+      · exact level ((after _ (le_trans out on)).1.trans (after x out).1.symm) (after x out).2
+      · have p := le_of_lt (lt_iff_sub_pos.mp inn); have q := le_of_lt (lt_iff_sub_pos.mp inn'); have r := le_iff_sub_nonneg.mp h1
+        have k := even x (x + h) (le_of_eq_add (c := (x + h - -1) + (1 - h)) (by constructive_ring) (add_nonneg p r)) on
+          (le_of_eq_add (c := (1 - x) + (1 - h)) (by constructive_ring) (add_nonneg q r))
+        rwa [show x + h - x = h by constructive_ring] at k
+  · have flat : Within (0 : α) 0 M := Within.of_eq rfl M0
+    have high : 1 ≤ x → Within (F x) 0 M ∧ Within (f x) 0 M := fun out => by
+      obtain ⟨a, b⟩ := after x out; rw [a, b]; exact ⟨one.1, flat⟩
+    have low : x ≤ -1 → Within (F x) 0 M ∧ Within (f x) 0 M := fun out => by
+      obtain ⟨a, b⟩ := before x out; rw [a, b]; exact ⟨back.1, flat⟩
+    have mid : -1 < x → x < 1 → Within (F x) 0 M ∧ Within (f x) 0 M := fun a b =>
+      near x (le_trans (neg_le_neg up1) (le_of_lt a)) (le_trans (le_of_lt b) up1)
+    exact ⟨Within.by_sides (fun a => (low a).1) fun a => Within.by_sides (fun b => (high b).1) fun b => (mid a b).1,
+      Within.by_sides (fun a => (low a).2) fun a => Within.by_sides (fun b => (high b).2) fun b => (mid a b).2⟩
+
+/-- **A tame curve that is level past 1, both ways, has its rise as the area under its slope, with one step length for every stretch.** The picture:
+climb the staircase from far out. Only the steps between −2 and 2 miss, and however wide the row is, they cover a length of 4. -/
+theorem Tame.wide_area {F f : α → α} {A₀ A₁ : α} (t : Tame F f) (after : ∀ x, 1 ≤ x → F x = A₁ ∧ f x = 0)
+    (before : ∀ x, x ≤ -1 → F x = A₀ ∧ f x = 0) : WideArea f (A₁ - A₀) := by
+  have o := le_of_lt (zero_lt_one (α := α))
+  have four0 : (0 : α) ≤ 4 := le_of_lt four_pos
+  obtain ⟨M, M0, step, _⟩ := t.every_step after before
+  intro ε hε
+  obtain ⟨η, hη, fits⟩ := exists_share hε (mul_nonneg M0 four0)
+  obtain ⟨δ, hδ, δη, δ1⟩ := exists_below_both hη (zero_lt_one (α := α))
+  refine ⟨δ, 1, hδ, o, fun n h L h0 hh hL fill => ?_⟩
+  have h1 := le_of_lt (lt_trans hh δ1)
+  have r := le_iff_sub_nonneg.mp h1
+  -- v is at least the length covered so far between −2 and 2
+  have climb : ∀ (k : Nat) (v : α), 0 ≤ v → (stop (-L) h k + 2 ≤ v ∨ 4 ≤ v) →
+      Within (F (stop (-L) h k)) (F (-L) + h * Exchange.sumTo k (fun j => f (stop (-L) h j))) (M * h * v) := by
+    intro k
+    induction k with
+    | zero =>
+      intro v v0 _
+      refine Within.of_eq ?_ (mul_nonneg (mul_nonneg M0 h0) v0)
+      rw [stop_zero]
+      show F (-L) = F (-L) + h * 0
+      constructive_ring
+    | succ k ih =>
+      intro v v0 hv
+      rw [stop_succ] at hv
+      show Within (F (stop (-L) h (k + 1))) (F (-L) + h * (Exchange.sumTo k (fun j => f (stop (-L) h j)) + f (stop (-L) h k))) (M * h * v)
+      rw [stop_succ]
+      generalize Exchange.sumTo k (fun j => f (stop (-L) h j)) = S at *
+      generalize stop (-L) h k = x at *
+      have on : x ≤ x + h := le_of_eq_add rfl h0
+      have level : F (x + h) = F x → f x = 0 → Within (F (x + h)) (F (-L) + h * (S + f x)) (M * h * v) := fun e z => by
+        rw [e, z, show S + 0 = S by constructive_ring]
+        exact ih v v0 (hv.imp_left fun a => le_trans (le_of_eq_add (c := h) (by constructive_ring) h0) a)
+      refine Within.by_sides (a := x + h) (b := -1) (fun out => ?_) (fun inn => ?_)
+      · exact level ((before _ out).1.trans (before x (le_trans on out)).1.symm) (before x (le_trans on out)).2
+      · refine Within.by_sides (a := 1) (b := x) (fun out => ?_) (fun inn' => ?_)
+        · exact level ((after _ (le_trans out on)).1.trans (after x out).1.symm) (after x out).2
+        · have p := le_of_lt (lt_iff_sub_pos.mp inn); have q := le_of_lt (lt_iff_sub_pos.mp inn')
+          have top : x + h + 2 ≤ v := hv.elim id fun four =>
+            le_trans (le_of_eq_add (c := (1 - x) + (1 - h)) (by constructive_ring) (add_nonneg q r)) four
+          have room := le_iff_sub_nonneg.mp top
+          have past := ih (v - h) (le_of_eq_add (c := (v - (x + h + 2)) + (x + h - -1) + (1 - h)) (by constructive_ring)
+            (add_nonneg (add_nonneg room p) r)) (.inl (le_of_eq_add (c := v - (x + h + 2)) (by constructive_ring) room))
+          have whole := (step x h h0 h1).trans (past.add (Within.of_eq (x := h * f x) rfl (le_refl 0)))
+          rw [show F (-L) + h * S + h * f x = F (-L) + h * (S + f x) by constructive_ring] at whole
+          exact whole.wider (le_of_eq (by constructive_ring))
+  have last : stop (-L) h n = L := by
+    show -L + (n : α) * h = L
+    rw [fill]; constructive_ring
+  have k := climb n 4 four0 (.inr (le_refl 4))
+  rw [last, (after L hL).1, (before (-L) (neg_le_neg hL)).1] at k
+  have small : M * h * 4 ≤ ε := le_trans (le_of_eq_add (c := M * 4 * (η - h)) (by constructive_ring)
+    (mul_nonneg (mul_nonneg M0 four0) (le_of_lt (lt_iff_sub_pos.mp (lt_trans hh δη))))) fits
+  obtain ⟨a, b⟩ := (k.wider small).gaps
+  show Within (h * Exchange.sumTo n (fun j => f (stop (-L) h j))) (A₁ - A₀) ε
+  generalize Exchange.sumTo n (fun j => f (stop (-L) h j)) = S at *
+  exact ⟨le_of_eq_add (c := A₁ + ε - (A₀ + h * S)) (by constructive_ring) b,
+    le_of_eq_add (c := A₀ + h * S + ε - A₁) (by constructive_ring) a⟩
+
+/-- Both ways of adding up the whole line agree on it. -/
+theorem Tame.whole_area {F f : α → α} {A₀ A₁ : α} (t : Tame F f) (after : ∀ x, 1 ≤ x → F x = A₁ ∧ f x = 0)
+    (before : ∀ x, x ≤ -1 → F x = A₀ ∧ f x = 0) : WholeArea f (A₁ - A₀) :=
+  ⟨t.line_area fun L hL => by rw [(after L hL).1, (before (-L) (neg_le_neg hL)).1], t.wide_area after before⟩
 
 /-- **Products**: F·G has slope f·G + F·g. Familiar name: the product rule. -/
 theorem TameOn.mul {F f G g : α → α} {a b : α} (hab : a ≤ b) (s : TameOn F f a b) (t : TameOn G g a b) :

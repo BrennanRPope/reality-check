@@ -11,6 +11,8 @@ The last facts about waves that were proved only on Mathlib's reals, said again 
   size 1 as narrow as you like (`RealityCheck/NarrowWave.lean`, `narrow`). Two smooth waves mix to one (`SmoothWave.mix`), and momentum may act on
   either side of an overlap (`SmoothWave.momentum_symmetric`).
 - **Momentum read on a grid** (`RealityCheck/GridLimit.lean`): the squared spread read from neighbours settles on the wave's own (`grid_momentum`).
+- **A grid that gets wider as it gets finer** (`RealityCheck/WideGrid.lean`): the wave's size, spreads and averages, read on the grid with nothing past its
+  ends, settle on the line's (`wide_momentum`). `Area.WideArea` is the area with one step length for every stretch.
 - **Asking a wave with spin** (`RealityCheck/SpinWaves.lean`): what a yes leaves decides every later chance (`asked_next`), three paths interfere
   only in pairs (`three_paths`), and a full turn is −1 (`full_turn`).
 - **Pairs** (`RealityCheck/PairWaves.lean`): swapping two particles changes no average (`average_swapped`), by areas over the plane
