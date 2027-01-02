@@ -12,7 +12,7 @@ The rules that take one smooth wave to another, and what they do to its three ar
   place gains, momentum loses, and the two spreads multiplied stay as they were. The picture: press a wave together and its slopes get
   steeper by the same factor.
 - **Momentum may act on either side of an overlap** (`SmoothWave.momentum_symmetric`). The picture: the overlap of two waves dies away both
-  ways, so there is no area under its slope, and that slope is what the two orders differ by (`SmoothWave.parts`).
+  ways, so there is no area under its slope, and that slope is what the two orders differ by (`SmoothWave.parts`). So a wave's average momentum is a plain number (`SmoothWave.momentum_plain`).
 - **Place and momentum differ by i in their order**: x·(pf) − p·(xf) = i·f inside any overlap (`canonical`), where the slope of x·f is
   f + x·f′ (`SmoothWave.times_place`).
 
@@ -162,6 +162,17 @@ theorem SmoothWave.size_level {f f' : α → V} (wave : SmoothWave K f f') : Lin
   generalize (K.inner (f x) (f x)).re = n; generalize (K.inner (f x) (f' x)).re = d
   calc t * (n + (x - 0) * (2 * d) + -1 * (n + (x - 1) * (2 * d))) = 2 * t * d := by constructive_ring
     _ = d := by rw [e]; constructive_ring
+
+/-- **A wave's average momentum is a plain number**: with p = −i times the slope, ⟨f | pf⟩ has no imaginary part left over the line. -/
+theorem SmoothWave.momentum_plain {f f' : α → V} (wave : SmoothWave K f f') :
+    LineArea (fun x => (K.inner (f x) (K.smul (-Cx.I) (f' x))).im) 0 := by
+  have k := wave.size_level.scaled (-1)
+  rw [show (-1 : α) * 0 = 0 by constructive_ring] at k
+  refine k.congr fun x => ?_
+  rw [K.inner_smul]
+  generalize K.inner (f x) (f' x) = z
+  show -1 * z.re = -(0 : α) * z.im + -1 * z.re
+  constructive_ring
 
 /-- **What two waves overlap in dies away, so its slope has no area**: ⟨f′ | g⟩ + ⟨f | g′⟩, times any amplitude c, so its real and its imaginary
 part alike. Familiar name: integration by parts for two waves. The mixes f + c·g are smooth waves, and the slopes of their sizes say it. -/
