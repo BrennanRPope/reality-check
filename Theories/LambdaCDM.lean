@@ -382,8 +382,8 @@ def afterglow (warmer : Bool) : Fraction := if warmer then 272548 / 100000 * (1 
 
 /-- The universe on the constructive reals: the curve above, Planck's photons per mode 1/(e^(ν/T) − 1), the
 afterglow, and a small ripple 10⁻⁵·a, the matter era's growing mode, from redshift 99 to 3. The heat radiation is the sheet's own
-formula written again on these numbers, and the era's two ends are fractions near the sheet's own times; no theorem ties either pair
-together. -/
+formula written again on these numbers, and the era's two ends are the times at which its scale factor is 1/100 and 1/4, as the sheet's own
+is at its ends; no theorem ties either pair together. -/
 def exactCosmos : Cosmos constructiveRealScalars :=
   { Expansion.cosmos with
     occupancyT := HeatRadiation.photons
@@ -418,9 +418,8 @@ theorem k5_exact : Statement .K5 exact := by
   show Goals.K5 exactCosmos
   have size : (0 : ConstructiveReal) < ConstructiveReal.ofFraction (1 / 100000) :=
     ConstructiveReal.lt_of_fractions (p := 0) (by decide +kernel)
-  have pos : (0 : ConstructiveReal) < Expansion.scale Expansion.matterStart :=
-    ConstructiveOrderedField.lt_of_lt_of_le (ConstructiveReal.lt_of_fractions (p := 0) (q := 99 / 10000) (by decide +kernel))
-      Expansion.scale_at_start.1
+  have pos : (0 : ConstructiveReal) < Expansion.scale Expansion.matterStart := by
+    rw [Expansion.scale_at_start]; exact ConstructiveReal.lt_of_fractions (p := 0) (by decide +kernel)
   refine ⟨Expansion.start_before_end, ConstructiveOrderedField.mul_pos pos size, pos, ?_, ?_⟩
   · intro (t : ConstructiveReal) (t' : ConstructiveReal) h1 h2 _
     show Expansion.scale t * ConstructiveReal.ofFraction (1 / 100000) < Expansion.scale t' * ConstructiveReal.ofFraction (1 / 100000)
@@ -625,7 +624,7 @@ def lambdaCDM : Theory := {
     note := "Given the baryon density, standard nucleosynthesis gives 24.7% helium by mass. Not in Lean here: the share comes from a network of nuclear reaction rates followed numerically through the first minutes (the neutrons' freeze-out, their decay, the wait for deuterium). A one-line freeze-out estimate needs the exponential, which the formula language lacks, and a fitted freeze-out temperature, and is too rough for a window 5% wide.",
     origin := "Cyburt, Fields, Olive and Yeh (2016)" },
   { id := "K5", evidence := .proved, proofs := [``LCDM.k5, ``LCDM.scaleR_matterStart, ``LCDM.k5_exact, ``RealityCheck.Expansion.scale_rises, ``RealityCheck.Expansion.scale_at_start, ``RealityCheck.Expansion.scale_at_end, ``LCDM.k5_matter, ``LCDM.contrast_from_growth, ``LCDM.scale_from_friedmann, ``RealityCheck.MatterEra.growing_mode, ``RealityCheck.MatterEra.friedmann],
-    note := "Proved in Lean on the reals for redshift 99 to 3, with ΛCDM's own scale factor (matter and the cosmological constant) and the ripple δ = 10⁻⁵·a, the matter era's growing mode. Proved a second time with no use of choice (LCDM.k5_exact), on the constructive reals, with the same curve: it grows at every time after the start (Expansion.scale_rises), and the era runs from a = 1/100, to within a part in a hundred, to a = 1/4, to within a part in 250. That δ ∝ a solves the linear growth equation is proved for matter alone, with no use of choice (RealityCheck.MatterEra), for the matter-era kit on the rationals, which the combined Standard Model and gravity sheet hands over. A weak spot: with the cosmological constant in the expansion the exact growing mode lags δ ∝ a slightly, under 1% by redshift 3 (Heath 1977), and that correction is left out, not derived. Taken as given: Friedmann's equation and the growth equation (general relativity's results). The starting ripples' size is fitted, and the later, non-linear growth into galaxies is simulations', not Lean's.",
+    note := "Proved in Lean on the reals for redshift 99 to 3, with ΛCDM's own scale factor (matter and the cosmological constant) and the ripple δ = 10⁻⁵·a, the matter era's growing mode. Proved a second time with no use of choice (LCDM.k5_exact), on the constructive reals, with the same curve: it grows at every time after the start (Expansion.scale_rises), and the era runs from a = 1/100 to a = 1/4, exactly. That δ ∝ a solves the linear growth equation is proved for matter alone, with no use of choice (RealityCheck.MatterEra), for the matter-era kit on the rationals, which the combined Standard Model and gravity sheet hands over. A weak spot: with the cosmological constant in the expansion the exact growing mode lags δ ∝ a slightly, under 1% by redshift 3 (Heath 1977), and that correction is left out, not derived. Taken as given: Friedmann's equation and the growth equation (general relativity's results). The starting ripples' size is fitted, and the later, non-linear growth into galaxies is simulations', not Lean's.",
     origin := "Heath (1977); Peebles (1980); Dodelson, Modern Cosmology (2003)" },
   { id := "K6", evidence := .forcedFit, value := some 0,
     note := "Flat space is assumed in the six-parameter model; inflation, outside it, is the usual reason given.",

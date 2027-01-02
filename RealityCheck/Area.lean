@@ -19,6 +19,9 @@ that has an area hands the number over with it.
   small rises; the misses are n of size M·h², which is M·(b − a)·h in all, and that shrinks with h.
 - `EvenSlope.bends_up`: a curve whose slope rises bends up, so its height is below the middle of its neighbours'.
 - `LineArea`: the area under a whole line's curve, as its areas over the stretches from −L to L settle on one number.
+- `LineArea.wide`: for a curve whose ups and downs are bounded in all, one row of boxes that widens as it gets finer settles on that area too
+  (`WideArea`). The picture (`boxes_split`): in one box the curve can't leave its height by more than its ups and downs there, so the whole row
+  misses by at most one step times all of them.
 
 Known mathematics (Riemann sums; Newton and Leibniz; Bishop, *Foundations of Constructive Analysis*, 1967, for the even slope).
 Root Composition builds areas from brackets of fractions by the same steps (`areaUnder`, its page 9.2.5.4.14); here the area is a
@@ -168,6 +171,26 @@ theorem walk {u g : Nat → α} {h c : α} : ∀ n : Nat, (∀ k, k < n → With
     generalize sumTo n g = S at *; generalize (n : α) = N at *; generalize u (n + 1) = v at *; generalize u n = w at *
     exact ⟨le_of_eq_add (c := (w + h * g n + c - v) + (u 0 + h * S + N * c - w)) (by constructive_ring) (add_nonneg p a),
       le_of_eq_add (c := (v + c - (w + h * g n)) + (w + N * c - (u 0 + h * S))) (by constructive_ring) (add_nonneg q b)⟩
+
+/-- Rows that are near place by place are near as a whole. -/
+theorem within_sum {a b m : Nat → α} : ∀ n, (∀ k, k < n → Within (a k) (b k) (m k)) → Within (sumTo n a) (sumTo n b) (sumTo n m)
+  | 0, _ => Within.of_eq rfl (le_refl 0)
+  | n + 1, each => (within_sum n fun k hk => each k (Nat.lt_succ_of_lt hk)).add (each n (Nat.lt_succ_self n))
+
+omit [LE α] [LT α] [ConstructiveOrderedField α] in
+theorem sumTo_same (c : α) : ∀ n : Nat, sumTo n (fun _ => c) = (n : α) * c
+  | 0 => by rw [Semiring.natCast_zero]; show (0 : α) = 0 * c; constructive_ring
+  | n + 1 => by
+    rw [Semiring.natCast_succ]
+    show sumTo n (fun _ => c) + c = ((n : α) + 1) * c
+    rw [sumTo_same c n]; constructive_ring
+
+omit [LE α] [LT α] [ConstructiveOrderedField α] in
+theorem sumTo_join (g : Nat → α) (n : Nat) : ∀ m, sumTo (n + m) g = sumTo n g + sumTo m fun j => g (n + j)
+  | 0 => by show sumTo n g = sumTo n g + 0; constructive_ring
+  | m + 1 => by
+    show sumTo (n + m) g + g (n + m) = sumTo n g + (sumTo m (fun j => g (n + j)) + g (n + m))
+    rw [sumTo_join g n m]; constructive_ring
 
 /-! ## What step sums settle on -/
 
@@ -528,5 +551,133 @@ theorem LineArea.squeezed {f : α → α} {A m w : α} (hm : 0 < m) (hw : 0 < w)
     rwa [show m * (w * L₀) = L₀ by
       calc m * (w * L₀) = m * w * L₀ := by constructive_ring
         _ = L₀ := by rw [e]; constructive_ring] at far
+
+/-- **A curve over the line that is nowhere above another has no more area.** -/
+theorem LineArea.le (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f g : α → α} {A B : α} (hf : LineArea f A) (hg : LineArea g B)
+    (under : ∀ x, f x ≤ g x) : A ≤ B := by
+  have k := (hg.add (hf.scaled (-1))).nonneg above fun x => by
+    show 0 ≤ g x + -1 * f x
+    exact le_trans (le_iff_sub_nonneg.mp (under x)) (le_of_eq (by constructive_ring))
+  exact le_of_eq_add (c := B + -1 * A) (by constructive_ring) k
+
+/-! ## Curves whose ups and downs are bounded
+
+The picture: V keeps the tally of all that f has gone up and down so far. Within one box f can't leave the height it started at by more than what
+the tally gains there, so a whole row of boxes misses the area by at most one step times the tally's whole gain. Familiar name: f has bounded
+variation. -/
+
+/-- **Finer boxes change a step sum little**: cut each of n boxes of width h into m, and the sum moves by at most h times the tally's gain. -/
+theorem boxes_split {f V : α → α} {a b h w : α} {m : Nat}
+    (change : ∀ x y, a ≤ x → x ≤ y → y ≤ b → Within (f y) (f x) (V y - V x)) (w0 : 0 ≤ w) (cut : (m : α) * w = h) :
+    ∀ n : Nat, stop a h n ≤ b → Within (boxes f a h n) (boxes f a w (n * m)) (h * (V (stop a h n) - V a))
+  | 0, _ => by
+    rw [Nat.zero_mul, stop_zero]
+    refine Within.of_eq ?_ (le_of_eq (by constructive_ring))
+    show h * (0 : α) = w * 0
+    constructive_ring
+  | n + 1, inside => by
+    have h0 : 0 ≤ h := by rw [← cut]; exact mul_nonneg (ExponentialDecay.whole_nonneg m) w0
+    rw [stop_succ] at inside
+    have on : stop a h n ≤ stop a h n + h := le_of_eq_add rfl h0
+    have ih := boxes_split change w0 cut n (le_trans on inside)
+    have start : a ≤ stop a h n := le_of_eq_add rfl (mul_nonneg (ExponentialDecay.whole_nonneg n) h0)
+    have each : ∀ j, j < m → Within (f (stop a h n)) (f (stop (stop a h n) w j)) (V (stop a h n + h) - V (stop a h n)) := fun j hj => by
+      obtain ⟨lo, hi⟩ := stop_inside (b := stop a h n + h) w0
+        (cut.trans (show h = stop a h n + h - stop a h n by constructive_ring)) (Nat.le_of_lt hj)
+      have here := change _ _ start lo (le_trans hi inside)
+      obtain ⟨p, q⟩ := (change _ _ (le_trans start lo) hi inside).gaps
+      -- what the tally gains from there to the box's end is not below 0
+      refine here.symm.wider (le_iff_sub_nonneg.mpr (of_twice (le_trans (add_nonneg p q) (le_of_eq ?_))))
+      constructive_ring
+    have sum := within_sum m each
+    rw [sumTo_same, sumTo_same] at sum
+    have back : -w ≤ w := le_of_eq_add (c := w + w) (by constructive_ring) (add_nonneg w0 w0)
+    have wide := sum.times (le_refl w) back
+    have box : ∀ y : α, w * ((m : α) * y) = h * y := fun y => by rw [← cut]; constructive_ring
+    rw [box, box] at wide
+    have fine : sumTo ((n + 1) * m) (fun k => f (stop a w k))
+        = sumTo (n * m) (fun k => f (stop a w k)) + sumTo m (fun j => f (stop (stop a h n) w j)) := by
+      rw [Nat.succ_mul, sumTo_join]
+      have e : sumTo m (fun j => f (stop a w (n * m + j))) = sumTo m (fun j => f (stop (stop a h n) w j)) :=
+        sumTo_congr m fun j _ => congrArg f (by
+          show a + ((n * m + j : Nat) : α) * w = a + (n : α) * h + (j : α) * w
+          rw [OrderedFieldFacts.natCast_add, OrderedFieldFacts.natCast_mul, ← cut]; constructive_ring)
+      rw [e]
+    have ih : Within (h * sumTo n (fun k => f (stop a h k))) (w * sumTo (n * m) (fun k => f (stop a w k))) (h * (V (stop a h n) - V a)) := ih
+    show Within (h * (sumTo n (fun k => f (stop a h k)) + f (stop a h n))) (w * sumTo ((n + 1) * m) (fun k => f (stop a w k)))
+      (h * (V (stop a h (n + 1)) - V a))
+    rw [fine, stop_succ]
+    have k := ih.add wide
+    generalize sumTo n (fun k => f (stop a h k)) = S at *; generalize sumTo (n * m) (fun k => f (stop a w k)) = T at *
+    generalize sumTo m (fun j => f (stop (stop a h n) w j)) = U at *
+    rw [show h * (S + f (stop a h n)) = h * S + h * f (stop a h n) by constructive_ring, show w * (T + U) = w * T + w * U by constructive_ring]
+    exact k.wider (le_of_eq (by constructive_ring))
+
+/-- **How far a row of boxes is from the area**: at most one step times the tally's gain over the stretch. -/
+theorem HasArea.off (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f V : α → α} {a b A : α}
+    (change : ∀ x y, a ≤ x → x ≤ y → y ≤ b → Within (f y) (f x) (V y - V x)) (area : HasArea f a b A) {n : Nat} {h : α} (h0 : 0 ≤ h)
+    (fill : (n : α) * h = b - a) : Within (boxes f a h n) A (h * (V b - V a)) := by
+  have last : stop a h n = b := by
+    show a + (n : α) * h = b
+    rw [fill]; constructive_ring
+  have near : ∀ ε, 0 < ε → Within (boxes f a h n) A (h * (V b - V a) + ε) := fun ε hε => by
+    obtain ⟨δ, hδ, k⟩ := area ε hε
+    obtain ⟨m, w, w0, wδ, cut⟩ := ExponentialDecay.SteadyDecay.exists_ticks above h0 hδ
+    have s := boxes_split change w0 cut n (le_of_eq last)
+    rw [last] at s
+    have k : Within (boxes f a w (n * m)) A ε := k (n * m) w w0 wδ (by
+      rw [OrderedFieldFacts.natCast_mul, ← fill, ← cut]; constructive_ring)
+    exact s.trans k
+  exact ⟨le_of_margins fun ε hε => le_trans (near ε hε).1 (le_of_eq (by constructive_ring)),
+    le_of_margins fun ε hε => le_trans (near ε hε).2 (le_of_eq (by constructive_ring))⟩
+
+/-- **Step sums over a row that widens as it gets finer settle on the area over the whole line**, for any curve that has such an area and whose ups
+and downs add to at most B. -/
+theorem LineArea.wide (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f V : α → α} {A B : α} (line : LineArea f A)
+    (change : ∀ x y, x ≤ y → Within (f y) (f x) (V y - V x)) (bounded : ∀ x y, x ≤ y → V y - V x ≤ B) : WideArea f A := by
+  have B0 : 0 ≤ B := le_trans (le_of_eq (by constructive_ring)) (bounded 0 0 (le_refl 0))
+  intro ε hε
+  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
+  obtain ⟨δ, hδ, small⟩ := exists_share hη B0
+  obtain ⟨W, area, near⟩ := line
+  obtain ⟨L₀, L0, k⟩ := near η hη
+  refine ⟨δ, L₀, hδ, L0, fun n h L h0 hh hL fill => ?_⟩
+  have out := stretch (le_trans L0 hL)
+  have row := (area L (le_trans L0 hL)).off above (fun x y _ xy _ => change x y xy) h0 fill
+  have gain := mul_nonneg h0 (le_iff_sub_nonneg.mp (bounded _ _ out))
+  have step := mul_nonneg B0 (le_of_lt (lt_iff_sub_pos.mp hh))
+  have row := row.wider (show h * (V L - V (-L)) ≤ η from
+    le_trans (le_of_eq_add (c := h * (B - (V L - V (-L))) + B * (δ - h)) (by constructive_ring) (add_nonneg gain step)) small)
+  refine (row.trans (k L hL)).wider ?_
+  rwa [show η + η = 2 * η by constructive_ring]
+
+/-- A curve with an even slope f′ goes up and down by no more than V gains, when V's even slope is at least the size of f′ everywhere. -/
+theorem change_of_slope (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f f' V v : α → α} {a b M M' : α} (hM : 0 ≤ M) (hM' : 0 ≤ M')
+    (even : EvenSlope f f' a b M) (tally : EvenSlope V v a b M') (under : ∀ x, a ≤ x → x ≤ b → f' x ≤ v x ∧ -(f' x) ≤ v x) :
+    ∀ x y, a ≤ x → x ≤ y → y ≤ b → Within (f y) (f x) (V y - V x) := fun x y ax xy yb => by
+  have here : EvenSlope f f' x y M := fun p q xp pq qy => even p q (le_trans ax xp) pq (le_trans qy yb)
+  have here' : EvenSlope V v x y M' := fun p q xp pq qy => tally p q (le_trans ax xp) pq (le_trans qy yb)
+  have F := area_of_rise xy hM here
+  have G := area_of_rise xy hM' here'
+  have up := HasArea.le above xy F G fun z xz zy => (under z (le_trans ax xz) (le_trans zy yb)).1
+  have down := HasArea.le above xy (F.scaled (-1)) G fun z xz zy => by
+    show -1 * f' z ≤ v z
+    exact le_trans (le_of_eq (by constructive_ring)) (under z (le_trans ax xz) (le_trans zy yb)).2
+  exact ⟨le_of_eq_add (c := V y - V x - (f y - f x)) (by constructive_ring) (le_iff_sub_nonneg.mp up),
+    le_of_eq_add (c := V y - V x - -1 * (f y - f x)) (by constructive_ring) (le_iff_sub_nonneg.mp down)⟩
+
+/-- **The same from a slope**: a curve with an area over the line and an even slope on every stretch, whose size stays under the slope of a V that
+gains at most B in all. Familiar form: f and f′ integrable, with V the running integral of |f′|. -/
+theorem LineArea.wide_of_slope (above : ∀ c : α, ∃ N : Nat, c ≤ (N : α)) {f f' V v : α → α} {A B : α} (line : LineArea f A)
+    (even : ∀ L, 0 ≤ L → ∃ M, 0 ≤ M ∧ EvenSlope f f' (-L) L M) (tally : ∀ L, 0 ≤ L → ∃ M, 0 ≤ M ∧ EvenSlope V v (-L) L M)
+    (under : ∀ x, f' x ≤ v x ∧ -(f' x) ≤ v x) (bounded : ∀ x y, x ≤ y → V y - V x ≤ B) : WideArea f A := by
+  refine line.wide above (V := V) (fun x y xy => ?_) bounded
+  have nx := add_nonneg (mul_self_nonneg x) (le_of_lt (zero_lt_one (α := α)))
+  have ny := add_nonneg (mul_self_nonneg y) (le_of_lt (zero_lt_one (α := α)))
+  have L0 := add_nonneg nx ny
+  obtain ⟨M, hM, e⟩ := even _ L0; obtain ⟨M', hM', t⟩ := tally _ L0
+  exact change_of_slope above hM hM' e t (fun z _ _ => under z) x y
+    (le_trans (le_of_eq_add (c := y * y + 1) (by constructive_ring) ny) (size_below x).2) xy
+    (le_trans (size_below y).1 (le_of_eq_add (c := x * x + 1) (by constructive_ring) nx))
 
 end RealityCheck.Area

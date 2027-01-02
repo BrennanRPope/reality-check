@@ -11,7 +11,7 @@ waves with values of any kind, and the chances are areas (`Area.LineArea`) hande
 its size (`Chance`, Born's rule). After a yes the wave is that overlap times e (`asked`). One step says the rest (`asked_next`): after a yes to
 e, the chance of a yes to e′ is |⟨e′ | e⟩|² times as much, whatever the wave was. So
 
-- asking e again gives a yes with the whole of what is left (`asked_again`, `asks_agree`),
+- asking e again gives a yes with the whole of what is left (`asked_again`, `asks_agree`, `exists_rescaled`),
 - a question at right angles to e gets none (`asked_apart`), and one askew gets a part, so questions disturb each other.
 
 **Three paths.** Chances add with one cross term for each pair of paths and none for all three (`three_paths`): what three paths give together is
@@ -89,6 +89,16 @@ theorem asks_agree (unit : K.inner e e = 1) (h : Chance K e f p) {c : α} (hc : 
     rwa [hc] at k
   · have k := chance_scaled (asked_again unit h) (Cx.ofScalar c)
     rwa [Cx.normSq_ofScalar, hc] at k
+
+/-- **And there is such a scale** on the constructive reals, after any yes whose chance is above 0: the root of 1/p. -/
+theorem exists_rescaled {V : Type} {K : InnerProduct ConstructiveReal V} {e : V} {f : ConstructiveReal → V} {p : ConstructiveReal}
+    (unit : K.inner e e = 1) (h : Chance K e f p) (hp : 0 < p) : ∃ c : ConstructiveReal, c * c * p = 1 ∧
+      LineArea (fun x => (K.inner (K.smul (Cx.ofScalar c) (asked K e f x)) (K.smul (Cx.ofScalar c) (asked K e f x))).re) 1 ∧
+      Chance K e (fun x => K.smul (Cx.ofScalar c) (asked K e f x)) 1 := by
+  obtain ⟨c, hc⟩ : ∃ c : ConstructiveReal, c * c * p = 1 := ⟨ConstructiveReal.root 1 (recip p hp), by
+    rw [ConstructiveReal.root_mul_self (le_of_lt (recip_pos _ hp)), show recip p hp * p = p * recip p hp by constructive_ring]
+    exact mul_recip p hp⟩
+  exact ⟨c, hc, asks_agree unit h hc⟩
 
 /-- A wave of amplitudes g times one value s at every place is found along e with |⟨e | s⟩|² times the size of g: the spin alone decides. -/
 theorem chance_along {g : α → Cx α} {N : α} (size : LineArea (fun x => Cx.normSq (g x)) N) (e s : V) :

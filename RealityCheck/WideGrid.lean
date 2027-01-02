@@ -58,6 +58,48 @@ theorem exists_wide (hκ : 0 < κ) {L₀ : α} (L0 : 0 ≤ L₀) : ∃ δ, 0 < �
   rw [show h * L = L * h by constructive_ring, row.wide]
   exact le_trans (le_of_eq_add (c := L₀ * (δ - h)) (by constructive_ring) (mul_nonneg L0 (le_of_lt (lt_iff_sub_pos.mp hh)))) fits
 
+/-- **There are such rows, as fine as you like**: with n steps, the width is the root of 2κ/n. It takes a whole number above each
+number, and roots. -/
+theorem exists_row (above : ∀ a : α, ∃ N : Nat, a ≤ (N : α)) (roots : ∀ a : α, 0 ≤ a → ∃ h, 0 ≤ h ∧ h * h = a) {κ δ : α} (hκ : 0 < κ) (hδ : 0 < δ) : ∃ n h L c, Row κ n h L c ∧ h < δ := by
+  have k2 := mul_pos two_pos hκ
+  have dd := mul_pos hδ hδ
+  -- a whole number of steps n with 2κ < n·δ²
+  obtain ⟨q, hq, eq⟩ : ∃ q, 0 < q ∧ δ * δ * q = 1 := ⟨recip _ dd, recip_pos _ dd, mul_recip _ dd⟩
+  obtain ⟨N, hN⟩ := above (2 * κ * q)
+  have n0 : (0 : α) < ((N + 1 : Nat) : α) := natCast_pos N
+  have few : 2 * κ < ((N + 1 : Nat) : α) * (δ * δ) := by
+    have g := mul_nonneg (le_of_lt dd) (le_iff_sub_nonneg.mp hN)
+    rw [Semiring.natCast_succ]
+    generalize ((N : Nat) : α) = M at *
+    have e : δ * δ * (M - 2 * κ * q) = M * (δ * δ) - 2 * κ * (δ * δ * q) := by constructive_ring
+    rw [e, eq] at g
+    exact lt_of_lt_of_le (lt_of_eq_add (c := δ * δ) rfl dd) (le_of_eq_add (c := M * (δ * δ) - 2 * κ * 1) (by constructive_ring) g)
+  obtain ⟨w, hw, ew⟩ : ∃ w, 0 < w ∧ ((N + 1 : Nat) : α) * w = 1 := ⟨recip _ n0, recip_pos _ n0, mul_recip _ n0⟩
+  have sq := mul_pos k2 hw
+  obtain ⟨h, h0, hh⟩ : ∃ h : α, 0 ≤ h ∧ h * h = 2 * κ * w := roots _ (le_of_lt sq)
+  have pos : 0 < h := by
+    rw [← hh] at sq
+    have wide := le_iff_sub_nonneg.mp (size_below h).1
+    exact pos_of_mul_pos (add_pos sq zero_lt_one)
+      (lt_of_lt_of_le sq (le_of_eq_add (c := (h * h + 1 - h) * h) (by constructive_ring) (mul_nonneg wide h0)))
+  obtain ⟨u, hu, eu⟩ : ∃ u, 0 < u ∧ h * u = 1 := ⟨recip _ pos, recip_pos _ pos, mul_recip _ pos⟩
+  obtain ⟨t, et⟩ : ∃ t : α, 2 * t = 1 := ⟨recip _ two_pos, mul_recip _ two_pos⟩
+  refine ⟨N + 1, h, κ * u, t * u, ⟨pos, ?_, ?_, ?_⟩, ?_⟩
+  · calc ((N + 1 : Nat) : α) * h = ((N + 1 : Nat) : α) * h * (h * u) := by rw [eu]; constructive_ring
+      _ = ((N + 1 : Nat) : α) * (h * h) * u := by constructive_ring
+      _ = ((N + 1 : Nat) : α) * w * (2 * κ * u) := by rw [hh]; constructive_ring
+      _ = κ * u - -(κ * u) := by rw [ew]; constructive_ring
+  · calc κ * u * h = κ * (h * u) := by constructive_ring
+      _ = κ := by rw [eu]; constructive_ring
+  · calc 2 * (h * (t * u)) = 2 * t * (h * u) := by constructive_ring
+      _ = 1 := by rw [et, eu]; constructive_ring
+  · -- δ² − h² = (δ + h)(δ − h) is above 0
+    have less : 0 < (δ + h) * (δ - h) := by
+      have g := mul_pos hw (lt_iff_sub_pos.mp few)
+      rwa [show w * (((N + 1 : Nat) : α) * (δ * δ) - 2 * κ) = ((N + 1 : Nat) : α) * w * (δ * δ) - 2 * κ * w by constructive_ring, ew, ← hh,
+        show 1 * (δ * δ) - h * h = (δ + h) * (δ - h) by constructive_ring] at g
+    exact lt_iff_sub_pos.mpr (pos_of_mul_pos (add_pos hδ pos) less)
+
 theorem settles_const (A : α) : Settles κ (fun _ _ _ _ => A) A := fun _ hε =>
   ⟨1, zero_lt_one, fun _ _ _ _ _ _ => Within.of_eq rfl (le_of_lt hε)⟩
 
@@ -259,19 +301,6 @@ theorem wide_place (hκ : 0 < κ) (wave : SmoothWave K f f') (p : α) {U : α}
   rw [sumTo_re]; exact near n h L c row hh
 
 /-! ## Momentum on the row -/
-
-/-- Rows that are near place by place are near as a whole. -/
-theorem within_sum {a b m : Nat → α} : ∀ n, (∀ k, k < n → Within (a k) (b k) (m k)) → Within (sumTo n a) (sumTo n b) (sumTo n m)
-  | 0, _ => Within.of_eq rfl (le_refl 0)
-  | n + 1, each => (within_sum n fun k hk => each k (Nat.lt_succ_of_lt hk)).add (each n (Nat.lt_succ_self n))
-
-omit [LE α] [LT α] [ConstructiveOrderedField α] in
-theorem sumTo_same (c : α) : ∀ n : Nat, sumTo n (fun _ => c) = (n : α) * c
-  | 0 => by rw [Semiring.natCast_zero]; show (0 : α) = 0 * c; constructive_ring
-  | n + 1 => by
-    rw [Semiring.natCast_succ]
-    show sumTo n (fun _ => c) + c = ((n : α) + 1) * c
-    rw [sumTo_same c n]; constructive_ring
 
 /-- **A small change of a state changes its size little**, weighed by any t with reciprocal s: by at most t of the size and 1 + s of the change's. -/
 theorem size_near (y z : V) {t s : α} (t0 : 0 ≤ t) (s0 : 0 ≤ s) (e : t * s = 1) : Within (K.inner y y).re (K.inner z z).re
@@ -690,6 +719,10 @@ theorem own_centre {y : Nat → α → α → α → Nat → V} {W M : α}
 section Example
 open ConstructiveReal BumpWave TameCurve
 local notation "R" => ConstructiveReal
+
+/-- On the constructive reals there are rows as fine as you like, for every κ above 0. -/
+theorem fine_rows {κ δ : R} (hκ : 0 < κ) (hδ : 0 < δ) : ∃ n h L c, Row κ n h L c ∧ h < δ :=
+  exists_row exists_whole_above (fun a a0 => ⟨root 1 a, root_nonneg _ _, root_mul_self a0⟩) hκ hδ
 
 /-- **The bump wave has one bound for all places.** -/
 theorem wave_even : EvenWave amplitude wave waveSlope := by

@@ -4,11 +4,14 @@ import RealityCheck.BumpWave
 /-!
 # A wave as narrow as you like, without choice
 
-For any spread you name there is a smooth wave of size 1 whose squared spread in place is below it, with any value of size 1 along it: a
-plain amplitude, a spin (`narrow`). The picture: take the bump wave and press it together (`SmoothWave.squeezed`), then make it higher until its
+For any spread you name there is a smooth wave of size 1 whose squared spread in place is below it, as soon as the values the wave can take hold
+one whose size is above 0: a plain amplitude, a spin (`narrow`). The picture: take the bump wave and press it together (`SmoothWave.squeezed`), then make it higher until its
 size is 1 again. Pressed by m, its squared spread in place is w²/11 with w = 1/m.
 
 So the uncertainty bound is a trade, not two fixed spreads: by `squeezed_areas` the pressed wave's squared spread in momentum grows as m².
+
+And a short stretch means a small spread for every wave, not only this one: if nothing of it is farther than r from p, its squared spread about p
+is at most r² times its size (`short_spread`). About its own average the spread is smaller still (`own_average_least`).
 
 A wave of amplitudes times one fixed value (`along`) is a smooth wave of such values (`SmoothWave.along`), with its areas times the value's
 size (`along_areas`).
@@ -98,17 +101,94 @@ theorem along_areas {g g' : α → Cx α} {p q N U W : α}
       rw [i]; constructive_ring
     rw [cross]; constructive_ring
 
+/-! ## A short stretch, a small spread -/
+
+/-- **A wave with nothing farther than r from p has a squared spread about p of at most r² times its size.** -/
+theorem short_spread (above : ∀ c : α, ∃ n : Nat, c ≤ (n : α)) {f : α → V} {p r N U : α} (r0 : 0 ≤ r)
+    (out : ∀ x, r < x - p ∨ x - p < -r → (K.inner (f x) (f x)).re = 0) (size : LineArea (fun x => (K.inner (f x) (f x)).re) N)
+    (inPlace : LineArea (fun x => (K.inner (offPlace K p f x) (offPlace K p f x)).re) U) : U ≤ r * r * N := by
+  refine inPlace.le above (size.scaled (r * r)) fun x => ?_
+  show (K.inner (offPlace K p f x) (offPlace K p f x)).re ≤ r * r * (K.inner (f x) (f x)).re
+  rw [size_offPlace]
+  have s0 := K.inner_nonneg (f x)
+  refine le_iff_not_lt.mpr fun k => ?_
+  -- were it larger the place would be out of reach, and there the wave is 0
+  have gone : ¬(r < x - p ∨ x - p < -r) := fun far => by
+    rw [out x far, show r * r * 0 = (x - p) * (x - p) * 0 by constructive_ring] at k
+    exact ConstructiveOrderedField.lt_irrefl _ k
+  have near : (x - p) * (x - p) ≤ r * r :=
+    mul_self_le_of_within (le_iff_not_lt.mpr fun g => gone (.inl g)) (le_iff_not_lt.mpr fun g => gone (.inr g))
+  refine le_iff_not_lt.mp ?_ k
+  exact le_of_eq_add (c := (r * r - (x - p) * (x - p)) * (K.inner (f x) (f x)).re) (by constructive_ring)
+    (mul_nonneg (le_iff_sub_nonneg.mp near) s0)
+
+/-- **The average place is the centre of the least spread.** For a wave of size 1 with average place M, the squared spread about M is there, and it is
+no more than the one about any other centre c. -/
+theorem own_average_least (above : ∀ c : α, ∃ n : Nat, c ≤ (n : α)) {f : α → V} {M c U : α}
+    (size : LineArea (fun x => (K.inner (f x) (f x)).re) 1)
+    (mean : LineArea (fun x => (K.inner (K.smul (Cx.ofScalar x) (f x)) (f x)).re) M)
+    (inPlace : LineArea (fun x => (K.inner (offPlace K c f x) (offPlace K c f x)).re) U) :
+    ∃ W, LineArea (fun x => (K.inner (offPlace K M f x) (offPlace K M f x)).re) W ∧ W ≤ U := by
+  -- (x − M)² is (x − c)² + 2(c − M)·x + M² − c²
+  have k := (inPlace.add (mean.scaled (2 * (c - M)))).add (size.scaled (M * M - c * c))
+  refine ⟨_, k.congr fun x => ?_, ?_⟩
+  · show (K.inner (offPlace K c f x) (offPlace K c f x)).re + 2 * (c - M) * (K.inner (K.smul (Cx.ofScalar x) (f x)) (f x)).re
+      + (M * M - c * c) * (K.inner (f x) (f x)).re = (K.inner (offPlace K M f x) (offPlace K M f x)).re
+    rw [size_offPlace, size_offPlace, K.smul_inner]
+    generalize K.inner (f x) (f x) = z
+    show (x - c) * (x - c) * z.re + 2 * (c - M) * (x * z.re - -(0 : α) * z.im) + (M * M - c * c) * z.re = (x - M) * (x - M) * z.re
+    constructive_ring
+  · exact le_of_eq_add (c := (c - M) * (c - M)) (by constructive_ring) (mul_self_nonneg _)
+
 /-! ## As narrow as you like -/
 
 section Narrow
 open ConstructiveReal
 local notation "R" => ConstructiveReal
 
-/-- **A wave of size 1 as narrow as you like.** In plain words: name any margin above 0; there is a smooth wave that dies away, of size 1, whose
-squared spread in place about 0 is below the margin. Its values lie along any one value s of size 1, a spin for instance. -/
-theorem narrow {V : Type} (K : InnerProduct R V) (rules : K.VectorRules) {s : V} (unit : (K.inner s s).re = 1) {ε : R} (hε : 0 < ε) :
-    ∃ f f' : R → V, SmoothWave K f f' ∧ LineArea (fun x => (K.inner (f x) (f x)).re) 1 ∧
+/-- The bump wave's average place is 0: x times its size is the slope of a curve that is 0 at both ends. -/
+theorem wave_average : LineArea (fun x => x * (amplitude.inner (wave x) (wave x)).re) 0 := by
+  have t := tame_power aboveZero_part 3
+  have k := ((t.whole_area (A₀ := 0) (A₁ := 0)
+    (fun x hx => by
+      have z := (bump_far aboveZero_part hx).1
+      constructor
+      · show bump aboveZero x ^ (4 + 1) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring
+      · show -(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring)
+    (fun x hx => by
+      have z := bump_before aboveZero_part hx
+      constructor
+      · show bump aboveZero x ^ (4 + 1) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring
+      · show -(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) = 0
+        rw [z, Semiring.pow_succ]; constructive_ring)).1).scaled (-ofFraction (1 / 10))
+  rw [show -ofFraction (1 / 10) * ((0 : R) - 0) = 0 by constructive_ring] at k
+  refine k.congr fun x => ?_
+  have tenth : ofFraction (1 / 10) * (2 * (((3 : Nat) : R) + 2)) = 1 :=
+    congrArg ofFraction (show (1 / 10 : Fraction) * (2 * (((3 : Nat) : Fraction) + 2)) = 1 by decide +kernel)
+  show -ofFraction (1 / 10) * (-(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)))
+    = x * (amplitude.inner (Cx.ofScalar (bump aboveZero x * bump aboveZero x)) (Cx.ofScalar (bump aboveZero x * bump aboveZero x))).re
+  rw [size_plain]
+  calc -ofFraction (1 / 10) * (-(2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)))
+      = ofFraction (1 / 10) * (2 * (((3 : Nat) : R) + 2)) * (x * bump aboveZero x ^ (3 + 1)) := by constructive_ring
+    _ = x * (bump aboveZero x * bump aboveZero x * (bump aboveZero x * bump aboveZero x)) := by
+      rw [tenth, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_zero]; constructive_ring
+
+/-- **A wave of size 1 as narrow as you like.** In plain words: name any margin above 0; there is a smooth wave that dies away, of size 1 and
+average place 0, whose squared spread about that average is below the margin. All it takes is one value s whose size is above 0, a spin for
+instance. -/
+theorem narrow {V : Type} (K : InnerProduct R V) (rules : K.VectorRules) {s : V} (some_size : 0 < (K.inner s s).re) {ε : R} (hε : 0 < ε) :
+    ∃ f f' : R → V, SmoothWave K f f' ∧ LineArea (fun x => (K.inner (f x) (f x)).re) 1 ∧ LineArea (fun x => x * (K.inner (f x) (f x)).re) 0 ∧
       ∃ U, LineArea (fun x => (K.inner (offPlace K 0 f x) (offPlace K 0 f x)).re) U ∧ U < ε := by
+  -- a value of size 1 along s
+  obtain ⟨s, unit⟩ : ∃ s : V, (K.inner s s).re = 1 := by
+    have r0 := le_of_lt (recip_pos _ some_size)
+    refine ⟨K.smul (Cx.ofScalar (root 1 (recip _ some_size))) s, ?_⟩
+    rw [size_scaled, root_mul_self r0]
+    have k := mul_recip _ some_size
+    rwa [show (K.inner s s).re * recip _ some_size = recip _ some_size * (K.inner s s).re by constructive_ring] at k
   obtain ⟨w, hw, w1, wε⟩ := exists_below_both zero_lt_one hε
   obtain ⟨m, hm, e⟩ : ∃ m, 0 < m ∧ m * w = 1 := ⟨recip _ hw, recip_pos _ hw, by
     have k := mul_recip _ hw
@@ -133,7 +213,7 @@ theorem narrow {V : Type} (K : InnerProduct R V) (rules : K.VectorRules) {s : V}
     rw [unit, show 1 * A = A by constructive_ring] at k
     exact k
   refine ⟨along K (squeeze amplitude c m wave) s, along K (squeeze amplitude (c * m) m waveSlope) s,
-    (wave_smooth.squeezed amplitude_rules hm c).along K rules s, ?_, _, places u, ?_⟩
+    (wave_smooth.squeezed amplitude_rules hm c).along K rules s, ?_, ?_, _, places u, ?_⟩
   · have one : (K.inner s s).re * (c * c * (w * ofFraction (256 / 315))) = 1 := by
       have turn : ofFraction (315 / 256) * ofFraction (256 / 315) = 1 :=
         congrArg ofFraction (show (315 / 256 : Fraction) * (256 / 315) = 1 by decide +kernel)
@@ -144,6 +224,14 @@ theorem narrow {V : Type} (K : InnerProduct R V) (rules : K.VectorRules) {s : V}
     have k : LineArea (fun x => (K.inner (along K (squeeze amplitude c m wave) s x) (along K (squeeze amplitude c m wave) s x)).re)
         ((K.inner s s).re * (c * c * (w * ofFraction (256 / 315)))) := (n.scaled _).congr fun x => (size_along K _ s x).symm
     rwa [one] at k
+  · have k := (wave_average.squeezed hm hw e).scaled ((K.inner s s).re * (c * c) * w)
+    rw [show (K.inner s s).re * (c * c) * w * (w * (0 : R)) = 0 by constructive_ring] at k
+    refine k.congr fun x => ?_
+    show (K.inner s s).re * (c * c) * w * (m * x * (amplitude.inner (wave (m * x)) (wave (m * x))).re) = _
+    rw [size_along, size_squeezed]
+    calc (K.inner s s).re * (c * c) * w * (m * x * (amplitude.inner (wave (m * x)) (wave (m * x))).re)
+        = m * w * (x * ((K.inner s s).re * (c * c * (amplitude.inner (wave (m * x)) (wave (m * x))).re))) := by constructive_ring
+      _ = _ := by rw [e]; constructive_ring
   · have share : ofFraction (315 / 256) * ofFraction (256 / 3465) = ofFraction (1 / 11) :=
       congrArg ofFraction (show (315 / 256 : Fraction) * (256 / 3465) = 1 / 11 by decide +kernel)
     have small : (0 : R) ≤ 1 - ofFraction (1 / 11) := le_iff_sub_nonneg.mp (of_fractions (q := 1) (by decide +kernel))
