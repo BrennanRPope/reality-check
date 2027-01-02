@@ -10,7 +10,6 @@ on:
       - "Theories/**"
       - "Theories.lean"
       - "RealityCheck/**"
-      - "RealityCheckCalculus/**"
       - "lake-manifest.json"
       - "scripts/**"
       - "theory-pages/theories.tsv"
@@ -31,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install Lean, check the core layer alone, fetch Mathlib's cache, build
+      - name: Install Lean, check the core layer alone, build
         uses: ./.github/actions/lean-setup
 
       - name: Run every sample theory

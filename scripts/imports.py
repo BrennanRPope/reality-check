@@ -1,6 +1,6 @@
 """Every Lean file of a layer is on that layer's list.
 
-A layer is built and audited from the list at its top (`RealityCheck.lean`, `RealityCheckCalculus.lean`, `Theories.lean`). A file that no
+A layer is built and audited from the list at its top (`RealityCheck.lean`, `Theories.lean`). A file that no
 list names is never compiled, and nothing says so. This says so.
 
     python3 scripts/imports.py          # exit 1 if a file is on no list, or a list names a file that isn't there or names one twice
@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-LAYERS = ("RealityCheck", "RealityCheckCalculus", "Theories")
+LAYERS = ("RealityCheck", "Theories")
 
 
 def problems(top: Path, layer: str) -> list[str]:

@@ -1,26 +1,14 @@
 name = "RealityCheck"
-defaultTargets = ["RealityCheck", "RealityCheckCalculus", "Theories", "reality-check"]
+defaultTargets = ["RealityCheck", "Theories", "reality-check"]
 
-# Two layers and the samples.
-#  - `RealityCheck` is core Lean only: the targets, the goals, the runner, the audit and the core kits. It imports
-#    nothing from Mathlib, so a core-only answer sheet compiles it with plain `lean` in about a minute and never
-#    needs the package below (that is what the reusable workflow does; see README, "Plug in your theory").
-#  - `RealityCheckCalculus` is the calculus layer: the real numbers as a theory's numbers, and kits about
-#    derivatives and integrals. It needs Mathlib.
-#  - `Theories` holds the sample answer sheets; some use the calculus layer.
-# Mathlib is pinned to one release, on the Lean version in `lean-toolchain`.
-# Fetch Mathlib's prebuilt files with `lake exe cache get` before `lake build`.
-
-[[require]]
-name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.36.0"
+# The library and the samples, core Lean only: this package depends on nothing else.
+#  - `RealityCheck` is the targets, the goals, the runner, the audit and the kits. A sheet of your own compiles it with plain
+#    `lean` in about a minute (that is what the reusable workflow does; see README, "Plug in your theory").
+#  - `Theories` holds the sample answer sheets.
+# A sheet written on Mathlib brings its own copy; `examples/on-mathlib` is one, a package of its own with its own lakefile.
 
 [[lean_lib]]
 name = "RealityCheck"
-
-[[lean_lib]]
-name = "RealityCheckCalculus"
 
 [[lean_lib]]
 name = "Theories"

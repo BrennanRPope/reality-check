@@ -6,7 +6,8 @@ import RealityCheck
 This theory sets `logic := .constructive`, so nothing in its sheet may use the axiom of choice. Its proof of T4 is
 right but goes through excluded middle (`Classical.em`), which rests on choice. The sheet is turned down twice: the
 audit names the proofs that use choice, and `run` won't score the theory. Leave out `logic := .constructive` and the
-same sheet runs, with T4 met and marked as using choice. CI checks both.
+same sheet runs, with T4 met and marked as using choice; hand over `t4_plain`, which uses none, as the proof for an exact
+copy of the model (`exactModel`, `exactMet`), and T4 counts as choice-free. CI checks all three.
 -/
 
 namespace RealityCheckChoice
@@ -27,6 +28,13 @@ theorem step_twice (x : Bool × Bool) : bit.step (bit.step x) = x :=
 
 theorem t4_met : Statement .T4 model :=
   ⟨by decide, ⟨1, by decide⟩, bit.step, fun x => ⟨step_twice x, step_twice x⟩⟩
+
+/-- The same goal by the four cases of two bits: no choice. -/
+theorem t4_plain : Statement .T4 model := by
+  show Goals.T4 bit
+  refine ⟨by decide, ⟨1, by decide⟩, bit.step, fun x => ?_⟩
+  rcases x with ⟨a, b⟩
+  cases a <;> cases b <;> exact ⟨rfl, rfl⟩
 
 def theory : Theory := {
   name := "A proof through excluded middle", model := model,

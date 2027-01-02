@@ -15,8 +15,7 @@ Read from now instead, at t = u − u₀, the same curve needs neither u₀ nor 
   sinh(u₀ + t)/sinh u₀ = cosh t + coth u₀·sinh t = ((1 + μ)eᵗ + (1 − μ)e⁻ᵗ)/2 =: g(t),   μ = coth u₀ = 1/√Ω_Λ,
 
 and the scale factor a(t) is the cube root of g(t)². So it takes the exponential, one square root (μ) and one cube root,
-all of which `ConstructiveFunctions` has. (`Theories/LambdaCDM.lean` checks on Mathlib's reals that its own scale factor
-is this curve.)
+all of which `ConstructiveFunctions` has.
 
 **The rate now** (`near_rate`). Near t = 0, eᵗ is 1 + t to within t², so g(t) is 1 + μt to within μt². The cube of
 1 + z is at least 1 + 3z, and at most 1 + 3z + 4z² for small z. Squeezing g² between two cubes gives

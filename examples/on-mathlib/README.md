@@ -1,7 +1,7 @@
 # A sheet on Mathlib, from outside
 
 **What this is.** A small theory in its own package that plays a stranger: it is proved on Mathlib's real numbers and uses nothing of
-Reality Check's but the core. CI sends it through the public workflow with no `layers:` ([outside-sheet.yml](../../.github/workflows/outside-sheet.yml)),
+Reality Check's but the core. CI sends it through the public workflow ([outside-sheet.yml](../../.github/workflows/outside-sheet.yml)),
 so every pull request tests that a theory written on Mathlib can plug in. Other libraries aren't tested here.
 Part of [Reality Check](../../README.md). No score rests on it.
 

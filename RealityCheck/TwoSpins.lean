@@ -28,8 +28,8 @@ levels are two plane waves instead of up and down, and the algebra is the same.
 rest on the same swing as C1. The units make half the field energy and half the exchange energy 1, with ħ = 1; π
 comes in only as the time of the full swap, a quarter turn, π/2.
 
-Known physics (Heisenberg 1926 for the exchange; Larmor precession). `Theories/QuantumMechanics.lean` hands this pair over in
-its exact model, for C1 to C3, and has the same pair on Mathlib's reals. On the constructive reals; core Lean only, no choice.
+Known physics (Heisenberg 1926 for the exchange; Larmor precession). `Theories/QuantumMechanics.lean` hands this pair over
+for C1 to C3. On the constructive reals; core Lean only, no choice.
 -/
 
 namespace RealityCheck.TwoSpins

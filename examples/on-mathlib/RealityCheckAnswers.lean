@@ -7,7 +7,7 @@ import Mathlib.Tactic
 
 This sheet plays a stranger: a theory in its own package, with its own pinned Mathlib, whose numbers are Mathlib's
 reals. It imports Reality Check's core and nothing else of Reality Check's, and CI sends it through the same public
-workflow any theory uses, with no `layers:`. So it shows that a theory proved on Mathlib can be scored as it stands.
+workflow any theory uses. So it shows that a theory proved on Mathlib can be scored as it stands.
 
 The theory is one sentence: the universe grows as `e^t`. It meets K2, the expansion speeding up, and says nothing
 else. K2 is marked weak, so the sheet says where its pieces come from. The proof stands on Mathlib's reals, so it is

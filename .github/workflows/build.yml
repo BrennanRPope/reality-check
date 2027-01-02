@@ -20,10 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Every Lean file in RealityCheck/, RealityCheckCalculus/ and Theories/ is imported by its layer's list, so none goes unbuilt or unaudited
+      - name: Every Lean file in RealityCheck/ and Theories/ is imported by its layer's list, so none goes unbuilt or unaudited
         run: python3 scripts/imports.py
 
-      - name: Install Lean, check the core layer alone, fetch Mathlib's cache, build
+      - name: Install Lean, check the core layer alone, build
         uses: ./.github/actions/lean-setup
 
       - name: TARGETS.md and data/targets.json match the Lean lists; every target's domains and every sheet's declared domains are real tags
@@ -164,6 +164,24 @@ jobs:
               assert (d["headline"]["met"], d["headline"]["choiceFree"]) == (1, int(want)), d["headline"]
           print("ok: the same target is met both ways, and only the proof without choice is counted as choice-free")
           PY
+          # a theory whose model needs choice may hand over an exact copy of it beside it, and then the target counts as choice-free
+          python3 - "$RUNNER_TEMP/ChoiceAllowed.lean" "$RUNNER_TEMP/ExactCopy.lean" <<'PY'
+          import sys
+          sheet, met = open(sys.argv[1]).read(), "met := [⟨.T4, t4_met⟩],"
+          assert sheet.count(met) == 1, sheet
+          open(sys.argv[2], "w").write(sheet.replace(met, met + " exactModel := model, exactMet := [⟨.T4, t4_plain⟩],"))
+          PY
+          set +e
+          REALITY_CHECK_JSON="$RUNNER_TEMP/exact.json" lake env lean --run "$RUNNER_TEMP/ExactCopy.lean"
+          code=$?
+          set -e
+          [ "$code" = 1 ] || { echo "expected exit 1 (targets open), got $code"; exit 1; }
+          python3 - "$RUNNER_TEMP/exact.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          assert (d["headline"]["met"], d["headline"]["choiceFree"]) == (1, 1), d["headline"]
+          print("ok: met with choice and proved again without it on the exact copy, the target counts as choice-free")
+          PY
 
       - name: An empty-handed model meets no statement goal (the goals' own fairness check)
         run: |
@@ -229,12 +247,7 @@ jobs:
             echo "::error::A reason for M2, C1 to C3 or Q9 reaches the axiom of choice or sorry."; exit 1
           fi
 
-      - name: The calculus kits (Mathlib) rest only on the standard axioms
-        run: |
-          printf 'import RealityCheck\nimport RealityCheckCalculus\n#reality_check_audit_kits\n' > "$RUNNER_TEMP/Kits2.lean"
-          lake env lean "$RUNNER_TEMP/Kits2.lean"
-
-      - name: Every model on the reals runs on its own predictions; a stand-in that shows other numbers fails the audit
+      - name: The sample sheets pass the audit; a stand-in that shows other numbers fails the audit
         run: |
           printf 'import RealityCheck\nimport Theories\n#reality_check_audit\n' > "$RUNNER_TEMP/StandIns.lean"
           lake env lean "$RUNNER_TEMP/StandIns.lean"

@@ -3,6 +3,29 @@
 Target ids are permanent. When a goal's statement changes, it is recorded here with the reason, newest first.
 A goal is only ever reworked, never deleted.
 
+## Jan 1, 2027: Mathlib is no longer a dependency
+
+Reality Check now stands on core Lean alone. The layer on [Mathlib](https://github.com/leanprover-community/mathlib4)'s real numbers,
+`RealityCheckCalculus`, is gone, and so are the models that quantum mechanics and ΛCDM had on those reals. Both sheets hand over the models
+they already had on the library's constructive reals, and meet the same targets with them.
+
+- **What it proved stays proved.** The pull requests since Dec 27 said each of its facts again in the core library, without the axiom of
+  choice.
+- **Four things cost more this way**: a slope comes with a bound, a wave brings its areas, no model made of waves meets the goals, and
+  bending up needs a steady gain. The README says each in full
+  ([What doing without Mathlib costs](README.md#what-doing-without-mathlib-costs)).
+- **A theory on Mathlib plugs in as before.** [examples/on-mathlib](examples/on-mathlib) is one, in a package of its own with its own pinned
+  Mathlib, and the build sends it through the public workflow on every pull request.
+- **A sheet that imports `RealityCheckCalculus`, or passes `layers: calculus`,** has to change. The reals come in with one line,
+  `{ S := ℝ }`, as in the example; for the kits, cite Mathlib's own theorems or the library's. The workflow no longer has a `layers:`
+  setting. A sheet that isn't ready can stay on `run.yml@v0.2.0` with `targets-ref: v0.2.0`.
+- **The build** fetches nothing but Lean for its own package, and fails if any file but the example imports Mathlib. A new check shows that
+  a target met with choice, and proved again without it on an exact copy of the model, counts as choice-free; the two sheets showed that
+  until now.
+- Every fine enough grid has averages of its own (`WideGrid.exists_own_average`), which the spreads about them asked for.
+
+No goal, window or score changed, and each score's choice-free figure is the same.
+
 ## Jan 1, 2027: waves with spin and pairs of waves, without choice
 
 Facts about waves that were proved only on Mathlib's reals, said again in the core for waves handed over with their areas:
@@ -13,9 +36,11 @@ Facts about waves that were proved only on Mathlib's reals, said again in the co
   either side of an overlap (`SmoothWave.momentum_symmetric`).
 - **Momentum read on a grid** (`RealityCheck/GridLimit.lean`): over a stretch, the squared spread read from neighbours settles on the wave's own
   (`grid_momentum`).
-- **A grid that gets wider as it gets finer** (`RealityCheck/WideGrid.lean`): the wave's size, spreads and averages, read on the grid with nothing past its
-  ends, settle on the line's (`wide_momentum`), and the grid's exact bound reaches the line's (`bound_from_grids`). `Area.WideArea` is the area with one step length for every stretch, and a curve
-  whose ups and downs are bounded in all has it as soon as it has an area (`Area.LineArea.wide`).
+- **A grid that gets wider as it gets finer** (`RealityCheck/WideGrid.lean`): the wave's size, spreads and averages, read on the grid with
+  nothing past its ends, settle on the line's (`wide_momentum`, `place_average`, `momentum_average`), and so do the spreads about the averages
+  the grid itself reads (`place_own_centre`, `momentum_own_centre`). The grid's exact bound reaches the line's (`bound_from_grids`).
+  `Area.WideArea` is the area with one step length for every stretch. A curve whose ups and downs are bounded in all has it as soon as it
+  has an area (`Area.LineArea.wide`), and it is the same number (`Area.LineArea.eq_wide`).
 - **Asking a wave with spin** (`RealityCheck/SpinWaves.lean`): what a yes leaves decides every later chance (`asked_next`), three paths interfere
   only in pairs (`three_paths`), and a full turn is −1 (`full_turn`).
 - **Pairs** (`RealityCheck/PairWaves.lean`): swapping two particles changes no average of the total spin (`average_swapped`), by areas over the plane

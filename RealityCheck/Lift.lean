@@ -13,7 +13,7 @@ expectation, a mass, a level) stays where it was, and the new marks are there fo
 
 - **What the larger numbers must offer** is `FractionEmbedding`: a place for every fraction that keeps sums, products, 1 and
   order, and leaves no number above zero below all of them. The constructive reals have one (`ConstructiveReal.fractions`), and
-  so do Mathlib's reals (`RealityCheckCalculus/Lift.lean`).
+  so do Mathlib's reals.
 - **One proof per goal**, whatever the numbers: each goal the kit on the fractions meets is met by the carried kit
   (`Goals.q1_carry` and so on), and a number derived from declared inputs is derived again (`Derived.carry`).
 - The fields that take a number as input (a survival time, a distance, an energy) can't be carried that way, so they are given

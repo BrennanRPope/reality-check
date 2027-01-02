@@ -15,7 +15,7 @@ turning sums into products (`ConstructiveReal.exp_add`):
 **What is put in by hand:** Planck's formula itself. That heat in a box spreads itself this way is not derived here.
 
 Known physics (Planck 1900). It hands over no model and meets no target. On the constructive reals; core Lean only, no
-choice. The calculus layer's `Planck` says the same with Mathlib's exponential.
+choice.
 -/
 
 namespace RealityCheck.HeatRadiation
