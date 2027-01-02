@@ -27,7 +27,7 @@ Only a target proved in Lean counts as met, and this sheet meets thirteen.
 - **The theory's own pieces (G1, G2, G5, G6, L1, L2, L5, L7).** Free fall, clocks and waves outside one round mass,
   and the local frame at one event, built from Schwarzschild's metric. Free fall and clocks are read off one curve,
   f(r) = 1 − r_s/r (`RealityCheck.RoundMass`), and the waves' speed off the wave equation (`RealityCheck.WaveEquation`),
-  both on the sheet's own fractions; this sheet proves its pieces are those expressions. It uses no Mathlib. Taken as
+  both on the sheet's own fractions; this sheet proves its pieces are those expressions. Taken as
   given: the metric solves the vacuum field equations, the geodesic equation, and the linearized field equations being
   the wave equation. The flat-spacetime targets hold only locally, and the sheet
   proves them for the local frame of a static observer at one event of the curved spacetime, not for special
@@ -977,7 +977,7 @@ def generalRelativity : Theory := {
   { id := "C4", evidence := .unproven,
     note := "Comes from Maxwell's equations, added as matter." },
   { id := "K1", evidence := .established,
-    note := "Friedmann's and Lemaître's expanding solutions; the rate is measured, not predicted. Not in Lean here: with matter in it the scale factor grows as a power of time like t^(2/3), which the rationals lack, and this sheet's numbers are still the rationals (the run takes models on Mathlib's reals since Dec 7, 2026, as the ΛCDM sheet does; moving this sheet over is what stands in the way). Outside this sheet's domains either way.",
+    note := "Friedmann's and Lemaître's expanding solutions; the rate is measured, not predicted. Not in Lean here: with matter in it the scale factor grows as a power of time like t^(2/3), which the rationals lack, and this sheet's numbers are still the rationals (the ΛCDM sheet has the curve, on the library's constructive reals; moving this sheet's numbers over is what stands in the way). Outside this sheet's domains either way.",
     origin := "Friedmann (1922); Lemaître (1927)" },
   { id := "K2", evidence := .forcedFit,
     note := "Possible with a cosmological constant chosen to match.",

@@ -42,11 +42,10 @@ and names whatever reaches it. When it fails, these are the usual causes and wha
 | `omega` or `simp` on some goals | the lemma by name; `#print axioms` on the theorem says which one did it |
 | a `match` on two things at once, or with a catch-all `_` over many cases | one `match` inside another, with the cases listed |
 
-The calculus layer uses Mathlib, so it uses choice and sits outside this check. A proof with choice on an
-answer sheet is fine: it is met, and marked.
+A proof with choice on an answer sheet is fine: it is met, and marked.
 
 ## After editing
 
 Run `python3 scripts/targets_md.py`, `python3 scripts/regimes.py` and, if you touched the theory
-column, `python3 scripts/predictions.py`, and record the change in [CHANGELOG.md](CHANGELOG.md). A new Lean file goes on its layer's list (`RealityCheck.lean`,
-`RealityCheckCalculus.lean` or `Theories.lean`), or it is never built; `python3 scripts/imports.py` says which are missing.
+column, `python3 scripts/predictions.py`, and record the change in [CHANGELOG.md](CHANGELOG.md). A new Lean file goes on its layer's list (`RealityCheck.lean`
+or `Theories.lean`), or it is never built; `python3 scripts/imports.py` says which are missing.

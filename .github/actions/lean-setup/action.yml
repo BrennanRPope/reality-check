@@ -1,8 +1,7 @@
 # Installs Lean (the version in lean-toolchain), checks that the core layer builds with plain `lean` and no
-# packages, then fetches Mathlib's prebuilt files and builds everything. Mathlib is never built from source here:
-# `lake exe cache get` downloads it.
+# packages, then builds everything. The package depends on nothing but Lean.
 name: Lean setup
-description: Install Lean, check the core layer alone, fetch Mathlib's cache, build.
+description: Install Lean, check the core layer alone, build.
 runs:
   using: composite
   steps:
@@ -12,7 +11,7 @@ runs:
         curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
         echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-    - name: The core layer builds with plain lean, no Mathlib (the path a core-only sheet takes)
+    - name: The core layer builds with plain lean (the path a core-only sheet takes)
       shell: bash
       run: |
         rc="$RUNNER_TEMP/core-only"
@@ -21,18 +20,15 @@ runs:
           LEAN_PATH="$rc" lean -o "$rc/RealityCheck/$m.olean" "RealityCheck/$m.lean"
         done
         LEAN_PATH="$rc" lean -o "$rc/RealityCheck.olean" RealityCheck.lean
-        if grep -lE '^import (Mathlib|RealityCheckCalculus)' RealityCheck.lean RealityCheck/*.lean; then
-          echo "::error::The core layer must not import Mathlib or the calculus layer."; exit 1
+
+    - name: Nothing here imports Mathlib but the outside example, a package of its own
+      shell: bash
+      run: |
+        if grep -rlE '^ *((public|meta) +)*import +(all +)?Mathlib' --include='*.lean' --exclude-dir=.lake --exclude-dir=on-mathlib .; then
+          echo "::error::Reality Check stands on core Lean alone; only examples/on-mathlib may import Mathlib."; exit 1
         fi
+        python3 -c 'import json; assert json.load(open("lake-manifest.json"))["packages"] == [], "the main package depends on nothing"'
 
-    - name: General relativity's sheet compiles on the core layer alone, so none of its reasons reach Mathlib
-      shell: bash
-      run: LEAN_PATH="$RUNNER_TEMP/core-only" lean Theories/GeneralRelativity.lean
-
-    - name: Fetch Mathlib's prebuilt files (never built from source)
-      shell: bash
-      run: lake exe cache get
-
-    - name: Build the calculus layer and the sample theories
+    - name: Build the library and the sample theories
       shell: bash
       run: lake build

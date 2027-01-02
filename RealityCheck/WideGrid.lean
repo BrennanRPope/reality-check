@@ -13,8 +13,10 @@ the wave has on the whole line:
 - its size (`wide_size`), and how much it looks like itself moved by one step, which is the left side of the grid's own bound
   (`wide_up`, `GridWaves.grid_uncertainty`),
 - its squared spread in place and in momentum about any centres (`wide_place`, `wide_momentum`),
-- its average place and momentum (`place_average`, `momentum_average`), and its spreads about the averages the grid itself reads
-  (`place_own_centre`, `momentum_own_centre`).
+- its average place and momentum (`place_average`, `momentum_average`), which are not divided by its size: for a wave of size 1 they are its
+  averages as they stand,
+- and its spreads about the averages the grid itself reads (`place_own_centre`, `momentum_own_centre`), which are divided by the grid's own
+  size; every fine enough grid has them (`exists_own_average`).
 
 So the grid's exact bound reaches the line's as the grid grows (`bound_from_grids`), and on the constructive reals there are such grids as fine as you
 like (`fine_rows`). Held at κ = π, the step is √(2π/n) for n steps, the grid on which the ring's phases are
@@ -756,8 +758,25 @@ theorem own_settles {S Q A : Nat → α → α → α → α} {W M : α} (size :
       + 2 * η * (M * M + C * η - b * b) + 2 * (C * η) * (1 - η) + (ε - (2 * (M * M + C) + C + 1) * η)) (by constructive_ring)
       (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg z2 g2) b1) lowη) big) flat) room)
 
+/-- **Every fine enough row has an average of its own.** In plain words: what it reads for the size S is near N, which is above 0, so it can be
+divided by. Formally: for any reading y there is a k with k times the size equal to y. -/
+theorem exists_own_average {S : Nat → α → α → α → α} {N : α} (hN : 0 < N) (size : Settles κ S N) :
+    ∃ δ, 0 < δ ∧ ∀ n h L c, Row κ n h L c → h < δ → ∀ y, ∃ k, k * S n h L c = y := by
+  obtain ⟨t, t0, e⟩ : ∃ t : α, 0 < t ∧ 2 * t = 1 := ⟨recip _ two_pos, recip_pos _ two_pos, mul_recip _ two_pos⟩
+  have half := mul_pos hN t0
+  obtain ⟨δ, hδ, near⟩ := size _ half
+  refine ⟨δ, hδ, fun n h L c row hh y => ?_⟩
+  have g := le_iff_sub_nonneg.mp (near n h L c row hh).2
+  generalize S n h L c = s at g ⊢
+  have pos : 0 < s := by
+    refine lt_of_lt_of_le half (le_iff_sub_nonneg.mpr ?_)
+    rwa [show s + N * t - N = s - N * t + N * (2 * t - 1) by constructive_ring, e,
+      show s - N * t + N * (1 - 1) = s - N * t by constructive_ring] at g
+  exact ⟨y * recip s pos, by
+    rw [show y * recip s pos * s = y * (s * recip s pos) by constructive_ring, mul_recip]; constructive_ring⟩
+
 /-- **The grid's own centres do as well**, for place, for momentum, or for any reading y. Take the spread about the average the row itself reads: k, its
-average over its size. It still settles on the spread about the wave's own average, W − r·M², with r one over the wave's size N. For a wave of
+average over its size (`exists_own_average`). It still settles on the spread about the wave's own average, W − r·M², with r one over the wave's size N. For a wave of
 size 1 that is W − M². -/
 theorem own_centre {y : Nat → α → α → α → Nat → V} {N W M r : α} (hr : N * r = 1)
     (size : Settles κ (fun n h L _ => h * ((onGrid K (n + 1)).inner (onRow f L h) (onRow f L h)).re) N)

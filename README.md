@@ -130,12 +130,11 @@ run to produce it, and it doesn't lean on an assumption no experiment could chec
 - **Lean does the counting.** A target is choice-free when Lean's own list of the axioms behind its proof and behind
   the goal (`#print axioms`) has no `Classical.choice` in it. A sheet can't set the figure by hand
   ([RealityCheck/ChoiceFree.lean](RealityCheck/ChoiceFree.lean)). Theorems an answer only points readers to are not part
-  of the count, such as the wave calculation on Mathlib's reals that quantum mechanics cites beside its choice-free
-  uncertainty principle (Q9).
+  of the count.
 - **A model on Mathlib's reals uses choice in every proof**, because the reals themselves do. If its exact part also
   lives on the fractions or on the constructive reals, the sheet can hand that over beside it (`exactModel`, `exactMet`,
   `exactDerived`): a target met by the model, and proved again there without choice, counts as choice-free.
-  [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) does this for every goal it meets.
+  CI checks this on [examples/ExactCopy.lean](examples/ExactCopy.lean), a number included.
 - **Real numbers built without choice fit too.** Two such numbers can't always be told apart by a finite check, so the
   goals ask for numbers to be *apart* (one above the other) instead of *not equal*, and never divide by a number that
   hasn't been shown to be above zero. One interface covers these reals, the fractions and Mathlib's reals, and each
@@ -249,28 +248,21 @@ Optional settings under `with:`:
 | `toolchain` | `lean-toolchain` | your Lean version file lives somewhere else |
 | `strict` | `false` | you want the check red until every target is met |
 
-Reality Check comes in layers, so nobody is locked out:
+**Reality Check depends on nothing but core Lean.** The targets, the goals, the runner, the audit, the kits and the sample theories
+compile with plain `lean`, and the library (`RealityCheck`) is free of the axiom of choice. The workflow above compiles it in about a
+minute, next to any library on any recent Lean 4.
 
-| Layer | Needs | What is in it |
-|---|---|---|
-| `RealityCheck` (core) | core Lean only | the targets, the goals, the runner, the audit and the core kits, all without the axiom of choice. The workflow above compiles this layer with plain `lean`, in about a minute, next to any library on any recent Lean 4. A core-only sheet never touches the package below |
-| `RealityCheckCalculus` | [Mathlib](https://github.com/leanprover-community/mathlib4) | the real numbers as a theory's numbers, and kits about derivatives, exponentials and square roots. Mathlib's reals use choice, so proofs on this layer do |
-
-**A theory on Mathlib needs no extra layer.** Mathlib's real numbers come in with one line, `{ S := ℝ }`, and the workflow
-compiles the core beside your own Mathlib. [examples/on-mathlib](examples/on-mathlib) is such a sheet, in a package of
-its own, and CI sends it through the public workflow on every pull request.
-
-This repo pins Mathlib to one release (`v4.36.0`, on Lean 4.36.0). CI fetches its prebuilt files with
-`lake exe cache get` and never builds it from source. To use the calculus layer's kits from your own repo, pass
-`layers: calculus` to the workflow and have your `setup` build Mathlib. The goals are the same for every layer: a sheet
-on the calculus layer sets its model's numbers to the reals (`RealityCheck.realScalars`) and proves the same statements.
+**A theory on Mathlib plugs in as it stands.** [Mathlib](https://github.com/leanprover-community/mathlib4)'s real numbers come in with
+one line, `{ S := ℝ }`, and the workflow compiles the library beside your own Mathlib. The goals are the same for every number system.
+[examples/on-mathlib](examples/on-mathlib) is such a sheet, in a package of its own with its own pinned Mathlib, and CI sends it through
+the public workflow on every pull request.
 
 Lean can't compile the reals' arithmetic, so the run reads only such a model's predicted numbers: write that part out as
 a model of its own, and mark the real model `@[implemented_by]` it. The audit fails a sheet whose pair disagrees
-(`Model.runPart`; [Theories/LambdaCDM.lean](Theories/LambdaCDM.lean) does this). That check catches honest slips; it
+(`Model.runPart`; [examples/on-mathlib](examples/on-mathlib) does this). That check catches honest slips; it
 isn't a guard against someone set on getting round it.
 
-The core layer is
+The library is
 also a Lake package (`require RealityCheck from git "https://github.com/BrennanRPope/reality-check" @ "main"`), if you
 would rather run it locally with `lake env lean --run RealityCheckAnswers.lean`; the workflow above doesn't need that.
 
@@ -315,7 +307,7 @@ any ordered field, so a theory can cite them on the fractions, on `Rat` or on th
 | [WaveRules](RealityCheck/WaveRules.lean) | Q9, for every smooth wave | What can be done to a smooth wave, on values that add and scale by the usual rules (`InnerProduct.VectorRules`). Two mix to a smooth wave (`SmoothWave.mix`). Squeezed by m it is smooth again, and at one size its two squared spreads trade m⁻² for m² (`squeezed_areas`). Momentum may act on either side of an overlap (`SmoothWave.momentum_symmetric`), and place and momentum differ by i in their order (`canonical`). Known mathematics. |
 | [NarrowWave](RealityCheck/NarrowWave.lean) | Q9, as sharp as you like | On the constructive reals, a smooth wave of size 1 whose squared spread in place, about its own average, is below any margin you name, along any one value whose size is above 0 (`narrow`): the bump wave, squeezed and made higher. And every wave with nothing farther than r from a place has a squared spread about it of at most r² times its size (`short_spread`). Known mathematics. |
 | [GridLimit](RealityCheck/GridLimit.lean) | Q9, grid and line | The squared spread in momentum read on a grid, from each place's two neighbours, settles on the wave's own as the grid gets finer (`grid_momentum`), for every smooth wave, over any stretch and about any centre, and so does the average momentum (`grid_average`). On each stretch the places next to the two ends read the wave just outside it, where `GridWaves.momentum` reads 0; passing the grid's bound to the whole line takes grids that widen as they get finer (`WideGrid`). Known mathematics. |
-| [WideGrid](RealityCheck/WideGrid.lean) | Q9, grid and line | A grid that gets wider as it gets finer, with nothing read past its two ends: the wave's size, its squared spreads in place and in momentum, its averages and the spreads about the grid's own averages all settle on the line's (`wide_size`, `wide_place`, `wide_momentum`, `place_average`, `momentum_average`, `place_own_centre`, `momentum_own_centre`), and so does the left side of the grid's bound (`wide_up`). So the grid's exact bound reaches the line's (`bound_from_grids`). On the constructive reals there are such grids as fine as you like (`fine_rows`). The wave is handed over with one bound for all places and with areas that one step length serves (`Area.WideArea`); the bump wave has both (`wave_even`, `wave_means`). Known mathematics and physics. |
+| [WideGrid](RealityCheck/WideGrid.lean) | Q9, grid and line | A grid that gets wider as it gets finer, with nothing read past its two ends: the wave's size, its squared spreads in place and in momentum, its averages and the spreads about the grid's own averages all settle on the line's (`wide_size`, `wide_place`, `wide_momentum`, `place_average`, `momentum_average`, `place_own_centre`, `momentum_own_centre`), and so does the left side of the grid's bound (`wide_up`). So the grid's exact bound reaches the line's (`bound_from_grids`). The averages are not divided by the wave's size, so for a wave of size 1 they are its averages as they stand; the grid's own are divided by the grid's, and every fine enough grid has them (`exists_own_average`). On the constructive reals there are such grids as fine as you like (`fine_rows`). The wave is handed over with one bound for all places and with areas that one step length serves (`Area.WideArea`); the bump wave has both (`wave_even`, `wave_means`). Known mathematics and physics. |
 | [SpinWaves](RealityCheck/SpinWaves.lean) | M5, Q1 to Q3, Q6, on waves | Asking a wave, with the chances handed over as areas: after a yes to e, a yes to e′ has \|⟨e′\|e⟩\|² times the chance, whatever the wave was (`asked_next`), so the same question gets the same answer once the wave is scaled back to size 1 (`asks_agree`, `exists_rescaled`) and a question askew disturbs it. Three paths interfere only in pairs (`three_paths`). A full turn multiplies every spin by −1 (`full_turn`), and a step that mixes up and down is undone exactly (`mixed_back`). Known physics. |
 | [PlaneArea](RealityCheck/PlaneArea.lean) | areas, for M7 | The area over the plane, as what square grids of boxes settle on: the two places may trade (`PlaneArea.swap`), since a square of boxes adds up the same by rows and by columns, and a product's area is the product of the areas (`LineArea.times`). Known mathematics. |
 | [PairWaves](RealityCheck/PairWaves.lean) | M7, on waves | Two particles with spin: swapping them changes no average of the total spin, for any pair wave (`average_swapped`), and for two waves side by side the average is worked out from the two (`average_both`). Two tied to be opposite average 0 along every direction (`average_tied`). Known physics. |
@@ -351,27 +343,36 @@ any ordered field, so a theory can cite them on the fractions, on `Rat` or on th
 | [Hydrogen](RealityCheck/Hydrogen.lean) | Q7 | Hydrogen's levels −1/2n² (in atomic units): negative, rising, crowding toward 0, with the gaps in the ratios 1 − 1/n²; Bohr's orbit conditions give exactly these energies (`bohrBound_iff`), and so does Schrödinger's radial equation, through its series recurrence, which stops (a bound state) exactly when κ = 1/n (`schrodingerBound_iff`). That the series must stop for the state to be normalizable is not proved. |
 | [MatterWaves](RealityCheck/MatterWaves.lean) | G13, G14, Q12 | A matter wave in the potential m·g·z: to first order its wave number falls by m²g·z/(ħ²k₀), so two paths around an area A differ in phase by 2π·λ·m²·g·A/h² (`cowPhase_eq`); with 2m²gℓ³ = ħ², a shifted, scaled solution of Airy's equation solves Schrödinger's equation with energy m·g·ℓ·a, slopes included (`airy_solves`), and turns back at a·ℓ (`bounce_turning`); a single-valued wave of charge q round a ring allows exactly the fluxes n·h/q (`fluxAllowed_iff`). |
 
-The calculus layer's kits (Mathlib; `import RealityCheckCalculus`):
-
-| Kit | For | What it proves |
-|---|---|---|
-| [Reals](RealityCheckCalculus/Reals.lean) | every target | `realScalars`: the real numbers as a theory's numbers, so a goal can be proved with square roots, exponentials and limits. |
-| [Growth](RealityCheckCalculus/Growth.lean) | K1, K2, K5 | A function with a positive derivative is growing there, and one with a positive second derivative bends upward (it speeds up), stated the way the goals ask. |
-| [Decay](RealityCheckCalculus/Decay.lean) | M2 | The exponential survival curve over the reals: starts at 1, falls, is memoryless, and has the derivative −λ·S. |
-| [Planck](RealityCheckCalculus/Planck.lean) | K3 | On Mathlib's reals, beside the core kit HeatRadiation: the blackbody occupancy 1/(e^x − 1) and its rule 1 + 1/n = e^x. |
-| [Airy](RealityCheckCalculus/Airy.lean) | G14 | If f solves Airy's equation f'' = x·f, then f(z/ℓ − a) has the derivatives that make it solve Schrödinger's equation in the potential m·g·z with energy m·g·ℓ·a, when 2m²gℓ³ = ħ². Which solution (Ai) and where its zeros lie are not proved. |
-| [Uncertainty](RealityCheckCalculus/Uncertainty.lean) | Q9, Q3 | Waves as Schwartz functions from the line to any complex inner product space. Position (`xOp`, multiply by x) and momentum (`pOp`, −i d/dx) acting on waves, both symmetric and obeying x p − p x = i (`canonical`); the spreads Q9 asks for worked out from them, and their product at least ħ/2 for every unit wave, by integration by parts and Cauchy–Schwarz (`weyl`, `heisenberg`, Weyl's proof); a unit wave as narrow as you like (`narrow`); no three-way term in the size of a sum (`sorkin`). The bound is also the limit of finite steps: see FiniteUncertainty. |
-| [FiniteWeyl](RealityCheckCalculus/FiniteWeyl.lean) | Q9 | Weyl's finite model: a wave on a ring of N points, a clock (position as a phase) and a shift (momentum). Shifting after clocking picks up the phase ω^(mn), exactly, over any commutative ring (`weyl_finite_pow`); with ω = e^{2πi/N} and spacing √(2π/N) that phase is the line's e^{ist} at the grid points (`weyl_ring`), and it tends to e^{ist} for every s and t as N grows (`phase_limit`), so the line's rule (`weyl_line`) is the limit of the ring's. Bounding result: no N × N matrices have X P − P X = c with c ≠ 0 (`no_canonical`, by traces). The uncertainty bound is in FiniteUncertainty. |
-| [FiniteUncertainty](RealityCheckCalculus/FiniteUncertainty.lean) | Q9 | The uncertainty bound as a limit of finite steps. Robertson's inequality for any symmetric pair (`robertson`). A segment of N points with position (multiply by x_k) and momentum (the central difference): both symmetric, and X P − P X = (i/2)(S + S†) exactly, ends included. An exact bound for every N: \|Re⟨ψ, Sψ⟩\| ≤ 2 σ_X σ_P (`finite_heisenberg`). A Schwartz wave sampled with spacing √(2π/N): Riemann sums converge (`riemann_limit`), the finite spreads tend to the wave's and Re⟨ψ, Sψ⟩ to its size (`spreads_tendsto`), so 1 ≤ 2 σ_X σ_P is their limit (`heisenberg_limit`). The segment's own averages tend to the wave's (`means_tendsto`), so the same holds with every spread taken about the segment's own averages (`own_spreads_tendsto`, `heisenberg_limit_own`). Bounding result: a wave on one point has no position spread, so the plain bound fails at every N (`spike_no_spread`). |
-| [Ripples](RealityCheckCalculus/Ripples.lean) | none now | Kept for now; the core kit MatterEra has taken its place. The same two facts on Mathlib's reals. |
-
 **Credit: PhysLean.** [PhysLean](https://github.com/leanprover-community/physlib) (the `Physlib` package, Apache 2.0)
 proves two results that sit next to these goals: position and momentum don't commute, x·(pψ) − p(xψ) = iℏψ, on smooth
 fast-falling wavefunctions in any number of directions (`position_commutation_momentum_apply`; Q1, Q9), and the
 exponentially expanding universe has a constant Hubble rate σ·√(Λ/3)·c (`hubbleConstant_deSitterScaleFactor`; K1, K2).
 Reality Check doesn't depend on it.
 
-No kit scores anything, and CI audits both layers.
+No kit scores anything.
+
+### What doing without Mathlib costs
+
+Until Jan 1, 2027 a second part of the library stood on Mathlib's real numbers. What it proved is now said in the kits above, without
+choice, but not always in the same form. Four things cost more this way:
+
+- **Slopes come with a bound.** That e^(−Γt) is the only curve that falls at the rate Γ times itself ([DecayCurve](RealityCheck/DecayCurve.lean))
+  is proved for a curve whose slope is measured evenly: one bound for each whole stretch of time. Mathlib asks only for a slope at each
+  single moment. Whoever brings a curve has to bring that bound too.
+- **Waves bring their areas.** Mathlib works out the size, the spreads, the chances and the averages of any smooth wave that dies away.
+  Here a wave is handed over with those numbers, and with bounds on its slopes, and the facts are proved about waves that have them. A
+  number can't be built here out of step sums that only settle, because that would take one pick for each sum, and a run of picks like
+  that is a use of choice. A grid that widens asks for a little more: one bound for every place, and areas that one step length serves on
+  every stretch, which a tally of the curve's ups and downs gives. One wave is worked out in full ([BumpWave](RealityCheck/BumpWave.lean)), with every squeeze and mix of
+  it; only that wave itself is shown to have what a widening grid asks.
+- **No model made of waves meets the goals as they are written.** Quantum mechanics' model is a spin with a finite mix of oscillator levels, and it meets every
+  goal the sheet claims. For a wave with a value at each place the same facts are theorems of their own, and no one model carries them
+  all.
+- **Bending up needs a steady gain.** A curve bends up ([Area](RealityCheck/Area.lean), `EvenSlope.bends_up_strictly`) when its slope gains at
+  some one rate above zero. Mathlib takes any curve that is strictly convex. This is for K2, which no sample sheet claims.
+
+A theory that would rather not pay can bring Mathlib itself ([Plug in your theory](#plug-in-your-theory)). Pieces it has on the
+library's fractions carry over to Mathlib's reals in one step ([examples/on-mathlib](examples/on-mathlib), `realEmbedding`).
 
 [Theories/SpecialRelativity.lean](Theories/SpecialRelativity.lean), [Theories/Newton.lean](Theories/Newton.lean)
 and [Theories/QuantumMechanics.lean](Theories/QuantumMechanics.lean) build their own pieces on the sheet and prove
@@ -412,8 +413,8 @@ the goals for those, citing the Lorentz, Complex and Bell kits for the algebra.
   covers two analyses that differ by more than their errors, and the best runs sit up to 1% below the formula;
   the target says so. One planned clause was
   left out for that reason: L1 does not yet hold the Fizeau window for how speeds compose.
-- **Few sheets use the calculus layer yet.** The layer and its kits are there; most of the sample sheets' proofs
-  are over the library's fractions, which also keeps them choice-free. A richer shared language for fields, states and time evolution is in
+- **Few sheets use real numbers yet.** Quantum mechanics and ΛCDM are on the library's constructive reals; the other sample sheets' proofs
+  are over its fractions. Working with waves and curves [costs more here than on Mathlib](#what-doing-without-mathlib-costs). A richer shared language for fields, states and time evolution is in
   [PhysLean](https://github.com/leanprover-community/physlib).
 - **The overlap tier is words, not Lean goals.** Its three requirements are stated precisely with sources, but
   none has a Lean goal yet, so a theory's answer there is a label and never a score. The domain tags are a first
@@ -479,7 +480,9 @@ exactly, so its results are proved again on the waves, and the uncertainty princ
 worked out from the wave. The rule behind it, in Weyl's form, is proved as a limit of finite steps (a clock and a
 shift on a ring of N points, FiniteWeyl), and so is the bound: on a segment of N places an exact bound holds for
 every N, and for a sampled wave the finite spreads tend to the wave's (FiniteUncertainty). In its plain form the
-bound fails at every N, so the finite form carries a factor that tends to 1.
+bound fails at every N, so the finite form carries a factor that tends to 1. On Jan 1, 2027 the models on Mathlib's
+reals came out: both sheets now hand over only their models on the library's constructive reals, which meet the same
+targets ([CHANGELOG.md](CHANGELOG.md)).
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
   unify, so it is graded on every target and asked for the overlap tier. Its answers live in its own repo, it runs this

@@ -23,8 +23,8 @@ particle list). Readers judge that from the theory's definitions, as with any fo
 Core Lean only. Core Lean has no real numbers, so a theory picks its own number system (`Scalars`), which only has to
 meet `ConstructiveOrderedField` (`RealityCheck/Numbers.lean`): the fractions (`fractionScalars`, the default, proved
 without choice), the constructive reals (`constructiveRealScalars`, `RealityCheck/ConstructiveReal.lean`, without choice
-too), core Lean's `Rat` (`ratScalars`, whose own proofs use choice), or Mathlib's reals from the calculus layer
-(`RealityCheckCalculus.Reals`). A model on Mathlib's reals goes through the run as `Model.runPart` says.
+too), core Lean's `Rat` (`ratScalars`, whose own proofs use choice), or Mathlib's reals, which a sheet brings
+itself (`examples/on-mathlib`). A model on Mathlib's reals goes through the run as `Model.runPart` says.
 
 **A piece that takes a number and grows without limit somewhere says where it applies.** A force at distance r, the
 photons in a mode, the state a measurement leaves: each divides by something that can be zero, so it is handed over
@@ -326,7 +326,7 @@ instance : Inhabited Model := ⟨{}⟩
 built on Mathlib's real numbers can't be compiled (the reals' arithmetic isn't computable), though every proof
 about it is checked as usual. Such a sheet writes this part out as a model of its own and marks its real model
 `@[implemented_by]` it, so the run shows the same predicted numbers and never needs the rest (see
-`Theories/LambdaCDM.lean`). The audit checks that every such pair agrees, so a sheet needs no proof of it.
+`examples/on-mathlib/RealityCheckAnswers.lean`). The audit checks that every such pair agrees, so a sheet needs no proof of it.
 Nothing is scored from this part: the goals are proved about the real model. -/
 def Model.runPart (m : Model) : Model := { predict := m.predict }
 
