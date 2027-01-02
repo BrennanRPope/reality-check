@@ -15,6 +15,7 @@ The last facts about waves that were proved only on Mathlib's reals, said again 
   only in pairs (`three_paths`), and a full turn is −1 (`full_turn`).
 - **Pairs** (`RealityCheck/PairWaves.lean`): swapping two particles changes no average (`average_swapped`), by areas over the plane
   (`RealityCheck/PlaneArea.lean`).
+- **Growth from small steps** (`RealityCheck/StraightSteps.lean`): (1 + x/n)ⁿ closes in on e^x for any x, growing or falling (`exp_limit`).
 - `Area.HasArea` and `Area.LineArea` are now two cases of `Area.Settles` and `Area.Grown`, and the plane's area is a third. They say what they said
   before.
 
