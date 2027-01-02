@@ -42,8 +42,7 @@ and names whatever reaches it. When it fails, these are the usual causes and wha
 | `omega` or `simp` on some goals | the lemma by name; `#print axioms` on the theorem says which one did it |
 | a `match` on two things at once, or with a catch-all `_` over many cases | one `match` inside another, with the cases listed |
 
-A proof with choice on an
-answer sheet is fine: it is met, and marked.
+A proof with choice on an answer sheet is fine: it is met, and marked.
 
 ## After editing
 

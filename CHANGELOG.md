@@ -9,10 +9,10 @@ Reality Check now stands on core Lean alone. The layer on [Mathlib](https://gith
 `RealityCheckCalculus`, is gone, and so are the models that quantum mechanics and ΛCDM had on those reals. Both sheets hand over the models
 they already had on the library's constructive reals, and meet the same targets with them.
 
-- **What it proved stays proved.** The pull requests since Dec 27 said each of its facts again in the core library, without the axiom of
-  choice.
-- **Four things cost more this way**: a slope comes with a bound, a wave brings its areas, no model made of waves meets the goals, and
-  bending up needs a steady gain. The README says each in full
+- **What it proved is in the core library**, without the axiom of choice, from the pull requests since Dec 27; some of it asks for more than
+  Mathlib did.
+- **Four things cost more this way**: a slope comes with a bound, a wave brings its areas, no model made of waves meets the goals as they are
+  written, and bending up needs a steady gain. The README says each in full
   ([What doing without Mathlib costs](README.md#what-doing-without-mathlib-costs)).
 - **A theory on Mathlib plugs in as before.** [examples/on-mathlib](examples/on-mathlib) is one, in a package of its own with its own pinned
   Mathlib, and the build sends it through the public workflow on every pull request.

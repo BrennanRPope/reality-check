@@ -362,9 +362,9 @@ choice, but not always in the same form. Four things cost more this way:
 - **Waves bring their areas.** Mathlib works out the size, the spreads, the chances and the averages of any smooth wave that dies away.
   Here a wave is handed over with those numbers, and with bounds on its slopes, and the facts are proved about waves that have them. A
   number can't be built here out of step sums that only settle, because that would take one pick for each sum, and a run of picks like
-  that is a use of choice. A grid that widens asks for a little more: one bound for every place, one step length for every stretch, and
-  a tally of the curve's ups and downs. One wave is worked out in full ([BumpWave](RealityCheck/BumpWave.lean)), with every squeeze and mix of it.
-- **No model made of waves meets the goals.** Quantum mechanics' model is a spin with a finite mix of oscillator levels, and it meets every
+  that is a use of choice. A grid that widens asks for a little more: one bound for every place, and areas that one step length serves on
+  every stretch, which a tally of the curve's ups and downs gives. One wave is worked out in full ([BumpWave](RealityCheck/BumpWave.lean)), with every squeeze and mix of it.
+- **No model made of waves meets the goals as they are written.** Quantum mechanics' model is a spin with a finite mix of oscillator levels, and it meets every
   goal the sheet claims. For a wave with a value at each place the same facts are theorems of their own, and no one model carries them
   all.
 - **Bending up needs a steady gain.** A curve bends up ([Area](RealityCheck/Area.lean), `EvenSlope.bends_up_strictly`) when its slope gains at
@@ -478,8 +478,9 @@ exactly, so its results are proved again on the waves, and the uncertainty princ
 worked out from the wave. The rule behind it, in Weyl's form, is proved as a limit of finite steps (a clock and a
 shift on a ring of N points, FiniteWeyl), and so is the bound: on a segment of N places an exact bound holds for
 every N, and for a sampled wave the finite spreads tend to the wave's (FiniteUncertainty). In its plain form the
-bound fails at every N, so the finite form carries a factor that tends to 1. On Jan 1, 2027 the models on Mathlib's reals came out: both sheets now hand over
-only their models on the library's constructive reals, which meet the same targets ([CHANGELOG.md](CHANGELOG.md)).
+bound fails at every N, so the finite form carries a factor that tends to 1. On Jan 1, 2027 the models on Mathlib's
+reals came out: both sheets now hand over only their models on the library's constructive reals, which meet the same
+targets ([CHANGELOG.md](CHANGELOG.md)).
 
 - [Root Composition](https://github.com/BrennanRPope/root-composition), where the list started. It claims to
   unify, so it is graded on every target and asked for the overlap tier. Its answers live in its own repo, it runs this
