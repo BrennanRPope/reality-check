@@ -44,10 +44,10 @@ import RealityCheck.BumpWave
 import RealityCheck.WaveRules
 import RealityCheck.NarrowWave
 import RealityCheck.GridLimit
-import RealityCheck.WideGrid
 import RealityCheck.QuarterTurn
 import RealityCheck.SpinWaves
 import RealityCheck.PlaneArea
+import RealityCheck.WideGrid
 import RealityCheck.PairWaves
 import RealityCheck.RingPhase
 import RealityCheck.StraightSteps

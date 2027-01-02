@@ -1,6 +1,7 @@
 import RealityCheck.GridLimit
 import RealityCheck.GridWaves
 import RealityCheck.BumpWave
+import RealityCheck.PlaneArea
 
 /-!
 # A grid that gets wider as it gets finer
@@ -81,6 +82,7 @@ theorem settles_step {C : α} (C0 : 0 ≤ C) : Settles κ (fun _ h _ _ => C * h)
   obtain ⟨δ, hδ, fits⟩ := exists_share hε C0
   refine ⟨δ, hδ, fun n h L c row hh => ?_⟩
   have low := mul_nonneg C0 (le_of_lt row.pos)
+  show Within (C * h) 0 ε
   constructor
   · exact le_trans (le_of_eq_add (c := C * (δ - h)) (by constructive_ring) (mul_nonneg C0 (le_of_lt (lt_iff_sub_pos.mp hh))))
       (le_trans fits (le_of_eq (by constructive_ring)))
@@ -119,6 +121,7 @@ theorem Settles.below (hκ : 0 < κ) {E T : Nat → α → α → α → α} (hE
     rwa [show m * (0 : α) = 0 by constructive_ring] at k
   · obtain ⟨low, high⟩ := under n h L c row short far
     have g := le_iff_sub_nonneg.mp high
+    show Within (T n h L c) 0 (η + m * E n h L c)
     exact ⟨le_of_eq_add (c := m * E n h L c - T n h L c + η) (by constructive_ring) (add_nonneg g (le_of_lt hη)),
       le_of_eq_add (c := T n h L c + (η + (m * E n h L c - T n h L c) + T n h L c)) (by constructive_ring)
         (add_nonneg low (add_nonneg (add_nonneg (le_of_lt hη) g) low))⟩
@@ -144,6 +147,7 @@ theorem settles_end (hκ : 0 < κ) {F : α → α} (up : ∀ x, 0 ≤ F x) (fade
     obtain ⟨δ, hδ, far⟩ := exists_wide hκ L0
     refine ⟨δ, hδ, fun n h L c row hh => ?_⟩
     have l := far n h L c row hh
+    show Within (L * F L) 0 ε
     exact ⟨le_trans (k L l) (le_of_eq (by constructive_ring)),
       le_of_eq_add (c := L * F L + ε) (by constructive_ring) (add_nonneg (mul_nonneg (le_trans L0 l) (up L)) (le_of_lt hε))⟩
   · intro ε hε
@@ -160,6 +164,7 @@ theorem settles_end (hκ : 0 < κ) {F : α → α} (up : ∀ x, 0 ≤ F x) (fade
     have half : 0 ≤ L - h - h := le_of_eq_add (c := (L - (L₀ + 2)) + L₀ + (1 - h) + (1 - h)) (by constructive_ring)
       (add_nonneg (add_nonneg (add_nonneg l L0) g) g)
     have L1 : 0 ≤ L := le_of_eq_add (c := (L - (L₀ + 2)) + L₀ + 2) (by constructive_ring) (add_nonneg (add_nonneg l L0) two0)
+    show Within (L * F (L - h)) 0 ε
     constructor
     · refine le_trans ?_ (le_trans fits (le_of_eq (by constructive_ring)))
       exact le_of_eq_add (c := 2 * (η - (L - h) * F (L - h)) + (L - h - h) * F (L - h)) (by constructive_ring)
@@ -182,10 +187,12 @@ variable {V : Type} {K : InnerProduct α V} {f f' : α → V}
 /-- The wave at the row's places: f(−L + k·h) at the k-th. -/
 def onRow (f : α → V) (L h : α) (k : Nat) : V := f (stop (-L) h k)
 
+omit [LE α] [LT α] [ConstructiveOrderedField α] in
 theorem sumTo_re (g : Nat → Cx α) : ∀ n, (sumTo n g).re = sumTo n fun k => (g k).re
   | 0 => rfl
   | n + 1 => congrArg (· + (g n).re) (sumTo_re g n)
 
+omit [LE α] [ConstructiveOrderedField α] in
 /-- The row ends at L. -/
 theorem Row.last {n : Nat} {h L c : α} (row : Row κ n h L c) : stop (-L) h n = L := by
   show -L + (n : α) * h = L
@@ -258,6 +265,7 @@ theorem within_sum {a b m : Nat → α} : ∀ n, (∀ k, k < n → Within (a k) 
   | 0, _ => Within.of_eq rfl (le_refl 0)
   | n + 1, each => (within_sum n fun k hk => each k (Nat.lt_succ_of_lt hk)).add (each n (Nat.lt_succ_self n))
 
+omit [LE α] [LT α] [ConstructiveOrderedField α] in
 theorem sumTo_same (c : α) : ∀ n : Nat, sumTo n (fun _ => c) = (n : α) * c
   | 0 => by rw [Semiring.natCast_zero]; show (0 : α) = 0 * c; constructive_ring
   | n + 1 => by
@@ -349,7 +357,7 @@ theorem wide_momentum (hκ : 0 < κ) (wave : SmoothWave K f f') (whole : EvenWav
       rw [Semiring.natCast_zero] at fill
       have wide : 0 < L - -L := lt_of_lt_of_le four_pos (le_of_eq_add (c := (L - 2) + (L - 2)) (by constructive_ring) (add_nonneg L1 L1))
       rw [← fill, show (0 : α) * h = 0 by constructive_ring] at wide
-      exact absurd wide (OrderedFieldFacts.lt_irrefl _)
+      exact absurd wide (ConstructiveOrderedField.lt_irrefl _)
     | succ m => exact ⟨m, rfl⟩
   have count : (m : α) * h + h = L - -L := by
     have fill := row.fill
