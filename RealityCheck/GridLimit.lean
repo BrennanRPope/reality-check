@@ -6,7 +6,7 @@ import RealityCheck.WaveRules
 On a grid of step h, momentum is read from a wave's two neighbours: −i·c times the height one step up less the height one step down, with c = 1/(2h)
 (`gridMomentum`, `GridWaves.momentum` away from the ends). Add up the squared spreads read that way over the grid's places, and the sums settle on the
 wave's own squared spread in momentum over the stretch (`grid_momentum`). For place the grid's sum is a step sum already, and `Area.HasArea` says
-what it settles on. So the bound on a grid and the bound on the line speak of the same spreads.
+what it settles on. The average momentum settles too (`grid_average`). So the bound on a grid and the bound on the line speak of the same spreads.
 
 The picture: from one place to the one two steps on, a smooth wave goes along its slope at the first of them, with a miss of the size of h². So what
 the grid reads at a place is the slope one step back, with a miss of the size of h (`near_slope`), and a row of boxes read one step back differs from
@@ -242,5 +242,60 @@ theorem grid_momentum (wave : SmoothWave K f f') (q : α) {L W : α} (L0 : 0 ≤
     le_of_eq_add (c := (h * g + D * (L + L) * h - (h * 0 + h * (s + a - b))) + (h * s + η - W) + h * (Z - b) + h * a
         + (η - (D * (L + L) + Z) * h) + (ε - 2 * η)) (by constructive_ring)
       (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg r2 w2) b1) a0) room) fits)⟩
+
+/-- **The average momentum, read on the grid, settles on the wave's too.** The picture: move the centre from 0 to 1, and the squared spread changes
+by the size less twice the average, on the grid as on the line, so the two spreads and the size say what the average is. -/
+theorem grid_average (wave : SmoothWave K f f') {L N W M : α} (L0 : 0 ≤ L) (size : HasArea (fun x => (K.inner (f x) (f x)).re) (-L) L N)
+    (square : HasArea (fun x => (K.inner (K.smul (-Cx.I) (f' x)) (K.smul (-Cx.I) (f' x))).re) (-L) L W)
+    (mean : HasArea (fun x => (K.inner (K.smul (-Cx.I) (f' x)) (f x)).re) (-L) L M) {ε : α} (hε : 0 < ε) :
+    ∃ δ, 0 < δ ∧ ∀ (n : Nat) (h c : α), 0 ≤ h → h < δ → 2 * (h * c) = 1 → (n : α) * h = L - -L →
+      Within (boxes (fun x => (K.inner (gridMomentum K c h f x) (f x)).re) (-L) h n) M ε := by
+  have about : ∀ q, HasArea (fun x => (K.inner (offMomentum K q f f' x) (offMomentum K q f f' x)).re) (-L) L
+      (W + q * q * N + 2 * (-q * M)) := fun q => by
+    have k := (square.add (size.scaled (q * q))).add ((mean.scaled (-q)).scaled 2)
+    have same : (fun x => (K.inner (offMomentum K q f f' x) (offMomentum K q f f' x)).re)
+        = fun x => (K.inner (K.smul (-Cx.I) (f' x)) (K.smul (-Cx.I) (f' x))).re + q * q * (K.inner (f x) (f x)).re
+          + 2 * (-q * (K.inner (K.smul (-Cx.I) (f' x)) (f x)).re) := funext fun x => size_about K q (K.smul (-Cx.I) (f' x)) (f x)
+    rw [same]; exact k
+  obtain ⟨t, ht, e⟩ : ∃ t : α, 0 < t ∧ 2 * t = 1 := ⟨recip _ two_pos, recip_pos _ two_pos, mul_recip _ two_pos⟩
+  have half : ∀ x : α, 0 ≤ 2 * x → 0 ≤ x := fun x hx => by
+    have k := mul_nonneg (le_of_lt ht) hx
+    rwa [show t * (2 * x) = 2 * t * x by constructive_ring, e, show 1 * x = x by constructive_ring] at k
+  obtain ⟨η, hη, fits⟩ := exists_share hε (le_of_lt two_pos)
+  obtain ⟨δ₀, h₀, near₀⟩ := grid_momentum wave 0 L0 (about 0) hη
+  obtain ⟨δ₁, h₁, near₁⟩ := grid_momentum wave 1 L0 (about 1) hη
+  obtain ⟨δ₂, h₂, near₂⟩ := size η hη
+  obtain ⟨d, hd, d0, d1⟩ := exists_below_both h₀ h₁
+  obtain ⟨δ, hδ, dd, d2⟩ := exists_below_both hd h₂
+  refine ⟨δ, hδ, fun n h c w0 hh hc fill => ?_⟩
+  -- on the grid, too, a new centre changes the spread by the size and the average only
+  have split : ∀ q, boxes (fun x => (K.inner (K.about q (gridMomentum K c h f x) (f x)) (K.about q (gridMomentum K c h f x) (f x))).re) (-L) h n
+      = boxes (fun x => (K.inner (gridMomentum K c h f x) (gridMomentum K c h f x)).re) (-L) h n
+        + q * q * boxes (fun x => (K.inner (f x) (f x)).re) (-L) h n
+        + 2 * (-q * boxes (fun x => (K.inner (gridMomentum K c h f x) (f x)).re) (-L) h n) := fun q => by
+    unfold boxes
+    rw [show (fun k => (K.inner (K.about q (gridMomentum K c h f (stop (-L) h k)) (f (stop (-L) h k)))
+        (K.about q (gridMomentum K c h f (stop (-L) h k)) (f (stop (-L) h k)))).re)
+      = fun k => (K.inner (gridMomentum K c h f (stop (-L) h k)) (gridMomentum K c h f (stop (-L) h k))).re
+        + q * q * (K.inner (f (stop (-L) h k)) (f (stop (-L) h k))).re
+        + 2 * (-q * (K.inner (gridMomentum K c h f (stop (-L) h k)) (f (stop (-L) h k))).re) from
+      funext fun k => size_about K q (gridMomentum K c h f (stop (-L) h k)) (f (stop (-L) h k))]
+    simp only [sumTo_add, sumTo_scale]
+    constructive_ring
+  have a := near₀ n h c w0 (lt_trans hh (lt_trans dd d0)) hc fill
+  have b := near₁ n h c w0 (lt_trans hh (lt_trans dd d1)) hc fill
+  have s : Within (boxes (fun x => (K.inner (f x) (f x)).re) (-L) h n) N η := near₂ n h w0 (lt_trans hh d2) fill
+  rw [split 0] at a; rw [split 1] at b
+  obtain ⟨a1, a2⟩ := a.gaps; obtain ⟨b1, b2⟩ := b.gaps; obtain ⟨s1, s2⟩ := s.gaps
+  have fits := le_iff_sub_nonneg.mp fits
+  have rest := add_nonneg (add_nonneg fits fits) (le_of_lt hη)
+  generalize boxes (fun x => (K.inner (gridMomentum K c h f x) (f x)).re) (-L) h n = m at *
+  generalize boxes (fun x => (K.inner (f x) (f x)).re) (-L) h n = r at *
+  generalize boxes (fun x => (K.inner (gridMomentum K c h f x) (gridMomentum K c h f x)).re) (-L) h n = z at *
+  constructor
+  · refine le_iff_sub_nonneg.mpr (half _ (le_trans (add_nonneg (add_nonneg (add_nonneg a1 s1) b2) rest) (le_of_eq ?_)))
+    constructive_ring
+  · refine le_iff_sub_nonneg.mpr (half _ (le_trans (add_nonneg (add_nonneg (add_nonneg a2 s2) b1) rest) (le_of_eq ?_)))
+    constructive_ring
 
 end RealityCheck.GridLimit

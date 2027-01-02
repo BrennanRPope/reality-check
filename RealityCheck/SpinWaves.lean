@@ -19,8 +19,8 @@ worked out from what pairs and single paths give. The picture: a size is an over
 at a time.
 
 **Turning.** A turn of space by 2θ about the up-down axis turns up by −θ and down by θ (`turned`), so after one full turn, θ = two quarter turns,
-every wave is −1 times itself (`full_turn`), and no overlap, so no chance, has changed (`turned_inner`). A step that mixes up and down by p and q with p² + q² = 1
-is undone exactly (`mixed_back`).
+every wave is −1 times itself (`full_turn`), and no overlap, so no chance, has changed (`turned_inner`). A step that mixes up and down by p and q
+with p² + q² = 1 is undone exactly (`mixed_back`).
 
 The uncertainty bound for these waves is `WaveUncertainty.wave_uncertainty`, and there are ones as narrow as you like (`NarrowWave.narrow`).
 
