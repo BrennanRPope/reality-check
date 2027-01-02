@@ -50,20 +50,24 @@ theorem value_plain :
 
 theorem t4_choice : Statement .T4 model := long_way_round t4_plain
 theorem k7_choice : Statement .K7 model := long_way_round k7_plain
-theorem value_choice :
-    ∃ x : Fraction, Formula.Eval (inputEnv fractionScalars inputs) warmer x ∧ InRange (sc := fractionScalars) "K7" x :=
-  long_way_round value_plain
+
+/-- What the list of derived numbers asks of K7's entry. The two proofs of it are theorems with names of their own, because inside one
+definition Lean keeps a single proof of each statement, and the model and its copy say the same one here. -/
+def Lands : Prop :=
+  ∃ env, InputsWithin fractionScalars inputs env ∧ ∃ x : Fraction, Formula.Eval env warmer x ∧ InRange (sc := fractionScalars) "K7" x
+theorem lands_plain : Lands := Derived.atDeclared value_plain
+theorem lands_choice : Lands := long_way_round lands_plain
 
 def theory : Theory := {
   name := "Met with choice, and again without", model := model, inputs := inputs,
   met := [⟨.T4, t4_choice⟩, ⟨.K7, k7_choice⟩],
-  derived := [{ key := "K7", formula := warmer, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared value_choice }],
+  derived := [{ key := "K7", formula := warmer, note := "T₀·(1 + z), in millikelvin", proof := lands_choice }],
   exactModel := model,
   exactMet := [⟨.T4, t4_plain⟩, ⟨.K7, k7_plain⟩],
-  exactDerived := [{ key := "K7", formula := warmer, note := "T₀·(1 + z), in millikelvin", proof := Derived.atDeclared value_plain }],
+  exactDerived := [{ key := "K7", formula := warmer, note := "T₀·(1 + z), in millikelvin", proof := lands_plain }],
   answers := [
   { id := "T4", evidence := .proved, proofs := [``t4_choice, ``t4_plain] },
-  { id := "K7", evidence := .proved, value := some 5151, proofs := [``value_choice, ``value_plain], built := "a test: the formula is typed in" } ] }
+  { id := "K7", evidence := .proved, value := some 5151, proofs := [``lands_choice, ``lands_plain], built := "a test: the formula is typed in" } ] }
 
 end RealityCheckExactCopy
 
